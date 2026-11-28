@@ -74,7 +74,9 @@ one probe each), `GET /api/ai-services/{name}/status`, and `GET /api/ai-services
 managed service behind a config's base URL (404 when it is not one of ours).
 `POST /api/ai-services/{name}/start | restart | shutdown` answer 202 (409 while that service already has an
 op in flight); the outcome arrives on `/hubs/live` as `serviceStatus { name, status, op, ok, error? }`, which
-every probe and watchdog transition also emits. Remember the GPU fits one model at a time — start only the
+every probe and watchdog transition also emits. Start and restart first start `read2me-proxy` when it isn't
+running (it publishes every service's port; a missing one fails the op naming `docker compose up -d proxy`);
+shutdown leaves it running. Remember the GPU fits one model at a time — start only the
 containers the current step needs.
 
 Preflight — the readiness gate every AI action passes: `POST /api/preflight/{taskKind}/plan` answers

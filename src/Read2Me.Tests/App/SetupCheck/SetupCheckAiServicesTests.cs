@@ -208,7 +208,7 @@ namespace Read2Me.Tests.App.SetupCheck
                     SetupCheckIds.Workspace, SetupCheckIds.Ffmpeg, SetupCheckIds.Docker,
                     SetupCheckIds.Llm, SetupCheckIds.AttributionChain, SetupCheckIds.ParagraphTts,
                     SetupCheckIds.VoiceDesign, SetupCheckIds.Transcription, SetupCheckIds.Similarity,
-                    Container("llama"), Container("audiocpp"), Container("whisper"),
+                    Container("proxy"), Container("llama"), Container("audiocpp"), Container("whisper"),
                     Container("minilm-l6"), Container("mpnet-base-v2"),
                 ],
                 report.Rows.Select(r => r.Id));
@@ -466,6 +466,77 @@ namespace Read2Me.Tests.App.SetupCheck
         }
 
         [Fact]
+        public async Task A_running_container_not_answering_while_the_proxy_is_down_names_the_proxy()
+        {
+            await AddTranscriptionAsync(Whisper);
+            _services.StatusByName["whisper"] = AiServiceStatus.Starting;
+            _services.ProxyState = ContainerRunState.Stopped;
+
+            var row = await RowAsync(Container("whisper"));
+
+            Assert.Equal(SetupCheckResult.Failed, row.Result);
+            Assert.Equal($"Running, but {Whisper}/health didn't answer: read2me-proxy, which publishes its port, isn't running", row.Found);
+            Assert.DoesNotContain("port mapping", row.Fix.Text);
+            Assert.Equal("Start the proxy: run docker compose up -d proxy from Infra/.", row.Fix.Text);
+            Assert.Equal("docker compose up -d proxy", row.Fix.Copy);
+        }
+
+        // ── read2me-proxy ────────────────────────────────────────────────────
+
+        [Fact]
+        public async Task The_proxy_row_passes_while_it_runs()
+        {
+            await AddLlmAsync("Qwen", Llama, "qwen-28b");
+
+            var row = await RowAsync(Container("proxy"));
+
+            Assert.Equal(SetupCheckResult.Passed, row.Result);
+            Assert.Equal("read2me-proxy", row.Name);
+            Assert.Equal(SetupCheckGroup.DockerServices, row.Group);
+            Assert.Equal(SetupCheckTier.Quick, row.Tier);
+            Assert.Equal("Running", row.Found);
+        }
+
+        [Fact]
+        public async Task A_stopped_proxy_is_not_confirmed_like_the_other_containers()
+        {
+            await AddLlmAsync("Qwen", Llama, "qwen-28b");
+            _services.ProxyState = ContainerRunState.Stopped;
+
+            var row = await RowAsync(Container("proxy"));
+
+            Assert.Equal(SetupCheckResult.NotConfirmed, row.Result);
+            Assert.Equal("Stopped", row.Found);
+            Assert.Contains("Full check", row.Fix.Text);
+            Assert.Empty(_services.OpLog);
+        }
+
+        [Fact]
+        public async Task A_missing_proxy_fails_with_the_compose_command()
+        {
+            await AddLlmAsync("Qwen", Llama, "qwen-28b");
+            _services.ProxyState = ContainerRunState.NotFound;
+
+            var row = await RowAsync(Container("proxy"));
+
+            Assert.Equal(SetupCheckResult.Failed, row.Result);
+            Assert.Equal("No read2me-proxy container", row.Found);
+            Assert.Equal("Create it: run docker compose up -d proxy from Infra/.", row.Fix.Text);
+            Assert.Equal("docker compose up -d proxy", row.Fix.Copy);
+        }
+
+        [Fact]
+        public async Task The_proxy_is_not_used_when_no_active_config_uses_a_container()
+        {
+            await AddLlmAsync("Remote", "http://gpu-box:8080", "qwen-28b");
+            _services.ProxyState = ContainerRunState.NotFound;
+
+            var row = await RowAsync(Container("proxy"));
+
+            Assert.Equal(SetupCheckResult.NotUsed, row.Result);
+        }
+
+        [Fact]
         public async Task A_running_container_answering_an_error_is_not_confirmed_as_still_loading()
         {
             await AddLlmAsync("Qwen", Llama, "qwen-28b");
@@ -586,7 +657,7 @@ namespace Read2Me.Tests.App.SetupCheck
         }
 
         [Fact]
-        public async Task A_watchdog_turned_off_adds_a_note_on_the_docker_rows()
+        public async Task A_watchdog_turned_off_adds_a_note_on_the_service_rows_not_the_proxy()
         {
             await AddLlmAsync("Qwen", Llama, "qwen-28b");
             _watchdog.Enabled = false;
@@ -594,8 +665,10 @@ namespace Read2Me.Tests.App.SetupCheck
             var report = await CheckAsync();
 
             Assert.All(
-                report.Rows.Where(r => r.Group == SetupCheckGroup.DockerServices),
+                report.Rows.Where(r => r.Group == SetupCheckGroup.DockerServices && r.Id != Container("proxy")),
                 r => Assert.Equal("AiWatchdog:Enabled is false: a wedged container won't be restarted", r.Note));
+            // The watchdog never restarts the proxy, so the note isn't its.
+            Assert.Null(report.Rows.Single(r => r.Id == Container("proxy")).Note);
         }
 
         [Fact]

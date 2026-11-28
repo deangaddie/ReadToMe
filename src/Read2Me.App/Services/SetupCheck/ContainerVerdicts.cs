@@ -48,5 +48,41 @@ namespace Read2Me.App.Services.SetupCheck
         /// <summary>A running container that didn't answer a request: read why.</summary>
         public static SetupFixHint LogsFix(DockerAiService service) => new(
             $"Read why with docker logs -f {service.ContainerName}.", null, $"docker logs -f {service.ContainerName}");
+
+        // ── read2me-proxy ────────────────────────────────────────────────────
+
+        private const string ProxyCompose = $"docker compose up -d {DockerProxy.Name}";
+
+        /// <summary>No proxy container: create it with compose.</summary>
+        public static readonly SetupFixHint CreateProxyFix = new(
+            $"Create it: run {ProxyCompose} from Infra/.", null, ProxyCompose);
+
+        /// <summary>A service that doesn't answer while the proxy is down: start the proxy.</summary>
+        public static readonly SetupFixHint StartProxyFix = new(
+            $"Start the proxy: run {ProxyCompose} from Infra/.", null, ProxyCompose);
+
+        /// <summary>A proxy that won't start: read why, then bring it up with compose.</summary>
+        public static readonly SetupFixHint ProxyRestartFix = new(
+            $"Read why with docker logs -f {DockerProxy.ContainerName}, then run {ProxyCompose} from Infra/.", null, $"docker logs -f {DockerProxy.ContainerName}");
+
+        /// <summary>
+        /// What the proxy's run state means for its row, by tier: a final verdict, or null to proceed —
+        /// it runs (both tiers pass it), or it's stopped and the Full check starts it.
+        /// </summary>
+        public static SetupContainerVerdict? ForProxy(ContainerRunState state, SetupCheckTier tier)
+        {
+            var full = tier == SetupCheckTier.Full;
+            var check = full ? "Full" : "Quick";
+            return state switch
+            {
+                ContainerRunState.Running => null,
+                ContainerRunState.NotFound => new(SetupCheckResult.Failed, $"No {DockerProxy.ContainerName} container", CreateProxyFix),
+                ContainerRunState.Stopped when full => null,
+                ContainerRunState.Stopped => new(SetupCheckResult.NotConfirmed, "Stopped",
+                    new SetupFixHint("The Quick check doesn't start containers: run the Full check, which starts it.", null, null)),
+                _ => new(full ? SetupCheckResult.Failed : SetupCheckResult.NotRun, "docker didn't answer",
+                    new SetupFixHint($"Check that Docker Desktop is running, then run the {check} check again.", null, null)),
+            };
+        }
     }
 }

@@ -157,6 +157,80 @@ namespace Read2Me.Tests.App.SetupCheck
                     SettingsJson = $$"""{"BaseUrl":"{{baseUrl}}","PassThreshold":{{passThreshold}}}""",
                 });
 
+        // ── read2me-proxy ────────────────────────────────────────────────────
+
+        [Fact]
+        public async Task A_stopped_proxy_is_started_before_the_service_and_left_running()
+        {
+            await AddTranscriptionAsync(Whisper);
+            _services.ProxyState = ContainerRunState.Stopped;
+            _services.StatusByName["whisper"] = AiServiceStatus.Stopped;
+            _http.Transcripts[Whisper] = "It is a truth.";
+
+            var report = await FullCheckAsync();
+
+            var proxy = Row(report, SetupCheckIds.Container("proxy"));
+            Assert.Equal(SetupCheckResult.Passed, proxy.Result);
+            Assert.Equal("Started for the Full check, and left running: the services need it", proxy.Found);
+            Assert.Equal(SetupCheckResult.Passed, Row(report, SetupCheckIds.Container("whisper")).Result);
+            // Putting back stops whisper again, not the proxy every service shares.
+            Assert.Equal(["start:proxy", "start:whisper", "shutdown:whisper"], _services.OpLog);
+            Assert.Equal(ContainerRunState.Running, _services.ProxyState);
+            Assert.Equal("Put back: read2me-whisper stopped again.", report.PutBack);
+        }
+
+        [Fact]
+        public async Task A_running_proxy_passes_and_is_left_alone()
+        {
+            await AddTranscriptionAsync(Whisper);
+            _http.Transcripts[Whisper] = "It is a truth.";
+
+            var report = await FullCheckAsync();
+
+            Assert.Equal("Running", Row(report, SetupCheckIds.Container("proxy")).Found);
+            Assert.DoesNotContain("start:proxy", _services.OpLog);
+        }
+
+        [Fact]
+        public async Task A_missing_proxy_fails_with_the_compose_command()
+        {
+            await AddTranscriptionAsync(Whisper);
+            _services.ProxyState = ContainerRunState.NotFound;
+
+            var row = Row(await FullCheckAsync(), SetupCheckIds.Container("proxy"));
+
+            Assert.Equal(SetupCheckResult.Failed, row.Result);
+            Assert.Equal("No read2me-proxy container", row.Found);
+            Assert.Equal("docker compose up -d proxy", row.Fix.Copy);
+        }
+
+        [Fact]
+        public async Task A_proxy_that_won_t_start_fails_pointing_at_its_logs()
+        {
+            await AddTranscriptionAsync(Whisper);
+            _services.ProxyState = ContainerRunState.Stopped;
+            _services.ProxyStartError = "docker start read2me-proxy failed: port is already allocated";
+
+            var row = Row(await FullCheckAsync(), SetupCheckIds.Container("proxy"));
+
+            Assert.Equal(SetupCheckResult.Failed, row.Result);
+            Assert.Equal("Didn't start: docker start read2me-proxy failed: port is already allocated", row.Found);
+            Assert.Equal("docker logs -f read2me-proxy", row.Fix.Copy);
+        }
+
+        [Fact]
+        public async Task No_managed_container_means_no_proxy_step()
+        {
+            await AddTranscriptionAsync("http://whisper-box:9000");
+            _services.ProxyState = ContainerRunState.Stopped;
+            _http.Transcripts["http://whisper-box:9000"] = "It is a truth.";
+
+            var report = await FullCheckAsync();
+
+            Assert.Equal(SetupCheckResult.NotUsed, Row(report, SetupCheckIds.Container("proxy")).Result);
+            Assert.Empty(_services.OpLog);
+        }
+
         // ── Transcription ────────────────────────────────────────────────────
 
         [Fact]

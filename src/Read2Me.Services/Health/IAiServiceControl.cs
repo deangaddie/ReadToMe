@@ -20,14 +20,29 @@ public interface IAiServiceControl
     /// <summary>On-demand status for exactly one service; a single health probe, never a registry sweep.</summary>
     Task<AiServiceStatus> GetStatusAsync(DockerAiService service, CancellationToken ct);
 
-    /// <summary>Exclusive: docker start → health poll → warm-up → reset. <c>Ready</c> on success.</summary>
+    /// <summary>
+    /// Exclusive: <see cref="EnsureProxyAsync"/> → docker start → health poll → warm-up → reset.
+    /// <c>Ready</c> on success.
+    /// </summary>
     Task<AiServiceOpResult> StartAsync(DockerAiService service, CancellationToken ct);
 
-    /// <summary>Exclusive: docker restart → health poll → warm-up → reset. <c>Ready</c> on success.</summary>
+    /// <summary>
+    /// Exclusive: <see cref="EnsureProxyAsync"/> → docker restart → health poll → warm-up → reset.
+    /// <c>Ready</c> on success.
+    /// </summary>
     Task<AiServiceOpResult> RestartAsync(DockerAiService service, CancellationToken ct);
 
-    /// <summary>Exclusive: docker stop; closes the mapped gate if its queue has pending work.</summary>
+    /// <summary>Exclusive: docker stop; closes the mapped gate if its queue has pending work. Leaves the proxy running.</summary>
     Task<AiServiceOpResult> ShutdownAsync(DockerAiService service, CancellationToken ct);
+
+    /// <summary>The run state of <see cref="DockerProxy.ContainerName"/>, which publishes every service's port.</summary>
+    Task<ContainerRunState> GetProxyStateAsync(CancellationToken ct);
+
+    /// <summary>
+    /// Starts <see cref="DockerProxy.ContainerName"/> unless it runs already; fails without trying
+    /// when there's no such container.
+    /// </summary>
+    Task<ProxyStartResult> EnsureProxyAsync(CancellationToken ct);
 }
 
 /// <summary>Live status of a managed service as the settings UI displays it.</summary>

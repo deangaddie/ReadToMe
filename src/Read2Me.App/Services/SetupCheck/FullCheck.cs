@@ -48,7 +48,8 @@ namespace Read2Me.App.Services.SetupCheck
             Func<Task<IReadOnlyList<SetupCheckRow>>> RunAsync);
 
         /// <summary>
-        /// The steps, in run order: local first, then CPU services (whisper, then similarity), then GPU
+        /// The steps, in run order: local first, then read2me-proxy when any step drives a container,
+        /// then CPU services (whisper, then similarity), then GPU
         /// services one at a time. A check with no active config gets no step: its row stays Not used.
         /// </summary>
         private IReadOnlyList<FullStep> Plan(FullContext context)
@@ -57,6 +58,7 @@ namespace Read2Me.App.Services.SetupCheck
             {
                 new(SetupCheckLane.Local, "Encoding a 1 s tone to .m4b", [SetupCheckIds.Ffmpeg], [], 3, FullFfmpegAsync),
             };
+            steps.AddRange(ProxySteps(context));
             steps.AddRange(CpuSteps(context));
             steps.AddRange(GpuSteps(context));
             return steps;
@@ -186,6 +188,48 @@ namespace Read2Me.App.Services.SetupCheck
                 // Each step stands alone: a throw fails its own rows and the run goes on.
                 deps.Ledger.StepFailed(step.RowIds, ex.Message);
             }
+        }
+
+        // ── read2me-proxy ────────────────────────────────────────────────────
+
+        /// <summary>
+        /// The proxy's step, before every container step, so the services it publishes are reachable
+        /// when they start. Nothing when no active config uses a container. It drives no watched service.
+        /// </summary>
+        private IEnumerable<FullStep> ProxySteps(FullContext context)
+        {
+            if (context.Configs.UsedServices.Count > 0)
+                yield return new FullStep(
+                    SetupCheckLane.Cpu, $"Bringing up {DockerProxy.ContainerName}", [SetupChecks.Proxy.Id], [], 2,
+                    () => FullProxyAsync(context));
+        }
+
+        /// <summary>
+        /// Starts the proxy when it's stopped. Putting back leaves it running: every service needs it,
+        /// and a service start would start it again anyway.
+        /// </summary>
+        private async Task<IReadOnlyList<SetupCheckRow>> FullProxyAsync(FullContext context)
+        {
+            var row = context.Row(SetupChecks.Proxy);
+            IReadOnlyList<SetupCheckRow> Verdict(SetupCheckResult result, string found, SetupFixHint fix) =>
+                [row with { Result = result, Found = found, Fix = fix }];
+            var nothing = new SetupFixHint("Nothing to do.", null, null);
+
+            var control = deps.AiServices.Control;
+            var state = await control.GetProxyStateAsync(CancellationToken.None);
+            if (ContainerVerdicts.ForProxy(state, SetupCheckTier.Full) is { } verdict)
+                return Verdict(verdict.Result, verdict.Found, verdict.Fix);
+            if (state == ContainerRunState.Running)
+                return Verdict(SetupCheckResult.Passed, "Running", nothing);
+
+            var start = await control.EnsureProxyAsync(CancellationToken.None);
+            return start switch
+            {
+                { Succeeded: false } => Verdict(SetupCheckResult.Failed, $"Didn't start: {start.Error}", ContainerVerdicts.ProxyRestartFix),
+                // Something else started it since the state was read.
+                { Started: false } => Verdict(SetupCheckResult.Passed, "Running", nothing),
+                _ => Verdict(SetupCheckResult.Passed, "Started for the Full check, and left running: the services need it", nothing),
+            };
         }
 
         // ── ffmpeg ───────────────────────────────────────────────────────────

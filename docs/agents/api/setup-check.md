@@ -7,7 +7,7 @@ stops or switches anything; the one thing it writes is the Workspace folder, cre
 
 A row's `id` is `workspace`, `ffmpeg` or `docker` (group `WorkspaceAndTools`); `llm`, `attribution-chain`,
 `paragraph-tts`, `voice-design`, `transcription` or `similarity` (`AiConfigs`); or `container-<service>`
-per compose service, e.g. `container-llama` (`DockerServices`). `tier` is `Quick | Full`; `result`
+per compose service, e.g. `container-llama`, with `container-proxy` (read2me-proxy, which publishes every service's port) first (`DockerServices`). `tier` is `Quick | Full`; `result`
 `Passed | Failed | NotConfirmed | NotRun | NotUsed` (`Checking` while a run is on the row). A `note` never
 changes the result: a saved Settings ffmpeg path that hides a different appsettings `Ffmpeg:Path`, no transcription or
 similarity config ("audio is generated without an accuracy score"), a URL the app doesn't manage, or
@@ -53,6 +53,10 @@ finds is dropped until the next Full check. Its steps, in order (a check with no
 none and stays `NotUsed`):
 
 - `ffmpeg`: a 1 s tone through adynamicequalizer and alimiter, encoded to AAC `.m4b` by the live ffmpeg.
+- `container-proxy` (lane `Cpu`, when any step drives a managed container): read2me-proxy started when
+  stopped, and left running afterwards, since every service needs it. A Quick check passes it while it
+  runs and leaves it Not confirmed when stopped. A running service that doesn't answer while the proxy
+  is down names the proxy, with `docker compose up -d proxy` as the fix.
 - `transcription` (lane `Cpu`): whisper transcribes the bundled sample clip (a Project Gutenberg
   sentence, `src/Read2Me.App/Services/SetupCheck/SampleClip/`) to non-empty text.
 - `similarity` (lane `Cpu`): the transcript scored against the clip's known text; it fails below the

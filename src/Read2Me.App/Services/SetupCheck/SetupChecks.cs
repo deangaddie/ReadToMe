@@ -74,6 +74,15 @@ namespace Read2Me.App.Services.SetupCheck
             $"{service.ContainerName} running and answering at {service.BaseUrl}",
             ContainerVerdicts.RestartFix(service), Managed: true);
 
+        /// <summary>
+        /// read2me-proxy's Docker services row, first in the group: every service's port is published
+        /// through it. Managed: starting any service starts it.
+        /// </summary>
+        public static readonly SetupCheckDefinition Proxy = new(
+            SetupCheckIds.Container(DockerProxy.Name), SetupCheckGroup.DockerServices, DockerProxy.ContainerName, SetupCheckTier.Quick,
+            $"{DockerProxy.ContainerName} running: it publishes every AI service's port",
+            ContainerVerdicts.ProxyRestartFix, Managed: true);
+
         private static SetupCheckDefinition Config(string id, string name, string expected, SetupSettingsLink settings) => new(
             id, SetupCheckGroup.AiConfigs, name, SetupCheckTier.Full, expected,
             new SetupFixHint($"Change it in {settings.Label}.", settings, null), settings);

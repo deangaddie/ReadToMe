@@ -68,6 +68,30 @@ namespace Read2Me.Tests.Fakes
             return RestartResult;
         }
 
+        /// <summary>read2me-proxy's state; <see cref="EnsureProxyAsync"/> starts it (as "start:proxy") unless it runs or is missing.</summary>
+        public ContainerRunState ProxyState { get; set; } = ContainerRunState.Running;
+
+        /// <summary>Why starting the proxy fails; null: it starts.</summary>
+        public string? ProxyStartError { get; set; }
+
+        public Task<ContainerRunState> GetProxyStateAsync(CancellationToken ct) => Task.FromResult(ProxyState);
+
+        public Task<ProxyStartResult> EnsureProxyAsync(CancellationToken ct)
+        {
+            switch (ProxyState)
+            {
+                case ContainerRunState.Running:
+                    return Task.FromResult(new ProxyStartResult(true, Started: false, null));
+                case ContainerRunState.NotFound:
+                    return Task.FromResult(new ProxyStartResult(false, Started: false, "no read2me-proxy container"));
+            }
+            OpLog.Add("start:proxy");
+            if (ProxyStartError is { } error)
+                return Task.FromResult(new ProxyStartResult(false, Started: false, error));
+            ProxyState = ContainerRunState.Running;
+            return Task.FromResult(new ProxyStartResult(true, Started: true, null));
+        }
+
         public async Task<AiServiceOpResult> ShutdownAsync(DockerAiService service, CancellationToken ct)
         {
             Ops.Add("shutdown");

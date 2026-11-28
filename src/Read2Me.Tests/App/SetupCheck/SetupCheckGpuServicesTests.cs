@@ -86,6 +86,11 @@ namespace Read2Me.Tests.App.SetupCheck
                 Status[service.Name] = AiServiceStatus.Stopped;
                 return Task.FromResult(new AiServiceOpResult(true, AiServiceStatus.Stopped, null));
             }
+
+            public Task<ContainerRunState> GetProxyStateAsync(CancellationToken ct) => Task.FromResult(ContainerRunState.Running);
+
+            public Task<ProxyStartResult> EnsureProxyAsync(CancellationToken ct) =>
+                Task.FromResult(new ProxyStartResult(true, Started: false, null));
         }
 
         /// <summary>
@@ -402,7 +407,8 @@ namespace Read2Me.Tests.App.SetupCheck
                 ],
                 _http.Posts);
             Assert.Equal(["breeze-q8", "breeze-design"], _http.SpeechBodies.Select(b => b["model"]!.GetValue<string>()));
-            Assert.Equal(5, start.Report.FullRun?.Total);
+            // ffmpeg, read2me-proxy, whisper, then audiocpp's two models and llama's.
+            Assert.Equal(6, start.Report.FullRun?.Total);
         }
 
         [Fact]
