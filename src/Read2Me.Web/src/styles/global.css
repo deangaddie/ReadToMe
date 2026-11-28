@@ -470,6 +470,22 @@ a {
     background: var(--r2m-secondary-container);
     color: var(--r2m-on-secondary-container);
   }
+  /* A leading check, as M3 draws, so the choice isn't shown by colour alone. The empty
+     alternative text keeps the ligature's name out of the radio's accessible name. The label
+     widens by the icon on selection, as M3's does. */
+  & label:has(input:checked)::before {
+    content: 'check' / '';
+    font-family: 'Material Symbols Rounded';
+    font-size: 1.125rem;
+    /* The icon font's own setup, not the label's 500 weight, as .material-symbols-rounded has. */
+    font-weight: normal;
+    font-style: normal;
+    direction: ltr;
+    font-feature-settings: 'liga';
+    line-height: 1;
+    /* Eats into the label's leading padding, so the check sits close to the edge, as M3's does. */
+    margin-inline: calc(-1 * var(--r2m-space-1)) var(--r2m-space-1);
+  }
   & label:has(input:focus-visible) {
     outline: 2px solid var(--r2m-accent);
     outline-offset: -2px;
