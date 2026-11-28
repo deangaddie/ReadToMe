@@ -346,9 +346,24 @@
       outline-offset: -2px;
     }
   }
+  /* The fill alone is about 1.2:1 against the rail, so a leading bar in the label colour marks the
+     active item too (3:1 for active-state indicators). `--r2m-nav-active-fg` is the theme's
+     black-or-white pick for the drawer, or the built-in fallback, so the bar always clears 3:1. */
   .shell__nav-item--active {
+    position: relative;
     background: var(--r2m-nav-active-bg);
     color: var(--r2m-nav-active-fg);
+
+    &::before {
+      content: '';
+      position: absolute;
+      inset-block: var(--r2m-space-2);
+      inset-inline-start: 0;
+      inline-size: 3px;
+      border-start-end-radius: 2px;
+      border-end-end-radius: 2px;
+      background: currentColor;
+    }
   }
   .shell__nav-label {
     overflow: hidden;
