@@ -131,6 +131,23 @@ describe('themeCssVars (spec §5.1 token mapping)', () => {
     expect(vars['--r2m-accent-container']).toContain('#ff9900 32%'); // dark: stronger tint
   });
 
+  it('keeps the active nav bar (nav-active-fg) at 3:1 or more on every built-in drawer (#514)', () => {
+    // The drawer backgrounds ThemeService seeds, plus extremes.
+    for (const drawer of [
+      '#27272f',
+      '#002f35',
+      '#121212',
+      '#2e3440',
+      '#010101',
+      '#777777',
+      '#ffffff',
+    ]) {
+      const vars = themeCssVars({ ...custom, drawerBackground: drawer });
+      const bar = vars['--r2m-nav-active-fg'] ?? '';
+      expect(contrastRatio(bar, vars['--r2m-nav-bg'] ?? '')).toBeGreaterThanOrEqual(3);
+    }
+  });
+
   it('never emits status tokens', () => {
     expect(Object.keys(themeCssVars(sunset)).some((k) => k.startsWith('--r2m-status'))).toBe(false);
   });
