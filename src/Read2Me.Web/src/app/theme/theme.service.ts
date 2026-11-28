@@ -1,9 +1,9 @@
 import { type AppTheme, type ThemeSelectionDto, ThemesApi } from '@app/api';
 import { use } from '@app/core/services';
 import { computed, effect, signal } from '@app/core/signals';
+import { THEME_STYLE_ID, clearThemeCache, writeThemeCache } from './theme-cache';
 import { buildThemeStylesheet, resolveEffectiveTheme } from './theme-css';
 
-const STYLE_ID = 'r2m-theme';
 const DARK_QUERY = '(prefers-color-scheme: dark)';
 
 export type SchemePreference = 'light' | 'dark' | 'system';
@@ -12,7 +12,8 @@ export type SchemePreference = 'light' | 'dark' | 'system';
  * Runtime theming: loads the shared theme store from the host, resolves the effective AppTheme
  * (following the OS preference live when asked), and applies it as CSS custom properties in a
  * `<style id="r2m-theme">` element plus `data-theme` on `<html>` (which global.css maps to
- * `color-scheme`). The host stores the selection, so every client loads the same theme.
+ * `color-scheme`). The host stores the selection, so every client loads the same theme; what it
+ * applies is also cached for the next load's first paint (`theme-cache.ts`).
  */
 export class ThemeService {
   private readonly api = use(ThemesApi);
@@ -41,10 +42,14 @@ export class ThemeService {
 
   constructor() {
     this.watchSystemPreference();
-    effect(() => this.apply(this.effective()));
+    // Until the host answers, the boot script's cached paint stays; if the host is unreachable, too.
+    effect(() => {
+      const theme = this.effective();
+      if (this._loaded() && (theme || !this._error())) this.apply(theme);
+    });
   }
 
-  /** Called once on boot; a failure keeps the compiled defaults and records why. */
+  /** Called once on boot; a failure keeps what is painted (the cached theme or the compiled defaults) and records why. */
   async load(): Promise<void> {
     try {
       const [themes, selection] = await Promise.all([this.api.list(), this.api.selection()]);
@@ -121,18 +126,21 @@ export class ThemeService {
 
   private apply(theme: AppTheme | null): void {
     const root = document.documentElement;
-    let style = document.getElementById(STYLE_ID) as HTMLStyleElement | null;
+    let style = document.getElementById(THEME_STYLE_ID) as HTMLStyleElement | null;
     if (!theme) {
       delete root.dataset['theme'];
       style?.remove();
+      clearThemeCache();
       return;
     }
     root.dataset['theme'] = theme.isDark ? 'dark' : 'light';
     if (!style) {
       style = document.createElement('style');
-      style.id = STYLE_ID;
+      style.id = THEME_STYLE_ID;
       document.head.appendChild(style);
     }
-    style.textContent = buildThemeStylesheet(theme);
+    const css = buildThemeStylesheet(theme);
+    style.textContent = css;
+    writeThemeCache({ isDark: theme.isDark, css });
   }
 }
