@@ -11,11 +11,13 @@ import { ConfirmService } from '@app/ui/dialogs';
 import { announceError, controlValue, field } from '@app/ui/field';
 import { icon } from '@app/ui/partials';
 import {
+  type ContrastWarning,
   DEFAULT_DRAFT,
   OPTIONAL_COLOURS,
   type OptionalColourKey,
   type ThemeDraft,
   type ThemeDraftErrors,
+  contrastWarnings,
   fromDraft,
   sameDraft,
   toDraft,
@@ -72,6 +74,8 @@ export class ThemeEditorDialog extends R2mElement implements ClosableContent {
   readonly errors = computed<ThemeDraftErrors>(() => validateDraft(this.draft()));
   readonly valid = computed(() => Object.keys(this.errors()).length === 0);
   readonly showAdvanced = signal(false);
+  /** Low-contrast pairs, live as the user edits: advisory, so Save never waits on them. */
+  readonly warnings = computed<ContrastWarning[]>(() => contrastWarnings(this.draft()));
 
   /** Preview strip colours: fall back to plausible defaults for blank optionals. */
   readonly preview = computed(() => {
@@ -239,6 +243,11 @@ export class ThemeEditorDialog extends R2mElement implements ClosableContent {
     const optional = hint !== undefined;
     const errorId = error ? `theme-${key}-error` : null;
     const hintId = !errorId && hint ? `theme-${key}-hint` : null;
+    const warnings = this.warnings().filter((w) => w.key === key);
+    // The picker is described by the warnings; the hex input by its hint or error, then them.
+    const warningIds = warnings.map((w) => w.id).join(' ');
+    const pickerDescribedBy = warningIds || nothing;
+    const describedBy = [errorId ?? hintId, warningIds].filter(Boolean).join(' ') || nothing;
     return html`<div
       class="editor__colour ${optional ? 'editor__colour--optional' : ''}"
       data-colour=${key}
@@ -248,6 +257,7 @@ export class ThemeEditorDialog extends R2mElement implements ClosableContent {
         type="color"
         .value=${this.pickerValue(key)}
         aria-label="${label} colour"
+        aria-describedby=${pickerDescribedBy}
         @input=${(e: Event) => this.setColour(key, controlValue(e))}
         @change=${() => this.touch(key)}
       />
@@ -258,7 +268,7 @@ export class ThemeEditorDialog extends R2mElement implements ClosableContent {
         placeholder=${optional ? 'default' : nothing}
         aria-label="${label} hex"
         aria-invalid=${errorId ? 'true' : 'false'}
-        aria-describedby=${errorId ?? hintId ?? nothing}
+        aria-describedby=${describedBy}
         .value=${value}
         @input=${(e: Event) => this.setColour(key, controlValue(e))}
         @blur=${() => this.touch(key)}
@@ -284,6 +294,12 @@ export class ThemeEditorDialog extends R2mElement implements ClosableContent {
             ? html`<span class="editor__hint" id=${hintId}>${hint}</span>`
             : nothing
       }
+      ${warnings.map(
+        (w) =>
+          html`<span class="editor__warning" id=${w.id}
+            >${icon('warning')}<span>${w.message}</span></span
+          >`,
+      )}
     </div>`;
   }
 
