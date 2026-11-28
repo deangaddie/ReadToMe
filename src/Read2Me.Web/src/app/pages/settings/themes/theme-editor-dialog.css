@@ -98,6 +98,19 @@
   .editor__error {
     color: var(--r2m-status-error);
   }
+  /* A low-contrast pair (contrastWarnings): advisory, so status-warn text with an icon, not red. */
+  .editor__warning {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: flex-start;
+    gap: var(--r2m-space-1);
+    max-width: 32ch;
+    font-size: var(--r2m-text-xs);
+    color: var(--r2m-status-warn);
+    .r2m-icon {
+      font-size: 1rem;
+    }
+  }
   .editor__advanced-toggle {
     align-self: flex-start;
   }

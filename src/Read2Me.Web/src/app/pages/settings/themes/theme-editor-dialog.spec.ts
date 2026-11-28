@@ -186,6 +186,82 @@ describe('r2m-theme-editor-dialog', () => {
     expect(save(el).textContent?.trim()).toBe('Create');
   });
 
+  describe('contrast warnings', () => {
+    const warnings = (el: Element, key: string) =>
+      [...el.querySelectorAll(`[data-colour="${key}"] .editor__warning`)].map((w) => ({
+        id: w.id,
+        text: w.querySelector(':scope > span:last-child')?.textContent,
+      }));
+    const picker = (el: Element, label: string) =>
+      el.querySelector<HTMLInputElement>(`input[aria-label="${label} colour"]`)!;
+
+    it('a yellow primary on white warns as link text and as a boundary, described by the primary inputs', async () => {
+      const said = spyAnnouncer();
+      timers = new FakeTimers().install();
+      const el = await mount({
+        ...orange,
+        isDark: false,
+        primary: '#1a4fa0',
+        surface: null,
+        background: '#ffffff',
+      });
+      expect(warnings(el, 'primary')).toEqual([]);
+
+      await type(el, hex(el, 'Primary'), '#ffff00');
+      expect(warnings(el, 'primary')).toEqual([
+        {
+          id: 'theme-primary-contrast-link',
+          text: 'Primary as link text on Background is 1:1, below 4.5:1',
+        },
+        {
+          id: 'theme-primary-contrast-boundary',
+          text: 'Primary as a boundary on Background is 1:1, below 3:1',
+        },
+      ]);
+      const ids = 'theme-primary-contrast-link theme-primary-contrast-boundary';
+      expect(hex(el, 'Primary').getAttribute('aria-describedby')).toBe(ids);
+      expect(picker(el, 'Primary').getAttribute('aria-describedby')).toBe(ids);
+      expect(hex(el, 'Primary').getAttribute('aria-invalid')).toBe('false');
+      const line = el.querySelector('#theme-primary-contrast-link')!;
+      expect(line.getAttribute('role')).toBeNull();
+      expect(line.getAttribute('aria-live')).toBeNull();
+
+      hex(el, 'Primary').dispatchEvent(new Event('blur'));
+      await timers.advance(ERROR_ANNOUNCE_DELAY_MS * 2);
+      expect(said).toEqual([]);
+
+      await type(el, hex(el, 'Primary'), '#1a4fa0');
+      expect(warnings(el, 'primary')).toEqual([]);
+      expect(hex(el, 'Primary').hasAttribute('aria-describedby')).toBe(false);
+      expect(picker(el, 'Primary').hasAttribute('aria-describedby')).toBe(false);
+    });
+
+    it('dark text on a dark background warns beside Text with its hint, and goes when fixed', async () => {
+      const el = await mount(orange);
+      await type(el, hex(el, 'Text'), '#333333');
+      expect(warnings(el, 'textPrimary').map((w) => w.text)).toEqual([
+        'Text on Background is 1.4:1, below 4.5:1',
+        'Text on Surface is 1.2:1, below 4.5:1',
+      ]);
+      expect(hex(el, 'Text').getAttribute('aria-describedby')).toBe(
+        'theme-textPrimary-hint theme-textPrimary-contrast-background theme-textPrimary-contrast-surface',
+      );
+
+      await type(el, hex(el, 'Text'), '#eeeeee');
+      expect(warnings(el, 'textPrimary')).toEqual([]);
+      expect(hex(el, 'Text').getAttribute('aria-describedby')).toBe('theme-textPrimary-hint');
+    });
+
+    it('never blocks Save', async () => {
+      const el = await mount(orange);
+      await type(el, hex(el, 'Text'), '#333333');
+      expect(el.querySelectorAll('.editor__warning').length).toBeGreaterThan(0);
+      expect(save(el).disabled).toBe(false);
+      save(el).click();
+      expect(closed[0]).toMatchObject({ name: 'Orange', textPrimary: '#333333' });
+    });
+  });
+
   it('the advanced toggle reveals the optional colours', async () => {
     const el = await mount();
     el.querySelector<HTMLButtonElement>('[data-action="toggle-advanced"]')!.click();

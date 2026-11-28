@@ -1,5 +1,5 @@
 import type { AppTheme } from '@app/api';
-import { isHexColour, normalizeHex } from '@app/theme/theme-css';
+import { contrastRatio, isHexColour, normalizeHex } from '@app/theme/theme-css';
 
 /** Editable copy of a theme; optional colours are '' while blank so inputs stay controlled. */
 export interface ThemeDraft {
@@ -96,4 +96,68 @@ export function isDraftValid(draft: ThemeDraft): boolean {
 /** True when the two drafts hold the same values: the editor's "nothing changed yet" test. */
 export function sameDraft(a: ThemeDraft, b: ThemeDraft): boolean {
   return (Object.keys(a) as (keyof ThemeDraft)[]).every((key) => a[key] === b[key]);
+}
+
+/**
+ * What a blank Background, Surface, Text or Secondary text falls back to: the `light-dark()` values
+ * of `--r2m-surface`, `--r2m-surface-container`, `--r2m-text` and `--r2m-text-muted` in
+ * `global.css` (a spec keeps them in step), picked by the theme's scheme.
+ */
+export const SCHEME_DEFAULTS = {
+  background: { light: '#f9f9ff', dark: '#111318' },
+  surface: { light: '#ededf4', dark: '#1d2024' },
+  textPrimary: { light: '#1a1b1f', dark: '#e2e2e9' },
+  textSecondary: { light: '#44474e', dark: '#c4c6d0' },
+} as const;
+
+/** A colour pair below its minimum contrast, shown under (and describing) its foreground's row. */
+export interface ContrastWarning {
+  key: 'primary' | 'textPrimary' | 'textSecondary';
+  id: string;
+  message: string;
+}
+
+/**
+ * The colour pairs the draft puts below their WCAG minimum, as the theme will apply them: a blank
+ * colour is its scheme default, a malformed one is skipped (its hex error covers it). Text and
+ * Secondary text on Background and on Surface need 4.5:1; Primary on Background needs 4.5:1 as
+ * link text and 3:1 as a boundary. Advisory only: never part of {@link validateDraft}.
+ */
+export function contrastWarnings(draft: ThemeDraft): ContrastWarning[] {
+  const scheme = draft.isDark ? 'dark' : 'light';
+  const colour = (key: keyof typeof SCHEME_DEFAULTS | 'primary'): string | null => {
+    const value = draft[key].trim();
+    if (!value) return key === 'primary' ? null : SCHEME_DEFAULTS[key][scheme];
+    return isHexColour(value) ? normalizeHex(value) : null;
+  };
+  const background = colour('background');
+  const surface = colour('surface');
+  const warnings: ContrastWarning[] = [];
+  const check = (
+    key: ContrastWarning['key'],
+    pair: string,
+    what: string,
+    under: 'Background' | 'Surface',
+    behind: string | null,
+    minimum: number,
+  ) => {
+    const fore = colour(key);
+    if (!fore || !behind) return;
+    const ratio = contrastRatio(fore, behind);
+    if (ratio >= minimum) return;
+    // Rounded down, so 4.48 reads 4.4:1 and never looks like it meets 4.5:1.
+    const shown = Math.floor(ratio * 10) / 10;
+    warnings.push({
+      key,
+      id: `theme-${key}-contrast-${pair}`,
+      message: `${what} on ${under} is ${shown}:1, below ${minimum}:1`,
+    });
+  };
+  check('textPrimary', 'background', 'Text', 'Background', background, 4.5);
+  check('textPrimary', 'surface', 'Text', 'Surface', surface, 4.5);
+  check('textSecondary', 'background', 'Secondary text', 'Background', background, 4.5);
+  check('textSecondary', 'surface', 'Secondary text', 'Surface', surface, 4.5);
+  check('primary', 'link', 'Primary as link text', 'Background', background, 4.5);
+  check('primary', 'boundary', 'Primary as a boundary', 'Background', background, 3);
+  return warnings;
 }
