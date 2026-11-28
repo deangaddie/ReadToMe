@@ -54,6 +54,12 @@ public sealed class FakeAiServiceControl : IAiServiceControl
         return Task.FromResult(new AiServiceOpResult(true, Set(service, AiServiceStatus.Stopped), null));
     }
 
+    /// <summary>The fake read2me-proxy always runs: no E2E test drives it.</summary>
+    public Task<ContainerRunState> GetProxyStateAsync(CancellationToken ct) => Task.FromResult(ContainerRunState.Running);
+
+    public Task<ProxyStartResult> EnsureProxyAsync(CancellationToken ct) =>
+        Task.FromResult(new ProxyStartResult(true, Started: false, null));
+
     private Task<AiServiceOpResult> BringUpAsync(string op, DockerAiService service)
     {
         OpLog.Enqueue($"{op}:{service.Name}");

@@ -107,7 +107,11 @@ namespace Read2Me.App.Services.SetupCheck
                 var statuses = docker.OnPath
                     ? await configs.ReadStatusesAsync(_aiServices.Control, _aiServices.Registry, ct)
                     : new Dictionary<string, AiServiceStatus>();
-                rows.AddRange(await new AiServicesCheck(_aiServices).RunAsync(configs, statuses, docker.OnPath, ct));
+                // The proxy publishes every used container's port, so it's read when any is used.
+                ContainerRunState? proxy = docker.OnPath && configs.UsedServices.Count > 0
+                    ? await _aiServices.Control.GetProxyStateAsync(ct)
+                    : null;
+                rows.AddRange(await new AiServicesCheck(_aiServices).RunAsync(configs, statuses, proxy, docker.OnPath, ct));
                 var preview = _full.Preview(configs, statuses);
                 _ledger.QuickChecked(rows, preview.Rerun, preview.EstimateSeconds);
                 return Report;

@@ -29,9 +29,13 @@ namespace Read2Me.App.Services.SetupCheck
             AnyAnswer,
         }
 
-        /// <summary>The AI configs and Docker services rows of the given configs and statuses, read by the caller.</summary>
+        /// <summary>
+        /// The AI configs and Docker services rows of the given configs, statuses and proxy state, read
+        /// by the caller; <paramref name="proxy"/> is null when no used container needed it read.
+        /// </summary>
         public async Task<IReadOnlyList<SetupCheckRow>> RunAsync(
-            ActiveAiConfigs configs, IReadOnlyDictionary<string, AiServiceStatus> statuses, bool dockerOnPath, CancellationToken ct)
+            ActiveAiConfigs configs, IReadOnlyDictionary<string, AiServiceStatus> statuses, ContainerRunState? proxy,
+            bool dockerOnPath, CancellationToken ct)
         {
             static (string, string?, string?) ReadLlm(LlmServerConfig c) => (c.Name, ServiceConfigBaseUrls.For(c), ServiceConfigModelIds.For(c));
             var llm = View(configs.Llm, ReadLlm);
@@ -51,8 +55,9 @@ namespace Read2Me.App.Services.SetupCheck
                 await ConfigRowAsync(SetupChecks.Similarity, similarity, required: false, Reach.AnyAnswer, Describe, ct),
             };
             var all = llm.Concat(tts).Concat(design).Concat(transcription).Concat(similarity).Concat(chain).ToList();
+            rows.Add(ProxyRow(configs.UsedServices.Count > 0, proxy, dockerOnPath));
             foreach (var service in deps.Registry.All)
-                rows.Add(await ContainerRowAsync(service, all, statuses, dockerOnPath, ct));
+                rows.Add(await ContainerRowAsync(service, all, statuses, proxy, dockerOnPath, ct));
             return rows;
         }
 
@@ -60,6 +65,7 @@ namespace Read2Me.App.Services.SetupCheck
         public IReadOnlyList<SetupCheckRow> NotRun(string found, SetupFixHint fix) =>
         [
             .. SetupChecks.AiConfigs.Select(check => check.NotRun(found, fix)),
+            SetupChecks.Proxy.NotRun(found, fix),
             .. deps.Registry.All.Select(service => SetupChecks.Container(service).NotRun(found, fix)),
         ];
 
@@ -173,9 +179,24 @@ namespace Read2Me.App.Services.SetupCheck
 
         // ── Docker services ──────────────────────────────────────────────────
 
+        /// <summary>read2me-proxy: used when any active config uses a managed container; judged on its run state alone.</summary>
+        private static SetupCheckRow ProxyRow(bool used, ContainerRunState? proxy, bool dockerOnPath)
+        {
+            var check = SetupChecks.Proxy;
+            if (!dockerOnPath)
+                return check.NotRun("Needs the docker CLI",
+                    new SetupFixHint("Fix the docker CLI row first, then run the Quick check again.", null, null));
+            if (!used || proxy is not { } state)
+                return check.Row(SetupCheckResult.NotUsed, "No active config uses a container", null,
+                    new SetupFixHint("Nothing to do: no active config uses a container it publishes.", null, null));
+            return ContainerVerdicts.ForProxy(state, SetupCheckTier.Quick) is { } verdict
+                ? check.Row(verdict.Result, verdict.Found, null, verdict.Fix)
+                : check.Passed("Running", fix: new SetupFixHint("Nothing to do.", null, null));
+        }
+
         private async Task<SetupCheckRow> ContainerRowAsync(
             DockerAiService service, IReadOnlyList<ConfigView> configs, IReadOnlyDictionary<string, AiServiceStatus> statuses,
-            bool dockerOnPath, CancellationToken ct)
+            ContainerRunState? proxy, bool dockerOnPath, CancellationToken ct)
         {
             var users = configs.Where(c => c.Service?.Name == service.Name).ToList();
             var models = users.Select(c => c.Model).OfType<string>()
@@ -206,6 +227,11 @@ namespace Read2Me.App.Services.SetupCheck
                 // expects it; an HTTP error (llama's 503 while it loads a model) means not ready yet.
                 var health = $"{service.BaseUrl.TrimEnd('/')}{service.HealthPath}";
                 var status = await HealthStatusAsync(health, ct);
+                // With the proxy down nothing publishes the port, so the compose mapping isn't to blame.
+                if (status is null && proxy is (ContainerRunState.Stopped or ContainerRunState.NotFound))
+                    return Row(SetupCheckResult.Failed,
+                        $"Running, but {health} didn't answer: {DockerProxy.ContainerName}, which publishes its port, isn't running",
+                        ContainerVerdicts.StartProxyFix);
                 if (status is null)
                     return Row(SetupCheckResult.Failed, $"Running, but {health} didn't answer",
                         new SetupFixHint(

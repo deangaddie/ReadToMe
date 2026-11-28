@@ -65,26 +65,40 @@ public class AiServiceControlTests
         public ContainerRunState State { get; set; } = ContainerRunState.Running;
         public List<string> StateQueries { get; } = new();
 
+        /// <summary>read2me-proxy's own state and start result; the service ones above don't touch it.</summary>
+        public ContainerRunState ProxyState { get; set; } = ContainerRunState.Running;
+        public ContainerOpResult ProxyStartResult { get; set; } = new(true, "ok");
+
+        private static bool IsProxy(string c) => c == DockerProxy.ContainerName;
+
         public Task<ContainerOpResult> StartAsync(string c, CancellationToken ct)
         {
+            if (IsProxy(c))
+            {
+                _log.Add("start:proxy");
+                if (ProxyStartResult.Succeeded) ProxyState = ContainerRunState.Running;
+                return Task.FromResult(ProxyStartResult);
+            }
             _log.Add("start");
             return Task.FromResult(StartResult);
         }
 
         public Task<ContainerOpResult> RestartAsync(string c, CancellationToken ct)
         {
-            _log.Add("restart");
+            _log.Add(IsProxy(c) ? "restart:proxy" : "restart");
             return Task.FromResult(RestartResult);
         }
 
         public Task<ContainerOpResult> StopAsync(string c, CancellationToken ct)
         {
-            _log.Add("stop");
+            _log.Add(IsProxy(c) ? "stop:proxy" : "stop");
             return Task.FromResult(StopResult);
         }
 
         public Task<ContainerRunState> GetStateAsync(string c, CancellationToken ct)
         {
+            if (IsProxy(c))
+                return Task.FromResult(ProxyState);
             StateQueries.Add(c);
             return Task.FromResult(State);
         }
@@ -344,6 +358,98 @@ public class AiServiceControlTests
         Assert.Contains("boom", result.Error);
         Assert.DoesNotContain("health", h.OrderLog);
         Assert.Equal(0, h.Gate.OpenCount);
+    }
+
+    // ---- read2me-proxy ----------------------------------------------------
+
+    [Theory]
+    [InlineData(ContainerRunState.Stopped)]
+    [InlineData(ContainerRunState.Unknown)]
+    public async Task Start_ProxyNotRunning_StartsProxyFirst(ContainerRunState proxy)
+    {
+        var h = CreateHarness();
+        h.Controller.ProxyState = proxy;
+
+        var result = await h.Control.StartAsync(Llama, CancellationToken.None);
+
+        Assert.True(result.Succeeded);
+        Assert.Equal(new[] { "start:proxy", "start", "health", "warmup", "open" }, h.OrderLog);
+    }
+
+    [Fact]
+    public async Task Restart_ProxyStopped_StartsProxyThenRestartsService()
+    {
+        var h = CreateHarness();
+        h.Controller.ProxyState = ContainerRunState.Stopped;
+
+        var result = await h.Control.RestartAsync(Llama, CancellationToken.None);
+
+        Assert.True(result.Succeeded);
+        Assert.Equal(new[] { "start:proxy", "restart", "health", "warmup", "open" }, h.OrderLog);
+    }
+
+    [Fact]
+    public async Task Start_ProxyRunning_LeavesItAlone()
+    {
+        var h = CreateHarness();
+
+        await h.Control.StartAsync(Llama, CancellationToken.None);
+
+        Assert.DoesNotContain("start:proxy", h.OrderLog);
+    }
+
+    [Fact]
+    public async Task Start_ProxyWontStart_FailsBeforeTheService()
+    {
+        var h = CreateHarness();
+        h.Controller.ProxyState = ContainerRunState.Stopped;
+        h.Controller.ProxyStartResult = new ContainerOpResult(false, "port is already allocated");
+
+        var result = await h.Control.StartAsync(Llama, CancellationToken.None);
+
+        Assert.False(result.Succeeded);
+        Assert.Equal("docker start read2me-proxy failed: port is already allocated", result.Error);
+        Assert.Equal(new[] { "start:proxy" }, h.OrderLog);
+        Assert.Equal(0, h.Gate.OpenCount);
+    }
+
+    [Fact]
+    public async Task Start_NoProxyContainer_FailsWithTheComposeFix()
+    {
+        var h = CreateHarness();
+        h.Controller.ProxyState = ContainerRunState.NotFound;
+
+        var result = await h.Control.StartAsync(Llama, CancellationToken.None);
+
+        Assert.False(result.Succeeded);
+        Assert.Equal("no read2me-proxy container: run docker compose up -d proxy from Infra/", result.Error);
+        Assert.Empty(h.OrderLog);
+    }
+
+    [Fact]
+    public async Task Shutdown_LeavesTheProxyAlone()
+    {
+        var h = CreateHarness();
+
+        await h.Control.ShutdownAsync(Llama, CancellationToken.None);
+
+        Assert.Equal(new[] { "stop" }, h.OrderLog);
+    }
+
+    [Theory]
+    [InlineData(ContainerRunState.Running, true, false)]
+    [InlineData(ContainerRunState.Stopped, true, true)]
+    [InlineData(ContainerRunState.NotFound, false, false)]
+    public async Task EnsureProxy_StartsItOnlyWhenStopped(ContainerRunState state, bool succeeded, bool started)
+    {
+        var h = CreateHarness();
+        h.Controller.ProxyState = state;
+
+        var result = await h.Control.EnsureProxyAsync(CancellationToken.None);
+
+        Assert.Equal(succeeded, result.Succeeded);
+        Assert.Equal(started, result.Started);
+        Assert.Equal(started ? ContainerRunState.Running : state, await h.Control.GetProxyStateAsync(CancellationToken.None));
     }
 
     [Fact]

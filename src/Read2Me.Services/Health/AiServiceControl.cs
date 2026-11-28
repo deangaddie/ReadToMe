@@ -59,6 +59,11 @@ public sealed class AiServiceControl(
         // recovery (or another manual op) and never runs a second lifecycle sequence concurrently.
         await using (await monitor.AcquireExclusiveAsync(ct))
         {
+            // A plain docker start skips compose's depends_on, and without the proxy nothing reaches the service.
+            var proxy = await EnsureProxyAsync(ct);
+            if (!proxy.Succeeded)
+                return await FailureAsync(service, proxy.Error!, ct);
+
             var op = restart
                 ? await controller.RestartAsync(service.ContainerName, ct)
                 : await controller.StartAsync(service.ContainerName, ct);
@@ -100,6 +105,28 @@ public sealed class AiServiceControl(
 
         log.LogInformation("Manual shutdown of {Service} succeeded.", service.Name);
         return new AiServiceOpResult(true, AiServiceStatus.Stopped, null);
+    }
+
+    public Task<ContainerRunState> GetProxyStateAsync(CancellationToken ct) =>
+        controller.GetStateAsync(DockerProxy.ContainerName, ct);
+
+    public async Task<ProxyStartResult> EnsureProxyAsync(CancellationToken ct)
+    {
+        switch (await GetProxyStateAsync(ct))
+        {
+            case ContainerRunState.Running:
+                return new ProxyStartResult(true, Started: false, null);
+            case ContainerRunState.NotFound:
+                return new ProxyStartResult(false, Started: false,
+                    $"no {DockerProxy.ContainerName} container: run docker compose up -d {DockerProxy.Name} from Infra/");
+        }
+
+        // Stopped, or docker didn't say: starting it answers either way.
+        var op = await controller.StartAsync(DockerProxy.ContainerName, ct);
+        if (!op.Succeeded)
+            return new ProxyStartResult(false, Started: false, $"docker start {DockerProxy.ContainerName} failed: {op.Output}");
+        log.LogInformation("Started {Container}, which publishes the AI services' ports.", DockerProxy.ContainerName);
+        return new ProxyStartResult(true, Started: true, null);
     }
 
     /// <summary>Report the true resulting status without touching monitor state (no <c>Reset</c>).</summary>

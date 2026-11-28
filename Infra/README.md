@@ -133,7 +133,7 @@ An internal network also binds no host port. **`read2me-proxy`** (nginx `stream`
 - The app, ContainerHealth and the Docker health checks see the same ports as before.
 - The proxy resolves each upstream per connection through Docker's DNS (`127.0.0.11`), so a stopped service never stops it starting or serving the others. A port whose service is down refuses the connection, and the proxy logs `could not be resolved`.
 - `proxy_timeout` is 900 s, because a llama model switch and an audio.cpp busy period are long and silent.
-- Every service `depends_on` the proxy, so `docker compose up -d <service>` starts it too. The app starts containers with `docker start`, which doesn't, but `restart: unless-stopped` keeps the proxy up once it has run. If a service is up and its port refuses connections, run `docker compose up -d proxy`.
+- Every service `depends_on` the proxy, so `docker compose up -d <service>` starts it too. The app starts containers with `docker start`, which skips `depends_on`, so it starts the proxy for you first whenever it starts or restarts a service (Full check, Preflight, the AI services Start and Restart), and never stops it. The Setup check has a `read2me-proxy` row, and names the proxy when a service runs but its port doesn't answer. Without the app, run `docker compose up -d proxy`.
 - The proxy is pinned by digest and runs under `*hardened`, with nginx as the entrypoint. The image's entrypoint scripts would rewrite `/etc/nginx`, which is read-only. `scripts/refresh-pins.ps1` refreshes the digest and `scripts/scan-images.ps1` scans it.
 
 **First start after this layout lands:** run `docker compose down`, then `up`. A network can only become internal by being recreated.

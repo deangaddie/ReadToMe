@@ -32,6 +32,11 @@ public sealed class ObservedAiServiceControl(
     public Task<AiServiceOpResult> ShutdownAsync(DockerAiService service, CancellationToken ct) =>
         ObserveAsync(AiServiceOp.Shutdown, service, inner.ShutdownAsync(service, ct));
 
+    // The proxy has no status chip, so there's nothing to publish.
+    public Task<ContainerRunState> GetProxyStateAsync(CancellationToken ct) => inner.GetProxyStateAsync(ct);
+
+    public Task<ProxyStartResult> EnsureProxyAsync(CancellationToken ct) => inner.EnsureProxyAsync(ct);
+
     private async Task<AiServiceOpResult> ObserveAsync(AiServiceOp op, DockerAiService service, Task<AiServiceOpResult> pending)
     {
         var result = await pending;
