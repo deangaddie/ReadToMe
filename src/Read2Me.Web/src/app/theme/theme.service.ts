@@ -42,10 +42,12 @@ export class ThemeService {
 
   constructor() {
     this.watchSystemPreference();
-    // Until the host answers, the boot script's cached paint stays; if the host is unreachable, too.
     effect(() => {
       const theme = this.effective();
-      if (this._loaded() && (theme || !this._error())) this.apply(theme);
+      // The boot script's cached paint stays until the host answers…
+      if (!this._loaded()) return;
+      // …and when it can't be reached: a failed load has no theme, which would clear that paint.
+      if (theme || !this._error()) this.apply(theme);
     });
   }
 
