@@ -23,8 +23,8 @@
     align-items: center;
     gap: var(--r2m-space-2);
     min-width: 0;
+    /* Keep the scrollbar (conventions.md; primitives.md, Activity bar). */
     overflow-x: auto;
-    scrollbar-width: none;
   }
   .activity-bar__spacer {
     flex: 1 1 auto;
