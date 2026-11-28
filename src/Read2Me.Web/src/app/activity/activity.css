@@ -23,9 +23,7 @@
     align-items: center;
     gap: var(--r2m-space-2);
     min-width: 0;
-    /* The scrollbar stays visible (modern-web-guidance `visual-design/browser-ui-theming`): it is
-       a mouse user's only way to the pills past the edge. A classic scrollbar adds to the row's
-       auto height, below the pills, and the bar's min-block-size lets it grow. */
+    /* Keep the scrollbar (conventions.md; primitives.md, Activity bar). */
     overflow-x: auto;
   }
   .activity-bar__spacer {
