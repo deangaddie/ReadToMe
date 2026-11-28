@@ -154,10 +154,10 @@ describe('themeCssVars (spec §5.1 token mapping)', () => {
 });
 
 describe('buildThemeStylesheet', () => {
-  it('emits one :root block and no pinned-scheme block', () => {
+  it('emits one html:root block, which outranks global.css whatever the order, and no pinned-scheme block', () => {
     const css = buildThemeStylesheet(sunset);
     expect(css).toContain('/* Sunset (light) */');
-    expect(css).toContain(':root {');
+    expect(css).toContain('*/\nhtml:root {');
     expect(css).toContain('--r2m-appbar-bg: #ff6f61;');
     expect(css).not.toContain('data-scheme');
     expect(css.match(/\{/g)).toHaveLength(1);

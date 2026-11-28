@@ -3,6 +3,8 @@ import type { AppTheme } from '@app/api';
 import { PALETTE_DEFAULTS } from '../../testing/themes';
 import { resetServices } from '@app/core/services';
 import { FakeApi, problem } from '../../testing/fake-api';
+import { THEME_CACHE_KEY, THEME_STYLE_ID } from './theme-cache';
+import { buildThemeStylesheet } from './theme-css';
 import { ThemeService } from './theme.service';
 
 const light: AppTheme = {
@@ -185,5 +187,70 @@ describe('ThemeService', () => {
     expect(api.calls('DELETE', `${THEMES}/${orange.id}`)).toHaveLength(1);
     expect(service.selectedId()).toBeNull();
     expect(service.effective()?.name).toBe('Light');
+  });
+
+  describe('first-paint cache', () => {
+    function prePaint(css: string, scheme: 'light' | 'dark') {
+      document.documentElement.dataset['theme'] = scheme;
+      const style = document.createElement('style');
+      style.id = THEME_STYLE_ID;
+      style.textContent = css;
+      document.head.appendChild(style);
+    }
+
+    beforeEach(() => localStorage.clear());
+    afterEach(() => localStorage.clear());
+
+    it('caches the scheme and the exact stylesheet it applies', async () => {
+      await boot({ selectedThemeId: orange.id, followSystemPreference: false });
+
+      expect(JSON.parse(localStorage.getItem(THEME_CACHE_KEY)!)).toEqual({
+        isDark: true,
+        css: buildThemeStylesheet(orange),
+      });
+    });
+
+    it('leaves what the boot script painted alone until the host answers', () => {
+      prePaint('/* cached */', 'dark');
+
+      new ThemeService();
+
+      expect(document.documentElement.dataset['theme']).toBe('dark');
+      expect(styleText()).toBe('/* cached */');
+    });
+
+    it("replaces the painted sheet with the host's theme, never a second sheet", async () => {
+      prePaint('/* stale */', 'dark');
+
+      await boot({ selectedThemeId: light.id, followSystemPreference: false });
+
+      expect(document.querySelectorAll(`#${THEME_STYLE_ID}`)).toHaveLength(1);
+      expect(styleText()).toBe(buildThemeStylesheet(light));
+      expect(document.documentElement.dataset['theme']).toBe('light');
+    });
+
+    it('keeps the painted theme when the host is unreachable', async () => {
+      prePaint('/* cached */', 'dark');
+      api.on('GET', THEMES, () => problem(503, 'down'));
+      api.on('GET', SELECTION, { selectedThemeId: null, followSystemPreference: false });
+
+      await new ThemeService().load();
+
+      expect(document.documentElement.dataset['theme']).toBe('dark');
+      expect(styleText()).toBe('/* cached */');
+    });
+
+    it('clears the cache and the painted sheet when the host has no theme', async () => {
+      prePaint('/* cached */', 'dark');
+      localStorage.setItem(THEME_CACHE_KEY, '{"isDark":true,"css":"x"}');
+      api.on('GET', THEMES, []);
+      api.on('GET', SELECTION, { selectedThemeId: null, followSystemPreference: false });
+
+      await new ThemeService().load();
+
+      expect(localStorage.getItem(THEME_CACHE_KEY)).toBeNull();
+      expect(document.getElementById(THEME_STYLE_ID)).toBeNull();
+      expect(document.documentElement.dataset['theme']).toBeUndefined();
+    });
   });
 });

@@ -110,12 +110,16 @@ export function themeCssVars(theme: AppTheme): Record<string, string> {
   return vars;
 }
 
-/** Stylesheet text injected as `<style id="r2m-theme">`: one `:root` block. */
+/**
+ * Stylesheet text injected as `<style id="r2m-theme">`: one root block. `html:root` outranks
+ * global.css's `:root` defaults wherever the sheet sits: the index.html boot script inserts it
+ * before the bundled stylesheet link, which Bun's HTML bundler moves to the end of `<head>`.
+ */
 export function buildThemeStylesheet(theme: AppTheme): string {
   const body = Object.entries(themeCssVars(theme))
     .map(([k, v]) => `  ${k}: ${v};`)
     .join('\n');
-  return `/* ${theme.name} (${theme.isDark ? 'dark' : 'light'}) */\n:root {\n${body}\n}`;
+  return `/* ${theme.name} (${theme.isDark ? 'dark' : 'light'}) */\nhtml:root {\n${body}\n}`;
 }
 
 /**

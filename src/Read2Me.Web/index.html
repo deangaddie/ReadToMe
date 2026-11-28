@@ -3,6 +3,23 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <!-- Paints the last theme ThemeService applied (src/app/theme/theme-cache.ts) before the first
+         frame; the host's theme still wins once it answers. Classic and inline, so it runs before
+         the first paint. Its sheet lands ahead of the bundled stylesheet, which Bun moves to the end
+         of <head>, so the theme sheet's html:root selector is what outranks global.css. -->
+    <script nonce="__CSP_NONCE__">
+      try {
+        var c = JSON.parse(localStorage.getItem('r2m-theme-cache') || 'null');
+        if (c && typeof c.css === 'string') {
+          document.documentElement.dataset.theme = c.isDark ? 'dark' : 'light';
+          var s = document.createElement('style');
+          s.id = 'r2m-theme';
+          s.textContent = c.css;
+          document.head.appendChild(s);
+        }
+      } catch (e) {}
+    </script>
     <base href="/app/" />
     <title>Read2Me</title>
     <link rel="icon" type="image/x-icon" href="./favicon.ico" />
