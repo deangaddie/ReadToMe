@@ -117,47 +117,79 @@ export interface ContrastWarning {
   message: string;
 }
 
+/** One pair the editor measures: a foreground on a backdrop, the minimum and how a warning names it. */
+interface ContrastPair {
+  fore: ContrastWarning['key'];
+  back: 'background' | 'surface';
+  /** The warning id's suffix: `theme-<fore>-contrast-<slug>`. */
+  slug: string;
+  /** "<label> on <Background|Surface> is 2.1:1, below 4.5:1". */
+  label: string;
+  minimum: number;
+}
+
+const CONTRAST_PAIRS: readonly ContrastPair[] = [
+  { fore: 'textPrimary', back: 'background', slug: 'background', label: 'Text', minimum: 4.5 },
+  { fore: 'textPrimary', back: 'surface', slug: 'surface', label: 'Text', minimum: 4.5 },
+  {
+    fore: 'textSecondary',
+    back: 'background',
+    slug: 'background',
+    label: 'Secondary text',
+    minimum: 4.5,
+  },
+  {
+    fore: 'textSecondary',
+    back: 'surface',
+    slug: 'surface',
+    label: 'Secondary text',
+    minimum: 4.5,
+  },
+  {
+    fore: 'primary',
+    back: 'background',
+    slug: 'link',
+    label: 'Primary as link text',
+    minimum: 4.5,
+  },
+  {
+    fore: 'primary',
+    back: 'background',
+    slug: 'boundary',
+    label: 'Primary as a boundary',
+    minimum: 3,
+  },
+];
+
 /**
- * The colour pairs the draft puts below their WCAG minimum, as the theme will apply them: a blank
- * colour is its scheme default, a malformed one is skipped (its hex error covers it). Text and
- * Secondary text on Background and on Surface need 4.5:1; Primary on Background needs 4.5:1 as
- * link text and 3:1 as a boundary. Advisory only: never part of {@link validateDraft}.
+ * The colour pairs the draft puts below their WCAG minimum ({@link CONTRAST_PAIRS}), as the theme
+ * will apply them: a blank colour is its scheme default, a malformed one is skipped (its hex error
+ * covers it). Text and Secondary text on Background and on Surface need 4.5:1; Primary on
+ * Background needs 4.5:1 as link text and 3:1 as a boundary. Advisory only: never part of
+ * {@link validateDraft}.
  */
 export function contrastWarnings(draft: ThemeDraft): ContrastWarning[] {
   const scheme = draft.isDark ? 'dark' : 'light';
-  const colour = (key: keyof typeof SCHEME_DEFAULTS | 'primary'): string | null => {
+  const colour = (key: ContrastPair['fore'] | ContrastPair['back']): string | null => {
     const value = draft[key].trim();
     if (!value) return key === 'primary' ? null : SCHEME_DEFAULTS[key][scheme];
     return isHexColour(value) ? normalizeHex(value) : null;
   };
-  const background = colour('background');
-  const surface = colour('surface');
-  const warnings: ContrastWarning[] = [];
-  const check = (
-    key: ContrastWarning['key'],
-    pair: string,
-    what: string,
-    under: 'Background' | 'Surface',
-    behind: string | null,
-    minimum: number,
-  ) => {
-    const fore = colour(key);
-    if (!fore || !behind) return;
-    const ratio = contrastRatio(fore, behind);
-    if (ratio >= minimum) return;
+  return CONTRAST_PAIRS.flatMap(({ fore, back, slug, label, minimum }) => {
+    const front = colour(fore);
+    const behind = colour(back);
+    if (!front || !behind) return [];
+    const ratio = contrastRatio(front, behind);
+    if (ratio >= minimum) return [];
     // Rounded down, so 4.48 reads 4.4:1 and never looks like it meets 4.5:1.
     const shown = Math.floor(ratio * 10) / 10;
-    warnings.push({
-      key,
-      id: `theme-${key}-contrast-${pair}`,
-      message: `${what} on ${under} is ${shown}:1, below ${minimum}:1`,
-    });
-  };
-  check('textPrimary', 'background', 'Text', 'Background', background, 4.5);
-  check('textPrimary', 'surface', 'Text', 'Surface', surface, 4.5);
-  check('textSecondary', 'background', 'Secondary text', 'Background', background, 4.5);
-  check('textSecondary', 'surface', 'Secondary text', 'Surface', surface, 4.5);
-  check('primary', 'link', 'Primary as link text', 'Background', background, 4.5);
-  check('primary', 'boundary', 'Primary as a boundary', 'Background', background, 3);
-  return warnings;
+    const under = back === 'background' ? 'Background' : 'Surface';
+    return [
+      {
+        key: fore,
+        id: `theme-${fore}-contrast-${slug}`,
+        message: `${label} on ${under} is ${shown}:1, below ${minimum}:1`,
+      },
+    ];
+  });
 }
