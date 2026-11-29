@@ -8,6 +8,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.FileProviders;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
 using Read2Me.App.Api;
 using Read2Me.App.Configuration;
 using Read2Me.App.Live;
@@ -54,7 +55,8 @@ namespace Read2Me.App
             services.AddProblemDetails();
         }
 
-        public void Configure(IApplicationBuilder app, IWebHostEnvironment env, WorkspaceStart workspaceStart)
+        public void Configure(IApplicationBuilder app, IWebHostEnvironment env, WorkspaceStart workspaceStart,
+            ILogger<Startup> logger)
         {
             // First, so error pages, redirects, 403s and 404s carry the headers too.
             app.UseSecurityHeaders();
@@ -78,7 +80,12 @@ namespace Read2Me.App
             }
 
             // Ahead of the Workspace mount and routing: another page's request is refused before anything runs.
-            app.UseRequestIsolation(env.IsDevelopment());
+            var additionalOrigins = RequestIsolation.AdditionalOrigins(Configuration);
+            if (additionalOrigins.Count > 0)
+                logger.LogWarning(
+                    "Request isolation also trusts {Origins} ({Key}) for this run: a demo on another device. Stop the host to end it",
+                    string.Join(", ", additionalOrigins), RequestIsolation.AdditionalOriginsKey);
+            app.UseRequestIsolation(env.IsDevelopment(), additionalOrigins);
 
             // Ahead of the static files: the index asked for by name gets its nonce and policy too.
             app.UseAppIndexByName(env);

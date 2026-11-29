@@ -44,6 +44,26 @@ public class RequestIsolationApiTests(E2eAppFixture app) : IClassFixture<E2eAppF
     }
 
     [Fact]
+    public async Task A_host_started_with_an_additional_origin_allows_it_and_still_refuses_others()
+    {
+        await using var demo = new E2eAppFixture { Args = ["--RequestIsolation:AdditionalOrigins=http://100.64.0.5:5000"] };
+        await demo.InitializeAsync();
+
+        async Task<HttpStatusCode> PostFromAsync(string origin)
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Post, demo.BaseUrl + "/api/attribution/cancel");
+            request.Headers.Add("Origin", origin);
+            return (await Http.SendAsync(request)).StatusCode;
+        }
+
+        Assert.Equal(HttpStatusCode.NoContent, await PostFromAsync("http://100.64.0.5:5000"));
+        Assert.Equal(HttpStatusCode.Forbidden, await PostFromAsync("http://100.64.0.6:5000"));
+        // The fixture's own host, started without the setting, still refuses the demo origin.
+        Assert.Equal(HttpStatusCode.Forbidden,
+            (await SendAsync(HttpMethod.Post, "/api/attribution/cancel", origin: "http://100.64.0.5:5000")).StatusCode);
+    }
+
+    [Fact]
     public async Task A_Workspace_file_is_refused_to_another_sites_page_ahead_of_the_file_mount()
     {
         await File.WriteAllTextAsync(Path.Combine(app.WorkspaceDir, "isolation.txt"), "Call me Ishmael.");

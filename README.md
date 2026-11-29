@@ -40,30 +40,35 @@ and how to add a page: [docs/agents/web/](docs/agents/web/README.md); the web pr
 
 ### Open the app from another device
 
-Another device, such as a phone, opens the app over HTTPS at the machine's Tailscale name. On plain
-HTTP to the machine's address (`http://100.x.y.z:5000`, or the dev server on `:4300`), pages load but
-every action is refused with "Refused: a request from another origin". The browser sends no Fetch
-Metadata outside a secure context, and the host refuses an `Origin` that isn't one of its own
-([request isolation](docs/agents/api/README.md#request-isolation-and-security-headers)). Over HTTPS
-it sends `Sec-Fetch-Site: same-origin`, which passes. The host has no login: anyone who can reach
-the served port can use the app, so serve it only on your tailnet (never `tailscale funnel`) and
-only while you need it.
+On plain HTTP to the machine's address (a phone at `http://100.x.y.z:5000` over the tailnet), pages
+load but every action is refused with "Refused: a request from another origin". Outside a secure
+context the browser sends no Fetch Metadata, and the host refuses an `Origin` that isn't one of its
+own ([request isolation](docs/agents/api/README.md#request-isolation-and-security-headers)). For a
+demo, start the host with that one origin added for the run, using
+`RequestIsolation:AdditionalOrigins`. It is empty by default and takes exact origins (scheme, host,
+port) separated by `;`, with no wildcards or ranges. The host logs a warning at start while it is
+set, and refuses to start if a settings file sets it. Give it on the command line, so it ends when
+the host stops.
 
-Once per tailnet, turn on **MagicDNS** and **HTTPS Certificates** in the Tailscale admin console
-(DNS page). Tailscale only issues certificates for `<machine>.<tailnet>.ts.net` names, never for an
-IP, and the names it issues appear in public Certificate Transparency logs.
-
-```bash
-pwsh scripts/build-web.ps1                                 # /app serves the built bundle, so build it first
-dotnet run --project src/Read2Me.App                       # as usual, on localhost only
-tailscale serve --bg --https=443 https+insecure://localhost:5001
-# on the other device: https://<machine>.<tailnet>.ts.net/app/
-tailscale serve --https=443 off                            # afterwards
+```powershell
+pwsh scripts/build-web.ps1                     # /app serves the built bundle, so build it first
+$ip = tailscale ip -4                          # once the machine is on the tailnet
+dotnet run --project src/Read2Me.App -- --RequestIsolation:AdditionalOrigins=http://${ip}:5000
+tailscale serve --tcp=5000 tcp://127.0.0.1:5000   # second window, foreground; Ctrl+C ends it
+# on the other device: http://<that address>:5000/app/
 ```
 
-Serve the host, not the Bun dev server: the dev server is for live reload while you work on the web
-app. Point `tailscale serve` at the host's HTTPS port as above. Outside Development the host
-redirects plain HTTP to its own HTTPS port, which the other device can't reach.
+Afterwards, Ctrl+C the serve, then stop the host. The next plain `dotnet run` trusts only its own
+origins again.
+
+- Run the host in Development, as `dotnet run` does. Outside Development the host redirects plain
+  HTTP to its HTTPS port.
+- Serve the host, not the Bun dev server, which is for live reload while you work on the web app.
+- The host has no login, so anyone who can reach the served port can use the app. Serve it only on
+  your tailnet (never `tailscale funnel`), and only for the demo.
+
+A Tailscale HTTPS name (`tailscale serve --https`, which needs MagicDNS) needs no extra origin,
+because the browser then sends `Sec-Fetch-Site: same-origin`.
 
 ## Infrastructure services
 
