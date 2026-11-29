@@ -64,9 +64,14 @@ of routing and every file mount, guards `/api`, `/hubs` (negotiate and the WebSo
 
 The 403 detail names the refused `Origin`, or the `Sec-Fetch-Site` value when there is none. Plain
 HTTP to a non-loopback address (another device at `http://100.x.y.z:5000`) is no secure context, so
-the browser sends no Fetch Metadata and its `Origin` is refused by design. Another device uses HTTPS
-through `tailscale serve` instead (root README, "Open the app from another device"), and never an
-allow-list of origins.
+the browser sends no Fetch Metadata and its `Origin` is refused by design. For a demo, the host is
+started with `RequestIsolation:AdditionalOrigins` (root README, "Open the app from another device"):
+exact origins, separated by `;`, that join the host's own origins for that run. It is empty by
+default. Only the command line or an environment variable may set it: a settings file refuses the
+start, because the file outlives the demo. A malformed entry, a wildcard, a path or a bind address
+such as `0.0.0.0` also refuses the start. The host logs a warning naming each origin while it is
+set. Fetch Metadata still decides whenever a browser sends it, so another site's page is refused
+whatever the list holds.
 
 Every guarded response carries `Vary: Sec-Fetch-Dest, Sec-Fetch-Mode, Sec-Fetch-Site`. The host has
 no CORS policy, and must not gain one: the rule stops requests that do harm unread, and relies on

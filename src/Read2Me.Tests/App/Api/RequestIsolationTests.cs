@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Configuration;
 using Read2Me.App.Api;
 using Xunit;
 
@@ -111,7 +112,68 @@ public sealed class RequestIsolationTests
         var detail = RequestIsolation.RefusalDetail(new FetchMetadata("POST", null, null, null, "http://100.64.0.5:4300"));
 
         Assert.Contains("from another origin (http://100.64.0.5:4300)", detail);
-        Assert.Contains("open the app over HTTPS", detail);
+        Assert.Contains("RequestIsolation:AdditionalOrigins", detail);
+    }
+
+    [Fact]
+    public void Additional_origins_are_empty_by_default() =>
+        Assert.Empty(RequestIsolation.AdditionalOrigins(new ConfigurationBuilder().Build()));
+
+    [Fact]
+    public void Additional_origins_are_split_on_semicolons_and_written_as_a_browser_writes_Origin() =>
+        Assert.Equal(
+            ["http://100.64.0.5:5000", "https://reader.lan", "http://[fd7a:115c::1]:5000"],
+            RequestIsolation.ParseAdditionalOrigins(" HTTP://100.64.0.5:5000/ ; https://Reader.LAN:443;;http://[fd7a:115c::1]:5000;http://100.64.0.5:5000"));
+
+    [Theory]
+    [InlineData("100.64.0.5:5000")]          // no scheme
+    [InlineData("ftp://100.64.0.5")]
+    [InlineData("http://*:5000")]
+    [InlineData("http://100.64.0.*:5000")]
+    [InlineData("http://0.0.0.0:5000")]      // a bind address, not an origin
+    [InlineData("http://[::]:5000")]
+    [InlineData("http://100.64.0.0/10")]     // no CIDR
+    [InlineData("http://100.64.0.5:5000/app")]
+    [InlineData("http://100.64.0.5:5000?x=1")]
+    [InlineData("http://me@100.64.0.5:5000")]
+    public void An_entry_that_is_not_an_exact_origin_refuses_the_start(string entry) =>
+        Assert.Throws<InvalidOperationException>(() => RequestIsolation.ParseAdditionalOrigins(entry));
+
+    [Theory]
+    [InlineData("--RequestIsolation:AdditionalOrigins=http://100.64.0.5:5000")]
+    public void The_command_line_may_set_additional_origins(string arg) =>
+        Assert.Equal(["http://100.64.0.5:5000"],
+            RequestIsolation.AdditionalOrigins(new ConfigurationBuilder().AddCommandLine([arg]).Build()));
+
+    [Fact]
+    public void A_settings_file_may_not_set_additional_origins_because_it_outlives_the_demo()
+    {
+        var path = Path.Combine(Path.GetTempPath(), $"r2me-isolation-{Guid.NewGuid():N}.json");
+        File.WriteAllText(path, """{ "RequestIsolation": { "AdditionalOrigins": "http://100.64.0.5:5000" } }""");
+        try
+        {
+            var configuration = new ConfigurationBuilder().AddJsonFile(path).Build();
+
+            var refused = Assert.Throws<InvalidOperationException>(() => RequestIsolation.AdditionalOrigins(configuration));
+            Assert.Contains(Path.GetFileName(path), refused.Message);
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
+    [Fact]
+    public void An_additional_origin_is_allowed_without_fetch_metadata_and_nothing_else_is()
+    {
+        var own = RequestIsolation.OwnOrigins(["http://localhost:5000"], development: false);
+        own.UnionWith(RequestIsolation.ParseAdditionalOrigins("http://100.64.0.5:5000"));
+
+        Assert.True(RequestIsolation.Allows(new FetchMetadata("POST", null, null, null, "http://100.64.0.5:5000"), own));
+        Assert.False(RequestIsolation.Allows(new FetchMetadata("POST", null, null, null, "http://100.64.0.6:5000"), own));
+        Assert.False(RequestIsolation.Allows(new FetchMetadata("POST", null, null, null, "http://100.64.0.5:4300"), own));
+        // Fetch Metadata still decides when a browser sends it: another site's page is refused.
+        Assert.False(RequestIsolation.Allows(new FetchMetadata("POST", "cross-site", "cors", "empty", "http://100.64.0.5:5000"), own));
     }
 
     [Fact]

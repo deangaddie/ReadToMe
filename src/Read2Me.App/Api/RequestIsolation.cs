@@ -1,7 +1,9 @@
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting.Server.Features;
 using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Net.Http.Headers;
+using Read2Me.App.Configuration;
 
 namespace Read2Me.App.Api
 {
@@ -27,11 +29,16 @@ namespace Read2Me.App.Api
         /// that gets through still can't read a response; this stops the requests that need no read to
         /// do harm.
         /// </summary>
-        public static IApplicationBuilder UseRequestIsolation(this IApplicationBuilder app, bool development)
+        public static IApplicationBuilder UseRequestIsolation(this IApplicationBuilder app, bool development,
+            IReadOnlyCollection<string> additionalOrigins)
         {
             // Bound addresses are known only once the server has started, so read them at the first request.
-            var ownOrigins = new Lazy<IReadOnlySet<string>>(() => OwnOrigins(
-                app.ServerFeatures.Get<IServerAddressesFeature>()?.Addresses ?? [], development));
+            var ownOrigins = new Lazy<IReadOnlySet<string>>(() =>
+            {
+                var origins = OwnOrigins(app.ServerFeatures.Get<IServerAddressesFeature>()?.Addresses ?? [], development);
+                origins.UnionWith(additionalOrigins);
+                return origins;
+            });
 
             return app.Use(async (context, next) =>
             {
@@ -66,7 +73,54 @@ namespace Read2Me.App.Api
                 : request.Site is { } site ? $"from another site (Sec-Fetch-Site: {site})"
                 : "from another site or origin";
             return $"Refused: a request {from}. The host answers only its own pages and callers that send no browser headers. " +
-                "From another device, open the app over HTTPS (README, \"Open the app from another device\").";
+                $"For a demo on another device, start the host with {AdditionalOriginsKey} set to that origin (README, \"Open the app from another device\").";
+        }
+
+        /// <summary>
+        /// Extra origins the host counts as its own for one run, for a demo on another device over
+        /// plain HTTP, where a browser sends <c>Origin</c> but no Fetch Metadata. Empty by default.
+        /// </summary>
+        public const string AdditionalOriginsKey = "RequestIsolation:AdditionalOrigins";
+
+        /// <summary>
+        /// The <see cref="AdditionalOriginsKey"/> origins, normalised. Only the command line or an
+        /// environment variable may set them, so they end with the run: a settings file outlives the
+        /// demo, and the host refuses to start on one. A malformed entry also refuses the start.
+        /// </summary>
+        public static IReadOnlyList<string> AdditionalOrigins(IConfiguration configuration)
+        {
+            var source = ConfigSources.Winning(configuration, AdditionalOriginsKey);
+            if (source.Kind == ConfigSourceKind.File && !string.IsNullOrWhiteSpace(source.Value))
+                throw new InvalidOperationException(
+                    $"{AdditionalOriginsKey} is set in {source.Origin}. It is for one demo run only: remove it from the file " +
+                    $"and pass it on the command line (--{AdditionalOriginsKey}=http://<address>:<port>) or as the " +
+                    $"environment variable {AdditionalOriginsKey.Replace(":", "__")}.");
+            return ParseAdditionalOrigins(configuration[AdditionalOriginsKey]);
+        }
+
+        /// <summary>
+        /// Parses <c>;</c>-separated origins, as <c>Urls</c> lists addresses. Each must be an exact
+        /// <c>http</c> or <c>https</c> origin (scheme, host, optional port), with no wildcard, path,
+        /// query or user info. It comes back in the form a browser writes <c>Origin</c> in: lowercase,
+        /// with no default port.
+        /// </summary>
+        public static IReadOnlyList<string> ParseAdditionalOrigins(string? value)
+        {
+            var origins = new List<string>();
+            foreach (var entry in (value ?? "").Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+            {
+                if (entry.Contains('*') ||
+                    !Uri.TryCreate(entry, UriKind.Absolute, out var uri) ||
+                    uri.Scheme is not ("http" or "https") ||
+                    uri.UserInfo.Length > 0 || uri.PathAndQuery != "/" || uri.Fragment.Length > 0 ||
+                    AnyAddress.Contains(uri.Host))
+                    throw new InvalidOperationException(
+                        $"{AdditionalOriginsKey} entry '{entry}' isn't an origin. Give scheme, host and port only, e.g. http://100.64.0.5:5000.");
+                var origin = uri.GetLeftPart(UriPartial.Authority).ToLowerInvariant();
+                if (!origins.Contains(origin))
+                    origins.Add(origin);
+            }
+            return origins;
         }
 
         private static FetchMetadata Read(HttpRequest request) => new(
@@ -103,7 +157,7 @@ namespace Read2Me.App.Api
         /// default-port-free form a browser writes <c>Origin</c> in. A loopback or any-address binding
         /// is reached by every loopback name; Development adds the web dev server.
         /// </summary>
-        public static IReadOnlySet<string> OwnOrigins(IEnumerable<string> addresses, bool development)
+        public static HashSet<string> OwnOrigins(IEnumerable<string> addresses, bool development)
         {
             var origins = new HashSet<string>(StringComparer.Ordinal);
             foreach (var address in addresses)
