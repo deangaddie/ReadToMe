@@ -49,10 +49,24 @@ namespace Read2Me.App.Api
                     return;
                 }
 
-                await Results.Problem(
-                    "Refused: a request from another site or origin. The host answers only its own pages and callers that send no browser headers.",
+                await Results.Problem(RefusalDetail(Read(request)),
                     statusCode: StatusCodes.Status403Forbidden).ExecuteAsync(context);
             });
+        }
+
+        /// <summary>
+        /// The 403's detail: what was refused, and the way in from another device. Plain HTTP to a
+        /// non-loopback address sends no Fetch Metadata, so its Origin is refused; HTTPS sends
+        /// <c>Sec-Fetch-Site: same-origin</c>, which passes. Only the refused page's own origin is
+        /// echoed, and no CORS policy lets that page read it.
+        /// </summary>
+        public static string RefusalDetail(FetchMetadata request)
+        {
+            var from = request.Origin is { } origin ? $"from another origin ({origin})"
+                : request.Site is { } site ? $"from another site (Sec-Fetch-Site: {site})"
+                : "from another site or origin";
+            return $"Refused: a request {from}. The host answers only its own pages and callers that send no browser headers. " +
+                "From another device, open the app over HTTPS (README, \"Open the app from another device\").";
         }
 
         private static FetchMetadata Read(HttpRequest request) => new(

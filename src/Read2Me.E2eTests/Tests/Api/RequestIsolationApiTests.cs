@@ -32,6 +32,7 @@ public class RequestIsolationApiTests(E2eAppFixture app) : IClassFixture<E2eAppF
 
         Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
         Assert.Equal(["Sec-Fetch-Dest", "Sec-Fetch-Mode", "Sec-Fetch-Site"], response.Headers.Vary);
+        Assert.Contains("from another origin (http://localhost:4301)", await response.Content.ReadAsStringAsync());
     }
 
     [Fact]

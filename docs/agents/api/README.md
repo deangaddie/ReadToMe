@@ -62,6 +62,12 @@ of routing and every file mount, guards `/api`, `/hubs` (negotiate and the WebSo
   `[::1]`) and, in Development, the web dev server (`http://localhost:4300`, `http://127.0.0.1:4300`).
 - **Neither header** (curl, an agent, the .NET client, tests): passes unchanged.
 
+The 403 detail names the refused `Origin`, or the `Sec-Fetch-Site` value when there is none. Plain
+HTTP to a non-loopback address (another device at `http://100.x.y.z:5000`) is no secure context, so
+the browser sends no Fetch Metadata and its `Origin` is refused by design. Another device uses HTTPS
+through `tailscale serve` instead (root README, "Open the app from another device"), and never an
+allow-list of origins.
+
 Every guarded response carries `Vary: Sec-Fetch-Dest, Sec-Fetch-Mode, Sec-Fetch-Site`. The host has
 no CORS policy, and must not gain one: the rule stops requests that do harm unread, and relies on
 cross-origin reads staying refused. The dev server (`src/Read2Me.Web/dev.ts`) forwards the browser's
