@@ -38,6 +38,33 @@ For web development with live reload run the host as above and, in a second term
 and how to add a page: [docs/agents/web/](docs/agents/web/README.md); the web project's own
 [README](src/Read2Me.Web/README.md) lists every script.
 
+### Open the app from another device
+
+Another device, such as a phone, opens the app over HTTPS at the machine's Tailscale name. On plain
+HTTP to the machine's address (`http://100.x.y.z:5000`, or the dev server on `:4300`), pages load but
+every action is refused with "Refused: a request from another origin". The browser sends no Fetch
+Metadata outside a secure context, and the host refuses an `Origin` that isn't one of its own
+([request isolation](docs/agents/api/README.md#request-isolation-and-security-headers)). Over HTTPS
+it sends `Sec-Fetch-Site: same-origin`, which passes. The host has no login: anyone who can reach
+the served port can use the app, so serve it only on your tailnet (never `tailscale funnel`) and
+only while you need it.
+
+Once per tailnet, turn on **MagicDNS** and **HTTPS Certificates** in the Tailscale admin console
+(DNS page). Tailscale only issues certificates for `<machine>.<tailnet>.ts.net` names, never for an
+IP, and the names it issues appear in public Certificate Transparency logs.
+
+```bash
+pwsh scripts/build-web.ps1                                 # /app serves the built bundle, so build it first
+dotnet run --project src/Read2Me.App                       # as usual, on localhost only
+tailscale serve --bg --https=443 https+insecure://localhost:5001
+# on the other device: https://<machine>.<tailnet>.ts.net/app/
+tailscale serve --https=443 off                            # afterwards
+```
+
+Serve the host, not the Bun dev server: the dev server is for live reload while you work on the web
+app. Point `tailscale serve` at the host's HTTPS port as above. Outside Development the host
+redirects plain HTTP to its own HTTPS port, which the other device can't reach.
+
 ## Infrastructure services
 
 GPU-backed AI services live in `Infra/`. Run from that directory:

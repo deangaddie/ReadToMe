@@ -95,4 +95,27 @@ public sealed class RequestIsolationTests
     [Fact]
     public void Fetch_metadata_decides_over_an_origin_header() =>
         Assert.False(Allows("POST", "cross-site", "cors", "empty", origin: "http://localhost:5000"));
+
+    // Plain HTTP to another device's address is no secure context, so the browser sends no Fetch
+    // Metadata and the host refuses the Origin; over HTTPS (tailscale serve) it sends same-origin.
+    [Fact]
+    public void Another_device_on_plain_HTTP_is_refused_and_over_HTTPS_is_allowed()
+    {
+        Assert.False(Allows("POST", origin: "http://100.64.0.5:4300"));
+        Assert.True(Allows("POST", "same-origin", "cors", "empty", "https://reader.example.ts.net"));
+    }
+
+    [Fact]
+    public void The_refusal_names_the_refused_origin_and_the_way_in_from_another_device()
+    {
+        var detail = RequestIsolation.RefusalDetail(new FetchMetadata("POST", null, null, null, "http://100.64.0.5:4300"));
+
+        Assert.Contains("from another origin (http://100.64.0.5:4300)", detail);
+        Assert.Contains("open the app over HTTPS", detail);
+    }
+
+    [Fact]
+    public void A_refusal_without_an_origin_names_its_fetch_metadata_site() =>
+        Assert.Contains("from another site (Sec-Fetch-Site: cross-site)",
+            RequestIsolation.RefusalDetail(new FetchMetadata("GET", "cross-site", "no-cors", "audio", null)));
 }
