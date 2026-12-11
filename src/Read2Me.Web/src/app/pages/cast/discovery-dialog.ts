@@ -342,7 +342,7 @@ export async function openDiscoveryDialog(
 ): Promise<DiscoveryDialogResult | null> {
   const dialog = document.createElement('r2m-discovery-dialog');
   dialog.data = data;
-  return (await openDialog<DiscoveryDialogResult | null>(dialog)) ?? null;
+  return (await openDialog<DiscoveryDialogResult | null>(dialog, { variant: 'wide' })) ?? null;
 }
 
 declare global {

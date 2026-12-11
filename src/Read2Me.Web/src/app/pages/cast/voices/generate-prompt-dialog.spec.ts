@@ -63,6 +63,12 @@ async function open() {
 const phase = (dialog: Element) => dialog.querySelector('[data-phase]')?.getAttribute('data-phase');
 
 describe('r2m-generate-prompt-dialog', () => {
+  it('opens in a wide dialog, room for the AI activity log', async () => {
+    api.on('POST', RENDER, { prompt: 'Describe Alice' });
+    await open();
+    expect(document.querySelector('dialog')?.className).toBe('r2m-dialog r2m-dialog--wide');
+  });
+
   it('renders the prompt, lets the user edit it, and answers the generated design prompt', async () => {
     api.on('POST', RENDER, { prompt: 'Describe Alice' });
     api.on('POST', GENERATE, { designPrompt: 'A warm alto' });
