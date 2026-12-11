@@ -4,7 +4,7 @@ Converts text/epub book files into audiobooks via AI-powered character attributi
 
 ## Requirements
 
-- **.NET 10 SDK** — <https://dotnet.microsoft.com/download/dotnet/10.0>
+- **.NET 11 SDK** — <https://dotnet.microsoft.com/download/dotnet/11.0>
 - **Docker** (with NVIDIA GPU support) — for AI inference services
 - **ffmpeg** — for audio normalisation and m4b assembly (on `PATH`, or its path set on Settings → Audio processing)
 - **RTX 3070 or similar** — 8 GB VRAM minimum for GPU containers
