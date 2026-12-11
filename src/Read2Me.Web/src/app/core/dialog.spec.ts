@@ -47,6 +47,12 @@ describe('openDialog', () => {
     expect(cancel.defaultPrevented).toBe(true);
   });
 
+  it('widens a wide dialog for content that needs more room than the default', async () => {
+    void openDialog(document.createElement('div'), { variant: 'wide' });
+    await Promise.resolve();
+    expect(document.querySelector('dialog')?.className).toBe('r2m-dialog r2m-dialog--wide');
+  });
+
   it('waits for the content to render before showing it', async () => {
     let finishRender = () => {};
     const content = Object.assign(document.createElement('div'), {

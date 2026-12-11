@@ -563,6 +563,13 @@ dialog.r2m-dialog {
   color: var(--r2m-text-muted);
 }
 
+/* Wide: 720px of content, for the AI dialogs (the AI activity log needs the room). A set width,
+   not just a cap, so the dialog doesn't change size as its phases and the log come and go. */
+dialog.r2m-dialog--wide {
+  width: min(calc(720px + 2 * var(--r2m-space-6)), calc(100vw - 32px));
+  max-width: none;
+}
+
 /* Bottom sheet (MatBottomSheet): the same dialog docked to the bottom edge, full width on phones. */
 dialog.r2m-dialog--sheet {
   position: fixed;

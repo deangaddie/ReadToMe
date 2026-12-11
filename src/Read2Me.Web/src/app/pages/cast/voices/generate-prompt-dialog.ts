@@ -178,7 +178,7 @@ export async function openGeneratePromptDialog(
 ): Promise<GeneratePromptDialogResult | null> {
   const dialog = document.createElement('r2m-generate-prompt-dialog');
   dialog.data = data;
-  return (await openDialog<GeneratePromptDialogResult | null>(dialog)) ?? null;
+  return (await openDialog<GeneratePromptDialogResult | null>(dialog, { variant: 'wide' })) ?? null;
 }
 
 declare global {

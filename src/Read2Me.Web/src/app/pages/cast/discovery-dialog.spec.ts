@@ -69,6 +69,13 @@ const button = (dialog: Element, text: string) =>
   Array.from(dialog.querySelectorAll('button')).find((b) => b.textContent?.trim() === text)!;
 
 describe('r2m-discovery-dialog', () => {
+  it('opens in a wide dialog, room for the AI activity log', async () => {
+    api.on('GET', DISCOVER, OUTCOME);
+    api.on('POST', DISCOVER, OUTCOME);
+    await open();
+    expect(document.querySelector('dialog')?.className).toBe('r2m-dialog r2m-dialog--wide');
+  });
+
   it('discovers on open and reviews the rows, marking the one that already exists', async () => {
     api.on('GET', DISCOVER, OUTCOME);
     api.on('POST', DISCOVER, OUTCOME);

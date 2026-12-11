@@ -5,9 +5,10 @@ export type DialogClosedBy = 'any' | 'closerequest' | 'none';
 export interface DialogOptions {
   /**
    * `sheet` docks the dialog to the bottom edge (the preflight bottom sheet, spec §5.3);
-   * `fullscreen` fills the viewport (MatDialog's `r2m-fullscreen-dialog` panel).
+   * `fullscreen` fills the viewport (MatDialog's `r2m-fullscreen-dialog` panel); `wide` gives
+   * content 720px instead of 560px (the AI dialogs, room for the AI activity log).
    */
-  variant?: 'sheet' | 'fullscreen';
+  variant?: 'sheet' | 'fullscreen' | 'wide';
   /**
    * `any` (the default) closes on Escape and a backdrop click; `closerequest` on Escape only, for a
    * form a stray click must not discard; `none` on neither (MatBottomSheet's `disableClose`).
