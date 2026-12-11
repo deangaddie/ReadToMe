@@ -6,9 +6,11 @@ ARG BASE_CUDA_RUN_CONTAINER=nvidia/cuda:${CUDA_VERSION}-runtime-ubuntu${UBUNTU_V
 FROM ${BASE_CUDA_DEV_CONTAINER} AS builder
 
 ARG CUDA_DOCKER_ARCH=default
-# Upstream llama.cpp v0.5.0 (b11146). Replaced the TurboQuant fork @ 4503343 after the
-# llm-model-upgrade ticket 14 A/B: same speed, fits VRAM, q8_0 V + KV rotation instead of turbo3.
-ARG LLAMA_SHA=7fe450e19305b828c199d602c23a8337aaa1f03b
+# Upstream llama.cpp b13056 (2026-12-07), for Qwen4 (qwen4exp, PR #33626; issue #593). The same build
+# LocalLLM runs. Was v0.5.0 (b11146), which replaced the TurboQuant fork @ 4503343 after the
+# llm-model-upgrade ticket 14 A/B. Bump LLAMA_SHA and LLAMA_BUILD_NUMBER (the number after the "b") together.
+ARG LLAMA_SHA=d7e1e799b8d5c0c510b6656e079df62fe4f889ac
+ARG LLAMA_BUILD_NUMBER=13056
 
 RUN apt-get update && \
     apt-get install -y --no-install-recommends gcc-14 g++-14 build-essential cmake python3 python3-pip git libssl-dev libgomp1 \
@@ -23,9 +25,10 @@ RUN git init . && \
     git fetch --depth=1 origin ${LLAMA_SHA} && \
     git checkout --detach FETCH_HEAD
 
-# The embedded Web UI is skipped: the shallow clone has no build number, so the
-# prebuilt-asset fetch resolves to a nonexistent version and fails the build.
-# Only the OpenAI-compatible API is used here.
+# The embedded Web UI is skipped (LLAMA_BUILD_UI=OFF runs no npm; LLAMA_USE_PREBUILT_UI=OFF
+# fetches nothing): only the OpenAI-compatible API is used here.
+# LLAMA_OPENSSL=OFF: models are local files, so the server never needs HTTPS.
+# LLAMA_CONNECT=OFF: llama-connect downloads a prebuilt binary.
 RUN if [ "${CUDA_DOCKER_ARCH}" != "default" ]; then \
         export CMAKE_ARGS="-DCMAKE_CUDA_ARCHITECTURES=${CUDA_DOCKER_ARCH}"; \
     fi && \
@@ -33,9 +36,14 @@ RUN if [ "${CUDA_DOCKER_ARCH}" != "default" ]; then \
         -DGGML_NATIVE=OFF \
         -DGGML_CUDA=ON \
         -DLLAMA_BUILD_TESTS=OFF \
+        -DLLAMA_BUILD_EXAMPLES=OFF \
         -DLLAMA_BUILD_SERVER=ON \
         -DLLAMA_BUILD_UI=OFF \
         -DLLAMA_USE_PREBUILT_UI=OFF \
+        -DLLAMA_CONNECT=OFF \
+        -DLLAMA_OPENSSL=OFF \
+        -DLLAMA_BUILD_NUMBER=${LLAMA_BUILD_NUMBER} \
+        -DLLAMA_BUILD_COMMIT=${LLAMA_SHA} \
         -DCMAKE_EXE_LINKER_FLAGS=-Wl,--allow-shlib-undefined \
         -DCMAKE_BUILD_TYPE=Release \
         ${CMAKE_ARGS} . && \

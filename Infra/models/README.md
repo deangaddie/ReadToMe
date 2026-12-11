@@ -52,6 +52,7 @@ Each preset in `llama/config/models.ini` points at a `.gguf` file expected in th
 | Preset | Expected file |
 | --- | --- |
 | `qwen-28b` | `Qwen3.6-28B-REAP20-A3B-Q4_K_M.gguf` |
+| `qwen4-35b` | `Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf` and `…-00002-of-00002.gguf` (both shards, side by side) |
 | `qwen-9b` | `Qwen3.5-9B-UD-Q4_K_XL.gguf` |
 | `qwen-4b` | `Qwen3.5-4B-UD-Q4_K_XL.gguf` |
 | `gemma-12b` | `gemma-4-12B-it-qat-UD-Q4_K_XL.gguf` |
@@ -63,6 +64,17 @@ Each preset in `llama/config/models.ini` points at a `.gguf` file expected in th
 `qwen-28b` is a Mixture-of-Experts model (~3B active params per token), runnable on 8 GB VRAM with CPU offload of
 expert layers (`n-cpu-moe`). The offloaded experts are mlocked in the WSL VM, which must be sized for them
 (16 GB; see [../README.md](../README.md#host--wsl-memory)).
+
+`qwen4-35b` is optional (see [../README.md](../README.md#qwen4-option--qwen4-35b)). Its files come from Unsloth's
+`unsloth/Qwen4-35B-A3B-GGUF`, revision `252c8a4e6592fd0e6e9a603f0230eb55eddcbe5c`, folder `UD-Q4_K_XL/`. Put both
+shards flat in this folder (the preset names shard 1; llama loads shard 2 from beside it) and check them:
+
+| File | Bytes | SHA-256 |
+| --- | --- | --- |
+| `Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf` | 24719106144 | `df7f699db92f4950ec820c89925eb40d912ea6a4c3f0388610b37ffe8a9421e6` |
+| `Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00002.gguf` | 11520258240 | `419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4` |
+
+The vision projector (`mmproj-F16.gguf`) isn't needed.
 
 A shared `GGUF_MODELS_DIR` may hold files other projects use (e.g. LocalLLM's `gemma-4-26B-A4B-it-UD-Q4_K_M.gguf`);
 check before deleting a file no ReadToMe preset names.
