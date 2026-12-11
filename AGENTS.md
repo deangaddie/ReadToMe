@@ -91,7 +91,7 @@ Containerized services orchestrated via `Infra/docker-compose.yml` (check ports 
 
 **audio.cpp** (ADR 0010) serves the model entries in `Infra/audiocpp/server.json`; each provider config's `ModelId` names one. It keeps one model resident and switches on request, like llama autoload — the first request after a switch takes 9–31 s. Paragraph TTS clones from a voice's reference audio; voice design (`breeze-design`, `qwen3-design`, `voxcpm2`) works from a text description. `server.json` is read at container start, so restart `audiocpp` after editing it. Its GGUFs share `GGUF_MODELS_DIR` with llama, one folder per model. Breeze is research/non-commercial, output included: personal use only. Details in `Infra/README.md`.
 
-**llama.cpp** is upstream `v0.5.0`. Switch model without restart via autoload — name the target model in an inference request; `--models-max 1` evicts the loaded model:
+**llama.cpp** is upstream `b13056`. Switch model without restart via autoload — name the target model in an inference request; `--models-max 1` evicts the loaded model:
 ```bash
 curl http://localhost:8080/v1/chat/completions -d '{"model":"qwen-28b","messages":[{"role":"user","content":"hi"}],"max_tokens":1}'
 ```

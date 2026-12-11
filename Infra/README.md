@@ -15,7 +15,7 @@ Infra/
 ├── docker-compose.warmup.yml   # Model-cache warm-up services (see Model cache warm-up)
 ├── warmup.ps1                  # Runs every warm-up service
 ├── .env.example                # GGUF_MODELS_DIR override → copy to .env
-├── Dockerfile.llama            # llama.cpp server (upstream v0.5.0, multi-model preset)
+├── Dockerfile.llama            # llama.cpp server (upstream b13056, multi-model preset)
 ├── Dockerfile.whisper          # Whisper.CPP server (CPU)
 ├── Dockerfile.minilm-l6        # Semantic similarity (MiniLM-L6)
 ├── Dockerfile.mpnet-base-v2    # Semantic similarity (MPNet-Base-v2)
@@ -226,7 +226,7 @@ A sweep runs by hand at every pin refresh. `scripts/refresh-pins.ps1` ends by po
 
 ## llama.cpp
 
-Custom image built from `Dockerfile.llama` using upstream `ggml-org/llama.cpp` pinned at `v0.5.0` (commit `7fe450e19305b828c199d602c23a8337aaa1f03b`). It replaced the TurboQuant KV-cache fork (`4503343`) after an A/B found the same speed, a VRAM fit, and no breakage (`.scratch/completed/llm-model-upgrade/research/14-bump-ab/STATUS.md`). Serves an OpenAI-compatible API (`/v1/chat/completions`, `/v1/models`).
+Custom image built from `Dockerfile.llama` using upstream `ggml-org/llama.cpp` pinned at `b13056` (commit `d7e1e799b8d5c0c510b6656e079df62fe4f889ac`, 2026-12-07), the oldest release that runs Qwen4 (issue #593) and the build LocalLLM runs. It moved from `v0.5.0` (`b11146`), which replaced the TurboQuant KV-cache fork (`4503343`) after an A/B found the same speed, a VRAM fit, and no breakage (`.scratch/completed/llm-model-upgrade/research/14-bump-ab/STATUS.md`). It builds with `LLAMA_OPENSSL=OFF` and `LLAMA_CONNECT=OFF`, so the server can't fetch over HTTPS. Serves an OpenAI-compatible API (`/v1/chat/completions`, `/v1/models`).
 
 The pin is frozen until there is a reason to move it: there is no update cadence or Dependabot entry. Before any bump, review the upstream changes between the two SHAs. Any change to networking, file I/O outside the model path, or build scripts blocks the bump, and a bump needs a replay A/B like ticket 14's.
 
@@ -296,11 +296,38 @@ constrains the answer with a GBNF `grammar`.
   load through autoload; `qwen-28b` takes 62–75 s), not one per chapter. Another LLM task during a chapter pass (voice plans, discovery, a test
   send on `qwen-28b`) switches the model away and loses the prompt cache; that costs speed, not correctness.
 
+### Qwen4 option — `qwen4-35b`
+
+`qwen4-35b` (issue #593) is Qwen4-35B-A3B, Unsloth `UD-Q4_K_XL`, offered beside `qwen-28b`: any LLM config can
+name it, and the LLM settings page's **Get models** lists it. No seeded config uses it yet. Whether it should replace
+`qwen-28b` is for the benchmark (attribution bench, book-edit live evals), not this preset. Its settings come from
+LocalLLM's measured `qwen4-35b` preset (that repo's `docs/research/173-qwen4-strata.md`):
+
+- **Two shards:** 23 GB of weights plus a 10.7 GB n-gram table in shard 2. The preset names shard 1, and llama
+  loads shard 2 from beside it. Files and hashes: [models/README.md](models/README.md#required-files).
+- **`load-mode = mmap`**, overriding `[*]`'s `mlock`: weights plus table (~36 GB) exceed any VM this host can give,
+  so they can't be locked. The page cache is reclaimable, so memory pressure costs speed (pages re-read from disk),
+  not an OOM kill.
+- **`--fit` places the experts** (`fit-target = 512` MiB of VRAM kept free). No `ngl`, `n-cpu-moe` or
+  `override-tensor`: at b13056 auto-fit gives up when a tensor override is set. `moe-cache-mib = 0`; no MTP (37 %
+  slower on an 8 GB card).
+- 32000 context, `b = ub = 1024`, `reasoning-budget = 4096` as `qwen-28b` (ADR 0011). Sampling fallback is Qwen's
+  thinking-mode defaults (temp 1.0, top-p 0.95, top-k 20, presence 0); the app's LLM configs send their own.
+- **Cold load: 236–269 s** with the WSL VM at 26 GB (2026-12-11), close to the app's 300 s model-switch budget
+  (`AiWatchdog:ModelLoadBudgetSeconds`). At the documented 16 GB VM it is unmeasured and likely slower; raise that
+  budget in `appsettings.Local.json` if a switch to `qwen4-35b` times out.
+
+Checked through the app on b13056 (26 GB VM): an autoload switch from `gemma-4b`, discovery with thinking off and
+on, and Full-style attribution of a *Pride and Prejudice* chapter (about 4 s a paragraph). Direct requests confirmed
+`enable_thinking` on and off, a `json_schema` answer, a GBNF `grammar` answer and the streamed `timings` shape.
+Decode measured 17 tok/s on a short answer.
+
 ### All presets
 
 | Preset | Model file | Context |
 | --- | --- | --- |
 | `qwen-28b` | `Qwen3.6-28B-REAP20-A3B-Q4_K_M.gguf` | 32000 |
+| `qwen4-35b` | `Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf` (+ shard 2) | 32000 |
 | `qwen-9b` | `Qwen3.5-9B-UD-Q4_K_XL.gguf` | 8096 |
 | `qwen-4b` | `Qwen3.5-4B-UD-Q4_K_XL.gguf` | 8096 |
 | `gemma-12b` | `gemma-4-12B-it-qat-UD-Q4_K_XL.gguf` | 16384 |
@@ -309,8 +336,8 @@ constrains the answer with a GBNF `grammar`.
 | `lamma-3.1-8b` | `Llama-3.1-8B-Instruct-Q6_K.gguf` | 16000 |
 | `lamma-3.2-3b` | `Llama-3.2-3B-Instruct-Q8_0.gguf` | 16000 |
 
-The app uses `qwen-28b`, and `gemma-12b` when an LLM config with the Chapter prompt style names it; the other small
-presets are kept for experiments. The bench's other presets
+The app uses `qwen-28b`, and `gemma-12b` when an LLM config with the Chapter prompt style names it; `qwen4-35b` is
+an opt-in alternative (above); the other small presets are kept for experiments. The bench's other presets
 (Gemma 4 26B, Qwen3.6-35B MTP, Nemotron, Ornith) were removed on 2026-09-30; they are archived in
 `.scratch/completed/llm-model-upgrade/research/models.ini.bench-2026-09-30`.
 
