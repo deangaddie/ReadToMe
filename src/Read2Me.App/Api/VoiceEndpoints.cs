@@ -113,9 +113,9 @@ namespace Read2Me.App.Api
             operation.RequestBody = new OpenApiRequestBody
             {
                 Required = false,
-                Content = new Dictionary<string, OpenApiMediaType>
+                Content = new Dictionary<string, IOpenApiMediaType>
                 {
-                    ["application/json"] = new() { Schema = await context.GetOrCreateSchemaAsync(typeof(TBody), null, ct) },
+                    ["application/json"] = new OpenApiMediaType { Schema = await context.GetOrCreateSchemaAsync(typeof(TBody), null, ct) },
                 },
             };
         }

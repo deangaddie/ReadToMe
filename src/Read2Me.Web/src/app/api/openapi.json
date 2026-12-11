@@ -9214,7 +9214,7 @@
     "title": "Read2Me.App | v1",
     "version": "1.0.0"
   },
-  "openapi": "3.1.1",
+  "openapi": "3.2.0",
   "paths": {
     "/api/ai-services": {
       "get": {
@@ -17661,19 +17661,22 @@
   },
   "tags": [
     {
-      "name": "ProjectEndpoints"
+      "name": "AiServiceEndpoints"
     },
     {
-      "name": "SeriesEndpoints"
+      "name": "AssemblyEndpoints"
     },
     {
-      "name": "ProjectStatusEndpoints"
+      "name": "AttributionEndpoints"
     },
     {
-      "name": "CheckpointEndpoints"
+      "name": "AudioEndpoints"
     },
     {
-      "name": "HistoryEndpoints"
+      "name": "AudioProcessingEndpoints"
+    },
+    {
+      "name": "BookEditEndpoints"
     },
     {
       "name": "BookEndpoints"
@@ -17682,49 +17685,16 @@
       "name": "CharacterEndpoints"
     },
     {
+      "name": "CheckpointEndpoints"
+    },
+    {
       "name": "CommandEndpoints"
-    },
-    {
-      "name": "AttributionEndpoints"
-    },
-    {
-      "name": "Read2Me.App"
     },
     {
       "name": "DiscoveryEndpoints"
     },
     {
-      "name": "BookEditEndpoints"
-    },
-    {
-      "name": "PronunciationEndpoints"
-    },
-    {
-      "name": "VoiceEndpoints"
-    },
-    {
-      "name": "VoiceEditorEndpoints"
-    },
-    {
-      "name": "AssemblyEndpoints"
-    },
-    {
-      "name": "ProviderSettingsEndpoints"
-    },
-    {
-      "name": "SettingsEndpoints"
-    },
-    {
-      "name": "AudioProcessingEndpoints"
-    },
-    {
-      "name": "AiServiceEndpoints"
-    },
-    {
-      "name": "AudioEndpoints"
-    },
-    {
-      "name": "ThemeEndpoints"
+      "name": "HistoryEndpoints"
     },
     {
       "name": "LlmSettingsEndpoints"
@@ -17733,7 +17703,37 @@
       "name": "PreflightEndpoints"
     },
     {
+      "name": "ProjectEndpoints"
+    },
+    {
+      "name": "ProjectStatusEndpoints"
+    },
+    {
+      "name": "PronunciationEndpoints"
+    },
+    {
+      "name": "ProviderSettingsEndpoints"
+    },
+    {
+      "name": "Read2Me.App"
+    },
+    {
+      "name": "SeriesEndpoints"
+    },
+    {
+      "name": "SettingsEndpoints"
+    },
+    {
       "name": "SetupCheckEndpoints"
+    },
+    {
+      "name": "ThemeEndpoints"
+    },
+    {
+      "name": "VoiceEditorEndpoints"
+    },
+    {
+      "name": "VoiceEndpoints"
     }
   ]
 }

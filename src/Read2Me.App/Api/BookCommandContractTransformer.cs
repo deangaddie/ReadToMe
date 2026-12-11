@@ -48,7 +48,8 @@ namespace Read2Me.App.Api
             var body = document.Paths.TryGetValue(Route, out var path)
                        && path.Operations?.TryGetValue(HttpMethod.Post, out var post) == true
                        && post.RequestBody?.Content?.TryGetValue("application/json", out var json) == true
-                ? json
+                       && json is OpenApiMediaType media
+                ? media
                 : throw new InvalidOperationException($"POST {Route} takes no JSON body in the document.");
             body.Schema = new OpenApiSchemaReference(Union, document);
             // The bound JsonObject was its only use.

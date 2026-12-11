@@ -31,9 +31,9 @@ namespace Read2Me.App.Api
                     operation.Responses["default"] = new OpenApiResponse
                     {
                         Description = "A problem: any non-2xx answer.",
-                        Content = new Dictionary<string, OpenApiMediaType>
+                        Content = new Dictionary<string, IOpenApiMediaType>
                         {
-                            [ProblemJson] = new() { Schema = new OpenApiSchemaReference(ComponentName, document) },
+                            [ProblemJson] = new OpenApiMediaType { Schema = new OpenApiSchemaReference(ComponentName, document) },
                         },
                     };
                 }

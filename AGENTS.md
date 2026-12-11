@@ -1,6 +1,6 @@
 # AGENTS.md
 
-**ReadToMe** orchestrates AI-powered audiobook production from text scripts: an ASP.NET Core 10 API host, a web front end at `/app` (custom elements on Bun, ADR 0014), and containerised AI services in `Infra/`.
+**ReadToMe** orchestrates AI-powered audiobook production from text scripts: an ASP.NET Core 11 API host, a web front end at `/app` (custom elements on Bun, ADR 0014), and containerised AI services in `Infra/`.
 
 ## Sample books
 
@@ -71,7 +71,7 @@ When the work is done and `pwsh scripts/check.ps1` passes (and `review-deps` has
 
 ### .NET App (`src/Read2Me.App`)
 
-- **Framework**: ASP.NET Core 10 API host, `Program.cs` → `Startup.cs` (`ConfigureServices` / `Configure`)
+- **Framework**: ASP.NET Core 11 API host, `Program.cs` → `Startup.cs` (`ConfigureServices` / `Configure`)
 - **Surface**: agent API endpoints (`Api/`; `GET /openapi/v1.json` is the contract, ADR 0017), the `/hubs/live` SignalR hub (`Live/`), `/workspace`, and the web bundle at `/app`. Before calling or changing an endpoint or the hub, read `docs/agents/api/README.md`, then only the part for that area
 - **UI**: the web app (`src/Read2Me.Web`, not part of the .NET solution) is a thin client over the agent API and the live hub. Before changing it, read `docs/agents/web/README.md`, then only the parts it names for your change
 - **Data model**: entity schema reference in `src/Read2Me.Data/datamodel.md`
