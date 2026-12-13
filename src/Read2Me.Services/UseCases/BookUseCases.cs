@@ -95,9 +95,8 @@ namespace Read2Me.Services.UseCases
                 return Cancelled();
             }
             // No project record, a project whose file type nothing can read, and a corrupt source
-            // file (since .NET 11 a ZIP entry, and so an EPUB's, whose CRC32 doesn't match throws
-            // InvalidDataException as it is read): all are things about this project that no retry
-            // will change, so none is an "unexpected" failure.
+            // file (InvalidDataException, such as an EPUB entry whose CRC32 doesn't match): all are
+            // things about this project that no retry will change, so none is an "unexpected" failure.
             catch (Exception ex) when (ex is InvalidOperationException or NotSupportedException or InvalidDataException)
             {
                 return new BookImportOutcome.Failed(BookImportFailure.Invalid, ex.Message);
