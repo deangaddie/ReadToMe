@@ -130,7 +130,6 @@ namespace Read2Me.App.Characters
                 Plan.Now { D: Disposition.Unfinished unfinished } => EmptyParagraph(item, unfinished, elapsedSeconds),
 
                 Plan.Now now => now.D,
-
             };
 
             Log(item, disposition);

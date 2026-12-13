@@ -112,7 +112,6 @@ namespace Read2Me.App.Api
                 AssemblyStart.AlreadyRunning =>
                     TypedResults.Problem("Assembly is already running.", statusCode: StatusCodes.Status409Conflict),
                 AssemblyStart.Refused(var refusal) => StepReads.Refused(refusal),
-                var other => throw new InvalidOperationException($"Unhandled {other}."),
             };
         }
     }
