@@ -104,8 +104,6 @@ namespace Read2Me.App.Audio
                 Plan.ApplyFirst => await RecordAndDecideAsync(queued, req, result, ct),
 
                 Plan.Now now => now.D,
-
-                _ => throw new ArgumentOutOfRangeException(nameof(plan), plan, "Unhandled Plan."),
             };
         }
 

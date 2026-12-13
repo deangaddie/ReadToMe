@@ -74,7 +74,6 @@ namespace Read2Me.App.Api
         {
             BookMutationOutcome.Committed or BookMutationOutcome.NoChange => TypedResults.NoContent(),
             BookMutationOutcome.Rejected rejected => MutationRefusalProblem.From(rejected, ct),
-            _ => throw new NotSupportedException($"Unhandled mutation outcome {outcome.GetType().Name}."),
         };
     }
 }

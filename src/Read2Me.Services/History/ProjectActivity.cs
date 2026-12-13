@@ -11,7 +11,7 @@ public enum ActivityRefusalKind { Busy, Restoring, Deleting }
 public sealed record ActivityRefusal(ActivityRefusalKind Kind, string Reason);
 
 /// <summary>What a <see cref="ProjectActivity"/> start answered: refused, or started with the start's own result.</summary>
-public abstract record ActivityStart<T>
+public closed record ActivityStart<T>
 {
     private ActivityStart() { }
 

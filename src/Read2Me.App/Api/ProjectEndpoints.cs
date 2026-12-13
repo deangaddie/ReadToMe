@@ -233,7 +233,6 @@ namespace Read2Me.App.Api
             ProjectOutcome.Conflict => TypedResults.Problem(outcome.Message, statusCode: StatusCodes.Status409Conflict),
             ProjectOutcome.NotFound => TypedResults.Problem(outcome.Message, statusCode: StatusCodes.Status404NotFound),
             ProjectOutcome.Failed => TypedResults.Problem(outcome.Message, statusCode: StatusCodes.Status422UnprocessableEntity),
-            _ => throw new UnreachableException($"A project write answered {outcome}."),
         };
 
         /// Both gates in one place: the name must parse as a single path segment

@@ -81,7 +81,6 @@ namespace Read2Me.App.Api
                     EditPlanStatus.Ok, null, planned.Session.Summary, planned.Session.Id,
                     planned.Session.Program.Transform.Kind, planned.Session.Targets.Count,
                     planned.RequestCount, planned.Warnings)),
-                _ => throw new InvalidOperationException("Unknown plan result."),
             };
         }
 

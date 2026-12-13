@@ -96,7 +96,6 @@ public sealed class VoiceBatchRunner : IBusySource
         {
             ActivityStart<VoiceBatchStart>.Started(var started) => started,
             ActivityStart<VoiceBatchStart>.Refused(var refusal) => new VoiceBatchStart.Refused(refusal),
-            _ => throw new InvalidOperationException($"Unhandled {start}."),
         };
     }
 

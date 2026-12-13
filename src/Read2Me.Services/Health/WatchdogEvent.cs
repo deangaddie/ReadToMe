@@ -4,7 +4,7 @@ namespace Read2Me.Services.Health;
 /// Progress of a watchdog recovery, published via <c>EventBroadcaster&lt;WatchdogEvent&gt;</c> — same
 /// transport as <c>AudioGenEvent</c>/<c>LlmStreamEvent</c>. UI consumption is out of scope here.
 /// </summary>
-public abstract record WatchdogEvent;
+public closed record WatchdogEvent;
 
 /// <summary>A trip fired for <paramref name="Service"/>; gates are being closed and recovery has begun.</summary>
 public sealed record RecoveryStarted(string Service, string Reason) : WatchdogEvent;

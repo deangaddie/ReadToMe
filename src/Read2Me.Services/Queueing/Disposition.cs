@@ -75,7 +75,7 @@ namespace Read2Me.Services.Queueing
     /// successful apply, so the decision that gates the apply comes first.
     /// </para>
     /// </summary>
-    public abstract record Plan
+    public closed record Plan
     {
         /// <summary>Execute <paramref name="D"/>; nothing needs applying.</summary>
         public sealed record Now(Disposition D) : Plan;

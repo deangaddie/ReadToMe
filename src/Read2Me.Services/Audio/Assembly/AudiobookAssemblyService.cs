@@ -10,7 +10,7 @@ using Read2Me.Services.Queueing;
 namespace Read2Me.Services.Audio.Assembly
 {
     /// <summary>Whether an Audiobook Assembly started, or why not.</summary>
-    public abstract record AssemblyStart
+    public closed record AssemblyStart
     {
         private AssemblyStart() { }
 
@@ -115,7 +115,6 @@ namespace Read2Me.Services.Audio.Assembly
             {
                 ActivityStart<AssemblyStart>.Started(var started) => started,
                 ActivityStart<AssemblyStart>.Refused(var refusal) => new AssemblyStart.Refused(refusal),
-                _ => throw new InvalidOperationException($"Unhandled {start}."),
             };
         }
 
@@ -237,7 +236,6 @@ namespace Read2Me.Services.Audio.Assembly
                 {
                     ConcatEntry.Audio a => Path.Combine(projectFolder, a.RelativePath),
                     ConcatEntry.Silence s => silencePaths[s.Milliseconds],
-                    _ => throw new InvalidOperationException($"Unknown ConcatEntry: {ce}"),
                 }).ToList();
 
                 var chapters = AudiobookAssemblyPlanner.ComputeChapterTimestamps(manifest, audioDurations, audioSettings);

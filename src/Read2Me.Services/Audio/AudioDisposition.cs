@@ -23,7 +23,6 @@ namespace Read2Me.Services.Audio
         {
             TakeRecording.Recorded recorded => new Disposition.Complete(null, recorded.RelativePath),
             TakeRecording.Stale => new Disposition.Regenerate(),
-            _ => throw new ArgumentOutOfRangeException(nameof(recording), recording, "Unhandled take recording."),
         };
     }
 }

@@ -74,7 +74,6 @@ public static class LiveMessageMapper
         Failed f => new AudioGenMessage(AudioGenMessageKind.Failed, f.Id, f.Attempt, Reason: f.Reason),
         // Not tied to an item: the TTS gate sits below the item pipeline. Id stays empty.
         TtsModelLoading m => new AudioGenMessage(AudioGenMessageKind.ModelLoading, Guid.Empty, 0, Model: m.ModelId),
-        _ => throw new ArgumentOutOfRangeException(nameof(e), e.GetType().Name, "Unmapped AudioGenEvent"),
     };
 
     public static AssemblyMessage Map(AssemblyEvent e) => e switch
@@ -84,7 +83,6 @@ public static class LiveMessageMapper
         AssemblyCompleted c => new AssemblyMessage(AssemblyMessageKind.Completed, Folder: e.Folder, OutputFileName: c.OutputFileName),
         AssemblyFailed f => new AssemblyMessage(AssemblyMessageKind.Failed, Reason: f.Reason, Folder: e.Folder),
         AssemblyCancelled => new AssemblyMessage(AssemblyMessageKind.Cancelled, Folder: e.Folder),
-        _ => throw new ArgumentOutOfRangeException(nameof(e), e.GetType().Name, "Unmapped AssemblyEvent"),
     };
 
     public static VoiceBatchMessage Map(VoiceBatchEvent e) => e switch
@@ -98,7 +96,6 @@ public static class LiveMessageMapper
             ReferenceSeconds: v.ReferenceSeconds, ReferenceWarning: v.ReferenceWarning),
         BatchCompleted c => new VoiceBatchMessage(VoiceBatchMessageKind.Completed, Processed: c.Processed, Failed: c.Failed),
         BatchCancelled => new VoiceBatchMessage(VoiceBatchMessageKind.Cancelled),
-        _ => throw new ArgumentOutOfRangeException(nameof(e), e.GetType().Name, "Unmapped VoiceBatchEvent"),
     };
 
     public static WatchdogMessage Map(WatchdogEvent e) => e switch
@@ -107,7 +104,6 @@ public static class LiveMessageMapper
         ContainerRestarted c => new WatchdogMessage(WatchdogKind.ContainerRestarted, c.Service),
         ServiceHealthy h => new WatchdogMessage(WatchdogKind.ServiceHealthy, h.Service),
         ServiceDown d => new WatchdogMessage(WatchdogKind.ServiceDown, d.Service, d.LastError),
-        _ => throw new ArgumentOutOfRangeException(nameof(e), e.GetType().Name, "Unmapped WatchdogEvent"),
     };
 
     // The bookEdit family has no in-process event record: the run coordinator builds each message
@@ -135,7 +131,6 @@ public static class LiveMessageMapper
         ContainerRestarted c => new ServiceStatusMessage(c.Service, AiServiceStatus.Recovering),
         ServiceHealthy h => new ServiceStatusMessage(h.Service, AiServiceStatus.Ready),
         ServiceDown d => new ServiceStatusMessage(d.Service, AiServiceStatus.Down),
-        _ => throw new ArgumentOutOfRangeException(nameof(e), e.GetType().Name, "Unmapped WatchdogEvent"),
     };
 
     public static PreflightMessage PreflightStage(string run, string name, PreflightStage stage, string? error = null) =>

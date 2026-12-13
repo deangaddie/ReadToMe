@@ -94,7 +94,7 @@ public static class BookMutationRefusal
 /// revision, and only it published a receipt. Unexpected implementation defects are not outcomes —
 /// they throw.
 /// </summary>
-public abstract record BookMutationOutcome
+public closed record BookMutationOutcome
 {
     private BookMutationOutcome() { }
 

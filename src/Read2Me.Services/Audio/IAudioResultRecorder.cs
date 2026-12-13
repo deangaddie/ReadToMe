@@ -25,7 +25,7 @@ namespace Read2Me.Services.Audio
     }
 
     /// <summary>What recording a take did: an expected answer, unlike an uncommitted write, which throws.</summary>
-    public abstract record TakeRecording
+    public closed record TakeRecording
     {
         private TakeRecording() { }
 

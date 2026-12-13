@@ -60,9 +60,6 @@ namespace Read2Me.App.Api
                 // 422 an agent has always seen, since the endpoint's 404 means an unknown project.
                 BookMutationOutcome.Rejected rejected
                     => MutationRefusalProblem.From(rejected, ct, missingStatus: StatusCodes.Status422UnprocessableEntity),
-
-                _ => throw new NotSupportedException(
-                    $"Unhandled mutation outcome {result.Outcome.GetType().Name}."),
             };
     }
 }

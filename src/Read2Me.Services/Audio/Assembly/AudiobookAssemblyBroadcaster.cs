@@ -1,6 +1,6 @@
 namespace Read2Me.Services.Audio.Assembly
 {
-    public abstract record AssemblyEvent
+    public closed record AssemblyEvent
     {
         /// <summary>
         /// The project the run belongs to. Stamped where the event is published: assembly is one
