@@ -49,7 +49,7 @@ namespace Read2Me.Tests.Services.Audio
                 config ?? Config(), overrideJson, transcript);
 
         private static Dictionary<string, string> Options(Sut sut) =>
-            JsonDocument.Parse(sut.Handler.SpeechBodies.Single().ToJsonString()).RootElement
+            JsonElement.Parse(sut.Handler.SpeechBodies.Single().ToJsonString())
                 .GetProperty("options").EnumerateObject().ToDictionary(o => o.Name, o => o.Value.GetString()!);
 
         [Fact]

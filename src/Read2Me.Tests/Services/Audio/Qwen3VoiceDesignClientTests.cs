@@ -45,7 +45,7 @@ namespace Read2Me.Tests.Services.Audio
             sut.Client.DesignVoiceAsync(config ?? Config(), "A gravelly old sea captain.", "The sample sentence.", overrideJson);
 
         private static Dictionary<string, string> Options(Sut sut) =>
-            JsonDocument.Parse(sut.Handler.SpeechBodies.Single().ToJsonString()).RootElement.GetProperty("options")
+            JsonElement.Parse(sut.Handler.SpeechBodies.Single().ToJsonString()).GetProperty("options")
                 .EnumerateObject().ToDictionary(o => o.Name, o => o.Value.GetString()!);
 
         [Fact]

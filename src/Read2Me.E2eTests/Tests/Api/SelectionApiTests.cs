@@ -23,7 +23,7 @@ public class SelectionApiTests(E2eAppFixture app) : IClassFixture<E2eAppFixture>
     {
         var response = await Http.GetAsync($"{app.BaseUrl}{path}");
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        return JsonDocument.Parse(await response.Content.ReadAsStringAsync()).RootElement.Clone();
+        return JsonElement.Parse(await response.Content.ReadAsStringAsync());
     }
 
     private static List<Guid> Ids(JsonElement array) =>
@@ -69,8 +69,8 @@ public class SelectionApiTests(E2eAppFixture app) : IClassFixture<E2eAppFixture>
             $"{app.BaseUrl}/api/projects/{folder}/attribution/enqueue-paragraphs",
             new { paragraphIds = new[] { book.ParagraphId("p2") } });
         Assert.Equal(HttpStatusCode.Accepted, enqueue.StatusCode);
-        Assert.Equal(1, JsonDocument.Parse(await enqueue.Content.ReadAsStringAsync())
-            .RootElement.GetProperty("enqueued").GetInt32());
+        Assert.Equal(1, JsonElement.Parse(await enqueue.Content.ReadAsStringAsync())
+            .GetProperty("enqueued").GetInt32());
 
         await app.WaitForQueueDrainAsync("/api/attribution/queue");
 
@@ -90,7 +90,7 @@ public class SelectionApiTests(E2eAppFixture app) : IClassFixture<E2eAppFixture>
             new { paragraphIds = new[] { book.ParagraphId("p2") } });
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
 
-        var preview = JsonDocument.Parse(await response.Content.ReadAsStringAsync()).RootElement;
+        var preview = JsonElement.Parse(await response.Content.ReadAsStringAsync());
         Assert.Equal(1, preview.GetProperty("paragraphsWithCharacterItems").GetInt32());
         Assert.Equal(1, preview.GetProperty("characterItems").GetInt32());
     }
@@ -106,7 +106,7 @@ public class SelectionApiTests(E2eAppFixture app) : IClassFixture<E2eAppFixture>
             $"{app.BaseUrl}/api/projects/{folder}/narration/release-preview",
             new { scope = "Chapter", nodeId = chapter });
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        var preview = JsonDocument.Parse(await response.Content.ReadAsStringAsync()).RootElement;
+        var preview = JsonElement.Parse(await response.Content.ReadAsStringAsync());
         Assert.Equal(JsonValueKind.Number, preview.GetProperty("paragraphs").ValueKind);
         Assert.Equal(JsonValueKind.Number, preview.GetProperty("itemsWithAudio").ValueKind);
         var marker = preview.GetProperty("speechMarkers")[0];

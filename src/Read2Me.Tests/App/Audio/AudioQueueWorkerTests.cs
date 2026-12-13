@@ -48,11 +48,16 @@ namespace Read2Me.Tests.App.Audio
 
             var workerTask = worker.StartAsync(cts.Token);
 
-            var completed = await Task.WhenAny(tcs.Task, Task.Delay(5000));
-            cts.Cancel();
-            await worker.StopAsync(CancellationToken.None);
+            try
+            {
+                await tcs.Task.WaitAsync(TimeSpan.FromSeconds(5));
+            }
+            finally
+            {
+                cts.Cancel();
+                await worker.StopAsync(CancellationToken.None);
+            }
 
-            Assert.Equal(tcs.Task, completed);
             Assert.Equal(2, processed.Count);
         }
 

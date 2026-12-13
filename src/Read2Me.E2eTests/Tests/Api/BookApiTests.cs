@@ -119,8 +119,8 @@ public class BookApiTests(E2eAppFixture app) : IClassFixture<E2eAppFixture>
         form.Add(file, "file", "book.txt");
         var create = await Http.PostAsync($"{app.BaseUrl}/api/projects", form);
         Assert.Equal(HttpStatusCode.Created, create.StatusCode);
-        var folder = JsonDocument.Parse(await create.Content.ReadAsStringAsync())
-            .RootElement.GetProperty("folderName").GetString()!;
+        var folder = JsonElement.Parse(await create.Content.ReadAsStringAsync())
+            .GetProperty("folderName").GetString()!;
 
         var status = (await GetJsonAsync($"/api/projects/{folder}/status")).RootElement;
 

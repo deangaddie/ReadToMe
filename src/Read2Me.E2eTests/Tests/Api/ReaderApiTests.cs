@@ -22,7 +22,7 @@ public class ReaderApiTests(E2eAppFixture app) : IClassFixture<E2eAppFixture>
     {
         var response = await Http.GetAsync($"{app.BaseUrl}{path}");
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        return JsonDocument.Parse(await response.Content.ReadAsStringAsync()).RootElement.Clone();
+        return JsonElement.Parse(await response.Content.ReadAsStringAsync());
     }
 
     [Fact]

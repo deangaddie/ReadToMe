@@ -28,8 +28,8 @@ public class AttributionApiTests(E2eAppFixture app) : IClassFixture<E2eAppFixtur
             $"{app.BaseUrl}/api/projects/{folder}/attribution/enqueue",
             new { level = "Chapter", nodeId = chapterId, unprocessedOnly = true });
         Assert.Equal(HttpStatusCode.Accepted, enqueue.StatusCode);
-        var enqueued = JsonDocument.Parse(await enqueue.Content.ReadAsStringAsync())
-            .RootElement.GetProperty("enqueued").GetInt32();
+        var enqueued = JsonElement.Parse(await enqueue.Content.ReadAsStringAsync())
+            .GetProperty("enqueued").GetInt32();
         Assert.Equal(1, enqueued);
 
         // Poll until the queue drains (fake LLM answers instantly; generous ceiling).

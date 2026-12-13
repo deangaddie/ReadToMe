@@ -58,16 +58,20 @@ namespace Read2Me.Tests.App.Queueing
             await worker.StartAsync(cts.Token);
 
             // First attempt requeues + closes the gate; the requeued item must not complete yet.
-            var early = await Task.WhenAny(completed.Task, Task.Delay(300));
-            Assert.NotEqual(completed.Task, early);
+            await Assert.ThrowsAsync<TimeoutException>(() => completed.Task.WaitAsync(TimeSpan.FromMilliseconds(300)));
 
             gate.Open(GateOwners.WatchdogFor("llama"));
 
-            var done = await Task.WhenAny(completed.Task, Task.Delay(5000));
-            cts.Cancel();
-            await worker.StopAsync(CancellationToken.None);
+            try
+            {
+                await completed.Task.WaitAsync(TimeSpan.FromSeconds(5));
+            }
+            finally
+            {
+                cts.Cancel();
+                await worker.StopAsync(CancellationToken.None);
+            }
 
-            Assert.Equal(completed.Task, done);
             Assert.Equal(new[] { 0, 1 }, attempts);
         }
 

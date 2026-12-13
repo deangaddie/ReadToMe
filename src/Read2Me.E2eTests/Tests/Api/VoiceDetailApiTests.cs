@@ -69,7 +69,7 @@ public class VoiceDetailApiTests(E2eAppFixture app) : IClassFixture<E2eAppFixtur
             $"{app.BaseUrl}/api/projects/{folder}/voices/{voiceId}/audio", WavForm("long.wav", 31_000));
 
         Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
-        var problem = JsonDocument.Parse(await response.Content.ReadAsStringAsync()).RootElement;
+        var problem = JsonElement.Parse(await response.Content.ReadAsStringAsync());
         Assert.False(string.IsNullOrEmpty(problem.GetProperty("detail").GetString()));
     }
 
@@ -85,14 +85,14 @@ public class VoiceDetailApiTests(E2eAppFixture app) : IClassFixture<E2eAppFixtur
             $"{app.BaseUrl}/api/projects/{folder}/voices/{voiceId}/audio", WavForm("long.wav", 20_000));
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        var uploaded = JsonDocument.Parse(await response.Content.ReadAsStringAsync()).RootElement;
+        var uploaded = JsonElement.Parse(await response.Content.ReadAsStringAsync());
         Assert.False(string.IsNullOrEmpty(uploaded.GetProperty("audioFileName").GetString()));
         Assert.False(string.IsNullOrEmpty(uploaded.GetProperty("referenceWarning").GetString()));
 
         // The list reads it back from the stored WAV's header: no stored column.
-        var listed = JsonDocument.Parse(await Http.GetStringAsync(
+        var listed = JsonElement.Parse(await Http.GetStringAsync(
                 $"{app.BaseUrl}/api/projects/{folder}/characters/{aliceId}/voices"))
-            .RootElement.GetProperty("voices").EnumerateArray().Single(v => v.GetProperty("id").GetGuid() == voiceId);
+            .GetProperty("voices").EnumerateArray().Single(v => v.GetProperty("id").GetGuid() == voiceId);
         Assert.False(string.IsNullOrEmpty(listed.GetProperty("referenceWarning").GetString()));
     }
 
@@ -104,8 +104,8 @@ public class VoiceDetailApiTests(E2eAppFixture app) : IClassFixture<E2eAppFixtur
         var aliceId = await CharacterIdAsync(folder, "Alice");
         var voiceId = await CreateVoiceAsync(folder, aliceId, "Prompt Voice", isGenerated: true);
 
-        var voice = JsonDocument.Parse(
-            await Http.GetStringAsync($"{app.BaseUrl}/api/projects/{folder}/voices/{voiceId}")).RootElement;
+        var voice = JsonElement.Parse(
+            await Http.GetStringAsync($"{app.BaseUrl}/api/projects/{folder}/voices/{voiceId}"));
         Assert.Equal(voiceId, voice.GetProperty("id").GetGuid());
         Assert.Equal(aliceId, voice.GetProperty("characterId").GetGuid());
         Assert.Equal("Prompt Voice", voice.GetProperty("name").GetString());
@@ -128,7 +128,7 @@ public class VoiceDetailApiTests(E2eAppFixture app) : IClassFixture<E2eAppFixtur
         var upload = await Http.PutAsync(
             $"{app.BaseUrl}/api/projects/{folder}/voices/{voiceId}/audio", WavForm("sample.wav"));
         Assert.Equal(HttpStatusCode.OK, upload.StatusCode);
-        var uploaded = JsonDocument.Parse(await upload.Content.ReadAsStringAsync()).RootElement;
+        var uploaded = JsonElement.Parse(await upload.Content.ReadAsStringAsync());
         var audioFileName = uploaded.GetProperty("audioFileName").GetString();
         Assert.False(string.IsNullOrEmpty(audioFileName));
         Assert.True(File.Exists(Path.Combine(app.WorkspaceDir, folder,
@@ -139,12 +139,12 @@ public class VoiceDetailApiTests(E2eAppFixture app) : IClassFixture<E2eAppFixtur
         Assert.Equal(HttpStatusCode.OK, transcribe.StatusCode);
         // The fake whisper echoes the last text any test synthesised (or "transcript" when none
         // has), so the check is "non-empty and persisted", not a literal.
-        var transcript = JsonDocument.Parse(await transcribe.Content.ReadAsStringAsync())
-            .RootElement.GetProperty("transcript").GetString();
+        var transcript = JsonElement.Parse(await transcribe.Content.ReadAsStringAsync())
+            .GetProperty("transcript").GetString();
         Assert.False(string.IsNullOrWhiteSpace(transcript));
 
-        var voice = JsonDocument.Parse(
-            await Http.GetStringAsync($"{app.BaseUrl}/api/projects/{folder}/voices/{voiceId}")).RootElement;
+        var voice = JsonElement.Parse(
+            await Http.GetStringAsync($"{app.BaseUrl}/api/projects/{folder}/voices/{voiceId}"));
         Assert.Equal(transcript, voice.GetProperty("transcript").GetString());
         Assert.Equal(audioFileName, voice.GetProperty("audioFileName").GetString());
     }
@@ -197,21 +197,21 @@ public class VoiceDetailApiTests(E2eAppFixture app) : IClassFixture<E2eAppFixtur
         Assert.Equal(HttpStatusCode.OK, render.StatusCode);
         // What the render holds is VoiceDesignPromptServiceTests (BuildRenderedPrompt_…), and the
         // trimmed reply is its GenerateWithPrompt_Success_….
-        var rendered = JsonDocument.Parse(await render.Content.ReadAsStringAsync())
-            .RootElement.GetProperty("prompt").GetString();
+        var rendered = JsonElement.Parse(await render.Content.ReadAsStringAsync())
+            .GetProperty("prompt").GetString();
         Assert.False(string.IsNullOrEmpty(rendered));
 
         var generate = await Http.PostAsJsonAsync(
             $"{app.BaseUrl}/api/projects/{folder}/characters/{aliceId}/design-prompt/generate",
             new { prompt = rendered });
         Assert.Equal(HttpStatusCode.OK, generate.StatusCode);
-        var designPrompt = JsonDocument.Parse(await generate.Content.ReadAsStringAsync())
-            .RootElement.GetProperty("designPrompt").GetString();
+        var designPrompt = JsonElement.Parse(await generate.Content.ReadAsStringAsync())
+            .GetProperty("designPrompt").GetString();
         Assert.False(string.IsNullOrEmpty(designPrompt));
 
         // Nothing was persisted: the character still has no voices.
-        var voices = JsonDocument.Parse(await Http.GetStringAsync(
-            $"{app.BaseUrl}/api/projects/{folder}/characters/{aliceId}/voices")).RootElement;
+        var voices = JsonElement.Parse(await Http.GetStringAsync(
+            $"{app.BaseUrl}/api/projects/{folder}/characters/{aliceId}/voices"));
         Assert.Equal(0, voices.GetProperty("voices").GetArrayLength());
 
         var blank = await Http.PostAsJsonAsync(

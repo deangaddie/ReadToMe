@@ -48,11 +48,16 @@ namespace Read2Me.Tests.App.Characters
 
             var workerTask = worker.StartAsync(cts.Token);
 
-            var completed = await Task.WhenAny(tcs.Task, Task.Delay(5000));
-            cts.Cancel();
-            await worker.StopAsync(CancellationToken.None);
+            try
+            {
+                await tcs.Task.WaitAsync(TimeSpan.FromSeconds(5));   // 2nd item processed => worker survived the throw
+            }
+            finally
+            {
+                cts.Cancel();
+                await worker.StopAsync(CancellationToken.None);
+            }
 
-            Assert.Equal(tcs.Task, completed);   // 2nd item processed => worker survived the throw
             Assert.Equal(2, processed.Count);
         }
 

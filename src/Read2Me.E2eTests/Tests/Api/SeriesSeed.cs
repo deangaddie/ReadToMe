@@ -172,7 +172,7 @@ internal sealed class SeriesSeed(E2eAppFixture app)
     }
 
     public static async Task<JsonElement> JsonAsync(HttpResponseMessage response) =>
-        JsonDocument.Parse(await response.Content.ReadAsStringAsync()).RootElement.Clone();
+        JsonElement.Parse(await response.Content.ReadAsStringAsync());
 
     /// <summary>A problem+json refusal with <paramref name="status"/> whose detail names each of <paramref name="named"/>; its body.</summary>
     public static async Task<JsonElement> AssertProblemAsync(HttpResponseMessage response, HttpStatusCode status, params string[] named)

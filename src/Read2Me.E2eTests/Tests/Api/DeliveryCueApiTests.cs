@@ -25,7 +25,7 @@ public class DeliveryCueApiTests(E2eAppFixture app) : IClassFixture<E2eAppFixtur
     {
         var response = await Http.GetAsync($"{app.BaseUrl}{path}");
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        return JsonDocument.Parse(await response.Content.ReadAsStringAsync()).RootElement.Clone();
+        return JsonElement.Parse(await response.Content.ReadAsStringAsync());
     }
 
     private async Task<Guid> CharacterIdAsync(string folder, string name) =>

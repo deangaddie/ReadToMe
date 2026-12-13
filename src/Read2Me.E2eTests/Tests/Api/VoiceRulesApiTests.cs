@@ -17,14 +17,14 @@ public class VoiceRulesApiTests(E2eAppFixture app) : IClassFixture<E2eAppFixture
     {
         var response = await Http.GetAsync($"{app.BaseUrl}{path}");
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        return JsonDocument.Parse(await response.Content.ReadAsStringAsync()).RootElement.Clone();
+        return JsonElement.Parse(await response.Content.ReadAsStringAsync());
     }
 
     private async Task<Guid> RunAsync(string folder, object command)
     {
         var response = await Http.PostAsJsonAsync($"{app.BaseUrl}/api/projects/{folder}/commands", command);
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        var body = JsonDocument.Parse(await response.Content.ReadAsStringAsync()).RootElement;
+        var body = JsonElement.Parse(await response.Content.ReadAsStringAsync());
         return body.TryGetProperty("newEntityId", out var id) && id.ValueKind == JsonValueKind.String
             ? id.GetGuid()
             : Guid.Empty;

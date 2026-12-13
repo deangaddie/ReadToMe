@@ -101,8 +101,8 @@ public class VoiceApiTests(E2eAppFixture app) : IClassFixture<E2eAppFixture>
         lock (app.FakeAi.AudioCppSpeechBodies) body = Assert.Single(app.FakeAi.AudioCppSpeechBodies);
         Assert.StartsWith("(A gravelly old voice.)", body["input"]!.GetValue<string>());
 
-        var voice = JsonDocument.Parse(await Http.GetStringAsync(
-            $"{app.BaseUrl}/api/projects/{folder}/voices/{voiceId}")).RootElement;
+        var voice = JsonElement.Parse(await Http.GetStringAsync(
+            $"{app.BaseUrl}/api/projects/{folder}/voices/{voiceId}"));
         Assert.Equal("A gravelly old voice.", voice.GetProperty("designPrompt").GetString());
         Assert.False(string.IsNullOrEmpty(voice.GetProperty("audioFileName").GetString()));
     }
@@ -142,8 +142,8 @@ public class VoiceApiTests(E2eAppFixture app) : IClassFixture<E2eAppFixture>
                 $"{app.BaseUrl}/api/projects/{folder}/characters/{aliceId}/voices/{voiceId}/generate-audio", null);
 
             Assert.Equal(HttpStatusCode.OK, gen.StatusCode);
-            var audioFileName = JsonDocument.Parse(await gen.Content.ReadAsStringAsync())
-                .RootElement.GetProperty("audioFileName").GetString();
+            var audioFileName = JsonElement.Parse(await gen.Content.ReadAsStringAsync())
+                .GetProperty("audioFileName").GetString();
             Assert.True(File.Exists(Path.Combine(app.WorkspaceDir, folder,
                 audioFileName!.Replace('/', Path.DirectorySeparatorChar))));
 
@@ -166,9 +166,9 @@ public class VoiceApiTests(E2eAppFixture app) : IClassFixture<E2eAppFixture>
         await app.WaitForVoiceBatchIdleAsync();
 
         var aliceId = await CharacterIdAsync(folder, "Alice");
-        var voiceId = JsonDocument.Parse(await Http.GetStringAsync(
+        var voiceId = JsonElement.Parse(await Http.GetStringAsync(
                 $"{app.BaseUrl}/api/projects/{folder}/characters/{aliceId}/voices"))
-            .RootElement.GetProperty("voices")[0].GetProperty("id").GetGuid();
+            .GetProperty("voices")[0].GetProperty("id").GetGuid();
         return (folder, aliceId, voiceId);
     }
 
@@ -188,13 +188,13 @@ public class VoiceApiTests(E2eAppFixture app) : IClassFixture<E2eAppFixture>
             app.FakeAi.AudioCppTakeMs = 16_000;
             var kept = await Http.PostAsync(generate, null);
             Assert.Equal(HttpStatusCode.OK, kept.StatusCode);
-            var body = JsonDocument.Parse(await kept.Content.ReadAsStringAsync()).RootElement;
+            var body = JsonElement.Parse(await kept.Content.ReadAsStringAsync());
             Assert.False(string.IsNullOrEmpty(body.GetProperty("referenceWarning").GetString()));
 
             app.FakeAi.AudioCppTakeMs = 31_000;
             var refused = await Http.PostAsync(generate, null);
             Assert.Equal(HttpStatusCode.UnprocessableEntity, refused.StatusCode);
-            var problem = JsonDocument.Parse(await refused.Content.ReadAsStringAsync()).RootElement;
+            var problem = JsonElement.Parse(await refused.Content.ReadAsStringAsync());
             Assert.False(string.IsNullOrEmpty(problem.GetProperty("detail").GetString()));
         }
         finally

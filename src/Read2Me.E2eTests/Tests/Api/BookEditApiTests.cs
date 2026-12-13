@@ -59,11 +59,11 @@ public class BookEditApiTests(E2eAppFixture app) : IClassFixture<E2eAppFixture>
     {
         var response = await Http.PostAsJsonAsync(Url(folder, "/plan"), new { instruction, thinking });
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        return JsonDocument.Parse(await response.Content.ReadAsStringAsync()).RootElement;
+        return JsonElement.Parse(await response.Content.ReadAsStringAsync());
     }
 
     private async Task<JsonElement> GetRunAsync(string folder, string program) =>
-        JsonDocument.Parse(await Http.GetStringAsync(Url(folder, $"/{program}"))).RootElement;
+        JsonElement.Parse(await Http.GetStringAsync(Url(folder, $"/{program}")));
 
     [Fact]
     public async Task Plan_propose_retry_one_and_apply_round_trip_over_the_hub()
@@ -110,7 +110,7 @@ public class BookEditApiTests(E2eAppFixture app) : IClassFixture<E2eAppFixture>
             var retry = await Http.PostAsJsonAsync(Url(folder, $"/{program}/propose-one"),
                 new { targetId, hint = "spell the number out", thinking = false });
             Assert.Equal(HttpStatusCode.OK, retry.StatusCode);
-            var row = JsonDocument.Parse(await retry.Content.ReadAsStringAsync()).RootElement;
+            var row = JsonElement.Parse(await retry.Content.ReadAsStringAsync());
             Assert.Equal(targetId, row.GetProperty("id").GetGuid());
             Assert.Equal("Proposed", row.GetProperty("status").GetString());
 
@@ -206,7 +206,7 @@ public class BookEditApiTests(E2eAppFixture app) : IClassFixture<E2eAppFixture>
             var retry = await Http.PostAsJsonAsync(Url(folder, $"/{program}/propose-one"),
                 new { targetId = rows[0].GetProperty("id").GetGuid(), thinking = false });
             Assert.Equal(HttpStatusCode.OK, retry.StatusCode);
-            var row = JsonDocument.Parse(await retry.Content.ReadAsStringAsync()).RootElement;
+            var row = JsonElement.Parse(await retry.Content.ReadAsStringAsync());
             Assert.Equal("Failed", row.GetProperty("status").GetString());
             Assert.False(string.IsNullOrEmpty(row.GetProperty("failureReason").GetString()));
         }
@@ -335,7 +335,7 @@ public class BookEditApiTests(E2eAppFixture app) : IClassFixture<E2eAppFixture>
 
             var again = await Http.PostAsJsonAsync(Url(folder, $"/{program}/propose-one"),
                 new { targetId = rows[2].GetProperty("id").GetGuid(), thinking = false });
-            var failed = JsonDocument.Parse(await again.Content.ReadAsStringAsync()).RootElement;
+            var failed = JsonElement.Parse(await again.Content.ReadAsStringAsync());
             Assert.Equal("Failed", failed.GetProperty("status").GetString());
             Assert.Equal("p1 is missing: the chapter has no paragraphs", failed.GetProperty("failureReason").GetString());
             Assert.Equal(2, batchPrompts.Count);
@@ -394,7 +394,7 @@ public class BookEditApiTests(E2eAppFixture app) : IClassFixture<E2eAppFixture>
             var response = await plan;
             Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
             Assert.Equal(ProjectActivity.RestoringReason,
-                JsonDocument.Parse(await response.Content.ReadAsStringAsync()).RootElement.GetProperty("detail").GetString());
+                JsonElement.Parse(await response.Content.ReadAsStringAsync()).GetProperty("detail").GetString());
             Assert.Empty(app.Services.GetRequiredService<IBookEditSessionStore>().RemoveAll(folderId));
         }
         finally

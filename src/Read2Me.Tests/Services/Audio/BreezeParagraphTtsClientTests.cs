@@ -53,7 +53,7 @@ namespace Read2Me.Tests.Services.Audio
                 config ?? Config(), null, transcript);
 
         private static JsonElement Options(Sut sut) =>
-            JsonDocument.Parse(sut.Handler.SpeechBodies.Single().ToJsonString()).RootElement.GetProperty("options");
+            JsonElement.Parse(sut.Handler.SpeechBodies.Single().ToJsonString()).GetProperty("options");
 
         [Fact]
         public async Task Posts_the_speech_request_with_model_input_base64_reference_and_transcript()

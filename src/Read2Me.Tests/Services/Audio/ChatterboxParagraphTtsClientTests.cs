@@ -48,7 +48,7 @@ namespace Read2Me.Tests.Services.Audio
                 config ?? Config(), overrideJson, "the reference transcript");
 
         private static JsonElement Options(Sut sut) =>
-            JsonDocument.Parse(sut.Handler.SpeechBodies.Single().ToJsonString()).RootElement.GetProperty("options");
+            JsonElement.Parse(sut.Handler.SpeechBodies.Single().ToJsonString()).GetProperty("options");
 
         [Fact]
         public async Task Posts_a_clone_with_base64_reference_and_no_transcript()

@@ -18,10 +18,10 @@ public class ProviderSettingsApiTests(E2eAppFixture app) : IClassFixture<E2eAppF
     private string Url(string rest) => $"{app.BaseUrl}/api/settings/{rest}";
 
     private static async Task<JsonElement> JsonAsync(HttpResponseMessage response) =>
-        JsonDocument.Parse(await response.Content.ReadAsStringAsync()).RootElement;
+        JsonElement.Parse(await response.Content.ReadAsStringAsync());
 
     private async Task<JsonElement> GetJsonAsync(string rest) =>
-        JsonDocument.Parse(await Http.GetStringAsync(Url(rest))).RootElement;
+        JsonElement.Parse(await Http.GetStringAsync(Url(rest)));
 
     private async Task<int> FakeConfigIdAsync(string area) =>
         (await GetJsonAsync(area)).EnumerateArray()

@@ -83,8 +83,8 @@ public class CommandApiTests(E2eAppFixture app) : IClassFixture<E2eAppFixture>
             $$"""{ "type": "InsertParagraphItem", "anchorItemId": "{{builder.ItemId("mixed")}}", "position": "After", "text": "  “And who might you be?” he answered.  " }""");
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        var newId = JsonDocument.Parse(await response.Content.ReadAsStringAsync())
-            .RootElement.GetProperty("newEntityId").GetGuid();
+        var newId = JsonElement.Parse(await response.Content.ReadAsStringAsync())
+            .GetProperty("newEntityId").GetGuid();
         Assert.NotEqual(Guid.Empty, newId);
 
         var items = await ReadItemsAsync(folder, chapterId, paragraphId);

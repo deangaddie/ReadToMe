@@ -62,8 +62,8 @@ public class ProjectApiTests(E2eAppFixture app) : IClassFixture<E2eAppFixture>
         var create = await Http.PostAsync($"{app.BaseUrl}/api/projects", CreateForm($"api-manual-{Guid.NewGuid():N}",
             text: "I\n\nThe first chapter.\n\nII\n\nThe second chapter."));
         Assert.Equal(HttpStatusCode.Created, create.StatusCode);
-        var folder = JsonDocument.Parse(await create.Content.ReadAsStringAsync())
-            .RootElement.GetProperty("folderName").GetString()!;
+        var folder = JsonElement.Parse(await create.Content.ReadAsStringAsync())
+            .GetProperty("folderName").GetString()!;
 
         var manual = await Http.PostAsJsonAsync($"{app.BaseUrl}/api/projects/{folder}/import/manual", new
         {
@@ -104,7 +104,7 @@ public class ProjectApiTests(E2eAppFixture app) : IClassFixture<E2eAppFixture>
     {
         var response = await Http.GetAsync($"{app.BaseUrl}{path}");
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        return JsonDocument.Parse(await response.Content.ReadAsStringAsync()).RootElement.Clone();
+        return JsonElement.Parse(await response.Content.ReadAsStringAsync());
     }
 
     [Fact]
@@ -141,8 +141,8 @@ public class ProjectApiTests(E2eAppFixture app) : IClassFixture<E2eAppFixture>
     {
         var title = $"api-del-{Guid.NewGuid():N}";
         var create = await Http.PostAsync($"{app.BaseUrl}/api/projects", CreateForm(title));
-        var folder = JsonDocument.Parse(await create.Content.ReadAsStringAsync())
-            .RootElement.GetProperty("folderName").GetString();
+        var folder = JsonElement.Parse(await create.Content.ReadAsStringAsync())
+            .GetProperty("folderName").GetString();
 
         var delete = await Http.DeleteAsync($"{app.BaseUrl}/api/projects/{folder}");
         Assert.Equal(HttpStatusCode.NoContent, delete.StatusCode);
@@ -155,15 +155,15 @@ public class ProjectApiTests(E2eAppFixture app) : IClassFixture<E2eAppFixture>
     {
         var create = await Http.PostAsync($"{app.BaseUrl}/api/projects", CreateForm($"{prefix}-{Guid.NewGuid():N}"));
         Assert.Equal(HttpStatusCode.Created, create.StatusCode);
-        return JsonDocument.Parse(await create.Content.ReadAsStringAsync())
-            .RootElement.GetProperty("folderName").GetString()!;
+        return JsonElement.Parse(await create.Content.ReadAsStringAsync())
+            .GetProperty("folderName").GetString()!;
     }
 
     private async Task<JsonElement> DetailAsync(string folder)
     {
         var detail = await Http.GetAsync($"{app.BaseUrl}/api/projects/{folder}");
         Assert.Equal(HttpStatusCode.OK, detail.StatusCode);
-        return JsonDocument.Parse(await detail.Content.ReadAsStringAsync()).RootElement;
+        return JsonElement.Parse(await detail.Content.ReadAsStringAsync());
     }
 
     private static MultipartFormDataContent CoverForm(string fileName, int bytes = 16)
@@ -183,7 +183,7 @@ public class ProjectApiTests(E2eAppFixture app) : IClassFixture<E2eAppFixture>
         var patch = await Http.PatchAsJsonAsync(
             $"{app.BaseUrl}/api/projects/{folder}", new { title = " Renamed ", author = "New Author" });
         Assert.Equal(HttpStatusCode.OK, patch.StatusCode);
-        var body = JsonDocument.Parse(await patch.Content.ReadAsStringAsync()).RootElement;
+        var body = JsonElement.Parse(await patch.Content.ReadAsStringAsync());
         Assert.Equal("Renamed", body.GetProperty("title").GetString());
         Assert.Equal("New Author", body.GetProperty("author").GetString());
         Assert.Equal("A Book", body.GetProperty("bookTitle").GetString());
@@ -230,13 +230,13 @@ public class ProjectApiTests(E2eAppFixture app) : IClassFixture<E2eAppFixture>
 
         var upload = await Http.PutAsync($"{app.BaseUrl}/api/projects/{folder}/cover", CoverForm("cover.png"));
         Assert.Equal(HttpStatusCode.OK, upload.StatusCode);
-        var body = JsonDocument.Parse(await upload.Content.ReadAsStringAsync()).RootElement;
+        var body = JsonElement.Parse(await upload.Content.ReadAsStringAsync());
         Assert.Equal("cover.png", body.GetProperty("coverImage").GetString());
 
         Assert.Equal("cover.png", (await DetailAsync(folder)).GetProperty("coverImage").GetString());
 
         var list = await Http.GetAsync($"{app.BaseUrl}/api/projects");
-        var summaries = JsonDocument.Parse(await list.Content.ReadAsStringAsync()).RootElement;
+        var summaries = JsonElement.Parse(await list.Content.ReadAsStringAsync());
         var mine = summaries.EnumerateArray().Single(p => p.GetProperty("folderName").GetString() == folder);
         Assert.Equal("cover.png", mine.GetProperty("coverImage").GetString());
         Assert.Equal("Text", mine.GetProperty("fileType").GetString());
