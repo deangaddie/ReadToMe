@@ -59,18 +59,18 @@ public class AudioApiTests(E2eAppFixture app) : IClassFixture<E2eAppFixture>
 
         Assert.True(File.Exists(Path.Combine(app.WorkspaceDir, folder, "audio", $"{itemId}.wav")));
 
-        var status = JsonDocument.Parse(await Http.GetStringAsync(
+        var status = JsonElement.Parse(await Http.GetStringAsync(
             $"{app.BaseUrl}/api/projects/{folder}/audio/items/{itemId}"));
-        Assert.Equal(JsonValueKind.Null, status.RootElement.GetProperty("status").ValueKind);
-        Assert.Equal(JsonValueKind.Null, status.RootElement.GetProperty("outcome").ValueKind);
-        var audioVersion = status.RootElement.GetProperty("audioVersion");
+        Assert.Equal(JsonValueKind.Null, status.GetProperty("status").ValueKind);
+        Assert.Equal(JsonValueKind.Null, status.GetProperty("outcome").ValueKind);
+        var audioVersion = status.GetProperty("audioVersion");
         Assert.NotEqual(JsonValueKind.Null, audioVersion.ValueKind);
 
         // The reader's player addresses the take through the workspace mount, by the file name the
         // chapter children carry and cache-busted by its version (workspace-url.ts).
-        var children = JsonDocument.Parse(await Http.GetStringAsync(
+        var children = JsonElement.Parse(await Http.GetStringAsync(
             $"{app.BaseUrl}/api/projects/{folder}/nodes/Chapter/{chapterId}/children"));
-        var audioFileName = children.RootElement.GetProperty("paragraphs").EnumerateArray()
+        var audioFileName = children.GetProperty("paragraphs").EnumerateArray()
             .SelectMany(p => p.GetProperty("items").EnumerateArray())
             .Single(i => i.GetProperty("id").GetGuid() == itemId)
             .GetProperty("audioFileName").GetString()!;

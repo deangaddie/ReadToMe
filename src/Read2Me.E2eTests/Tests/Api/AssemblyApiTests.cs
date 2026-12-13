@@ -23,19 +23,19 @@ public class AssemblyApiTests(E2eAppFixture app) : IClassFixture<E2eAppFixture>
             $"{app.BaseUrl}/api/projects/{folder}/assembly", new { allowPartial = false });
 
         Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
-        var problem = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
-        Assert.True(problem.RootElement.GetProperty("audioRemainingCount").GetInt32() > 0);
+        var problem = JsonElement.Parse(await response.Content.ReadAsStringAsync());
+        Assert.True(problem.GetProperty("audioRemainingCount").GetInt32() > 0);
     }
 
     [Fact]
     public async Task Status_reports_idle_shape()
     {
-        var status = JsonDocument.Parse(
+        var status = JsonElement.Parse(
             await Http.GetStringAsync($"{app.BaseUrl}/api/assembly/status"));
 
-        Assert.True(status.RootElement.TryGetProperty("isRunning", out _));
-        Assert.True(status.RootElement.TryGetProperty("encodePercent", out _));
-        Assert.True(status.RootElement.TryGetProperty("currentPhase", out _));
+        Assert.True(status.TryGetProperty("isRunning", out _));
+        Assert.True(status.TryGetProperty("encodePercent", out _));
+        Assert.True(status.TryGetProperty("currentPhase", out _));
     }
 
     [Fact]
@@ -58,11 +58,11 @@ public class AssemblyApiTests(E2eAppFixture app) : IClassFixture<E2eAppFixture>
     [Fact]
     public async Task Status_names_the_folder_and_output_file_shape()
     {
-        var status = JsonDocument.Parse(
+        var status = JsonElement.Parse(
             await Http.GetStringAsync($"{app.BaseUrl}/api/assembly/status"));
 
-        Assert.True(status.RootElement.TryGetProperty("folder", out _));
-        Assert.True(status.RootElement.TryGetProperty("outputFileName", out _));
+        Assert.True(status.TryGetProperty("folder", out _));
+        Assert.True(status.TryGetProperty("outputFileName", out _));
     }
 
     private string SeedOutput(string folder, string fileName, byte[] bytes)

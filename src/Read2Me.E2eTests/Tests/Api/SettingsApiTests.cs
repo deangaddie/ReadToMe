@@ -29,8 +29,8 @@ public class SettingsApiTests(E2eAppFixture app) : IClassFixture<E2eAppFixture>
     {
         try
         {
-            var catalog = JsonDocument.Parse(await Http.GetStringAsync($"{app.BaseUrl}/api/settings/prompts/catalog"));
-            var character = catalog.RootElement.EnumerateArray()
+            var catalog = JsonElement.Parse(await Http.GetStringAsync($"{app.BaseUrl}/api/settings/prompts/catalog"));
+            var character = catalog.EnumerateArray()
                 .Single(k => k.GetProperty("kind").GetString() == "character");
             foreach (var field in new[] { "title", "description", "expectedResponse", "template", "defaultTemplate" })
                 Assert.Equal(JsonValueKind.String, character.GetProperty(field).ValueKind);

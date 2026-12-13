@@ -416,7 +416,7 @@ namespace Read2Me.Tests.Services.Characters
         {
             var start = prompt.LastIndexOf('{', prompt.LastIndexOf("\"preceding\"", StringComparison.Ordinal));
             var reader = new Utf8JsonReader(System.Text.Encoding.UTF8.GetBytes(prompt[start..]));
-            return JsonDocument.ParseValue(ref reader).RootElement;
+            return JsonElement.ParseValue(ref reader);
         }
 
         // ---------------------------------------------------------------

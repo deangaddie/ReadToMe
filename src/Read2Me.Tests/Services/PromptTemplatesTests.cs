@@ -227,13 +227,13 @@ namespace Read2Me.Tests.Services
                 new PromptTemplates.RosterCharacter("Flint", []),
             ]);
 
-            var doc = JsonDocument.Parse(json);
-            Assert.Equal(2, doc.RootElement.GetArrayLength());
-            Assert.Equal("Jim", doc.RootElement[0].GetProperty("name").GetString());
+            var root = JsonElement.Parse(json);
+            Assert.Equal(2, root.GetArrayLength());
+            Assert.Equal("Jim", root[0].GetProperty("name").GetString());
             Assert.Equal(["Mr. Hawkins"],
-                doc.RootElement[0].GetProperty("aliases").EnumerateArray().Select(a => a.GetString()));
-            Assert.Equal("Flint", doc.RootElement[1].GetProperty("name").GetString());
-            Assert.Equal(0, doc.RootElement[1].GetProperty("aliases").GetArrayLength());
+                root[0].GetProperty("aliases").EnumerateArray().Select(a => a.GetString()));
+            Assert.Equal("Flint", root[1].GetProperty("name").GetString());
+            Assert.Equal(0, root[1].GetProperty("aliases").GetArrayLength());
         }
 
         [Fact]
@@ -249,9 +249,9 @@ namespace Read2Me.Tests.Services
                 []);
 
             var json = PromptTemplates.BuildContextJson(ctx);
-            var doc = JsonDocument.Parse(json);
+            var root = JsonElement.Parse(json);
 
-            var segments = doc.RootElement.GetProperty("preceding")[0].GetProperty("segments");
+            var segments = root.GetProperty("preceding")[0].GetProperty("segments");
             Assert.Equal(2, segments.GetArrayLength());
             Assert.Equal("\"Hello.\"", segments[0].GetProperty("text").GetString());
             Assert.Equal("dialog", segments[0].GetProperty("type").GetString());
@@ -269,9 +269,9 @@ namespace Read2Me.Tests.Services
                 []);
 
             var json = PromptTemplates.BuildContextJson(ctx);
-            var doc = JsonDocument.Parse(json);
+            var root = JsonElement.Parse(json);
 
-            var segments = doc.RootElement.GetProperty("preceding")[0].GetProperty("segments");
+            var segments = root.GetProperty("preceding")[0].GetProperty("segments");
             Assert.Equal("unknown", segments[0].GetProperty("speaker").GetString());
         }
 
@@ -290,9 +290,9 @@ namespace Read2Me.Tests.Services
                 [new ContextParagraph("After.", [Item("After.", "narration", "narrator")])]);
 
             var json = PromptTemplates.BuildContextJson(ctx);
-            var doc = JsonDocument.Parse(json);
+            var root = JsonElement.Parse(json);
 
-            var query = doc.RootElement.GetProperty("query");
+            var query = root.GetProperty("query");
             Assert.Equal(JsonValueKind.Object, query.ValueKind);
             Assert.False(query.TryGetProperty("text", out _));
             Assert.False(query.TryGetProperty("segments", out _));
@@ -307,7 +307,7 @@ namespace Read2Me.Tests.Services
             // No speaker on the query: that is the thing being asked for.
             Assert.False(items[0].TryGetProperty("speaker", out _));
 
-            var following = doc.RootElement.GetProperty("following")[0];
+            var following = root.GetProperty("following")[0];
             Assert.Equal("narrator", following.GetProperty("segments")[0].GetProperty("speaker").GetString());
         }
 
@@ -344,9 +344,9 @@ namespace Read2Me.Tests.Services
                 []);
 
             var json = PromptTemplates.BuildBatchContextJson(ctx);
-            var doc = JsonDocument.Parse(json);
+            var root = JsonElement.Parse(json);
 
-            var paragraphs = doc.RootElement.GetProperty("paragraphs");
+            var paragraphs = root.GetProperty("paragraphs");
             Assert.Equal(4, paragraphs.GetArrayLength());
 
             Assert.Equal("narrator", paragraphs[0].GetProperty("segments")[0].GetProperty("speaker").GetString());
@@ -374,10 +374,10 @@ namespace Read2Me.Tests.Services
         {
             var ctx = new ParagraphContext(new ContextParagraph("Lone paragraph.", []), [], []);
             var json = PromptTemplates.BuildContextJson(ctx);
-            var doc = JsonDocument.Parse(json);
+            var root = JsonElement.Parse(json);
 
-            Assert.Equal(0, doc.RootElement.GetProperty("preceding").GetArrayLength());
-            Assert.Equal(0, doc.RootElement.GetProperty("following").GetArrayLength());
+            Assert.Equal(0, root.GetProperty("preceding").GetArrayLength());
+            Assert.Equal(0, root.GetProperty("following").GetArrayLength());
         }
     }
 }

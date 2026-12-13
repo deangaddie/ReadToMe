@@ -37,8 +37,8 @@ public class ProjectApiTests(E2eAppFixture app) : IClassFixture<E2eAppFixture>
 
         var create = await Http.PostAsync($"{app.BaseUrl}/api/projects", CreateForm(title));
         Assert.Equal(HttpStatusCode.Created, create.StatusCode);
-        var created = JsonDocument.Parse(await create.Content.ReadAsStringAsync());
-        var folder = created.RootElement.GetProperty("folderName").GetString();
+        var created = JsonElement.Parse(await create.Content.ReadAsStringAsync());
+        var folder = created.GetProperty("folderName").GetString();
         Assert.False(string.IsNullOrEmpty(folder));
 
         var import = await Http.PostAsJsonAsync(
@@ -47,9 +47,9 @@ public class ProjectApiTests(E2eAppFixture app) : IClassFixture<E2eAppFixture>
 
         var detail = await Http.GetAsync($"{app.BaseUrl}/api/projects/{folder}");
         Assert.Equal(HttpStatusCode.OK, detail.StatusCode);
-        var project = JsonDocument.Parse(await detail.Content.ReadAsStringAsync());
-        Assert.Equal("A Book", project.RootElement.GetProperty("bookTitle").GetString());
-        Assert.Equal(folder, project.RootElement.GetProperty("folderName").GetString());
+        var project = JsonElement.Parse(await detail.Content.ReadAsStringAsync());
+        Assert.Equal("A Book", project.GetProperty("bookTitle").GetString());
+        Assert.Equal(folder, project.GetProperty("folderName").GetString());
     }
 
     /// <summary>

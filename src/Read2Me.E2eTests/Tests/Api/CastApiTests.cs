@@ -144,20 +144,20 @@ public class CastApiTests(E2eAppFixture app) : IClassFixture<E2eAppFixture>
             var discover = await Http.PostAsync(
                 $"{app.BaseUrl}/api/projects/{folder}/characters/discover", null);
             Assert.Equal(HttpStatusCode.OK, discover.StatusCode);
-            var outcome = JsonDocument.Parse(await discover.Content.ReadAsStringAsync());
-            Assert.Equal("Ok", outcome.RootElement.GetProperty("status").GetString());
-            var characters = outcome.RootElement.GetProperty("characters");
+            var outcome = JsonElement.Parse(await discover.Content.ReadAsStringAsync());
+            Assert.Equal("Ok", outcome.GetProperty("status").GetString());
+            var characters = outcome.GetProperty("characters");
             Assert.Equal("Link", characters[0].GetProperty("name").GetString());
             // A fresh roster: nothing exists yet and nothing collides.
             Assert.Equal(JsonValueKind.Null, characters[0].GetProperty("existingCharacterId").ValueKind);
-            Assert.Equal(0, outcome.RootElement.GetProperty("collisions").GetArrayLength());
+            Assert.Equal(0, outcome.GetProperty("collisions").GetArrayLength());
 
             var apply = await Http.PostAsJsonAsync(
                 $"{app.BaseUrl}/api/projects/{folder}/characters/discover/apply",
                 new[] { new { name = "Link", aliases = new[] { "Hero of Time" } } });
             Assert.Equal(HttpStatusCode.OK, apply.StatusCode);
-            var applied = JsonDocument.Parse(await apply.Content.ReadAsStringAsync());
-            Assert.Equal(1, applied.RootElement.GetProperty("applied").GetInt32());
+            var applied = JsonElement.Parse(await apply.Content.ReadAsStringAsync());
+            Assert.Equal(1, applied.GetProperty("applied").GetInt32());
 
             // What apply writes (aliases, no duplicate on a re-apply) is CharacterResolverTests
             // (ApplyDiscovered_…); here the character only has to land.
@@ -171,14 +171,14 @@ public class CastApiTests(E2eAppFixture app) : IClassFixture<E2eAppFixture>
             // endpoint's claims; AliasCollisionsTests pins the collision rule itself.
             app.FakeAi.LlmReply = _ =>
                 """{ "reasoning": "again", "characters": [ { "name": "link", "aliases": ["Hero of Time"] }, { "name": "Zelda", "aliases": ["Princess"] }, { "name": "Sheik", "aliases": ["Princess", "Link"] } ] }""";
-            var again = JsonDocument.Parse(await (await Http.PostAsync(
+            var again = JsonElement.Parse(await (await Http.PostAsync(
                 $"{app.BaseUrl}/api/projects/{folder}/characters/discover", null)).Content.ReadAsStringAsync());
-            var rows = again.RootElement.GetProperty("characters").EnumerateArray().ToList();
+            var rows = again.GetProperty("characters").EnumerateArray().ToList();
             Assert.Equal(link.GetProperty("id").GetGuid(), rows[0].GetProperty("existingCharacterId").GetGuid());
             Assert.Equal(JsonValueKind.Null, rows[1].GetProperty("existingCharacterId").ValueKind);
             Assert.Equal(JsonValueKind.Null, rows[2].GetProperty("existingCharacterId").ValueKind);
             Assert.Equal(["Link", "Princess"],
-                again.RootElement.GetProperty("collisions").EnumerateArray().Select(c => c.GetString()!).ToArray(),
+                again.GetProperty("collisions").EnumerateArray().Select(c => c.GetString()!).ToArray(),
                 StringComparer.OrdinalIgnoreCase);
         }
         finally

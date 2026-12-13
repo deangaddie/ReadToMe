@@ -105,9 +105,9 @@ public class CommandApiTests(E2eAppFixture app) : IClassFixture<E2eAppFixture>
 
     private async Task<List<JsonElement>> ReadItemsAsync(string folder, Guid chapterId, Guid paragraphId)
     {
-        var children = JsonDocument.Parse(await Http.GetStringAsync(
+        var children = JsonElement.Parse(await Http.GetStringAsync(
             $"{app.BaseUrl}/api/projects/{folder}/nodes/Chapter/{chapterId}/children"));
-        return [.. children.RootElement.GetProperty("paragraphs").EnumerateArray()
+        return [.. children.GetProperty("paragraphs").EnumerateArray()
             .Single(p => p.GetProperty("id").GetGuid() == paragraphId)
             .GetProperty("items").EnumerateArray().Select(i => i.Clone())];
     }
