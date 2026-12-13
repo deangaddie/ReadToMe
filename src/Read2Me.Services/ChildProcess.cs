@@ -55,7 +55,8 @@ namespace Read2Me.Services
         /// Runs to exit, handing <paramref name="onLine"/> each stdout and stderr line, interleaved as they
         /// arrive, and returns the exit code. Cancelling <paramref name="ct"/> kills the process tree and
         /// throws <see cref="OperationCanceledException"/>: <see cref="Process.ReadAllLinesAsync"/> stops
-        /// reading on cancel but leaves the process running.
+        /// reading on cancel but leaves the process running. Anything <paramref name="onLine"/> throws
+        /// kills the tree the same way and propagates.
         /// </summary>
         public static async Task<int> RunLinesAsync(
             ProcessStartInfo psi, Action<ProcessOutputLine> onLine, CancellationToken ct)
@@ -70,7 +71,7 @@ namespace Read2Me.Services
                 await process.WaitForExitAsync(ct);
                 return process.ExitCode;
             }
-            catch (OperationCanceledException)
+            catch
             {
                 TryKillTree(process);
                 throw;
