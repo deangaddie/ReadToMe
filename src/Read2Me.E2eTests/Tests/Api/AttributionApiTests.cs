@@ -36,14 +36,14 @@ public class AttributionApiTests(E2eAppFixture app) : IClassFixture<E2eAppFixtur
         await app.WaitForQueueDrainAsync("/api/attribution/queue");
 
         // Queue state is done and carries no outcome; the attribution itself is on the items.
-        var status = JsonDocument.Parse(await Http.GetStringAsync(
+        var status = JsonElement.Parse(await Http.GetStringAsync(
             $"{app.BaseUrl}/api/projects/{folder}/attribution/paragraphs/{paragraphId}"));
-        Assert.Equal(JsonValueKind.Null, status.RootElement.GetProperty("status").ValueKind);
-        Assert.Equal(JsonValueKind.Null, status.RootElement.GetProperty("outcome").ValueKind);
+        Assert.Equal(JsonValueKind.Null, status.GetProperty("status").ValueKind);
+        Assert.Equal(JsonValueKind.Null, status.GetProperty("outcome").ValueKind);
 
-        var children = JsonDocument.Parse(await Http.GetStringAsync(
+        var children = JsonElement.Parse(await Http.GetStringAsync(
             $"{app.BaseUrl}/api/projects/{folder}/nodes/Chapter/{chapterId}/children"));
-        var paragraph = children.RootElement.GetProperty("paragraphs").EnumerateArray()
+        var paragraph = children.GetProperty("paragraphs").EnumerateArray()
             .Single(p => p.GetProperty("id").GetGuid() == paragraphId);
         var characterItems = paragraph.GetProperty("items").EnumerateArray()
             .Where(i => i.GetProperty("itemType").GetString() == "Character")

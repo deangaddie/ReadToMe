@@ -20,9 +20,9 @@ public class VoiceDetailApiTests(E2eAppFixture app) : IClassFixture<E2eAppFixtur
 
     private async Task<Guid> CharacterIdAsync(string folder, string name)
     {
-        var doc = JsonDocument.Parse(
+        var root = JsonElement.Parse(
             await Http.GetStringAsync($"{app.BaseUrl}/api/projects/{folder}/characters"));
-        return doc.RootElement.EnumerateArray()
+        return root.EnumerateArray()
             .Single(c => c.GetProperty("name").GetString() == name)
             .GetProperty("id").GetGuid();
     }
@@ -32,8 +32,8 @@ public class VoiceDetailApiTests(E2eAppFixture app) : IClassFixture<E2eAppFixtur
         var response = await Http.PostAsJsonAsync($"{app.BaseUrl}/api/projects/{folder}/commands",
             new { type = "CreateVoice", characterId, name, isGenerated });
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        var body = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
-        return body.RootElement.GetProperty("newEntityId").GetGuid();
+        var body = JsonElement.Parse(await response.Content.ReadAsStringAsync());
+        return body.GetProperty("newEntityId").GetGuid();
     }
 
     private static MultipartFormDataContent WavForm(string fileName)

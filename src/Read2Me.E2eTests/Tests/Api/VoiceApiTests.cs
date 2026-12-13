@@ -21,9 +21,9 @@ public class VoiceApiTests(E2eAppFixture app) : IClassFixture<E2eAppFixture>
 
     private async Task<Guid> CharacterIdAsync(string folder, string name)
     {
-        var doc = JsonDocument.Parse(
+        var root = JsonElement.Parse(
             await Http.GetStringAsync($"{app.BaseUrl}/api/projects/{folder}/characters"));
-        return doc.RootElement.EnumerateArray()
+        return root.EnumerateArray()
             .Single(c => c.GetProperty("name").GetString() == name)
             .GetProperty("id").GetGuid();
     }
@@ -42,10 +42,10 @@ public class VoiceApiTests(E2eAppFixture app) : IClassFixture<E2eAppFixture>
         await app.WaitForVoiceBatchIdleAsync();
 
         var aliceId = await CharacterIdAsync(folder, "Alice");
-        var voicesDoc = JsonDocument.Parse(await Http.GetStringAsync(
+        var voiceList = JsonElement.Parse(await Http.GetStringAsync(
             $"{app.BaseUrl}/api/projects/{folder}/characters/{aliceId}/voices"));
         // What the plan writes is VoiceBatchRunnerIntegrationTests; here one voice has to land.
-        var voice = voicesDoc.RootElement.GetProperty("voices")[0];
+        var voice = voiceList.GetProperty("voices")[0];
         Assert.Equal(JsonValueKind.String, voice.GetProperty("designPrompt").ValueKind);
         var voiceId = voice.GetProperty("id").GetGuid();
 
@@ -53,8 +53,8 @@ public class VoiceApiTests(E2eAppFixture app) : IClassFixture<E2eAppFixture>
         var gen = await Http.PostAsync(
             $"{app.BaseUrl}/api/projects/{folder}/characters/{aliceId}/voices/{voiceId}/generate-audio", null);
         Assert.Equal(HttpStatusCode.OK, gen.StatusCode);
-        var result = JsonDocument.Parse(await gen.Content.ReadAsStringAsync());
-        var audioFileName = result.RootElement.GetProperty("audioFileName").GetString();
+        var result = JsonElement.Parse(await gen.Content.ReadAsStringAsync());
+        var audioFileName = result.GetProperty("audioFileName").GetString();
         Assert.False(string.IsNullOrEmpty(audioFileName));
         Assert.True(File.Exists(Path.Combine(app.WorkspaceDir, folder,
             audioFileName!.Replace('/', Path.DirectorySeparatorChar))));
@@ -206,12 +206,12 @@ public class VoiceApiTests(E2eAppFixture app) : IClassFixture<E2eAppFixture>
     [Fact]
     public async Task Voice_batch_status_reports_idle_shape()
     {
-        var status = JsonDocument.Parse(
+        var status = JsonElement.Parse(
             await Http.GetStringAsync($"{app.BaseUrl}/api/voice-batch/status"));
 
-        Assert.True(status.RootElement.TryGetProperty("isRunning", out _));
-        Assert.True(status.RootElement.TryGetProperty("processed", out _));
-        Assert.True(status.RootElement.TryGetProperty("failed", out _));
+        Assert.True(status.TryGetProperty("isRunning", out _));
+        Assert.True(status.TryGetProperty("processed", out _));
+        Assert.True(status.TryGetProperty("failed", out _));
     }
 
     [Fact]
