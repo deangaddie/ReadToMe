@@ -1,7 +1,5 @@
 using System.ComponentModel;
-using System.Text;
-using CliWrap;
-using CliWrap.Exceptions;
+using System.Diagnostics;
 using Microsoft.Extensions.Logging;
 
 namespace Read2Me.Services.Audio
@@ -31,19 +29,17 @@ namespace Read2Me.Services.Audio
             {
                 await File.WriteAllBytesAsync(inputPath, wav, ct);
 
-                var stderr = new StringBuilder();
                 using var timeoutCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
                 timeoutCts.CancelAfter(Timeout);
 
+                ProcessTextOutput result;
                 try
                 {
-                    await Cli.Wrap(exe)
-                        .WithArguments(new[] { "-y", "-i", inputPath, "-af", filter }
+                    result = await ChildProcess.RunAndCaptureTextAsync(
+                        ChildProcess.StartInfo(exe, new[] { "-y", "-i", inputPath, "-af", filter }
                             .Concat(CanonicalWav.FormatArgs)
-                            .Append(outputPath))
-                        .WithStandardErrorPipe(PipeTarget.ToStringBuilder(stderr))
-                        .WithValidation(CommandResultValidation.ZeroExitCode)
-                        .ExecuteAsync(timeoutCts.Token);
+                            .Append(outputPath)),
+                        timeoutCts.Token);
                 }
                 catch (OperationCanceledException) when (ct.IsCancellationRequested)
                 {
@@ -59,11 +55,12 @@ namespace Read2Me.Services.Audio
                     logger.LogWarning(ex, "{StepId} ffmpeg executable '{Exe}' not found", stepId, exe);
                     return Skip(wav, "ffmpeg not found (set path in Audio Processing settings)");
                 }
-                catch (CommandExecutionException ex)
+
+                if (result.ExitStatus.ExitCode != 0)
                 {
-                    var trimmed = stderr.ToString().Trim();
+                    var trimmed = result.StandardError.Trim();
                     var msg = trimmed.Length > 500 ? trimmed[..500] : trimmed;
-                    logger.LogWarning("{StepId} ffmpeg exited with code {Code}: {Stderr}", stepId, ex.ExitCode, msg);
+                    logger.LogWarning("{StepId} ffmpeg exited with code {Code}: {Stderr}", stepId, result.ExitStatus.ExitCode, msg);
                     return Skip(wav, $"ffmpeg failed: {msg}");
                 }
 

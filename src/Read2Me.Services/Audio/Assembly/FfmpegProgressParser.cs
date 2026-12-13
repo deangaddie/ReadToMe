@@ -5,7 +5,7 @@ namespace Read2Me.Services.Audio.Assembly
     /// <summary>
     /// Parses ffmpeg stderr  time=HH:MM:SS.xx  lines and converts them to a 0..1 progress
     /// fraction relative to a known total duration.
-    /// Pure / static — no I/O, no CliWrap dependency.
+    /// Pure / static — no I/O, no process.
     /// </summary>
     public static class FfmpegProgressParser
     {

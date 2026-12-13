@@ -1,5 +1,4 @@
 using System.ComponentModel;
-using System.Diagnostics;
 using Microsoft.Extensions.Logging;
 
 namespace Read2Me.Services.Audio
@@ -42,74 +41,38 @@ namespace Read2Me.Services.Audio
 
         private async Task<FfmpegProbeResult> VersionAsync(string tool, string exe, CancellationToken ct)
         {
-            var psi = new ProcessStartInfo
-            {
-                FileName = exe,
-                Arguments = "-version",
-                RedirectStandardOutput = true,
-                RedirectStandardError = true,
-                UseShellExecute = false,
-                CreateNoWindow = true,
-            };
-
-            using var process = new Process { StartInfo = psi };
+            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
+            timeout.CancelAfter(Timeout);
             try
             {
-                process.Start();
+                var result = await ChildProcess.RunAndCaptureTextAsync(ChildProcess.StartInfo(exe, ["-version"]), timeout.Token);
+                var exitCode = result.ExitStatus.ExitCode;
+
+                if (exitCode == 0)
+                {
+                    var banner = FirstLine(result.StandardOutput);
+                    return new FfmpegProbeResult(true, string.IsNullOrWhiteSpace(banner) ? $"{tool} OK" : banner);
+                }
+
+                _logger.LogWarning("{Tool} probe at '{Exe}' exited with code {Code}", tool, exe, exitCode);
+                var message = !string.IsNullOrWhiteSpace(result.StandardError)
+                    ? FirstLine(result.StandardError)
+                    : $"{tool} exited with code {exitCode}";
+                return new FfmpegProbeResult(false, message);
             }
             catch (Win32Exception ex)
             {
                 _logger.LogWarning(ex, "{Tool} probe at '{Exe}' failed to start", tool, exe);
                 return new FfmpegProbeResult(false, Path.IsPathRooted(exe) ? $"not found at {exe}" : "not on PATH");
             }
-
-            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
-            timeout.CancelAfter(Timeout);
-            try
-            {
-                var stdoutTask = process.StandardOutput.ReadToEndAsync(timeout.Token);
-                var stderrTask = process.StandardError.ReadToEndAsync(timeout.Token);
-                await process.WaitForExitAsync(timeout.Token);
-                var stdout = await stdoutTask;
-                var stderr = await stderrTask;
-
-                if (process.ExitCode == 0)
-                {
-                    var banner = FirstLine(stdout);
-                    return new FfmpegProbeResult(true, string.IsNullOrWhiteSpace(banner) ? $"{tool} OK" : banner);
-                }
-
-                _logger.LogWarning("{Tool} probe at '{Exe}' exited with code {Code}", tool, exe, process.ExitCode);
-                var message = !string.IsNullOrWhiteSpace(stderr) ? FirstLine(stderr) : $"{tool} exited with code {process.ExitCode}";
-                return new FfmpegProbeResult(false, message);
-            }
             catch (OperationCanceledException) when (!ct.IsCancellationRequested)
             {
-                TryKill(process);
                 return new FfmpegProbeResult(false, $"{tool} didn't answer within {Timeout.TotalSeconds:0} s");
             }
-            catch (OperationCanceledException)
-            {
-                TryKill(process);
-                throw;
-            }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OperationCanceledException)
             {
                 _logger.LogWarning(ex, "{Tool} probe at '{Exe}' failed", tool, exe);
                 return new FfmpegProbeResult(false, ex.Message);
-            }
-        }
-
-        private static void TryKill(Process process)
-        {
-            try
-            {
-                if (!process.HasExited)
-                    process.Kill(entireProcessTree: true);
-            }
-            catch
-            {
-                // Best effort: it may have exited between the check and the kill.
             }
         }
 
