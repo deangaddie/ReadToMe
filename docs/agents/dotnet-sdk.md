@@ -1,13 +1,14 @@
 # .NET SDK floor
 
 `global.json` names the lowest .NET SDK that builds the repo (`sdk.version`), with
-`"rollForward": "latestFeature"` so any newer SDK in the same major version also works.
+`"rollForward": "latestFeature"` so any newer 11.0 SDK, in any feature band, also works. It never
+rolls to another minor version such as 11.1.
 
 ## What the floor is for
 
-The host runs on whichever ASP.NET Core shared framework is installed beside the SDK. A floor of
-`11.0.N01` means the machine also has at least the `11.0.N` runtime, so it keeps dev machines off a
-runtime with known CVEs. A machine below the floor stops with "SDK not found" instead of building
+The host runs on whichever ASP.NET Core shared framework is installed beside the SDK, and each SDK
+ships with a known runtime (SDK 11.0.101 carries runtime 11.0.1). A floor set to the first SDK that
+carries a patched runtime keeps dev machines off a runtime with known CVEs. A machine below the floor stops with "SDK not found" instead of building
 and running the host on the vulnerable runtime.
 
 ## When to raise it
