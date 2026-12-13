@@ -36,7 +36,7 @@ public class VoiceEditorApiTests(E2eAppFixture app) : IClassFixture<E2eAppFixtur
     {
         var response = await Http.PostAsJsonAsync($"{EditorUrl(folder, voiceId)}/preview", body);
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        return JsonDocument.Parse(await response.Content.ReadAsStringAsync()).RootElement;
+        return JsonElement.Parse(await response.Content.ReadAsStringAsync());
     }
 
     private static object TwoSteps() => new
@@ -50,8 +50,8 @@ public class VoiceEditorApiTests(E2eAppFixture app) : IClassFixture<E2eAppFixtur
 
     private async Task<string> LiveWavPathAsync(string folder, Guid voiceId)
     {
-        var voice = JsonDocument.Parse(
-            await Http.GetStringAsync($"{app.BaseUrl}/api/projects/{folder}/voices/{voiceId}")).RootElement;
+        var voice = JsonElement.Parse(
+            await Http.GetStringAsync($"{app.BaseUrl}/api/projects/{folder}/voices/{voiceId}"));
         var relative = voice.GetProperty("audioFileName").GetString()!;
         return Path.Combine(app.WorkspaceDir, folder, relative.Replace('/', Path.DirectorySeparatorChar));
     }
@@ -59,8 +59,8 @@ public class VoiceEditorApiTests(E2eAppFixture app) : IClassFixture<E2eAppFixtur
     [Fact]
     public async Task Catalog_lists_the_voice_steps_in_chain_order_with_dials_and_defaults()
     {
-        var catalog = JsonDocument.Parse(
-            await Http.GetStringAsync($"{app.BaseUrl}/api/audio/steps/catalog?scope=voice")).RootElement;
+        var catalog = JsonElement.Parse(
+            await Http.GetStringAsync($"{app.BaseUrl}/api/audio/steps/catalog?scope=voice"));
 
         Assert.Equal(VoiceStepOrder, catalog.EnumerateArray().Select(s => s.GetProperty("stepId").GetString()));
 
@@ -117,7 +117,7 @@ public class VoiceEditorApiTests(E2eAppFixture app) : IClassFixture<E2eAppFixtur
 
         var applied = await Http.PostAsJsonAsync($"{EditorUrl(folder, voiceId)}/apply", new { previewId });
         Assert.Equal(HttpStatusCode.OK, applied.StatusCode);
-        var voice = JsonDocument.Parse(await applied.Content.ReadAsStringAsync()).RootElement;
+        var voice = JsonElement.Parse(await applied.Content.ReadAsStringAsync());
         Assert.True(voice.GetProperty("isEdited").GetBoolean());
         Assert.Equal(final, await File.ReadAllBytesAsync(livePath));
 
@@ -129,7 +129,7 @@ public class VoiceEditorApiTests(E2eAppFixture app) : IClassFixture<E2eAppFixtur
 
         var restored = await Http.PostAsync($"{EditorUrl(folder, voiceId)}/restore", null);
         Assert.Equal(HttpStatusCode.OK, restored.StatusCode);
-        voice = JsonDocument.Parse(await restored.Content.ReadAsStringAsync()).RootElement;
+        voice = JsonElement.Parse(await restored.Content.ReadAsStringAsync());
         Assert.False(voice.GetProperty("isEdited").GetBoolean());
         Assert.Equal(seeded, await File.ReadAllBytesAsync(livePath));
         var gone = await Http.GetAsync($"{app.BaseUrl}/api/projects/{folder}/voices/{voiceId}/original.wav");

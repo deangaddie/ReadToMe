@@ -44,7 +44,7 @@ namespace Read2Me.Tests.Services.Audio
             sut.Client.DesignVoiceAsync(config ?? Config(), "A gravelly old sea captain.", "The sample sentence.", overrideJson);
 
         private static JsonElement Options(Sut sut) =>
-            JsonDocument.Parse(sut.Handler.SpeechBodies.Single().ToJsonString()).RootElement.GetProperty("options");
+            JsonElement.Parse(sut.Handler.SpeechBodies.Single().ToJsonString()).GetProperty("options");
 
         [Fact]
         public async Task Speaks_the_sample_text_with_the_design_prompt_as_the_instruction_and_no_reference()

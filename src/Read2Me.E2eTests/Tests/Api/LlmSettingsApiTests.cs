@@ -20,7 +20,7 @@ public class LlmSettingsApiTests(E2eAppFixture app) : IClassFixture<E2eAppFixtur
     private string Url(string rest = "") => $"{app.BaseUrl}/api/settings/llm{rest}";
 
     private async Task<JsonElement> GetJsonAsync(string url) =>
-        JsonDocument.Parse(await Http.GetStringAsync(url)).RootElement;
+        JsonElement.Parse(await Http.GetStringAsync(url));
 
     private async Task<int> FakeConfigIdAsync() =>
         (await GetJsonAsync(Url())).EnumerateArray()
@@ -30,7 +30,7 @@ public class LlmSettingsApiTests(E2eAppFixture app) : IClassFixture<E2eAppFixtur
     {
         var create = await Http.PostAsJsonAsync(Url(), new { name, baseUrl = "http://fake-llm" });
         Assert.Equal(HttpStatusCode.Created, create.StatusCode);
-        return JsonDocument.Parse(await create.Content.ReadAsStringAsync()).RootElement.GetProperty("id").GetInt32();
+        return JsonElement.Parse(await create.Content.ReadAsStringAsync()).GetProperty("id").GetInt32();
     }
 
     // ── models ───────────────────────────────────────────────────────────────
@@ -41,7 +41,7 @@ public class LlmSettingsApiTests(E2eAppFixture app) : IClassFixture<E2eAppFixtur
         var response = await Http.PostAsJsonAsync(Url("/models"), new { name = "unsaved", baseUrl = "http://fake-llm" });
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        var models = JsonDocument.Parse(await response.Content.ReadAsStringAsync()).RootElement.GetProperty("models");
+        var models = JsonElement.Parse(await response.Content.ReadAsStringAsync()).GetProperty("models");
         Assert.Contains(FakeAiRoutingHandler.DefaultModel, models.EnumerateArray().Select(m => m.GetString()));
     }
 
@@ -51,7 +51,7 @@ public class LlmSettingsApiTests(E2eAppFixture app) : IClassFixture<E2eAppFixtur
         var response = await Http.PostAsJsonAsync(Url("/models"), new { name = "bad", baseUrl = "http://no-such-llm" });
 
         Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
-        var problem = JsonDocument.Parse(await response.Content.ReadAsStringAsync()).RootElement;
+        var problem = JsonElement.Parse(await response.Content.ReadAsStringAsync());
         Assert.False(string.IsNullOrWhiteSpace(problem.GetProperty("detail").GetString()));
     }
 
@@ -210,7 +210,7 @@ public class LlmSettingsApiTests(E2eAppFixture app) : IClassFixture<E2eAppFixtur
     {
         var hit = await Http.GetAsync($"{app.BaseUrl}/api/ai-services/resolve?baseUrl={Uri.EscapeDataString("http://127.0.0.1:8080/")}");
         Assert.Equal(HttpStatusCode.OK, hit.StatusCode);
-        var service = JsonDocument.Parse(await hit.Content.ReadAsStringAsync()).RootElement;
+        var service = JsonElement.Parse(await hit.Content.ReadAsStringAsync());
         Assert.Equal("llama", service.GetProperty("name").GetString());
 
         var miss = await Http.GetAsync($"{app.BaseUrl}/api/ai-services/resolve?baseUrl={Uri.EscapeDataString("https://api.example.com")}");

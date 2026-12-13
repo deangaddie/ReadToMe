@@ -23,7 +23,7 @@ public class ProviderSchemaApiTests(E2eAppFixture app) : IClassFixture<E2eAppFix
         var response = await Http.GetAsync($"{app.BaseUrl}/api/settings/paragraph-tts/schema?type={type}");
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
 
-        var schema = JsonDocument.Parse(await response.Content.ReadAsStringAsync()).RootElement;
+        var schema = JsonElement.Parse(await response.Content.ReadAsStringAsync());
         Assert.Equal(type, schema.GetProperty("type").GetString());
         var fields = schema.GetProperty("fields").EnumerateArray().ToList();
         Assert.NotEmpty(fields);

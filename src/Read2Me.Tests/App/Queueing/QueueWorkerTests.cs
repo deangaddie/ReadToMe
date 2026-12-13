@@ -39,11 +39,16 @@ namespace Read2Me.Tests.App.Queueing
 
             await worker.StartAsync(cts.Token);
 
-            var completed = await Task.WhenAny(tcs.Task, Task.Delay(5000));
-            cts.Cancel();
-            await worker.StopAsync(CancellationToken.None);
+            try
+            {
+                await tcs.Task.WaitAsync(TimeSpan.FromSeconds(5));
+            }
+            finally
+            {
+                cts.Cancel();
+                await worker.StopAsync(CancellationToken.None);
+            }
 
-            Assert.Equal(tcs.Task, completed);
             Assert.Equal(2, processed.Count);
         }
 
@@ -125,11 +130,15 @@ namespace Read2Me.Tests.App.Queueing
             // Closing first channel triggers ChannelClosedException; worker loops and reads from second
             first.Writer.TryComplete();
 
-            var completed = await Task.WhenAny(tcs.Task, Task.Delay(5000));
-            cts.Cancel();
-            await worker.StopAsync(CancellationToken.None);
-
-            Assert.Equal(tcs.Task, completed);
+            try
+            {
+                await tcs.Task.WaitAsync(TimeSpan.FromSeconds(5));
+            }
+            finally
+            {
+                cts.Cancel();
+                await worker.StopAsync(CancellationToken.None);
+            }
         }
 
         [Fact]
@@ -162,18 +171,21 @@ namespace Read2Me.Tests.App.Queueing
             await worker.StartAsync(cts.Token);
 
             // Gate closed: item must not be processed.
-            var early = await Task.WhenAny(tcs.Task, Task.Delay(300));
-            Assert.NotEqual(tcs.Task, early);
+            await Assert.ThrowsAsync<TimeoutException>(() => tcs.Task.WaitAsync(TimeSpan.FromMilliseconds(300)));
             Assert.Empty(processed);
 
             // Open: worker resumes and processes the queued item.
             gate.Open(GateOwners.WatchdogFor("llama"));
-            var completed = await Task.WhenAny(tcs.Task, Task.Delay(5000));
+            try
+            {
+                await tcs.Task.WaitAsync(TimeSpan.FromSeconds(5));
+            }
+            finally
+            {
+                cts.Cancel();
+                await worker.StopAsync(CancellationToken.None);
+            }
 
-            cts.Cancel();
-            await worker.StopAsync(CancellationToken.None);
-
-            Assert.Equal(tcs.Task, completed);
             Assert.Equal([7], processed);
         }
 
@@ -196,8 +208,7 @@ namespace Read2Me.Tests.App.Queueing
             Assert.Equal("recovering", gate.CloseReason);
 
             var wait = gate.WaitAsync(CancellationToken.None);
-            var raced = await Task.WhenAny(wait, Task.Delay(200));
-            Assert.NotEqual(wait, raced); // still blocked
+            await Assert.ThrowsAsync<TimeoutException>(() => wait.WaitAsync(TimeSpan.FromMilliseconds(200))); // still blocked
         }
 
         [Fact]
@@ -261,8 +272,7 @@ namespace Read2Me.Tests.App.Queueing
 
             Assert.False(gate.IsOpen);
             Assert.Equal("Setup check running", gate.CloseReason);
-            var raced = await Task.WhenAny(pending, Task.Delay(200));
-            Assert.NotEqual(pending, raced); // still blocked
+            await Assert.ThrowsAsync<TimeoutException>(() => pending.WaitAsync(TimeSpan.FromMilliseconds(200))); // still blocked
 
             gate.Open("setup-check");
 

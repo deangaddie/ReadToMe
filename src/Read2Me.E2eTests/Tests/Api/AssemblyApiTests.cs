@@ -85,8 +85,8 @@ public class AssemblyApiTests(E2eAppFixture app) : IClassFixture<E2eAppFixture>
         await app.SeedProjectAsync(folder, "Asm Book", "Author");
         SeedOutput(folder, "Asm Book_partial_20260919.m4b", new byte[3]);
 
-        var outputs = JsonDocument.Parse(await Http.GetStringAsync(
-            $"{app.BaseUrl}/api/projects/{folder}/assembly/outputs")).RootElement;
+        var outputs = JsonElement.Parse(await Http.GetStringAsync(
+            $"{app.BaseUrl}/api/projects/{folder}/assembly/outputs"));
 
         var output = Assert.Single(outputs.EnumerateArray());
         Assert.Equal("Asm Book_partial_20260919.m4b", output.GetProperty("fileName").GetString());

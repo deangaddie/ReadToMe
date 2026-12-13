@@ -17,7 +17,7 @@ public class AudioSelectionApiTests(E2eAppFixture app) : IClassFixture<E2eAppFix
     {
         var response = await Http.GetAsync($"{app.BaseUrl}{path}");
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        return JsonDocument.Parse(await response.Content.ReadAsStringAsync()).RootElement.Clone();
+        return JsonElement.Parse(await response.Content.ReadAsStringAsync());
     }
 
     private static HashSet<Guid> Ids(JsonElement array) =>
@@ -67,8 +67,8 @@ public class AudioSelectionApiTests(E2eAppFixture app) : IClassFixture<E2eAppFix
             $"{app.BaseUrl}/api/projects/{folder}/audio/enqueue-items",
             new { itemIds = new[] { itemId } });
         Assert.Equal(HttpStatusCode.Accepted, enqueue.StatusCode);
-        var enqueued = JsonDocument.Parse(await enqueue.Content.ReadAsStringAsync())
-            .RootElement.GetProperty("enqueued").GetInt32();
+        var enqueued = JsonElement.Parse(await enqueue.Content.ReadAsStringAsync())
+            .GetProperty("enqueued").GetInt32();
         Assert.Equal(1, enqueued);
 
         await app.WaitForQueueDrainAsync("/api/audio/queue", timeoutSeconds: 60);

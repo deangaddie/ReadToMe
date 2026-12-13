@@ -47,8 +47,8 @@ public class AudioApiTests(E2eAppFixture app) : IClassFixture<E2eAppFixture>
                 $"{app.BaseUrl}/api/projects/{folder}/audio/enqueue",
                 new { level = "Chapter", nodeId = chapterId, needsAudioOnly = true });
             Assert.Equal(HttpStatusCode.Accepted, enqueue.StatusCode);
-            Assert.Equal(JsonValueKind.Number, JsonDocument.Parse(await enqueue.Content.ReadAsStringAsync())
-                .RootElement.GetProperty("enqueued").ValueKind);
+            Assert.Equal(JsonValueKind.Number, JsonElement.Parse(await enqueue.Content.ReadAsStringAsync())
+                .GetProperty("enqueued").ValueKind);
 
             await app.WaitForQueueDrainAsync("/api/audio/queue", timeoutSeconds: 60);
         }

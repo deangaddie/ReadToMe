@@ -647,9 +647,9 @@ public class BookMutationsTests : ProjectDbTestBase
 
             var pending = gesture.Mutations.CommitAsync(
                 new InsertParagraphItemMutation(_folder, b.ItemId("item"), InsertPosition.After, "Gesture."));
-            // Give the gesture every chance to jump the queue; a correct lock never lets it finish here.
-            await Task.WhenAny(pending, Task.Delay(200));
-            Assert.False(pending.IsCompleted, "the gesture committed while the queue writer held the lock");
+            // Give the gesture every chance to jump the queue; a correct lock never lets it finish here,
+            // so the wait times out (anything else means the gesture committed while the queue writer held the lock).
+            await Assert.ThrowsAsync<TimeoutException>(() => pending.WaitAsync(TimeSpan.FromMilliseconds(200)));
 
             lock (events) events.Add("queue writer released");
             gate.SetResult();

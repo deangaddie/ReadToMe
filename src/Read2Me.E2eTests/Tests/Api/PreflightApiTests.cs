@@ -72,7 +72,7 @@ public class PreflightApiTests(E2eAppFixture app) : IClassFixture<E2eAppFixture>
 
             var response = await Http.PostAsJsonAsync(Url("CharacterAttribution", "run"), new { connectionId = hub.ConnectionId });
             Assert.Equal(HttpStatusCode.Accepted, response.StatusCode);
-            var run = JsonDocument.Parse(await response.Content.ReadAsStringAsync()).RootElement.GetProperty("run").GetString();
+            var run = JsonElement.Parse(await response.Content.ReadAsStringAsync()).GetProperty("run").GetString();
             Assert.False(string.IsNullOrEmpty(run));
 
             await WaitForAsync(() => messages.Any(m => m.GetProperty("kind").GetString() == "Done"));
@@ -97,7 +97,7 @@ public class PreflightApiTests(E2eAppFixture app) : IClassFixture<E2eAppFixture>
     {
         var response = await Http.PostAsync(Url("MakeCoffee", "plan"), null);
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-        var problem = JsonDocument.Parse(await response.Content.ReadAsStringAsync()).RootElement;
+        var problem = JsonElement.Parse(await response.Content.ReadAsStringAsync());
         Assert.Contains("CharacterAttribution", problem.GetProperty("detail").GetString());
     }
 
@@ -105,7 +105,7 @@ public class PreflightApiTests(E2eAppFixture app) : IClassFixture<E2eAppFixture>
     {
         var response = await Http.PostAsync(Url(taskKind, "plan"), null);
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        return JsonDocument.Parse(await response.Content.ReadAsStringAsync()).RootElement;
+        return JsonElement.Parse(await response.Content.ReadAsStringAsync());
     }
 
     private static async Task WaitForAsync(Func<bool> condition, int timeoutMs = 10000)

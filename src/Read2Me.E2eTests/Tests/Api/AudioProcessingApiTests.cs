@@ -22,7 +22,7 @@ public class AudioProcessingApiTests(E2eAppFixture app) : IClassFixture<E2eAppFi
     private string Base => $"{app.BaseUrl}/api/settings/audio-processing";
 
     private async Task<JsonElement> FullAsync() =>
-        JsonDocument.Parse(await Http.GetStringAsync($"{Base}/full")).RootElement;
+        JsonElement.Parse(await Http.GetStringAsync($"{Base}/full"));
 
     [Fact]
     public async Task Full_snapshot_carries_scalars_pauses_and_both_paragraph_steps()
@@ -129,7 +129,7 @@ public class AudioProcessingApiTests(E2eAppFixture app) : IClassFixture<E2eAppFi
         {
             var test = await Http.PostAsJsonAsync($"{Base}/ffmpeg/test", new { ffmpegPath = @"C:\tools\ffmpeg.exe" });
             Assert.Equal(HttpStatusCode.OK, test.StatusCode);
-            var result = JsonDocument.Parse(await test.Content.ReadAsStringAsync()).RootElement;
+            var result = JsonElement.Parse(await test.Content.ReadAsStringAsync());
             Assert.True(result.GetProperty("success").GetBoolean());
             Assert.Equal("fake ffmpeg", result.GetProperty("message").GetString());
 
@@ -152,8 +152,8 @@ public class AudioProcessingApiTests(E2eAppFixture app) : IClassFixture<E2eAppFi
         await app.SeedItemAudioAsync(folder, itemId, builder.CharacterId("Alice"));
         await SavePreviewSourceAsync(folder, itemId);
 
-        var samples = JsonDocument.Parse(await Http.GetStringAsync($"{app.BaseUrl}/api/audio/samples/recent?limit=20"))
-            .RootElement.EnumerateArray().ToList();
+        var samples = JsonElement.Parse(await Http.GetStringAsync($"{app.BaseUrl}/api/audio/samples/recent?limit=20"))
+            .EnumerateArray().ToList();
 
         var sample = samples.Single(s => s.GetProperty("itemId").GetGuid() == itemId);
         Assert.Equal(folder, sample.GetProperty("folder").GetString());
@@ -175,7 +175,7 @@ public class AudioProcessingApiTests(E2eAppFixture app) : IClassFixture<E2eAppFi
             settings = new { thresholdDb = -40, padMs = 0 },
         });
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        var body = JsonDocument.Parse(await response.Content.ReadAsStringAsync()).RootElement;
+        var body = JsonElement.Parse(await response.Content.ReadAsStringAsync());
 
         Assert.False(string.IsNullOrEmpty(body.GetProperty("previewId").GetString()));
         Assert.Equal($"/preview-source/{folder}/{itemId:D}", body.GetProperty("originalUrl").GetString());

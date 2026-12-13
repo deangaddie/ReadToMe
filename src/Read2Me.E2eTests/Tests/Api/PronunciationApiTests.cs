@@ -32,15 +32,15 @@ public class PronunciationApiTests(E2eAppFixture app) : IClassFixture<E2eAppFixt
         Http.PostAsJsonAsync(Url(folder), new { writtenForm = written, spokenForm = spoken });
 
     private static async Task<JsonElement> JsonOf(HttpResponseMessage response) =>
-        JsonDocument.Parse(await response.Content.ReadAsStringAsync()).RootElement;
+        JsonElement.Parse(await response.Content.ReadAsStringAsync());
 
     private async Task<List<JsonElement>> ListAsync(string folder, Guid? at = null) =>
-        JsonDocument.Parse(await Http.GetStringAsync(Url(folder) + (at is { } step ? $"?at={step}" : "")))
-            .RootElement.EnumerateArray().ToList();
+        JsonElement.Parse(await Http.GetStringAsync(Url(folder) + (at is { } step ? $"?at={step}" : "")))
+            .EnumerateArray().ToList();
 
     private async Task<List<JsonElement>> StepsAsync(string folder) =>
-        JsonDocument.Parse(await Http.GetStringAsync($"{app.BaseUrl}/api/projects/{folder}/history"))
-            .RootElement.GetProperty("steps").EnumerateArray().ToList();
+        JsonElement.Parse(await Http.GetStringAsync($"{app.BaseUrl}/api/projects/{folder}/history"))
+            .GetProperty("steps").EnumerateArray().ToList();
 
     [Fact]
     public async Task Add_answers_201_with_the_entry_and_its_reach_and_the_list_is_per_book()
@@ -176,8 +176,8 @@ public class PronunciationApiTests(E2eAppFixture app) : IClassFixture<E2eAppFixt
     /// <summary>The seeded items (n1, n2, …) that have audio now, read as the reader reads them.</summary>
     private async Task<List<string>> WithAudioAsync(string folder, TestUtils.BookHierarchyBuilder book, int items)
     {
-        var children = JsonDocument.Parse(await Http.GetStringAsync(
-            $"{app.BaseUrl}/api/projects/{folder}/nodes/Chapter/{book.ChapterId("ch1")}/children")).RootElement;
+        var children = JsonElement.Parse(await Http.GetStringAsync(
+            $"{app.BaseUrl}/api/projects/{folder}/nodes/Chapter/{book.ChapterId("ch1")}/children"));
         var withAudio = children.GetProperty("paragraphs").EnumerateArray()
             .SelectMany(p => p.GetProperty("items").EnumerateArray())
             .Where(i => !string.IsNullOrEmpty(i.GetProperty("audioFileName").GetString()))
@@ -235,14 +235,14 @@ public class PronunciationApiTests(E2eAppFixture app) : IClassFixture<E2eAppFixt
     public async Task A_Restore_to_before_an_add_discards_the_audio_of_its_matches()
     {
         var (folder, book) = await SeedWithAudioAsync(["Holmes ran.", "Holmes slept.", "Watson read."]);
-        var before = JsonDocument.Parse(await Http.GetStringAsync($"{app.BaseUrl}/api/projects/{folder}/history"))
-            .RootElement.GetProperty("headStepId").GetGuid();
+        var before = JsonElement.Parse(await Http.GetStringAsync($"{app.BaseUrl}/api/projects/{folder}/history"))
+            .GetProperty("headStepId").GetGuid();
         await AddedIdAsync(folder, "Holmes", "Holmz");
         await app.SeedItemAudioAsync(folder, book.ItemId("n1"), Read2Me.Data.ProjectDbContext.NarratorId);
         await app.SeedItemAudioAsync(folder, book.ItemId("n3"), Read2Me.Data.ProjectDbContext.NarratorId);
 
-        var preview = JsonDocument.Parse(await Http.GetStringAsync($"{app.BaseUrl}/api/projects/{folder}/history/{before}"))
-            .RootElement.GetProperty("restorePreview").GetProperty("audioDiscardCount").GetInt32();
+        var preview = JsonElement.Parse(await Http.GetStringAsync($"{app.BaseUrl}/api/projects/{folder}/history/{before}"))
+            .GetProperty("restorePreview").GetProperty("audioDiscardCount").GetInt32();
         var restore = await Http.PostAsync($"{app.BaseUrl}/api/projects/{folder}/history/{before}/restore", null);
 
         Assert.Equal(HttpStatusCode.OK, restore.StatusCode);
@@ -517,7 +517,7 @@ public class PronunciationApiTests(E2eAppFixture app) : IClassFixture<E2eAppFixt
     {
         var query = string.Join("&", chapterIds.Select(id => $"chapterIds={id}").Append(at is { } step ? $"at={step}" : "")
             .Where(p => p != ""));
-        return JsonDocument.Parse(await Http.GetStringAsync($"{Url(folder)}/matches?{query}")).RootElement;
+        return JsonElement.Parse(await Http.GetStringAsync($"{Url(folder)}/matches?{query}"));
     }
 
     [Fact]

@@ -59,15 +59,15 @@ public class SettingsApiTests(E2eAppFixture app) : IClassFixture<E2eAppFixture>
             new { template = "Design a voice for {{character_name}}. {{not_a_token}}" });
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
 
-        var rendered = JsonDocument.Parse(await response.Content.ReadAsStringAsync())
-            .RootElement.GetProperty("rendered").GetString();
+        var rendered = JsonElement.Parse(await response.Content.ReadAsStringAsync())
+            .GetProperty("rendered").GetString();
         Assert.DoesNotContain("{{character_name}}", rendered);
         Assert.Contains("{{not_a_token}}", rendered);
     }
 
     private async Task<JsonElement> CatalogEntryAsync(string kind) =>
-        JsonDocument.Parse(await Http.GetStringAsync($"{app.BaseUrl}/api/settings/prompts/catalog"))
-            .RootElement.EnumerateArray().Single(k => k.GetProperty("kind").GetString() == kind);
+        JsonElement.Parse(await Http.GetStringAsync($"{app.BaseUrl}/api/settings/prompts/catalog"))
+            .EnumerateArray().Single(k => k.GetProperty("kind").GetString() == kind);
 
     [Fact]
     public async Task Unknown_settings_area_is_404()

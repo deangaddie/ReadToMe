@@ -73,10 +73,10 @@ public class WireFormApiTests(E2eAppFixture app) : IClassFixture<E2eAppFixture>
     {
         var folder = await SeedAsync();
 
-        var project = JsonDocument.Parse(await Http.GetStringAsync($"{app.BaseUrl}/api/projects/{folder}",
-            TestContext.Current.CancellationToken)).RootElement;
-        var report = JsonDocument.Parse(await Http.GetStringAsync($"{app.BaseUrl}/api/setup-check",
-            TestContext.Current.CancellationToken)).RootElement;
+        var project = JsonElement.Parse(await Http.GetStringAsync($"{app.BaseUrl}/api/projects/{folder}",
+            TestContext.Current.CancellationToken));
+        var report = JsonElement.Parse(await Http.GetStringAsync($"{app.BaseUrl}/api/setup-check",
+            TestContext.Current.CancellationToken));
 
         Assert.Equal(JsonValueKind.String, project.GetProperty("fileType").ValueKind);
         var row = report.GetProperty("rows").EnumerateArray().First();

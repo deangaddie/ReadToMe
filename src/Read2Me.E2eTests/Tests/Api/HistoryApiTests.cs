@@ -24,7 +24,7 @@ public class HistoryApiTests(E2eAppFixture app) : IClassFixture<E2eAppFixture>
     private static readonly HttpClient Http = new();
 
     private async Task<JsonElement> HistoryAsync(string folder) =>
-        JsonDocument.Parse(await Http.GetStringAsync($"{app.BaseUrl}/api/projects/{folder}/history")).RootElement;
+        JsonElement.Parse(await Http.GetStringAsync($"{app.BaseUrl}/api/projects/{folder}/history"));
 
     [Fact]
     public async Task History_lists_steps_with_the_head_and_the_busy_answer_on_the_wire()
@@ -210,7 +210,7 @@ public class HistoryApiTests(E2eAppFixture app) : IClassFixture<E2eAppFixture>
         await app.SeedProjectAsync(folder, "History Book", "Author");
         var started = (await HistoryAsync(folder)).GetProperty("headStepId").GetGuid();
 
-        var step = JsonDocument.Parse(await Http.GetStringAsync($"{app.BaseUrl}/api/projects/{folder}/history/{started}")).RootElement;
+        var step = JsonElement.Parse(await Http.GetStringAsync($"{app.BaseUrl}/api/projects/{folder}/history/{started}"));
 
         Assert.Equal(started, step.GetProperty("stepId").GetGuid());
         Assert.Equal(JsonValueKind.String, step.GetProperty("label").ValueKind);
@@ -235,13 +235,13 @@ public class HistoryApiTests(E2eAppFixture app) : IClassFixture<E2eAppFixture>
         Assert.Equal(HttpStatusCode.OK, edited.StatusCode);
         await app.SeedItemAudioAsync(folder, book.ItemId("n1"), alice); // generated again for the new words
 
-        var step = JsonDocument.Parse(await Http.GetStringAsync($"{app.BaseUrl}/api/projects/{folder}/history/{started}")).RootElement;
+        var step = JsonElement.Parse(await Http.GetStringAsync($"{app.BaseUrl}/api/projects/{folder}/history/{started}"));
         var restore = await Http.PostAsync($"{app.BaseUrl}/api/projects/{folder}/history/{started}/restore", null);
 
         // What the counts are and how the step is labelled is RestoreTests.
         Assert.Equal(1, step.GetProperty("restorePreview").GetProperty("audioDiscardCount").GetInt32());
         Assert.Equal(HttpStatusCode.OK, restore.StatusCode);
-        var restored = JsonDocument.Parse(await restore.Content.ReadAsStringAsync()).RootElement;
+        var restored = JsonElement.Parse(await restore.Content.ReadAsStringAsync());
         Assert.Equal(1, restored.GetProperty("audioDiscardCount").GetInt32());
         Assert.Equal(JsonValueKind.Number, restored.GetProperty("needsAudioCount").ValueKind);
         var restoreStep = restored.GetProperty("step");
@@ -314,7 +314,7 @@ public class HistoryApiTests(E2eAppFixture app) : IClassFixture<E2eAppFixture>
             };
 
             Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
-            var problem = JsonDocument.Parse(await response.Content.ReadAsStringAsync()).RootElement;
+            var problem = JsonElement.Parse(await response.Content.ReadAsStringAsync());
             Assert.Equal(ProjectActivity.RestoringReason, problem.GetProperty("detail").GetString());
             if (route == "delete")
                 Assert.Equal("restoring", problem.GetProperty("activity").GetString());
@@ -332,8 +332,8 @@ public class HistoryApiTests(E2eAppFixture app) : IClassFixture<E2eAppFixture>
         var folder = $"api-history-{Guid.NewGuid():N}";
         var book = await app.SeedProjectAsync(folder, "History Book", "Author");
         var started = (await HistoryAsync(folder)).GetProperty("headStepId").GetGuid();
-        var alice = JsonDocument.Parse(await Http.GetStringAsync($"{app.BaseUrl}/api/projects/{folder}/characters"))
-            .RootElement.EnumerateArray().First(c => c.GetProperty("name").GetString() == "Alice").GetProperty("id").GetGuid();
+        var alice = JsonElement.Parse(await Http.GetStringAsync($"{app.BaseUrl}/api/projects/{folder}/characters"))
+            .EnumerateArray().First(c => c.GetProperty("name").GetString() == "Alice").GetProperty("id").GetGuid();
         await app.SeedItemAudioAsync(folder, book.ItemId("n1"), alice);
 
         // An Assembly parked half-way through its encode keeps the project busy.
@@ -354,10 +354,10 @@ public class HistoryApiTests(E2eAppFixture app) : IClassFixture<E2eAppFixture>
             Assert.Equal(HttpStatusCode.Conflict, read.StatusCode);
             Assert.Equal(HttpStatusCode.Conflict, step.StatusCode);
             Assert.Equal(HttpStatusCode.Conflict, restore.StatusCode);
-            var detail = JsonDocument.Parse(await read.Content.ReadAsStringAsync()).RootElement.GetProperty("detail").GetString();
+            var detail = JsonElement.Parse(await read.Content.ReadAsStringAsync()).GetProperty("detail").GetString();
             Assert.StartsWith("Assembly", detail);
             Assert.Equal(HttpStatusCode.Conflict, delete.StatusCode);
-            var refused = JsonDocument.Parse(await delete.Content.ReadAsStringAsync()).RootElement;
+            var refused = JsonElement.Parse(await delete.Content.ReadAsStringAsync());
             Assert.StartsWith("Assembly", refused.GetProperty("detail").GetString());
             Assert.Equal("busy", refused.GetProperty("activity").GetString());
             Assert.Equal(HttpStatusCode.OK, (await Http.GetAsync($"{app.BaseUrl}/api/projects/{folder}/history")).StatusCode);
@@ -422,11 +422,11 @@ public class HistoryApiTests(E2eAppFixture app) : IClassFixture<E2eAppFixture>
     }
 
     private async Task<Guid> CharacterIdAsync(string folder, string name) =>
-        JsonDocument.Parse(await Http.GetStringAsync($"{app.BaseUrl}/api/projects/{folder}/characters"))
-            .RootElement.EnumerateArray().First(c => c.GetProperty("name").GetString() == name).GetProperty("id").GetGuid();
+        JsonElement.Parse(await Http.GetStringAsync($"{app.BaseUrl}/api/projects/{folder}/characters"))
+            .EnumerateArray().First(c => c.GetProperty("name").GetString() == name).GetProperty("id").GetGuid();
 
     private async Task<List<string?>> CharacterNamesAsync(string path) =>
-        JsonDocument.Parse(await Http.GetStringAsync(app.BaseUrl + path)).RootElement
+        JsonElement.Parse(await Http.GetStringAsync(app.BaseUrl + path))
             .EnumerateArray().Select(c => c.GetProperty("name").GetString()).ToList();
 
     /// <summary>Waits until GET /history says the project is busy, or idle again.</summary>

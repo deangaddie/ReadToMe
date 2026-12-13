@@ -26,10 +26,10 @@ public class AiServicesApiTests(E2eAppFixture app) : IClassFixture<E2eAppFixture
         app.FakeControl.StatusByName["minilm-l6"] = AiServiceStatus.Starting;
         try
         {
-            var all = JsonDocument.Parse(await Http.GetStringAsync(Url("/status"))).RootElement.EnumerateArray()
+            var all = JsonElement.Parse(await Http.GetStringAsync(Url("/status"))).EnumerateArray()
                 .ToDictionary(s => s.GetProperty("name").GetString()!, s => s.GetProperty("status").GetString());
 
-            var catalog = JsonDocument.Parse(await Http.GetStringAsync(Url())).RootElement.EnumerateArray()
+            var catalog = JsonElement.Parse(await Http.GetStringAsync(Url())).EnumerateArray()
                 .Select(s => s.GetProperty("name").GetString()!).ToList();
             Assert.Equal(catalog.OrderBy(n => n), all.Keys.OrderBy(n => n));
             Assert.DoesNotContain("whisper-cpu", catalog);
@@ -42,7 +42,7 @@ public class AiServicesApiTests(E2eAppFixture app) : IClassFixture<E2eAppFixture
             hub.On<JsonElement>("serviceStatus", pushed.Enqueue);
             await hub.StartJoinedAsync();
 
-            var probe = JsonDocument.Parse(await Http.GetStringAsync(Url("/minilm-l6/status"))).RootElement;
+            var probe = JsonElement.Parse(await Http.GetStringAsync(Url("/minilm-l6/status")));
             Assert.Equal("Starting", probe.GetProperty("status").GetString());
 
             await WaitForAsync(() => pushed.Any(m => m.GetProperty("name").GetString() == "minilm-l6"));

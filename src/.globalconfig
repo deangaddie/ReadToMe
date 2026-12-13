@@ -1,0 +1,9 @@
+# Analyzer settings for every project under src/ (the SDK picks up a .globalconfig in a project's folder or any parent).
+# AnalysisLevel stays at its default; this file raises single rules only. Under TreatWarningsAsErrors a warning fails the build.
+is_global = true
+
+# .NET 11 rules, enabled by default only as suggestions (#617).
+# CA2026: JsonElement.Parse(...), not JsonDocument.Parse(...).RootElement, which leaks the pooled document.
+dotnet_diagnostic.CA2026.severity = warning
+# CA2027: task.WaitAsync(timeout), not Task.WhenAny(task, Task.Delay(timeout)), whose timer outlives the race.
+dotnet_diagnostic.CA2027.severity = warning
