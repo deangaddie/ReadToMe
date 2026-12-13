@@ -19,6 +19,8 @@
     <ProjectReference Include="..\Read2Me.Core\Read2Me.Core.csproj" />
     <ProjectReference Include="..\Read2Me.Services\Read2Me.Services.csproj" />
     <ProjectReference Include="..\Read2Me.TestUtils\Read2Me.TestUtils.csproj" />
+    <!-- Copied beside the tests, apphost and runtimeconfig included, to run as a separate process. -->
+    <ProjectReference Include="..\Read2Me.ChildProcessParent\Read2Me.ChildProcessParent.csproj" />
   </ItemGroup>
 
 </Project>

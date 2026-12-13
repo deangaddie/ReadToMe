@@ -6,7 +6,8 @@ namespace Read2Me.Services
     /// <summary>
     /// How the host starts every child process (ffmpeg, ffprobe, the docker CLI), on the .NET 11
     /// <see cref="Process"/> APIs. Stdout and stderr are redirected and read as UTF-8, stdin is empty
-    /// (an ffmpeg never reads keystrokes from the host's console), and no window opens. A missing
+    /// (an ffmpeg never reads keystrokes from the host's console), no window opens, and on Windows and
+    /// Linux the OS ends the child when the host ends, crash included (KillOnParentExit). A missing
     /// executable throws <see cref="System.ComponentModel.Win32Exception"/> from either run method.
     /// </summary>
     internal static class ChildProcess
@@ -28,16 +29,24 @@ namespace Read2Me.Services
             return psi;
         }
 
-        private static ProcessStartInfo StartInfo(string fileName) => new()
+        private static ProcessStartInfo StartInfo(string fileName)
         {
-            FileName = fileName,
-            RedirectStandardOutput = true,
-            RedirectStandardError = true,
-            StandardOutputEncoding = Encoding.UTF8,
-            StandardErrorEncoding = Encoding.UTF8,
-            UseShellExecute = false,
-            CreateNoWindow = true,
-        };
+            var psi = new ProcessStartInfo
+            {
+                FileName = fileName,
+                RedirectStandardOutput = true,
+                RedirectStandardError = true,
+                StandardOutputEncoding = Encoding.UTF8,
+                StandardErrorEncoding = Encoding.UTF8,
+                UseShellExecute = false,
+                CreateNoWindow = true,
+            };
+            // The OS ends the child when the host ends, crash or hard stop included, so an orphaned
+            // ffmpeg can't keep writing to or holding open Workspace files. Windows and Linux only.
+            if (OperatingSystem.IsWindows() || OperatingSystem.IsLinux())
+                psi.KillOnParentExit = true;
+            return psi;
+        }
 
         /// <summary>
         /// Runs to exit and returns stdout, stderr and the exit status. Cancelling <paramref name="ct"/>

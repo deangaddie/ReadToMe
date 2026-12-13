@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Test-only: the parent process ChildProcessKillOnParentExitTests kills. Not shipped. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Read2Me.Services\Read2Me.Services.csproj" />
+  </ItemGroup>
+
+</Project>
