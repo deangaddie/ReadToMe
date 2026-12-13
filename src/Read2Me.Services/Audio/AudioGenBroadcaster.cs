@@ -1,6 +1,6 @@
 namespace Read2Me.Services.Audio
 {
-    public abstract record AudioGenEvent;
+    public closed record AudioGenEvent;
 
     /// First event for every processed item, published before any work. Character/text
     /// may be null when not yet resolved (e.g. row not found).

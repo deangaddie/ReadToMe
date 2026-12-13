@@ -6,7 +6,7 @@ namespace Read2Me.Services.UseCases
     /// anything on disk. A failure is a write that did not happen for a reason nobody foresaw, and
     /// the log has why (#347).
     /// </summary>
-    public abstract record ProjectOutcome
+    public closed record ProjectOutcome
     {
         private ProjectOutcome() { }
 
@@ -17,7 +17,7 @@ namespace Read2Me.Services.UseCases
         public sealed record Created(string FolderName) : ProjectOutcome;
 
         /// <summary>Nothing was written, and why, for the reader: a refusal, a conflict, a not-found or a failure.</summary>
-        public abstract record NotDone(string Message) : ProjectOutcome;
+        public closed record NotDone(string Message) : ProjectOutcome;
 
         /// <summary>The input breaks a rule (a blank title); nothing was written.</summary>
         public sealed record Refused(string Message) : NotDone(Message);

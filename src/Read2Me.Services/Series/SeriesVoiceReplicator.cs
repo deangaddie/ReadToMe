@@ -280,7 +280,7 @@ namespace Read2Me.Services.Series
     public sealed record SeriesVoiceWrite(SeriesPeer Book, SeriesVoiceChange Change);
 
     /// <summary>What a book's linked Character takes from the series.</summary>
-    public abstract record SeriesVoiceChange
+    public closed record SeriesVoiceChange
     {
         private SeriesVoiceChange() { }
 

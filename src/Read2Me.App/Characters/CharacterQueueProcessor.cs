@@ -131,7 +131,6 @@ namespace Read2Me.App.Characters
 
                 Plan.Now now => now.D,
 
-                _ => throw new ArgumentOutOfRangeException(nameof(plan), plan, "Unhandled Plan."),
             };
 
             Log(item, disposition);

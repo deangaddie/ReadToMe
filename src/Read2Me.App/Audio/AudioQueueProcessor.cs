@@ -105,7 +105,6 @@ namespace Read2Me.App.Audio
 
                 Plan.Now now => now.D,
 
-                _ => throw new ArgumentOutOfRangeException(nameof(plan), plan, "Unhandled Plan."),
             };
         }
 

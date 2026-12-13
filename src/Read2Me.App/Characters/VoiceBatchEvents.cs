@@ -2,7 +2,7 @@ using System;
 
 namespace Read2Me.App.Characters;
 
-public abstract record VoiceBatchEvent;
+public closed record VoiceBatchEvent;
 public sealed record BatchStarted(string Operation, int Total) : VoiceBatchEvent;
 /// <summary>
 /// One voice changed by a batch step. With fresh audio, <paramref name="ReferenceSeconds"/> and

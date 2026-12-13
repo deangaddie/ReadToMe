@@ -61,8 +61,6 @@ namespace Read2Me.App.Api
                 BookMutationOutcome.Rejected rejected
                     => MutationRefusalProblem.From(rejected, ct, missingStatus: StatusCodes.Status422UnprocessableEntity),
 
-                _ => throw new NotSupportedException(
-                    $"Unhandled mutation outcome {result.Outcome.GetType().Name}."),
             };
     }
 }

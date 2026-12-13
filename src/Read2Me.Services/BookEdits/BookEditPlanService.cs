@@ -4,7 +4,7 @@ using Read2Me.Services.History;
 namespace Read2Me.Services.BookEdits
 {
     /// <summary>What asking for an Edit plan answered.</summary>
-    public abstract record EditPlanResult
+    public closed record EditPlanResult
     {
         private EditPlanResult() { }
 
