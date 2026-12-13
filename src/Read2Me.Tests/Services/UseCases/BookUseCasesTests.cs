@@ -2,6 +2,7 @@ using System.IO.Compression;
 using System.Text;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using Read2Me.Core.Configuration;
 using Read2Me.Core.Models;
 using Read2Me.Data;
@@ -9,6 +10,7 @@ using Read2Me.Data.Enums;
 using Read2Me.Services;
 using Read2Me.Services.Mutations;
 using Read2Me.Services.UseCases;
+using Read2Me.Tests.Fakes;
 using Read2Me.Tests.Infrastructure;
 using Read2Me.TestUtils;
 using Xunit;
@@ -30,6 +32,7 @@ namespace Read2Me.Tests.Services.UseCases
         private readonly ServiceProvider _root;
         private readonly AsyncServiceScope _scope;
         private readonly ProjectFolderId _folder;
+        private readonly CollectingLogger<BookUseCases> _logger = new();
 
         public BookUseCasesTests()
         {
@@ -42,6 +45,7 @@ namespace Read2Me.Tests.Services.UseCases
             services.AddScoped<BookReadingService>();
             services.AddScoped<BookUseCases>();
             services.AddLogging();
+            services.AddSingleton<ILogger<BookUseCases>>(_logger);
             _root = services.BuildServiceProvider();
             _scope = _root.CreateAsyncScope();
             _folder = new ProjectFolderId(FolderName);
@@ -274,6 +278,24 @@ namespace Read2Me.Tests.Services.UseCases
             Assert.Equal(BookImportFailure.Invalid, failed.Reason);
         }
 
+        [Fact]
+        public async Task Import_OfACorruptEpub_IsInvalidRatherThanUnexpected()
+        {
+            // Since .NET 11 reading a ZIP entry whose CRC32 doesn't match throws InvalidDataException.
+            // A corrupt file is a fault in the user's input, and no retry will mend it.
+            var epub = BuildEpub("corrupt", includeCover: false);
+            CorruptCrc32(epub, "OEBPS/chapter1.xhtml");
+            await SeedProjectAsync("book.epub", BookFileType.Epub, epub: epub);
+
+            var outcome = await Sut.ImportAsync(_folder);
+
+            var failed = Assert.IsType<BookImportOutcome.Failed>(outcome);
+            Assert.Equal(BookImportFailure.Invalid, failed.Reason);
+            var thrown = await Assert.ThrowsAsync<InvalidDataException>(() => ReadEntryAsync(epub, "OEBPS/chapter1.xhtml"));
+            Assert.Equal(thrown.Message, failed.Message);
+            Assert.Empty(_logger.At(LogLevel.Warning));
+        }
+
         // ── harness ──────────────────────────────────────────────────────────
 
         /// <summary>A commit that always refuses, for the outcomes a real writer only reaches under contention.</summary>
@@ -347,6 +369,42 @@ namespace Read2Me.Tests.Services.UseCases
                 }
             }
             return ms.ToArray();
+        }
+
+        /// <summary>
+        /// Flips the stored CRC32 of <paramref name="entryName"/>, in its local header and in the
+        /// central directory alike, so the entry's data no longer matches the checksum it claims.
+        /// </summary>
+        private static void CorruptCrc32(byte[] zip, string entryName)
+        {
+            var name = Encoding.UTF8.GetBytes(entryName);
+            var corrupted = 0;
+            for (var i = 0; i + 4 <= zip.Length; i++)
+            {
+                // Local file header: CRC at +14, name length at +26, name at +30.
+                // Central directory header: CRC at +16, name length at +28, name at +46.
+                var (crcAt, nameLengthAt, nameAt) = BitConverter.ToUInt32(zip, i) switch
+                {
+                    0x04034b50 => (14, 26, 30),
+                    0x02014b50 => (16, 28, 46),
+                    _ => (-1, -1, -1),
+                };
+                if (crcAt < 0 || i + nameAt + name.Length > zip.Length
+                    || BitConverter.ToUInt16(zip, i + nameLengthAt) != name.Length
+                    || !zip.AsSpan(i + nameAt, name.Length).SequenceEqual(name))
+                    continue;
+                zip[i + crcAt] ^= 0xFF;
+                corrupted++;
+            }
+            Assert.Equal(2, corrupted);
+        }
+
+        /// <summary>Reads one entry to its end, as the EPUB reader does.</summary>
+        private static async Task ReadEntryAsync(byte[] zip, string entryName)
+        {
+            using var archive = new ZipArchive(new MemoryStream(zip), ZipArchiveMode.Read);
+            await using var stream = archive.GetEntry(entryName)!.Open();
+            await stream.CopyToAsync(Stream.Null);
         }
 
         private static void WriteZipEntry(ZipArchive zip, string path, string content, bool compress = true)
