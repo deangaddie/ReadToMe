@@ -739,8 +739,8 @@ function Invoke-PythonLockReview {
 #region NuGet
 
 # A NuGet package's build/*.props and .targets and its analyzers run inside `dotnet build`, as the developer, and NuGet
-# has no diff tool (#404), and its release-age guard (nuget.config, #616) skips restore and transitive packages, so the
-# review reads each changed package itself (#417).
+# has no diff tool (#404). Its release-age guard (nuget.config, #616) applies only to `dotnet package add/update`, so
+# the review reads each changed package itself (#417).
 #
 # Every changed package, transitive ones included, comes from restoring src/Read2Me.slnx at the merge base and at head,
 # each in a throwaway git worktree, into a scratch packages folder, and diffing the packages in each project's
