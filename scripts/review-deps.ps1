@@ -38,7 +38,8 @@ Each finding is STOP or NOTE. The exit code is 1 on any STOP, 0 otherwise, and 2
 (bad ref, registry unreachable, tool missing); then no report is printed.
 
 STOP, per changed package:
-  - a version published less than 7 days before -Now (backs up the release-age guards in bunfig.toml and .npmrc)
+  - a version published less than 7 days before -Now (backs up the release-age guards in bunfig.toml, .npmrc and
+    nuget.config)
   - a package name not in the base tree, direct or transitive
   - a new or changed preinstall/install/postinstall script, a new binding.gyp (npm builds it on install), a new
     hasInstallScript in package-lock.json, or a new or changed bin entry
@@ -738,7 +739,8 @@ function Invoke-PythonLockReview {
 #region NuGet
 
 # A NuGet package's build/*.props and .targets and its analyzers run inside `dotnet build`, as the developer, and NuGet
-# has no diff tool or release-age guard of its own (#404), so the review reads each changed package itself (#417).
+# has no diff tool (#404). Its release-age guard (nuget.config, #616) applies only to `dotnet package add/update`, so
+# the review reads each changed package itself (#417).
 #
 # Every changed package, transitive ones included, comes from restoring src/Read2Me.slnx at the merge base and at head,
 # each in a throwaway git worktree, into a scratch packages folder, and diffing the packages in each project's
