@@ -79,16 +79,17 @@ cross-origin reads staying refused. The dev server (`src/Read2Me.Web/dev.ts`) fo
 headers on plain HTTP and passes `Origin` and `Sec-Fetch-*` to its upstream hub socket, so the
 host's one check covers dev too; it has no check of its own.
 
-ASP.NET Core 11's [automatic CSRF protection](https://learn.microsoft.com/en-us/aspnet/core/security/anti-request-forgery?view=aspnetcore-11.0)
-(Fetch Metadata) looks like this rule but does not replace `RequestIsolation`, so don't move the
-host onto it. For a host with no authentication it is weaker in every way that matters. It enforces
-only on endpoints that read form data, so a JSON endpoint (almost every `/api` write here) runs when
-the check fails. Safe methods always pass, so a `GET` into an `<object>` or `<embed>` and the hub's
-negotiate and WebSocket upgrade go unchecked. Its `Origin` fallback compares against the request's
-own `scheme://host[:port]`, not the bound addresses, the dev server and
-`RequestIsolation:AdditionalOrigins`, so a rebound hostname passes. And only
-`WebApplication.CreateBuilder` adds it automatically; this host uses `Host.CreateDefaultBuilder`
-and `Startup`.
+ASP.NET Core 11's [automatic CSRF protection][csrf] (Fetch Metadata) looks like this rule but does
+not replace `RequestIsolation`: keep `RequestIsolation` as the host's one check. For a host with no
+authentication it is weaker. It enforces only on endpoints that read form data, so a JSON endpoint
+(almost every `/api` write here) and the hub's negotiate (a `POST`) run when its check fails. Safe
+methods always pass, so a `GET` into an `<object>` or `<embed>` and the hub's WebSocket upgrade go
+unchecked. Its `Origin` fallback compares against the request's own `scheme://host[:port]`, not the
+host's own origins (bound addresses, dev server, `RequestIsolation:AdditionalOrigins`), so a
+rebound hostname passes. And only `WebApplication.CreateBuilder` adds it automatically; this host
+uses `Host.CreateDefaultBuilder` and `Startup`.
+
+[csrf]: https://learn.microsoft.com/en-us/aspnet/core/security/anti-request-forgery?view=aspnetcore-11.0
 
 Every response, from any route, file mount, error page, redirect, 403 or 404, carries four headers
 (`Api/SecurityHeaders.cs`, first in the pipeline and written as the response starts, so an exception
