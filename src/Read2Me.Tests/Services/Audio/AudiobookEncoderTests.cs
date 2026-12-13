@@ -390,7 +390,8 @@ namespace Read2Me.Tests.Services.Audio
             Assert.True(File.Exists(outputPath));
             Assert.True(new FileInfo(outputPath).Length > 0);
 
-            // Progress reached 1.0
+            // ffmpeg's stderr stats reached the progress parser while it ran, then progress reached 1.0
+            Assert.True(progressValues.Count > 1, $"progress reported {progressValues.Count} time(s)");
             Assert.Contains(1.0, progressValues);
         }
 

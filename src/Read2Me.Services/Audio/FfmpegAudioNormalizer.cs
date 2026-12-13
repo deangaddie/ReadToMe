@@ -1,8 +1,6 @@
 using System.ComponentModel;
-using System.Text;
+using System.Diagnostics;
 using System.Text.Json;
-using CliWrap;
-using CliWrap.Exceptions;
 using Microsoft.Extensions.Logging;
 
 namespace Read2Me.Services.Audio
@@ -19,7 +17,7 @@ namespace Read2Me.Services.Audio
 
     /// <summary>
     /// Normalizes WAV loudness to EBU R128 (<c>I=-16:TP=-1.5:LRA=11</c>) by shelling out to
-    /// ffmpeg's <c>loudnorm</c> filter via CliWrap, using a two-pass approach:
+    /// ffmpeg's <c>loudnorm</c> filter via <see cref="ChildProcess"/>, using a two-pass approach:
     /// <list type="number">
     ///   <item>Measure pass — captures loudness statistics from ffmpeg stderr JSON.</item>
     ///   <item>Apply pass — re-runs loudnorm with the measured values and <c>linear=true</c>.</item>
@@ -157,25 +155,24 @@ namespace Read2Me.Services.Audio
         // Throws InvalidOperationException on absent exe or decode failure.
         private async Task RunBareTranscodeAsync(string exe, string inputPath, string outputPath, CancellationToken ct)
         {
-            var stderr = new StringBuilder();
+            ProcessTextOutput result;
             try
             {
-                await Cli.Wrap(exe)
-                    .WithArguments(new[] { "-y", "-i", inputPath }
+                result = await ChildProcess.RunAndCaptureTextAsync(
+                    ChildProcess.StartInfo(exe, new[] { "-y", "-i", inputPath }
                         .Concat(CanonicalFormatArgs)
-                        .Append(outputPath))
-                    .WithStandardErrorPipe(PipeTarget.ToStringBuilder(stderr))
-                    .WithValidation(CommandResultValidation.ZeroExitCode)
-                    .ExecuteAsync(ct);
+                        .Append(outputPath)),
+                    ct);
             }
             catch (Win32Exception)
             {
                 throw new InvalidOperationException(
                     "ffmpeg is required to process voice audio (set the path in Audio Processing settings).");
             }
-            catch (CommandExecutionException)
+
+            if (result.ExitStatus.ExitCode != 0)
             {
-                var trimmed = stderr.ToString().Trim();
+                var trimmed = result.StandardError.Trim();
                 var msg = trimmed.Length > 500 ? trimmed[..500] : trimmed;
                 throw new InvalidOperationException($"Could not process audio: {msg}");
             }
@@ -189,67 +186,63 @@ namespace Read2Me.Services.Audio
         private async Task<(MeasureOutcome outcome, LoudnormMeasure? measure)> RunMeasurePassAsync(
             string exe, string inputPath, CancellationToken ct)
         {
-            var measureStderr = new StringBuilder();
+            ProcessTextOutput result;
             try
             {
-                await Cli.Wrap(exe)
-                    .WithArguments(new[]
-                    {
+                result = await ChildProcess.RunAndCaptureTextAsync(
+                    ChildProcess.StartInfo(exe,
+                    [
                         "-y", "-i", inputPath,
                         "-af", $"{LoudnormBase}:print_format=json",
                         "-f", "null", "-"
-                    })
-                    .WithStandardErrorPipe(PipeTarget.ToStringBuilder(measureStderr))
-                    .WithValidation(CommandResultValidation.ZeroExitCode)
-                    .ExecuteAsync(ct);
-
-                var measure = ParseLoudnormJson(measureStderr.ToString());
-                if (measure is null)
-                    _logger.LogDebug("loudnorm measure pass: JSON not parsed — falling back to single-pass");
-                else
-                    _logger.LogDebug(
-                        "loudnorm measured: I={I} LUFS, TP={Tp} dBTP, LRA={Lra} LU, thresh={Thresh}, offset={Offset} " +
-                        "(target I=-16 TP=-1.5 LRA=11)",
-                        measure.InputI, measure.InputTp, measure.InputLra, measure.InputThresh, measure.TargetOffset);
-
-                return (MeasureOutcome.Ok, measure);
+                    ]),
+                    ct);
             }
             catch (Win32Exception ex)
             {
                 _logger.LogWarning(ex, "ffmpeg executable '{Exe}' not found", exe);
                 return (MeasureOutcome.ExeNotFound, null);
             }
-            catch (CommandExecutionException ex)
+
+            if (result.ExitStatus.ExitCode != 0)
             {
-                _logger.LogWarning("ffmpeg measure pass exited with code {Code}", ex.ExitCode);
+                _logger.LogWarning("ffmpeg measure pass exited with code {Code}", result.ExitStatus.ExitCode);
                 return (MeasureOutcome.FfmpegFailed, null);
             }
+
+            var measure = ParseLoudnormJson(result.StandardError);
+            if (measure is null)
+                _logger.LogDebug("loudnorm measure pass: JSON not parsed — falling back to single-pass");
+            else
+                _logger.LogDebug(
+                    "loudnorm measured: I={I} LUFS, TP={Tp} dBTP, LRA={Lra} LU, thresh={Thresh}, offset={Offset} " +
+                    "(target I=-16 TP=-1.5 LRA=11)",
+                    measure.InputI, measure.InputTp, measure.InputLra, measure.InputThresh, measure.TargetOffset);
+
+            return (MeasureOutcome.Ok, measure);
         }
 
         private async Task<(ApplyOutcome outcome, string stderr)> RunApplyPassAsync(
             string exe, string[] args, CancellationToken ct)
         {
-            var applyStderr = new StringBuilder();
+            ProcessTextOutput result;
             try
             {
-                await Cli.Wrap(exe)
-                    .WithArguments(args)
-                    .WithStandardErrorPipe(PipeTarget.ToStringBuilder(applyStderr))
-                    .WithValidation(CommandResultValidation.ZeroExitCode)
-                    .ExecuteAsync(ct);
-
-                return (ApplyOutcome.Ok, string.Empty);
+                result = await ChildProcess.RunAndCaptureTextAsync(ChildProcess.StartInfo(exe, args), ct);
             }
             catch (Win32Exception ex)
             {
                 _logger.LogWarning(ex, "ffmpeg executable '{Exe}' not found", exe);
                 return (ApplyOutcome.ExeNotFound, string.Empty);
             }
-            catch (CommandExecutionException ex)
+
+            if (result.ExitStatus.ExitCode != 0)
             {
-                _logger.LogWarning("ffmpeg apply pass exited with code {Code}", ex.ExitCode);
-                return (ApplyOutcome.FfmpegFailed, applyStderr.ToString().Trim());
+                _logger.LogWarning("ffmpeg apply pass exited with code {Code}", result.ExitStatus.ExitCode);
+                return (ApplyOutcome.FfmpegFailed, result.StandardError.Trim());
             }
+
+            return (ApplyOutcome.Ok, string.Empty);
         }
 
         private static string BuildApplyFilter(LoudnormMeasure? measure) =>

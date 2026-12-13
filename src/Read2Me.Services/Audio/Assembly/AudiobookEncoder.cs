@@ -1,14 +1,13 @@
 using System.Collections.Concurrent;
 using System.ComponentModel;
+using System.Diagnostics;
 using System.Text;
-using CliWrap;
-using CliWrap.Exceptions;
 using Microsoft.Extensions.Logging;
 
 namespace Read2Me.Services.Audio.Assembly
 {
     /// <summary>
-    /// CliWrap-based implementation of <see cref="IAudiobookEncoder"/>.
+    /// ffmpeg-based implementation of <see cref="IAudiobookEncoder"/>, run through <see cref="ChildProcess"/>.
     ///
     /// Duration probing uses ffprobe (resolved as a sibling of the ffmpeg exe, or "ffprobe" on
     /// PATH when ffmpegPath is null/blank, by <see cref="FfmpegProber.ResolveFfprobe"/>).
@@ -38,36 +37,30 @@ namespace Read2Me.Services.Audio.Assembly
         public static async Task<TimeSpan> ReadDurationAsync(string wavPath, string? ffmpegPath, CancellationToken ct = default)
         {
             var ffprobe = FfmpegProber.ResolveFfprobe(ffmpegPath);
-            var stderr = new StringBuilder();
-            var stdout = new StringBuilder();
+            ProcessTextOutput result;
 
             try
             {
-                await Cli.Wrap(ffprobe)
-                    .WithArguments(new[]
-                    {
+                result = await ChildProcess.RunAndCaptureTextAsync(
+                    ChildProcess.StartInfo(ffprobe,
+                    [
                         "-v", "error",
                         "-show_entries", "format=duration",
                         "-of", "default=noprint_wrappers=1:nokey=1",
                         wavPath
-                    })
-                    .WithStandardOutputPipe(PipeTarget.ToStringBuilder(stdout))
-                    .WithStandardErrorPipe(PipeTarget.ToStringBuilder(stderr))
-                    .WithValidation(CommandResultValidation.ZeroExitCode)
-                    .ExecuteAsync(ct);
+                    ]),
+                    ct);
             }
             catch (Win32Exception)
             {
                 throw new InvalidOperationException(
                     "ffmpeg is required to process voice audio (set the path in Audio Processing settings).");
             }
-            catch (CommandExecutionException)
-            {
-                var tail = TailStderr(stderr.ToString());
-                throw new InvalidOperationException($"ffprobe failed: {tail}");
-            }
 
-            var raw = stdout.ToString().Trim();
+            if (result.ExitStatus.ExitCode != 0)
+                throw new InvalidOperationException($"ffprobe failed: {TailStderr(result.StandardError)}");
+
+            var raw = result.StandardOutput.Trim();
             if (double.TryParse(raw,
                     System.Globalization.NumberStyles.Float,
                     System.Globalization.CultureInfo.InvariantCulture,
@@ -89,34 +82,33 @@ namespace Read2Me.Services.Audio.Assembly
             var exe = ResolveExe(ffmpegPath);
             var outPath = TempPath("r2m-silence", "wav");
             var seconds = ms / 1000.0;
-            var stderr = new StringBuilder();
+            ProcessTextOutput result;
 
             try
             {
-                await Cli.Wrap(exe)
-                    .WithArguments(new[]
-                    {
+                result = await ChildProcess.RunAndCaptureTextAsync(
+                    ChildProcess.StartInfo(exe,
+                    [
                         "-y",
                         "-f", "lavfi",
                         "-i", $"anullsrc=r=24000:cl=mono",
                         "-t", seconds.ToString("F6", System.Globalization.CultureInfo.InvariantCulture),
                         "-c:a", "pcm_s16le",
                         outPath
-                    })
-                    .WithStandardErrorPipe(PipeTarget.ToStringBuilder(stderr))
-                    .WithValidation(CommandResultValidation.ZeroExitCode)
-                    .ExecuteAsync(ct);
+                    ]),
+                    ct);
             }
             catch (Win32Exception)
             {
                 throw new InvalidOperationException(
                     "ffmpeg is required to process voice audio (set the path in Audio Processing settings).");
             }
-            catch (CommandExecutionException)
+
+            if (result.ExitStatus.ExitCode != 0)
             {
                 TryDelete(outPath);
-                var tail = TailStderr(stderr.ToString());
-                throw new InvalidOperationException($"ffmpeg silence generation failed: {tail}");
+                throw new InvalidOperationException(
+                    $"ffmpeg silence generation failed: {TailStderr(result.StandardError)}");
             }
 
             _silenceCache[ms] = outPath;
@@ -139,38 +131,36 @@ namespace Read2Me.Services.Audio.Assembly
             var args = BuildEncodeArgs(concatListPath, ffmetadataPath, coverImagePath, outputPath);
 
             var stderr = new StringBuilder();
-
-            var stderrPipe = progress is not null
-                ? PipeTarget.Merge(
-                    PipeTarget.ToStringBuilder(stderr),
-                    PipeTarget.ToDelegate(line =>
-                    {
-                        var fraction = FfmpegProgressParser.ParseProgress(line, totalDuration);
-                        if (fraction.HasValue)
-                            progress.Report(fraction.Value);
-                    }))
-                : PipeTarget.ToStringBuilder(stderr);
+            int exitCode;
 
             try
             {
-                await Cli.Wrap(exe)
-                    .WithArguments(args)
-                    .WithStandardErrorPipe(stderrPipe)
-                    .WithValidation(CommandResultValidation.ZeroExitCode)
-                    .ExecuteAsync(ct);
-
-                progress?.Report(1.0);
+                // ffmpeg reports encode progress on stderr; it writes nothing to stdout here.
+                exitCode = await ChildProcess.RunLinesAsync(
+                    ChildProcess.StartInfo(exe, args),
+                    line =>
+                    {
+                        if (!line.StandardError)
+                            return;
+                        stderr.AppendLine(line.Content);
+                        if (progress is null)
+                            return;
+                        var fraction = FfmpegProgressParser.ParseProgress(line.Content, totalDuration);
+                        if (fraction.HasValue)
+                            progress.Report(fraction.Value);
+                    },
+                    ct);
             }
             catch (Win32Exception)
             {
                 throw new InvalidOperationException(
                     "ffmpeg is required to process voice audio (set the path in Audio Processing settings).");
             }
-            catch (CommandExecutionException)
-            {
-                var tail = TailStderr(stderr.ToString());
-                throw new InvalidOperationException($"ffmpeg encode failed: {tail}");
-            }
+
+            if (exitCode != 0)
+                throw new InvalidOperationException($"ffmpeg encode failed: {TailStderr(stderr.ToString())}");
+
+            progress?.Report(1.0);
         }
 
         // ── Arg builder (testability + clarity) ──────────────────────────────

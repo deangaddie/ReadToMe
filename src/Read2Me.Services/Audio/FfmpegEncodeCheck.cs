@@ -1,7 +1,4 @@
 using System.ComponentModel;
-using System.Text;
-using CliWrap;
-using CliWrap.Exceptions;
 using Microsoft.Extensions.Logging;
 
 namespace Read2Me.Services.Audio
@@ -37,21 +34,29 @@ namespace Read2Me.Services.Audio
         {
             var exe = string.IsNullOrWhiteSpace(ffmpegPath) ? "ffmpeg" : ffmpegPath.Trim();
             var output = Path.Combine(Path.GetTempPath(), $"r2m-setup-check-{Guid.NewGuid():N}.m4b");
-            var stderr = new StringBuilder();
             using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
             timeout.CancelAfter(Timeout);
             try
             {
-                await Cli.Wrap(exe)
-                    .WithArguments([
+                var result = await ChildProcess.RunAndCaptureTextAsync(
+                    ChildProcess.StartInfo(exe, [
                         "-hide_banner", "-y",
                         "-f", "lavfi", "-i", "sine=frequency=440:duration=1:sample_rate=24000",
                         "-af", Filters,
                         "-c:a", "aac", "-b:a", "64k", "-f", "ipod", output,
-                    ])
-                    .WithStandardErrorPipe(PipeTarget.ToStringBuilder(stderr))
-                    .WithValidation(CommandResultValidation.ZeroExitCode)
-                    .ExecuteAsync(timeout.Token);
+                    ]),
+                    timeout.Token);
+
+                var exitCode = result.ExitStatus.ExitCode;
+                if (exitCode != 0)
+                {
+                    // ffmpeg's last stderr line names the missing filter or encoder.
+                    var last = result.StandardError
+                        .Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                        .LastOrDefault();
+                    logger.LogWarning("Setup check encode exited with code {Code}: {Stderr}", exitCode, last);
+                    return new FfmpegProbeResult(false, last ?? $"ffmpeg exited with code {exitCode}");
+                }
 
                 var bytes = new FileInfo(output).Length;
                 return bytes > 0
@@ -69,14 +74,6 @@ namespace Read2Me.Services.Audio
             catch (Win32Exception)
             {
                 return new FfmpegProbeResult(false, Path.IsPathRooted(exe) ? $"not found at {exe}" : "not on PATH");
-            }
-            catch (CommandExecutionException ex)
-            {
-                // ffmpeg's last stderr line names the missing filter or encoder.
-                var last = stderr.ToString().Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-                    .LastOrDefault();
-                logger.LogWarning("Setup check encode exited with code {Code}: {Stderr}", ex.ExitCode, last);
-                return new FfmpegProbeResult(false, last ?? $"ffmpeg exited with code {ex.ExitCode}");
             }
             catch (Exception ex)
             {
