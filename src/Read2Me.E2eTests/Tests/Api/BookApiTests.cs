@@ -77,8 +77,8 @@ public class BookApiTests(E2eAppFixture app) : IClassFixture<E2eAppFixture>
         var folder = $"api-book-{Guid.NewGuid():N}";
         await app.SeedProjectAsync(folder, "Book Status", "Author A");
 
-        var overview = (await GetJsonAsync($"/api/projects/{folder}/book"));
-        var status = (await GetJsonAsync($"/api/projects/{folder}/status"));
+        var overview = await GetJsonAsync($"/api/projects/{folder}/book");
+        var status = await GetJsonAsync($"/api/projects/{folder}/status");
 
         Assert.Equal(status.GetProperty("revision").GetInt64(), overview.GetProperty("revision").GetInt64());
         Assert.True(status.GetProperty("hasContent").GetBoolean());
@@ -100,7 +100,7 @@ public class BookApiTests(E2eAppFixture app) : IClassFixture<E2eAppFixture>
         Assert.Equal(status.GetProperty("audio").GetProperty("remaining").GetInt32(),
             volume.GetProperty("audioRemaining").GetInt32());
 
-        var summary = (await GetJsonAsync($"/api/projects/{folder}/nodes/Volume/{volumeId}/status"));
+        var summary = await GetJsonAsync($"/api/projects/{folder}/nodes/Volume/{volumeId}/status");
         Assert.Equal(attributionRemaining, summary.GetProperty("attributionRemaining").GetInt32());
         Assert.False(summary.GetProperty("isDone").GetBoolean());
     }
@@ -122,7 +122,7 @@ public class BookApiTests(E2eAppFixture app) : IClassFixture<E2eAppFixture>
         var folder = JsonElement.Parse(await create.Content.ReadAsStringAsync())
             .GetProperty("folderName").GetString()!;
 
-        var status = (await GetJsonAsync($"/api/projects/{folder}/status"));
+        var status = await GetJsonAsync($"/api/projects/{folder}/status");
 
         Assert.False(status.GetProperty("hasContent").GetBoolean());
         Assert.Equal(0, status.GetProperty("items").GetProperty("total").GetInt32());
