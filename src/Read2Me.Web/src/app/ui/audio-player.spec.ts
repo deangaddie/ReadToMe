@@ -26,7 +26,9 @@ beforeEach(() => {
     played++;
     return Promise.resolve();
   };
-  proto.pause = () => void paused++;
+  proto.pause = () => {
+    paused++;
+  };
 });
 afterEach(() => {
   proto.play = original.play;

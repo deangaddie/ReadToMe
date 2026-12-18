@@ -295,7 +295,9 @@ describe('app-root', () => {
     // happy-dom has no popover API: record the hide the menu asks for.
     let hidden = 0;
     const menu = shell.querySelector<HTMLElement>('#r2m-theme-menu');
-    (menu as unknown as { hidePopover: () => void }).hidePopover = () => void hidden++;
+    (menu as unknown as { hidePopover: () => void }).hidePopover = () => {
+      hidden++;
+    };
 
     menu?.querySelector<HTMLElement>('[data-scheme="dark"]')?.click();
 
