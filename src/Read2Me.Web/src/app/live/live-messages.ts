@@ -57,13 +57,11 @@ export const LIVE_HUB_METHODS = {
   getSnapshot: 'GetSnapshot',
 } as const satisfies Record<string, LiveHubMethod>;
 
-const everyFamilyListed: Same<(typeof LIVE_FAMILIES)[number], LiveFamily> = true;
-const everyHubMethodListed: Same<
+const _everyFamilyListed: Same<(typeof LIVE_FAMILIES)[number], LiveFamily> = true;
+const _everyHubMethodListed: Same<
   (typeof LIVE_HUB_METHODS)[keyof typeof LIVE_HUB_METHODS],
   LiveHubMethod
 > = true;
-void everyFamilyListed;
-void everyHubMethodListed;
 
 /** What `JoinStream` / `LeaveStream` take; the hub refuses anything else. */
 export type StreamKind = 'llm' | 'audio';

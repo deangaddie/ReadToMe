@@ -152,8 +152,7 @@ export const READS_AT_STEP = [
 
 type Unlisted = Exclude<ReadsAtPath, (typeof READS_AT_STEP)[number]>;
 // A ReadsAt read the host added: list it in READS_AT_STEP.
-const everyReadListed: [Unlisted] extends [never] ? true : Unlisted = true;
-void everyReadListed;
+const _everyReadListed: [Unlisted] extends [never] ? true : Unlisted = true;
 
 /** Each template as a pattern whose first group is the folder. */
 const PATTERNS = READS_AT_STEP.map(

@@ -226,7 +226,7 @@ describe('ApiClient path-typed methods', () => {
 
   it('rejects a path the host does not serve, a wrong method and missing path values', () => {
     const { api } = clientReturning(() => json({}));
-    const never = () => {
+    const _never = () => {
       // @ts-expect-error: no such route
       void api.get('/api/projects/{folder}/histories', { path: { folder: 'x' } });
       // @ts-expect-error: History is not deleted
@@ -239,7 +239,6 @@ describe('ApiClient path-typed methods', () => {
         body: 1,
       });
     };
-    void never;
   });
 
   it('answers a blob for a blob read and sends a form as it is', async () => {

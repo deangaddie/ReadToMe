@@ -20,7 +20,9 @@ const proto = HTMLElement.prototype as unknown as Record<string, () => void>;
 let hidden = 0;
 beforeEach(() => {
   hidden = 0;
-  proto['hidePopover'] = () => void hidden++;
+  proto['hidePopover'] = () => {
+    hidden++;
+  };
 });
 afterEach(() => {
   delete proto['hidePopover'];
