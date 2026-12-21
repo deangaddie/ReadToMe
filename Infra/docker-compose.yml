@@ -134,7 +134,7 @@ services:
   # Tag bumps are a hand edit; refresh-pins.ps1 refreshes the digest.
   proxy:
     <<: *hardened
-    image: nginxinc/nginx-unprivileged:1.30-alpine-slim@sha256:5d8bb9437d74a600ec5dbf90c035451c724dc33eac8d3a71078f6f8612c345f6
+    image: nginx/nginx-unprivileged:1.30-alpine-slim@sha256:68069c02fe0c6c463c156022a2f082488504adef547c2423e94e01e1d92646fd
     container_name: read2me-proxy
     restart: unless-stopped
     # nginx directly: the image's entrypoint scripts rewrite /etc/nginx, which is read-only here.

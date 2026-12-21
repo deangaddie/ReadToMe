@@ -31,7 +31,7 @@ $ProxyService = 'proxy'
 
 $images = @(docker compose -f $Compose config --images)
 if ($LASTEXITCODE -ne 0) { throw 'docker compose config failed' }
-$probeImage = @($images | Where-Object { $_ -like 'nginxinc/nginx-unprivileged:*' })[0]
+$probeImage = @($images | Where-Object { $_ -like 'nginx/nginx-unprivileged:*' })[0]
 if (-not $probeImage) { throw "no proxy image in $Compose" }
 
 # True when any target accepts a TCP connection from inside the container's network namespace.
