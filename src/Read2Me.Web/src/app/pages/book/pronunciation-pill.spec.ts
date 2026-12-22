@@ -108,4 +108,34 @@ describe('the selection pill', () => {
     await select('Watson');
     expect(button()).toBeNull();
   });
+
+  // Issue #638: a click in a closed <details>'s padding puts Firefox's caret in its UA shadow
+  // tree, whose nodes reach page script as opaque objects: not a Node, and every property throws.
+  it('offers nothing, without throwing, for a selection Firefox keeps in a UA shadow tree', async () => {
+    await select('Watson');
+    const opaque = new Proxy(
+      {},
+      {
+        get: () => {
+          throw new Error('Permission denied to access property');
+        },
+        getPrototypeOf: () => Object.prototype,
+      },
+    );
+    const range = {
+      commonAncestorContainer: opaque,
+      startContainer: opaque,
+      endContainer: opaque,
+    } as unknown as Range;
+    const real = document.getSelection.bind(document);
+    document.getSelection = () =>
+      ({ rangeCount: 1, getRangeAt: () => range }) as unknown as Selection;
+    try {
+      expect(() => pill.readSelection()).not.toThrow();
+    } finally {
+      document.getSelection = real;
+    }
+    await pill.rendered();
+    expect(button()).toBeNull();
+  });
 });
