@@ -31,7 +31,7 @@ $Images = @(
   @{ Ref = 'nvidia/cuda:13.3.0-runtime-ubuntu24.04';         Files = @('Dockerfile.llama'); InFile = 'nvidia/cuda:${CUDA_VERSION}-runtime-ubuntu${UBUNTU_VERSION}' },
   @{ Ref = 'ubuntu:24.04';                                   Files = @('Dockerfile.whisper') },
   @{ Ref = 'aquasec/trivy:0.76.1';                           Files = @('scripts/scan-images.ps1') },
-  @{ Ref = 'nginxinc/nginx-unprivileged:1.30-alpine-slim';  Files = @('docker-compose.yml') }
+  @{ Ref = 'nginx/nginx-unprivileged:1.30-alpine-slim';     Files = @('docker-compose.yml') }
 )
 
 foreach ($img in $Images) {
