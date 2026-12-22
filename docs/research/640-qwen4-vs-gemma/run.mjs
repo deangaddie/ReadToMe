@@ -1,13 +1,14 @@
 // One benchmark run through the real app: restart llama, load the model, attribute the set chapter by chapter.
 //   node run.mjs --model gemma-12b --style Chapter [--thinking] [--only book:idx,book:idx] [--cold-app] [--tag x]
 // Stores answers, never prints them (labels are written blind). Scoring is score.mjs.
+//   --frozen frozen-full  the starting cast also holds every speaker of the set (full-cast-extra.json)
 //   --cold-app  don't preload: the app's own model gate loads the model on the first enqueue (user-visible start-up)
 //   --drop-caches  empty the Docker VM's page cache first, so the model is read from disk
 import fs from 'node:fs'; import path from 'node:path'; import http from 'node:http';
 import { spawn, execFileSync } from 'node:child_process'; import { DatabaseSync } from 'node:sqlite'; import { parseArgs } from 'node:util';
 import { ROOT, open, chapters, chapterItems, isDialog } from './survey.mjs';
 const { values: a } = parseArgs({ options: { model: { type: 'string' }, style: { type: 'string', default: 'Chapter' }, thinking: { type: 'boolean', default: false },
-  only: { type: 'string' }, 'cold-app': { type: 'boolean', default: false }, 'drop-caches': { type: 'boolean', default: false }, tag: { type: 'string' }, 'load-only': { type: 'boolean', default: false } } });
+  only: { type: 'string' }, 'cold-app': { type: 'boolean', default: false }, 'drop-caches': { type: 'boolean', default: false }, tag: { type: 'string' }, frozen: { type: 'string', default: 'frozen' }, 'load-only': { type: 'boolean', default: false } } });
 const LLAMA = 'http://127.0.0.1:8080', APP = 'http://127.0.0.1:5077', PROXY = 8090, BOX = 'read2me-llama';
 const sleep = ms => new Promise(r => setTimeout(r, ms)), log = (...x) => console.log(new Date().toISOString().slice(11, 19), ...x);
 const sh = (c, ...x) => execFileSync(c, x, { encoding: 'utf8' }).trim();
@@ -17,7 +18,7 @@ const dir = `${cellDir}/r${String(fs.readdirSync(cellDir).length + 1).padStart(2
 const set = JSON.parse(fs.readFileSync(new URL('./set.json', import.meta.url))); delete set._about;
 let plan = Object.entries(set).flatMap(([book, s]) => [...s.prior, ...s.new].map(i => ({ book, i })));
 if (a.only) { const o = a.only.split(','); plan = plan.filter(p => o.includes(`${p.book}:${p.i}`)); }
-const result = { cell, model: a.model, style: a.style, thinking: a.thinking, coldApp: a['cold-app'], droppedCaches: a['drop-caches'], startedAt: new Date().toISOString(), chapters: [], items: [] };
+const result = { cell, model: a.model, style: a.style, thinking: a.thinking, frozen: a.frozen, coldApp: a['cold-app'], droppedCaches: a['drop-caches'], startedAt: new Date().toISOString(), chapters: [], items: [] };
 
 // Isolation: a container restart unloads whatever model was resident.
 if (a['drop-caches']) sh('wsl', '-d', 'docker-desktop', '-u', 'root', 'sh', '-c', 'sync; echo 3 > /proc/sys/vm/drop_caches');
@@ -54,7 +55,7 @@ const proxy = http.createServer((req, res) => {
     up.on('error', e => { if (!res.headersSent) res.writeHead(502); res.end(String(e)); rec(502, true); }); up.end(body); }); });
 await new Promise(ok => proxy.listen(PROXY, '127.0.0.1', ok));
 
-const ws = `${dir}/ws`; fs.cpSync(`${ROOT}/frozen`, ws, { recursive: true });
+const ws = `${dir}/ws`; fs.cpSync(`${ROOT}/${a.frozen}`, ws, { recursive: true });
 { // The LLM config: Chapter as the user's two Chapter configs; Full as the seeded qwen attribution config (Gemma: its vendor sampling).
   const db = new DatabaseSync(`${ws}/app.db`), full = a.style === 'Full', q = a.model.startsWith('qwen');
   const s = !full ? [null, null, null] : a.thinking ? (q ? [1, 0.95, 1.5] : [1, 0.95, null]) : q ? [0.7, 0.8, 1.5] : [1, 0.95, null];
@@ -74,7 +75,7 @@ try {
     const { enqueued } = await api('POST', `/api/projects/${book}/attribution/enqueue`, { level: 'Chapter', nodeId: ch.Id, unprocessedOnly: true });
     for (let zero = 0; zero < 2;) { await sleep(500); const q = await api('GET', '/api/attribution/queue'); zero = q.queuedCount + q.processingCount ? 0 : zero + 1; }
     const to = Date.now(), d2 = open(book, ws), names = new Map(d2.prepare('select Id, Name from Characters').all().map(r => [r.Id, r.Name]));
-    const labelled = open(book, `${ROOT}/frozen`); const ids = chapterItems(labelled, ch.Id).filter(isDialog); labelled.close();
+    const labelled = open(book, `${ROOT}/${a.frozen}`); const ids = chapterItems(labelled, ch.Id).filter(isDialog); labelled.close();
     const now = new Map(chapterItems(d2, ch.Id).map(r => [r.Id, r]));
     const failed = new Map();
     for (const p of new Set(ids.filter(x => !now.get(x.Id).CharacterId).map(x => x.ParagraphId))) { const s = await api('GET', `/api/projects/${book}/attribution/paragraphs/${p}`); if (s.outcome?.kind === 'Failed') failed.set(p, s.outcome.reason); }
@@ -87,7 +88,7 @@ try {
     result.gpuMiBLoaded ??= +gpu(); result.boxMem ??= sh('docker', 'stats', '--no-stream', '--format', '{{.MemUsage}}', BOX);
     const c = result.chapters.at(-1); log(`${cell} ${book} ${i}: ${c.items} items ${(c.wallMs / 1000).toFixed(0)} s, ${c.requests} req, failed ${c.failedItems}, non200 ${c.non200}, pp ${(c.promptN / c.promptMs * 1000).toFixed(0)} tg ${(c.predN / c.predMs * 1000).toFixed(1)} prompt/req ${(c.promptN / c.requests).toFixed(0)}`); save();
   }
-  result.created = {}; for (const b of new Set(plan.map(p => p.book))) { const x = open(b, `${ROOT}/frozen`), y = open(b, ws), s = new Set(x.prepare('select Name from Characters').all().map(r => r.Name)); result.created[b] = y.prepare('select Name from Characters').all().map(r => r.Name).filter(n => !s.has(n)); x.close(); y.close(); }
+  result.created = {}; for (const b of new Set(plan.map(p => p.book))) { const x = open(b, `${ROOT}/${a.frozen}`), y = open(b, ws), s = new Set(x.prepare('select Name from Characters').all().map(r => r.Name)); result.created[b] = y.prepare('select Name from Characters').all().map(r => r.Name).filter(n => !s.has(n)); x.close(); y.close(); }
   result.finishedAt = new Date().toISOString(); save(); log(cell, 'DONE', `${(result.chapters.reduce((n, c) => n + c.wallMs, 0) / 1000).toFixed(0)} s`);
 } finally { app.kill(); proxy.close(); proxy.closeAllConnections(); }
 process.exit(0);

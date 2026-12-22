@@ -1,0 +1,7 @@
+{
+ "_about": "Speakers of the benchmark chapters who are missing from rosters.json. Added to the cast only in the complete-cast runs (run.mjs --frozen frozen-full).",
+ "sherlock-holmes": ["Godfrey Norton", "Crowd", "Bystander", "Woman in the crowd"],
+ "dracula": ["Rufus Smith"],
+ "frankenstein": ["Court officer"],
+ "two-cities": ["Tom the coachman", "Joe the guard", "First customer", "Second customer", "Third customer", "Attorney-General", "Judge", "Servant"]
+}
