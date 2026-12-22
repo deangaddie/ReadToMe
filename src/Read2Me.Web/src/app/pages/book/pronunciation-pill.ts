@@ -70,8 +70,15 @@ export class PronunciationPill extends R2mElement {
     const selection = document.getSelection();
     const range = selection && selection.rangeCount > 0 ? selection.getRangeAt(0) : null;
     const root = this.parentElement;
+    // A click in a closed <details>'s padding puts Firefox's caret in its UA shadow tree, whose
+    // nodes reach page script as opaque objects that are not Nodes (issue #638).
+    const container = range?.commonAncestorContainer;
     const place =
-      state && this.#block() === null && range && root?.contains(range.commonAncestorContainer)
+      state &&
+      this.#block() === null &&
+      range &&
+      container instanceof Node &&
+      root?.contains(container)
         ? selectedPlace(range)
         : null;
     const pill = place ? selectionPill(place.text, state!.entries()) : null;
