@@ -1,4 +1,4 @@
-import type { AttributionChainStepDto, AttributionPromptStyle, LlmServerConfig } from '@app/api';
+import type { AttributionChainStepDto, AttributionPromptStyle, LlmConfigResponse } from '@app/api';
 
 /**
  * Pure edits over the stored attribution chain. Steps
@@ -9,7 +9,7 @@ import type { AttributionChainStepDto, AttributionPromptStyle, LlmServerConfig }
 /** One rendered rung; `index` addresses the stored step, which orphans make sparse. */
 export interface ChainRow {
   index: number;
-  config: LlmServerConfig;
+  config: LlmConfigResponse;
   thinking: boolean;
   /** The style the rung runs as: its own, else its config's. */
   style: AttributionPromptStyle;
@@ -17,7 +17,7 @@ export interface ChainRow {
 
 /** One addable rung: a config in one thinking × style variant. */
 export interface ChainOption {
-  config: LlmServerConfig;
+  config: LlmConfigResponse;
   thinking: boolean;
   promptStyle: AttributionPromptStyle;
 }
@@ -54,12 +54,12 @@ export function addStep(
   return present ? steps : [...steps, step];
 }
 
-const effectiveStyle = (step: AttributionChainStepDto, config: LlmServerConfig) =>
+const effectiveStyle = (step: AttributionChainStepDto, config: LlmConfigResponse) =>
   step.promptStyle ?? config.promptStyle;
 
 export function chainRows(
   steps: readonly AttributionChainStepDto[],
-  configs: readonly LlmServerConfig[],
+  configs: readonly LlmConfigResponse[],
 ): ChainRow[] {
   const byId = new Map(configs.map((c) => [c.id, c]));
   return steps.flatMap((step, index) => {
@@ -88,7 +88,7 @@ const VARIANTS: readonly { promptStyle: AttributionPromptStyle; thinking: boolea
  */
 export function chainOptions(
   steps: readonly AttributionChainStepDto[],
-  configs: readonly LlmServerConfig[],
+  configs: readonly LlmConfigResponse[],
 ): ChainOption[] {
   const key = (id: number, thinking: boolean, style: AttributionPromptStyle) =>
     `${id}:${thinking}:${style}`;

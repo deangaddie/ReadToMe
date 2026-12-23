@@ -55,6 +55,116 @@ public class LlmSettingsApiTests(E2eAppFixture app) : IClassFixture<E2eAppFixtur
         Assert.False(string.IsNullOrWhiteSpace(problem.GetProperty("detail").GetString()));
     }
 
+    // ── saved key ────────────────────────────────────────────────────────────
+
+    private const string Key = "sk-test-secret";
+
+    private async Task<int> CreateConfigWithKeyAsync()
+    {
+        var create = await Http.PostAsJsonAsync(Url(), new { name = $"key-{Guid.NewGuid():N}", baseUrl = "http://fake-llm", apiKey = Key });
+        Assert.Equal(HttpStatusCode.Created, create.StatusCode);
+        return JsonElement.Parse(await create.Content.ReadAsStringAsync()).GetProperty("id").GetInt32();
+    }
+
+    /// <summary>The Authorization the config's server gets when asked for models with no key in the body.</summary>
+    private async Task<string?> SavedAuthorizationAsync(int id)
+    {
+        var response = await Http.PostAsJsonAsync(Url("/models"), new { id, baseUrl = "http://fake-llm" });
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        return app.FakeAi.LlmModelsAuthorization;
+    }
+
+    [Fact]
+    public async Task No_answer_carries_a_saved_key()
+    {
+        var id = await CreateConfigWithKeyAsync();
+        var before = (await GetJsonAsync(Url("/active"))).GetProperty("id").GetInt32();
+        try
+        {
+            (await Http.PutAsJsonAsync(Url("/active"), new { id })).EnsureSuccessStatusCode();
+            var create = await Http.PostAsJsonAsync(Url(), new { name = "second", baseUrl = "http://fake-llm", apiKey = Key });
+            var second = JsonElement.Parse(await create.Content.ReadAsStringAsync()).GetProperty("id").GetInt32();
+            var update = await Http.PutAsJsonAsync(Url($"/{second}"), new { name = "second", baseUrl = "http://fake-llm", apiKey = Key });
+            var chain = await Http.PutAsJsonAsync(Url("/attribution-chain"),
+                new { steps = new[] { new { configId = id, thinking = false } }, selfConsistency = false });
+
+            string[] answers =
+            [
+                await create.Content.ReadAsStringAsync(),
+                await update.Content.ReadAsStringAsync(),
+                await chain.Content.ReadAsStringAsync(),
+                await Http.GetStringAsync(Url()),
+                await Http.GetStringAsync(Url("/active")),
+                await Http.GetStringAsync(Url("/attribution-chain")),
+            ];
+            await Http.DeleteAsync(Url($"/{second}"));
+
+            Assert.All(answers, a =>
+            {
+                Assert.Contains("\"hasApiKey\":true", a);
+                Assert.DoesNotContain(Key, a);
+                Assert.DoesNotContain("\"apiKey\"", a);
+            });
+        }
+        finally
+        {
+            await Http.PutAsJsonAsync(Url("/attribution-chain"), new { steps = Array.Empty<object>(), selfConsistency = false });
+            await Http.PutAsJsonAsync(Url("/active"), new { id = before });
+            await Http.DeleteAsync(Url($"/{id}"));
+        }
+    }
+
+    [Fact]
+    public async Task A_save_keeps_the_key_when_absent_replaces_it_with_a_value_and_clears_it_with_null()
+    {
+        var id = await CreateConfigWithKeyAsync();
+        try
+        {
+            var kept = await Http.PutAsJsonAsync(Url($"/{id}"), new { name = "kept", baseUrl = "http://fake-llm/v1" });
+            Assert.True(JsonElement.Parse(await kept.Content.ReadAsStringAsync()).GetProperty("hasApiKey").GetBoolean());
+            Assert.Equal($"Bearer {Key}", await SavedAuthorizationAsync(id));
+
+            await Http.PutAsJsonAsync(Url($"/{id}"), new { name = "replaced", baseUrl = "http://fake-llm", apiKey = "sk-new" });
+            Assert.Equal("Bearer sk-new", await SavedAuthorizationAsync(id));
+
+            var cleared = await Http.PutAsJsonAsync(Url($"/{id}"), new { name = "cleared", baseUrl = "http://fake-llm", apiKey = (string?)null });
+            Assert.False(JsonElement.Parse(await cleared.Content.ReadAsStringAsync()).GetProperty("hasApiKey").GetBoolean());
+            Assert.Null(await SavedAuthorizationAsync(id));
+        }
+        finally
+        {
+            await Http.DeleteAsync(Url($"/{id}"));
+        }
+    }
+
+    [Theory]
+    [InlineData("http://elsewhere")]
+    [InlineData("https://fake-llm")]
+    [InlineData("http://fake-llm:8080")]
+    [InlineData("http://fake-llm@elsewhere")]
+    public async Task A_saved_key_never_goes_to_another_server(string baseUrl)
+    {
+        var id = await CreateConfigWithKeyAsync();
+        try
+        {
+            var save = await Http.PutAsJsonAsync(Url($"/{id}"), new { name = "moved", baseUrl });
+            Assert.Equal(HttpStatusCode.UnprocessableEntity, save.StatusCode);
+            var models = await Http.PostAsJsonAsync(Url("/models"), new { id, baseUrl });
+            Assert.Equal(HttpStatusCode.UnprocessableEntity, models.StatusCode);
+            // Refused before the server was asked: a failed connection is a 422 as well.
+            Assert.Contains("Enter the API key again", await models.Content.ReadAsStringAsync());
+
+            // Nothing was saved, and saying what happens to the key is enough to move it.
+            Assert.Equal($"Bearer {Key}", await SavedAuthorizationAsync(id));
+            var moved = await Http.PutAsJsonAsync(Url($"/{id}"), new { name = "moved", baseUrl, apiKey = (string?)null });
+            Assert.Equal(HttpStatusCode.OK, moved.StatusCode);
+        }
+        finally
+        {
+            await Http.DeleteAsync(Url($"/{id}"));
+        }
+    }
+
     // ── test console ─────────────────────────────────────────────────────────
 
     [Fact]

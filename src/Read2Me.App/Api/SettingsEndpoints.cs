@@ -36,10 +36,11 @@ namespace Read2Me.App.Api
         public static void MapSettingsEndpoints(this IEndpointRouteBuilder endpoints)
         {
             MapArea(endpoints, "llm",
-                Handlers<LlmSettingsService, LlmServerConfig>(
+                Handlers<LlmSettingsService, LlmServerConfig, LlmConfigRequest, LlmConfigResponse>(
                     s => s.GetAllConfigsAsync(), s => s.GetActiveConfigAsync(), (s, id) => s.SetActiveConfigAsync(id),
                     (s, c) => s.CreateConfigAsync(c), (s, c) => s.UpdateConfigAsync(c), (s, id) => s.DeleteConfigAsync(id),
-                    c => c.Id, (c, id) => c.Id = id, "llm"));
+                    c => c.Id, (c, id) => c.Id = id, "llm",
+                    (request, saved) => request.ToConfig(saved), LlmConfigResponse.From));
 
             MapArea(endpoints, "paragraph-tts",
                 Handlers<ParagraphTtsSettingsService, ParagraphTtsServiceConfig>(
@@ -78,17 +79,18 @@ namespace Read2Me.App.Api
         // handler analyzer crashes on generic lambda handlers under warnings-as-errors,
         // so all generic work lives in this handler factory instead.
 
-        // Each delegate's return type is its declaration: closed over TConfig at run time, so the
-        // document names the area's own entity.
-        private sealed record AreaHandlers<TConfig>(
-            Func<HttpContext, Task<Ok<List<TConfig>>>> List,
-            Func<HttpContext, Task<Results<Created<TConfig>, ProblemHttpResult>>> Create,
-            Func<HttpContext, int, Task<Results<Ok<TConfig>, NotFound, ProblemHttpResult>>> Update,
+        // Each delegate's return type is its declaration: closed over TResponse at run time, so the
+        // document names the area's own answer.
+        private sealed record AreaHandlers<TRequest, TResponse>(
+            Func<HttpContext, Task<Ok<List<TResponse>>>> List,
+            Func<HttpContext, Task<Results<Created<TResponse>, ProblemHttpResult>>> Create,
+            Func<HttpContext, int, Task<Results<Ok<TResponse>, NotFound, ProblemHttpResult>>> Update,
             Func<HttpContext, int, Task<NoContent>> Delete,
-            Func<HttpContext, Task<Results<Ok<TConfig>, NotFound>>> GetActive,
+            Func<HttpContext, Task<Results<Ok<TResponse>, NotFound>>> GetActive,
             Func<HttpContext, Task<Results<NoContent, NotFound, ProblemHttpResult>>> SetActive);
 
-        private static AreaHandlers<TConfig> Handlers<TService, TConfig>(
+        /// <summary>A provider area: the entity is its own body and answer, its settingsJson rewritten on the way in.</summary>
+        private static AreaHandlers<TConfig, TConfig> Handlers<TService, TConfig>(
             Func<TService, Task<List<TConfig>>> getAll,
             Func<TService, Task<TConfig?>> getActive,
             Func<TService, int, Task> setActive,
@@ -98,62 +100,80 @@ namespace Read2Me.App.Api
             Func<TConfig, int> getId,
             Action<TConfig, int> setId,
             string area,
-            Action<TConfig>? canonicalize = null)
+            Action<TConfig> canonicalize)
             where TService : class where TConfig : class
         {
-            TService Svc(HttpContext ctx) => ctx.RequestServices.GetRequiredService<TService>();
-
-            // Null when the config is fit to store; the provider areas rewrite settingsJson on the way.
-            ProblemHttpResult? Refusal(TConfig config)
+            BodyRead<TConfig> Read(TConfig config, TConfig? saved)
             {
                 try
                 {
-                    canonicalize?.Invoke(config);
-                    return null;
+                    canonicalize(config);
+                    return new(config, null);
                 }
                 catch (JsonException ex)
                 {
-                    return TypedResults.Problem($"settingsJson is not this provider type's settings: {ex.Message}",
-                        statusCode: StatusCodes.Status400BadRequest);
+                    return new(null, TypedResults.Problem($"settingsJson is not this provider type's settings: {ex.Message}",
+                        statusCode: StatusCodes.Status400BadRequest));
                 }
                 catch (NotSupportedException ex)
                 {
-                    return TypedResults.Problem(ex.Message, statusCode: StatusCodes.Status400BadRequest);
+                    return new(null, TypedResults.Problem(ex.Message, statusCode: StatusCodes.Status400BadRequest));
                 }
             }
 
-            return new AreaHandlers<TConfig>(
-                List: async ctx => TypedResults.Ok(await getAll(Svc(ctx))),
-                Create: async Task<Results<Created<TConfig>, ProblemHttpResult>> (ctx) =>
+            return Handlers<TService, TConfig, TConfig, TConfig>(
+                getAll, getActive, setActive, create, update, delete, getId, setId, area, Read, config => config);
+        }
+
+        /// <param name="read">The body as a config fit to store, given the saved config it replaces (null on a create).</param>
+        private static AreaHandlers<TRequest, TResponse> Handlers<TService, TConfig, TRequest, TResponse>(
+            Func<TService, Task<List<TConfig>>> getAll,
+            Func<TService, Task<TConfig?>> getActive,
+            Func<TService, int, Task> setActive,
+            Func<TService, TConfig, Task<TConfig>> create,
+            Func<TService, TConfig, Task> update,
+            Func<TService, int, Task> delete,
+            Func<TConfig, int> getId,
+            Action<TConfig, int> setId,
+            string area,
+            Func<TRequest, TConfig?, BodyRead<TConfig>> read,
+            Func<TConfig, TResponse> answer)
+            where TService : class where TConfig : class where TRequest : class
+        {
+            TService Svc(HttpContext ctx) => ctx.RequestServices.GetRequiredService<TService>();
+
+            return new AreaHandlers<TRequest, TResponse>(
+                List: async ctx => TypedResults.Ok((await getAll(Svc(ctx))).ConvertAll(c => answer(c))),
+                Create: async Task<Results<Created<TResponse>, ProblemHttpResult>> (ctx) =>
                 {
-                    if ((await ApiJson.ReadBodyAsync<TConfig>(ctx.Request, "Missing config body.")).Failed(out var config, out var refused))
+                    if ((await ApiJson.ReadBodyAsync<TRequest>(ctx.Request, "Missing config body.")).Failed(out var body, out var refused))
                         return refused;
-                    if (Refusal(config) is { } refusal)
+                    if (read(body, null).Failed(out var config, out var refusal))
                         return refusal;
                     setId(config, 0);
                     var created = await create(Svc(ctx), config);
-                    return TypedResults.Created($"/api/settings/{area}/{getId(created)}", created);
+                    return TypedResults.Created($"/api/settings/{area}/{getId(created)}", answer(created));
                 },
-                Update: async Task<Results<Ok<TConfig>, NotFound, ProblemHttpResult>> (ctx, id) =>
+                Update: async Task<Results<Ok<TResponse>, NotFound, ProblemHttpResult>> (ctx, id) =>
                 {
-                    if ((await ApiJson.ReadBodyAsync<TConfig>(ctx.Request, "Missing config body.")).Failed(out var config, out var refused))
+                    if ((await ApiJson.ReadBodyAsync<TRequest>(ctx.Request, "Missing config body.")).Failed(out var body, out var refused))
                         return refused;
                     var svc = Svc(ctx);
-                    if ((await getAll(svc)).All(c => getId(c) != id))
+                    if ((await getAll(svc)).Find(c => getId(c) == id) is not { } saved)
                         return TypedResults.NotFound();
-                    if (Refusal(config) is { } refusal)
+                    if (read(body, saved).Failed(out var config, out var refusal))
                         return refusal;
                     setId(config, id);
                     await update(svc, config);
-                    return TypedResults.Ok(config);
+                    return TypedResults.Ok(answer(config));
                 },
                 Delete: async (ctx, id) =>
                 {
                     await delete(Svc(ctx), id);
                     return TypedResults.NoContent();
                 },
-                GetActive: async Task<Results<Ok<TConfig>, NotFound>> (ctx) =>
-                    await getActive(Svc(ctx)) is { } active ? TypedResults.Ok(active) : TypedResults.NotFound(),
+                GetActive: async Task<Results<Ok<TResponse>, NotFound>> (ctx) =>
+                    await getActive(Svc(ctx)) is { } active ? TypedResults.Ok(answer(active)) : TypedResults.NotFound(),
                 SetActive: async Task<Results<NoContent, NotFound, ProblemHttpResult>> (ctx) =>
                 {
                     if ((await ApiJson.ReadBodyAsync<SetActiveRequest>(ctx.Request, "Missing body.")).Failed(out var request, out var refused))
@@ -166,18 +186,18 @@ namespace Read2Me.App.Api
                 });
         }
 
-        private static void MapArea<TConfig>(IEndpointRouteBuilder endpoints, string area, AreaHandlers<TConfig> h)
+        private static void MapArea<TRequest, TResponse>(IEndpointRouteBuilder endpoints, string area, AreaHandlers<TRequest, TResponse> h)
         {
-            var configType = typeof(TConfig);
+            var bodyType = typeof(TRequest);
             var group = endpoints.MapGroup($"/api/settings/{area}");
 
             group.MapGet("", h.List)
                 .WithSummary($"List {area} configs.");
             group.MapPost("", h.Create)
-                .WithMetadata(new AcceptsMetadata(["application/json"], configType, isOptional: false))
+                .WithMetadata(new AcceptsMetadata(["application/json"], bodyType, isOptional: false))
                 .WithSummary($"Create a {area} config. The first config auto-activates.");
             group.MapPut("/{id:int}", h.Update)
-                .WithMetadata(new AcceptsMetadata(["application/json"], configType, isOptional: false))
+                .WithMetadata(new AcceptsMetadata(["application/json"], bodyType, isOptional: false))
                 .WithSummary($"Update a {area} config by id.");
             group.MapDelete("/{id:int}", h.Delete)
                 .WithSummary($"Delete a {area} config. Active selection reassigns or clears.");

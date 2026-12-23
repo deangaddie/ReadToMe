@@ -1,7 +1,8 @@
 import {
   type AttributionChainResponse,
   type AttributionChainStepDto,
-  type LlmServerConfig,
+  type LlmConfigRequest,
+  type LlmConfigResponse,
   LlmSettingsApi,
   toApiError,
 } from '@app/api';
@@ -22,7 +23,7 @@ export class LlmSettingsStore {
   private readonly live = use(LiveService);
   private subscription: Unsubscribe | null = null;
 
-  private readonly _configs = signal<LlmServerConfig[] | null>(null);
+  private readonly _configs = signal<LlmConfigResponse[] | null>(null);
   private readonly _activeId = signal<number | null>(null);
   private readonly _chain = signal<AttributionChainResponse | null>(null);
   private readonly _error = signal<string | null>(null);
@@ -83,15 +84,16 @@ export class LlmSettingsStore {
     }
   }
 
-  async create(config: LlmServerConfig): Promise<LlmServerConfig> {
+  async create(config: LlmConfigRequest): Promise<LlmConfigResponse> {
     const created = await this.api.create(config);
     await this.load();
     return created;
   }
 
-  async update(config: LlmServerConfig): Promise<void> {
-    await this.api.update(config);
+  async update(config: LlmConfigRequest): Promise<LlmConfigResponse> {
+    const updated = await this.api.update(config);
     await this.load();
+    return updated;
   }
 
   async delete(id: number): Promise<void> {

@@ -16,8 +16,13 @@ curl -s -X PUT http://localhost:5000/api/settings/llm/active \
   -H 'content-type: application/json' -d '{ "id": 1 }'
 ```
 
+LLM API key (ADR 0019): no answer carries it, only `hasApiKey`. In a `PUT`, an absent `apiKey` keeps the saved key,
+null or blank clears it and a value replaces it. Absent is 422 when a key is saved and `baseUrl` names another server
+(scheme, host or port): send the key again, or null. So don't send null for a key you only read as `hasApiKey`.
+
 LLM extras: `POST /api/settings/llm/models` takes an LLM config (saved or not) and answers
-`{ models }`, or 422 with the reason when the server cannot be asked.
+`{ models }`, or 422 with the reason when the server cannot be asked. With no `apiKey` it uses the key saved under the
+body's `id`, by the same server rule.
 `GET/PUT /api/settings/llm/attribution-chain` reads and replaces the attribution escalation chain —
 `{ steps: [{ configId, thinking, promptStyle }], selfConsistency }` (`promptStyle` `Full`,
 `Simple` or `Chapter`, null = inherit the config's; exact duplicate steps collapse; 422 when a step names no

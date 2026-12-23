@@ -97,6 +97,9 @@ public sealed class FakeAiRoutingHandler : HttpMessageHandler
     /// <summary>JSON bodies of every fake-llm <c>POST /v1/chat/completions</c>, oldest first.</summary>
     public List<JsonObject> LlmBodiesSeen { get; } = [];
 
+    /// <summary>The Authorization header of the last fake-llm <c>GET /v1/models</c>; null when it had none.</summary>
+    public string? LlmModelsAuthorization { get; private set; }
+
     /// <summary>JSON bodies of every fake-audiocpp <c>POST /v1/audio/speech</c>, oldest first.</summary>
     public List<JsonObject> AudioCppSpeechBodies { get; } = [];
 
@@ -117,6 +120,7 @@ public sealed class FakeAiRoutingHandler : HttpMessageHandler
         HoldSpeech = null;
         LlmModels = FakeLlmModelStore.AllLoaded(DefaultModel);
         _lastTtsText = "";
+        LlmModelsAuthorization = null;
         lock (LlmPromptsSeen) LlmPromptsSeen.Clear();
         lock (LlmBodiesSeen) LlmBodiesSeen.Clear();
         lock (AudioCppSpeechBodies) AudioCppSpeechBodies.Clear();
@@ -145,7 +149,10 @@ public sealed class FakeAiRoutingHandler : HttpMessageHandler
         HttpRequestMessage request, string path, CancellationToken ct)
     {
         if (path.EndsWith("v1/models", StringComparison.Ordinal))
+        {
+            LlmModelsAuthorization = request.Headers.Authorization?.ToString();
             return Json(LlmModels.RenderJson());
+        }
 
         if (path.EndsWith("v1/chat/completions", StringComparison.Ordinal))
         {

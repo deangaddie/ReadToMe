@@ -6126,7 +6126,7 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": components["schemas"]["LlmServerConfig"][];
+                        "application/json": components["schemas"]["LlmConfigResponse"][];
                     };
                 };
                 /** @description A problem: any non-2xx answer. */
@@ -6151,7 +6151,7 @@ export interface paths {
             };
             requestBody: {
                 content: {
-                    "application/json": components["schemas"]["LlmServerConfig"];
+                    "application/json": components["schemas"]["LlmConfigRequest"];
                 };
             };
             responses: {
@@ -6161,7 +6161,7 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": components["schemas"]["LlmServerConfig"];
+                        "application/json": components["schemas"]["LlmConfigResponse"];
                     };
                 };
                 /** @description A problem: any non-2xx answer. */
@@ -6204,7 +6204,7 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": components["schemas"]["LlmServerConfig"];
+                        "application/json": components["schemas"]["LlmConfigResponse"];
                     };
                 };
                 /** @description Not Found */
@@ -6358,7 +6358,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Model ids the server behind a config offers. The body is an LLM config and need not be saved. 422 with the reason when the server cannot be asked. */
+        /** Model ids the server behind a config offers. The body is an LLM config and need not be saved; its id names the saved config whose key an absent apiKey uses. 422 with the reason when the server cannot be asked, or when it isn't the server the saved key was entered for. */
         post: {
             parameters: {
                 query?: never;
@@ -6368,7 +6368,7 @@ export interface paths {
             };
             requestBody: {
                 content: {
-                    "application/json": components["schemas"]["LlmServerConfig"];
+                    "application/json": components["schemas"]["LlmConfigRequest"];
                 };
             };
             responses: {
@@ -6463,7 +6463,7 @@ export interface paths {
             };
             requestBody: {
                 content: {
-                    "application/json": components["schemas"]["LlmServerConfig"];
+                    "application/json": components["schemas"]["LlmConfigRequest"];
                 };
             };
             responses: {
@@ -6473,7 +6473,7 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": components["schemas"]["LlmServerConfig"];
+                        "application/json": components["schemas"]["LlmConfigResponse"];
                     };
                 };
                 /** @description Not Found */
@@ -9149,7 +9149,7 @@ export interface components {
          *     config alone when Steps is empty) and every config a step may name.
          */
         AttributionChainResponse: {
-            available: components["schemas"]["LlmServerConfig"][];
+            available: components["schemas"]["LlmConfigResponse"][];
             resolved: components["schemas"]["ResolvedChainStepDto"][];
             selfConsistency: boolean;
             steps: components["schemas"]["AttributionChainStepDto"][];
@@ -10141,6 +10141,62 @@ export interface components {
         };
         /** @enum {unknown} */
         LlmApiType: "OpenAiCompatible";
+        /** @description An LLM config as a client sends it, to save it or to ask its server for models. */
+        LlmConfigRequest: {
+            /**
+             * @description Absent keeps the saved key, null (or blank) clears it, a value replaces it. Absent is refused
+             *     when a key is saved and `baseUrl` names another server.
+             */
+            apiKey?: null | string;
+            apiType: components["schemas"]["LlmApiType"];
+            /** Format: int32 */
+            attributionBatchSize: number;
+            baseUrl: string;
+            /** Format: double */
+            frequencyPenalty: null | number;
+            /**
+             * Format: int32
+             * @description Names the saved config whose key an absent `apiKey` keeps; a PUT takes it from the route.
+             */
+            id: number;
+            /** Format: int32 */
+            maxTokens: null | number;
+            model: null | string;
+            name: string;
+            /** Format: double */
+            presencePenalty: null | number;
+            promptStyle: components["schemas"]["AttributionPromptStyle"];
+            supportsModelSwitch: boolean;
+            /** Format: double */
+            temperature: null | number;
+            /** Format: double */
+            topP: null | number;
+        };
+        /** @description An LLM config as the API answers it: everything but its key, which no route returns (ADR 0019). */
+        LlmConfigResponse: {
+            apiType: components["schemas"]["LlmApiType"];
+            /** Format: int32 */
+            attributionBatchSize: number;
+            baseUrl: string;
+            /** Format: double */
+            frequencyPenalty: null | number;
+            /** @description A key is saved. */
+            hasApiKey: boolean;
+            /** Format: int32 */
+            id: number;
+            /** Format: int32 */
+            maxTokens: null | number;
+            model: null | string;
+            name: string;
+            /** Format: double */
+            presencePenalty: null | number;
+            promptStyle: components["schemas"]["AttributionPromptStyle"];
+            supportsModelSwitch: boolean;
+            /** Format: double */
+            temperature: null | number;
+            /** Format: double */
+            topP: null | number;
+        };
         /** @description `Delta` is a 100 ms batch of thinking + content text. Stream group only. */
         LlmMessage: {
             /** Format: int32 */
@@ -10169,46 +10225,6 @@ export interface components {
         LlmMessageKind: "RunStarted" | "RunEnded" | "RequestStarted" | "Delta" | "StreamCompleted" | "StreamFailed" | "StreamAborted" | "EscalationStarted";
         LlmModelsResponse: {
             models: string[];
-        };
-        LlmServerConfig: {
-            /** @description Optional bearer token sent as Authorization header. */
-            apiKey: null | string;
-            apiType: components["schemas"]["LlmApiType"];
-            /**
-             * Format: int32
-             * @description Character paragraphs sent per attribution request. 1 = one paragraph per request;
-             *     greater values batch consecutive unassigned character paragraphs into a single prompt.
-             */
-            attributionBatchSize: number;
-            /** @description Server base URL, e.g. http://localhost:8080. */
-            baseUrl: string;
-            /** Format: double */
-            frequencyPenalty: null | number;
-            /** Format: int32 */
-            id: number;
-            /** Format: int32 */
-            maxTokens: null | number;
-            /** @description Optional model id. Omitted from the request when null/blank. */
-            model: null | string;
-            /** @description User-facing name for this configuration. */
-            name: string;
-            /** Format: double */
-            presencePenalty: null | number;
-            /**
-             * @description Which attribution prompt tier this server uses. Simple = explicit-tag-only prompt,
-             *     for small models that would otherwise guess a speaker instead of escalating.
-             */
-            promptStyle: components["schemas"]["AttributionPromptStyle"];
-            /**
-             * @description True when this endpoint can switch the loaded model on demand (llama.cpp router with
-             *     `--models-max 1` autoload). Gates the switch-and-wait model-load path; non-switchable
-             *     endpoints (remote OpenAI-compatible servers) leave this false.
-             */
-            supportsModelSwitch: boolean;
-            /** Format: double */
-            temperature: null | number;
-            /** Format: double */
-            topP: null | number;
         };
         /**
          * @description How the LLM settings test send ended (Angular ticket 21), sent to the connection that started it.
@@ -11021,7 +11037,7 @@ export interface components {
         };
         /** @description A rung as attribution runs it. */
         ResolvedChainStepDto: {
-            config: components["schemas"]["LlmServerConfig"];
+            config: components["schemas"]["LlmConfigResponse"];
             /** @description The <em>effective</em> style — the rung's own when it set one, else the config's. */
             promptStyle: components["schemas"]["AttributionPromptStyle"];
             thinking: boolean;
@@ -12278,10 +12294,11 @@ export type LiveHubMethod = components['schemas']['LiveHubMethod'];
 export type LiveMessageMap = components['schemas']['LiveMessageMap'];
 export type LiveSnapshot = components['schemas']['LiveSnapshot'];
 export type LlmApiType = components['schemas']['LlmApiType'];
+export type LlmConfigRequest = components['schemas']['LlmConfigRequest'];
+export type LlmConfigResponse = components['schemas']['LlmConfigResponse'];
 export type LlmMessage = components['schemas']['LlmMessage'];
 export type LlmMessageKind = components['schemas']['LlmMessageKind'];
 export type LlmModelsResponse = components['schemas']['LlmModelsResponse'];
-export type LlmServerConfig = components['schemas']['LlmServerConfig'];
 export type LlmTestMessage = components['schemas']['LlmTestMessage'];
 export type LlmTestMessageKind = components['schemas']['LlmTestMessageKind'];
 export type LlmTestRequest = components['schemas']['LlmTestRequest'];

@@ -1,15 +1,25 @@
-import type { AttributionPromptStyle, LlmApiType, LlmServerConfig } from '@app/api';
+import type {
+  AttributionPromptStyle,
+  LlmApiType,
+  LlmConfigRequest,
+  LlmConfigResponse,
+} from '@app/api';
 import { isAbsoluteUrl } from '@app/shared/config-form';
 
 /**
- * Edit-state for an `LlmServerConfig`: numeric fields are
+ * Edit-state for an LLM config: numeric fields are
  * held as text so a blank one means "omit" (the server default applies).
  */
 export interface LlmConfigForm {
   name: string;
   apiType: LlmApiType;
   baseUrl: string;
+  /** A key the user typed; the host never sends the saved one (ADR 0019). */
   apiKey: string;
+  /** The base URL the saved key was entered for; null when no key is saved. */
+  savedKeyFor: string | null;
+  /** Save clears the saved key. A typed key replaces it instead. */
+  removeKey: boolean;
   model: string;
   temperature: string;
   topP: string;
@@ -31,6 +41,8 @@ export const EMPTY_LLM_FORM: LlmConfigForm = {
   apiType: 'OpenAiCompatible',
   baseUrl: '',
   apiKey: '',
+  savedKeyFor: null,
+  removeKey: false,
   model: '',
   temperature: '',
   topP: '',
@@ -44,12 +56,14 @@ export const EMPTY_LLM_FORM: LlmConfigForm = {
 
 const text = (value: number | null): string => (value === null ? '' : String(value));
 
-export function toLlmForm(config: LlmServerConfig): LlmConfigForm {
+export function toLlmForm(config: LlmConfigResponse): LlmConfigForm {
   return {
     name: config.name,
     apiType: config.apiType,
     baseUrl: config.baseUrl,
-    apiKey: config.apiKey ?? '',
+    apiKey: '',
+    savedKeyFor: config.hasApiKey ? config.baseUrl : null,
+    removeKey: false,
     model: config.model ?? '',
     temperature: text(config.temperature),
     topP: text(config.topP),
@@ -76,12 +90,30 @@ function parse(value: string, pattern: RegExp): number | null | undefined {
   return pattern === WHOLE && Math.abs(parsed) > INT32_MAX ? undefined : parsed;
 }
 
+/** Scheme, host and port: a saved key goes only to the server it was entered for. */
+function isSameServer(a: string, b: string): boolean {
+  const origin = (url: string) => (URL.canParse(url.trim()) ? new URL(url.trim()).origin : url);
+  return origin(a) === origin(b);
+}
+
+/** The saved key can't be kept: the draft's base URL names another server, and no key was typed. */
+export function needsKeyAgain(form: LlmConfigForm): boolean {
+  return (
+    form.savedKeyFor !== null &&
+    !form.removeKey &&
+    !form.apiKey.trim() &&
+    isAbsoluteUrl(form.baseUrl) &&
+    !isSameServer(form.savedKeyFor, form.baseUrl)
+  );
+}
+
 /** The first problem, in a fixed check order; null when valid. */
 export function validateLlmForm(form: LlmConfigForm): string | null {
   if (!form.name.trim()) return 'Name is required.';
   if (!form.baseUrl.trim()) return 'Base URL is required.';
   if (!isAbsoluteUrl(form.baseUrl))
     return 'Base URL must be a valid absolute URL (e.g. http://localhost:8080).';
+  if (needsKeyAgain(form)) return 'Enter the API key again for the new server, or remove it.';
 
   if (parse(form.temperature, NUMBER) === undefined) return 'Temperature must be a number.';
   if (parse(form.topP, NUMBER) === undefined) return 'Top P must be a number.';
@@ -97,15 +129,16 @@ export function validateLlmForm(form: LlmConfigForm): string | null {
   return null;
 }
 
-/** The config a valid form describes. `id` 0 for one not yet saved. */
-export function buildLlmConfig(form: LlmConfigForm, id: number): LlmServerConfig {
+/** The config a valid form describes, `id` 0 for one not yet saved. No `apiKey` keeps the saved one. */
+export function buildLlmConfig(form: LlmConfigForm, id: number): LlmConfigRequest {
+  const key = form.apiKey.trim();
   const num = (value: string, pattern: RegExp) => parse(value, pattern) ?? null;
   return {
     id,
     name: form.name.trim(),
     apiType: form.apiType,
     baseUrl: form.baseUrl.trim(),
-    apiKey: form.apiKey.trim() || null,
+    ...(key ? { apiKey: key } : form.removeKey ? { apiKey: null } : {}),
     model: form.model.trim() || null,
     temperature: num(form.temperature, NUMBER),
     topP: num(form.topP, NUMBER),

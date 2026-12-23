@@ -1,5 +1,5 @@
 import { html, nothing } from 'lit-html';
-import { type LlmServerConfig, toApiError } from '@app/api';
+import { type LlmConfigResponse, toApiError } from '@app/api';
 import { R2mElement, define } from '@app/core/element';
 import type { HasUnsavedChanges } from '@app/core/router';
 import { provide, use } from '@app/core/services';
@@ -112,7 +112,7 @@ export class LlmSettingsPage extends R2mElement implements HasUnsavedChanges {
                     ? html`<r2m-llm-config-editor
                         class="llm__editor"
                         .target=${target}
-                        @saved=${(e: CustomEvent<LlmServerConfig>) => this.onSaved(e.detail)}
+                        @saved=${(e: CustomEvent<LlmConfigResponse>) => this.onSaved(e.detail)}
                       ></r2m-llm-config-editor>`
                     : html`<div class="llm__editor">
                         ${emptyState({
@@ -147,7 +147,7 @@ export class LlmSettingsPage extends R2mElement implements HasUnsavedChanges {
     `;
   }
 
-  private reconcile(configs: LlmServerConfig[]): void {
+  private reconcile(configs: LlmConfigResponse[]): void {
     const target = this.target();
     if (!target) {
       const first = configs.find((c) => c.id === this.store.activeId()) ?? configs[0];
@@ -161,12 +161,12 @@ export class LlmSettingsPage extends R2mElement implements HasUnsavedChanges {
       this.open(current);
   }
 
-  private open(config: LlmServerConfig): void {
+  private open(config: LlmConfigResponse): void {
     const form = toLlmForm(config);
     this.target.set({ id: config.id, baseline: form, draft: form });
   }
 
-  private find(id: number): LlmServerConfig | undefined {
+  private find(id: number): LlmConfigResponse | undefined {
     return this.store.configs()?.find((c) => c.id === id);
   }
 
@@ -185,16 +185,25 @@ export class LlmSettingsPage extends R2mElement implements HasUnsavedChanges {
     this.target.set({ id: 0, baseline: EMPTY_LLM_FORM, draft: EMPTY_LLM_FORM });
   }
 
-  /** Opens an unsaved copy in the editor: nothing is stored until Save. */
+  /** Opens an unsaved copy in the editor: nothing is stored until Save. A saved key isn't copied. */
   private async duplicate(id: number): Promise<void> {
     const config = this.find(id);
     if (!config || !(await this.mayLeaveEditor())) return;
     const names = (this.store.configs() ?? []).map((c) => c.name);
-    const draft = { ...toLlmForm(config), name: duplicateName(config.name, names) };
-    this.target.set({ id: 0, baseline: EMPTY_LLM_FORM, draft });
+    const draft = {
+      ...toLlmForm(config),
+      savedKeyFor: null,
+      name: duplicateName(config.name, names),
+    };
+    this.target.set({
+      id: 0,
+      baseline: EMPTY_LLM_FORM,
+      draft,
+      keyNotCopied: config.hasApiKey,
+    });
   }
 
-  private onSaved(config: LlmServerConfig): void {
+  private onSaved(config: LlmConfigResponse): void {
     this.open(config);
   }
 

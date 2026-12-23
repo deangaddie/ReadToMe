@@ -20,7 +20,9 @@ The policy was agreed in #403.
 - **No secret in a plain-text file.** Tokens live in the OS credential store only, never in `.env`,
   `~/.netrc`, `~/.npmrc`, `nuget.config`, `~/.docker/config.json` (use Docker's credential store)
   or persistent environment variables. The AI tools' own login files are an accepted exception,
-  since they can't be moved.
+  since they can't be moved. So is an LLM API key saved in the app, which is plain text in `app.db`
+  ([ADR 0019](../adr/0019-llm-api-keys-write-only-stored-unencrypted.md)): use one made for the app,
+  with a spending limit.
 - **No credential the dev work doesn't need.** No Docker Hub login, no Hugging Face token, no npm
   or NuGet publish keys. A token kept for a tool is the narrowest kind it offers, and it expires.
 - **SSH.** GitHub goes over HTTPS through the PAT. Any SSH key kept for other hosts has a

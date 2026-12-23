@@ -4,7 +4,7 @@ import { ApiError } from './api-error';
 import type {
   AttributionChainRequest,
   AttributionChainResponse,
-  LlmServerConfig,
+  LlmConfigRequest,
   LlmTestRequest,
   LlmTestStatusResponse,
   ParagraphTtsServiceType,
@@ -16,7 +16,7 @@ import type {
   VoiceDesignServiceType,
   VoiceDesignTestResponse,
 } from './schema';
-import type { ProviderSettingsSchema, SettingsConfig } from './dtos';
+import type { ProviderSettingsSchema } from './dtos';
 
 /** The five generic config areas `SettingsEndpoints.MapArea` serves. */
 export type SettingsArea =
@@ -31,18 +31,24 @@ export type AreaConfig<A extends SettingsArea> = SuccessBody<
   Operation<`/api/settings/${A}/active`, 'get'>
 >;
 
+/**
+ * What a save sends for area `A`: its entity, except an LLM config, whose key goes in and never
+ * comes back (ADR 0019).
+ */
+type AreaSave<A extends SettingsArea> = A extends 'llm' ? LlmConfigRequest : AreaConfig<A>;
+
 /** Every area's list / create route, and its by-id route. */
 type AreaRoot = `/api/settings/${SettingsArea}`;
 type AreaById = `${AreaRoot}/{id}`;
 
 /**
  * One instance per area of the generic `/api/settings/{area}` surface: list / create / update /
- * delete plus the active selection. Bodies are the raw AppData entities. Use the concrete subclass
+ * delete plus the active selection. Bodies are the raw AppData entities, except an LLM config's. Use the concrete subclass
  * for the area you need: its methods are typed by its own area's routes ({@link AreaConfig}).
  *
  * The path-typed client can't resolve a route over a generic area, so the calls here go to the
  * union of the five areas' routes. The routes are checked against the document; the bodies and
- * answers are not (they are asserted as `A`'s entity, via {@link narrow}), so the public types
+ * answers are not (they are asserted as `A`'s, via {@link narrow}), so the public types
  * hold only because `root` is built from `area`. Calls on one concrete area belong in its subclass.
  */
 export abstract class SettingsApi<A extends SettingsArea> {
@@ -59,7 +65,7 @@ export abstract class SettingsApi<A extends SettingsArea> {
   }
 
   /** 201 with the stored row; the host assigns `id` and auto-activates the first config. */
-  create(config: Omit<AreaConfig<A>, 'id'>): Promise<AreaConfig<A>> {
+  create(config: Omit<AreaSave<A>, 'id'>): Promise<AreaConfig<A>> {
     const init = { body: { ...(config as object), id: 0 } } as CallInit<
       Operation<AreaRoot, 'post'>
     >;
@@ -67,8 +73,8 @@ export abstract class SettingsApi<A extends SettingsArea> {
   }
 
   /** 404 when `config.id` does not exist. */
-  update(config: AreaConfig<A>): Promise<AreaConfig<A>> {
-    const { id } = config as SettingsConfig;
+  update(config: AreaSave<A>): Promise<AreaConfig<A>> {
+    const { id } = config as { id: number };
     const init = { path: { id }, body: config } as CallInit<Operation<AreaById, 'put'>>;
     return narrow(this.api.put(`${this.root}/{id}`, init));
   }
@@ -105,8 +111,9 @@ export class LlmSettingsApi extends SettingsApi<'llm'> {
     super('llm');
   }
 
-  /** Model ids the server behind `config` offers; the config need not be saved. 422 carries the reason. */
-  async models(config: LlmServerConfig): Promise<string[]> {
+  /** Model ids the server behind `config` offers; the config need not be saved. With no `apiKey` the host
+   * uses the one saved under `id`. 422 carries the reason. */
+  async models(config: LlmConfigRequest): Promise<string[]> {
     const response = await this.api.post('/api/settings/llm/models', { body: config });
     return response.models;
   }

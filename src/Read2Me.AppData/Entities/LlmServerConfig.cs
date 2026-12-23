@@ -12,7 +12,10 @@ namespace Read2Me.AppData.Entities
         /// <summary>Server base URL, e.g. http://localhost:8080.</summary>
         public string BaseUrl { get; set; } = string.Empty;
 
-        /// <summary>Optional bearer token sent as Authorization header.</summary>
+        /// <summary>
+        /// Optional bearer token sent as Authorization header. Stored unencrypted, and never answered
+        /// by the API (ADR 0019): <c>LlmConfigResponse</c> says only whether one is saved.
+        /// </summary>
         public string? ApiKey { get; set; }
 
         /// <summary>Optional model id. Omitted from the request when null/blank.</summary>

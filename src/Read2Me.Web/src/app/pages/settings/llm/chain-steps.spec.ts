@@ -2,7 +2,7 @@ import { describe, expect, it } from 'bun:test';
 import {
   type AttributionChainStepDto,
   type AttributionPromptStyle,
-  type LlmServerConfig,
+  type LlmConfigResponse,
 } from '@app/api';
 import { addStep, chainOptions, chainRows, moveStep, optionLabel, removeStep } from './chain-steps';
 
@@ -14,13 +14,13 @@ function config(
   id: number,
   name: string,
   promptStyle: AttributionPromptStyle = Full,
-): LlmServerConfig {
+): LlmConfigResponse {
   return {
     id,
     name,
     apiType: 'OpenAiCompatible',
     baseUrl: 'http://localhost:8080',
-    apiKey: null,
+    hasApiKey: false,
     model: `${name}-model`,
     temperature: null,
     topP: null,

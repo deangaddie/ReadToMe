@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'bun:test';
-import { type AttributionChainResponse, type LlmServerConfig } from '@app/api';
+import { type AttributionChainResponse, type LlmConfigResponse } from '@app/api';
 import { override, resetServices } from '@app/core/services';
 import { ConfirmService, type ConfirmOptions } from '@app/ui/dialogs';
 import { ToastService } from '@app/ui/toast';
@@ -13,13 +13,13 @@ import './llm-settings-page';
  * Ported from the Angular TestBed spec, case for case: the page is created, appended, and its
  * HTTP goes through `FakeApi`; the hub is `FakeLive`; the discard prompt is a recorded stub.
  */
-function config(id: number, name: string, baseUrl = `http://llm-${id}:8080`): LlmServerConfig {
+function config(id: number, name: string, baseUrl = `http://llm-${id}:8080`): LlmConfigResponse {
   return {
     id,
     name,
     apiType: 'OpenAiCompatible',
     baseUrl,
-    apiKey: null,
+    hasApiKey: false,
     model: `${name}-model`,
     temperature: null,
     topP: null,
@@ -74,7 +74,7 @@ beforeEach(() => {
 afterEach(() => document.body.replaceChildren());
 
 /** Routes one store load; the editor's managed-service resolve and the console's read-back 404 harmlessly. */
-function routeLoad(configs: LlmServerConfig[], active: LlmServerConfig | null, c = chain()) {
+function routeLoad(configs: LlmConfigResponse[], active: LlmConfigResponse | null, c = chain()) {
   api.on('GET', LIST, configs);
   api.on('GET', ACTIVE, active ?? problem(404, 'none'));
   api.on('GET', CHAIN, c);
@@ -180,6 +180,53 @@ describe('r2m-llm-settings-page', () => {
     expect(page.querySelector('.llm-editor__error')).toBeNull();
     expect(page.querySelector('.r2m-config-editor-frame__dirty')).toBeNull();
     expect(toasts).toEqual(['Configuration updated']);
+  });
+
+  it('a saved key is never shown: blank keeps it, Remove key clears it on Save', async () => {
+    const page = await render();
+    const KEYED = { ...SMALL, hasApiKey: true };
+    routeLoad([KEYED, BIG], KEYED);
+    live.emit('settingsChanged', { area: 'llm' });
+    await flush(page);
+    const key = () => page.querySelector<HTMLInputElement>('[data-field="apiKey"]')!;
+    const hint = () => page.querySelector('#llm-api-key-hint')?.textContent;
+    expect(key().value).toBe('');
+    expect(hint()).toBe('A key is saved. Leave blank to keep it.');
+
+    await type(page, 'baseUrl', 'http://elsewhere:8080');
+    expect(hint()).toBe('Enter the key again for the new server, or remove it.');
+    button(page, 'Save').click();
+    await page.rendered();
+    expect(api.calls('PUT', `${LIST}/1`)).toHaveLength(0);
+    await type(page, 'baseUrl', SMALL.baseUrl);
+
+    button(page, 'Remove key').click();
+    await page.rendered();
+    expect(hint()).toBe('The saved key is removed when you save.');
+    expect(button(page, 'Keep key')).toBeDefined();
+    api.on('PUT', `${LIST}/1`, SMALL);
+    routeLoad([SMALL, BIG], SMALL);
+    button(page, 'Save').click();
+    await flush(page);
+
+    expect(api.calls('PUT', `${LIST}/1`)[0]?.body).toMatchObject({ apiKey: null });
+    expect(hint()).toBeUndefined();
+    expect(page.querySelector('.r2m-config-editor-frame__dirty')).toBeNull();
+  });
+
+  it('Duplicate leaves the saved key behind and says so', async () => {
+    const page = await render();
+    routeLoad([{ ...SMALL, hasApiKey: true }, BIG], SMALL);
+    live.emit('settingsChanged', { area: 'llm' });
+    await flush(page);
+
+    rowAction(page, 'small', 'Duplicate').click();
+    await flush(page);
+
+    expect(page.querySelector('#llm-api-key-hint')?.textContent).toBe(
+      "The original's key isn't copied. Enter it again.",
+    );
+    expect(page.querySelector('[data-action="remove-key"]')).toBeNull();
   });
 
   it('Get models failure leaves free text with the hint', async () => {

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'bun:test';
-import type { LlmServerConfig } from '@app/api';
+import type { LlmConfigResponse } from '@app/api';
 import { resetServices } from '@app/core/services';
 import { FakeApi, problem } from '../../../../testing/fake-api';
 import { FakeLive } from '../../../../testing/fake-live';
@@ -8,12 +8,12 @@ import type { LlmTestConsole } from './llm-test-console';
 import './llm-test-console';
 import { llmMessage, llmTestMessage } from '../../../../testing/live-messages';
 
-const FAKE: LlmServerConfig = {
+const FAKE: LlmConfigResponse = {
   id: 7,
   name: 'fake',
   apiType: 'OpenAiCompatible',
   baseUrl: 'http://fake-llm',
-  apiKey: null,
+  hasApiKey: false,
   model: null,
   temperature: null,
   topP: null,

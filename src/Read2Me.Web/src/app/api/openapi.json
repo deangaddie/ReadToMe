@@ -598,7 +598,7 @@
         "properties": {
           "available": {
             "items": {
-              "$ref": "#/components/schemas/LlmServerConfig"
+              "$ref": "#/components/schemas/LlmConfigResponse"
             },
             "type": "array"
           },
@@ -3539,6 +3539,189 @@
           "OpenAiCompatible"
         ]
       },
+      "LlmConfigRequest": {
+        "description": "An LLM config as a client sends it, to save it or to ask its server for models.",
+        "properties": {
+          "apiKey": {
+            "description": "Absent keeps the saved key, null (or blank) clears it, a value replaces it. Absent is refused\r\nwhen a key is saved and `baseUrl` names another server.",
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "apiType": {
+            "$ref": "#/components/schemas/LlmApiType"
+          },
+          "attributionBatchSize": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "baseUrl": {
+            "type": "string"
+          },
+          "frequencyPenalty": {
+            "format": "double",
+            "type": [
+              "null",
+              "number"
+            ]
+          },
+          "id": {
+            "description": "Names the saved config whose key an absent `apiKey` keeps; a PUT takes it from the route.",
+            "format": "int32",
+            "type": "integer"
+          },
+          "maxTokens": {
+            "format": "int32",
+            "type": [
+              "null",
+              "integer"
+            ]
+          },
+          "model": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "presencePenalty": {
+            "format": "double",
+            "type": [
+              "null",
+              "number"
+            ]
+          },
+          "promptStyle": {
+            "$ref": "#/components/schemas/AttributionPromptStyle"
+          },
+          "supportsModelSwitch": {
+            "type": "boolean"
+          },
+          "temperature": {
+            "format": "double",
+            "type": [
+              "null",
+              "number"
+            ]
+          },
+          "topP": {
+            "format": "double",
+            "type": [
+              "null",
+              "number"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "apiType",
+          "baseUrl",
+          "model",
+          "temperature",
+          "topP",
+          "maxTokens",
+          "frequencyPenalty",
+          "presencePenalty",
+          "attributionBatchSize",
+          "promptStyle",
+          "supportsModelSwitch"
+        ],
+        "type": "object"
+      },
+      "LlmConfigResponse": {
+        "description": "An LLM config as the API answers it: everything but its key, which no route returns (ADR 0019).",
+        "properties": {
+          "apiType": {
+            "$ref": "#/components/schemas/LlmApiType"
+          },
+          "attributionBatchSize": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "baseUrl": {
+            "type": "string"
+          },
+          "frequencyPenalty": {
+            "format": "double",
+            "type": [
+              "null",
+              "number"
+            ]
+          },
+          "hasApiKey": {
+            "description": "A key is saved.",
+            "type": "boolean"
+          },
+          "id": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "maxTokens": {
+            "format": "int32",
+            "type": [
+              "null",
+              "integer"
+            ]
+          },
+          "model": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "presencePenalty": {
+            "format": "double",
+            "type": [
+              "null",
+              "number"
+            ]
+          },
+          "promptStyle": {
+            "$ref": "#/components/schemas/AttributionPromptStyle"
+          },
+          "supportsModelSwitch": {
+            "type": "boolean"
+          },
+          "temperature": {
+            "format": "double",
+            "type": [
+              "null",
+              "number"
+            ]
+          },
+          "topP": {
+            "format": "double",
+            "type": [
+              "null",
+              "number"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "apiType",
+          "baseUrl",
+          "hasApiKey",
+          "model",
+          "temperature",
+          "topP",
+          "maxTokens",
+          "frequencyPenalty",
+          "presencePenalty",
+          "attributionBatchSize",
+          "promptStyle",
+          "supportsModelSwitch"
+        ],
+        "type": "object"
+      },
       "LlmMessage": {
         "description": "`Delta` is a 100 ms batch of thinking + content text. Stream group only.",
         "properties": {
@@ -3672,104 +3855,6 @@
         },
         "required": [
           "models"
-        ],
-        "type": "object"
-      },
-      "LlmServerConfig": {
-        "properties": {
-          "apiKey": {
-            "description": "Optional bearer token sent as Authorization header.",
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "apiType": {
-            "$ref": "#/components/schemas/LlmApiType"
-          },
-          "attributionBatchSize": {
-            "description": "Character paragraphs sent per attribution request. 1 = one paragraph per request;\r\ngreater values batch consecutive unassigned character paragraphs into a single prompt.",
-            "format": "int32",
-            "type": "integer"
-          },
-          "baseUrl": {
-            "description": "Server base URL, e.g. http://localhost:8080.",
-            "type": "string"
-          },
-          "frequencyPenalty": {
-            "format": "double",
-            "type": [
-              "null",
-              "number"
-            ]
-          },
-          "id": {
-            "format": "int32",
-            "type": "integer"
-          },
-          "maxTokens": {
-            "format": "int32",
-            "type": [
-              "null",
-              "integer"
-            ]
-          },
-          "model": {
-            "description": "Optional model id. Omitted from the request when null/blank.",
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "name": {
-            "description": "User-facing name for this configuration.",
-            "type": "string"
-          },
-          "presencePenalty": {
-            "format": "double",
-            "type": [
-              "null",
-              "number"
-            ]
-          },
-          "promptStyle": {
-            "$ref": "#/components/schemas/AttributionPromptStyle",
-            "description": "Which attribution prompt tier this server uses. Simple = explicit-tag-only prompt,\r\nfor small models that would otherwise guess a speaker instead of escalating."
-          },
-          "supportsModelSwitch": {
-            "description": "True when this endpoint can switch the loaded model on demand (llama.cpp router with\r\n`--models-max 1` autoload). Gates the switch-and-wait model-load path; non-switchable\r\nendpoints (remote OpenAI-compatible servers) leave this false.",
-            "type": "boolean"
-          },
-          "temperature": {
-            "format": "double",
-            "type": [
-              "null",
-              "number"
-            ]
-          },
-          "topP": {
-            "format": "double",
-            "type": [
-              "null",
-              "number"
-            ]
-          }
-        },
-        "required": [
-          "id",
-          "name",
-          "apiType",
-          "baseUrl",
-          "apiKey",
-          "model",
-          "temperature",
-          "topP",
-          "maxTokens",
-          "frequencyPenalty",
-          "presencePenalty",
-          "attributionBatchSize",
-          "promptStyle",
-          "supportsModelSwitch"
         ],
         "type": "object"
       },
@@ -6129,7 +6214,7 @@
         "description": "A rung as attribution runs it.",
         "properties": {
           "config": {
-            "$ref": "#/components/schemas/LlmServerConfig"
+            "$ref": "#/components/schemas/LlmConfigResponse"
           },
           "promptStyle": {
             "$ref": "#/components/schemas/AttributionPromptStyle",
@@ -15270,7 +15355,7 @@
               "application/json": {
                 "schema": {
                   "items": {
-                    "$ref": "#/components/schemas/LlmServerConfig"
+                    "$ref": "#/components/schemas/LlmConfigResponse"
                   },
                   "type": "array"
                 }
@@ -15299,7 +15384,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/LlmServerConfig"
+                "$ref": "#/components/schemas/LlmConfigRequest"
               }
             }
           },
@@ -15310,7 +15395,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/LlmServerConfig"
+                  "$ref": "#/components/schemas/LlmConfigResponse"
                 }
               }
             },
@@ -15340,7 +15425,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/LlmServerConfig"
+                  "$ref": "#/components/schemas/LlmConfigResponse"
                 }
               }
             },
@@ -15474,7 +15559,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/LlmServerConfig"
+                "$ref": "#/components/schemas/LlmConfigRequest"
               }
             }
           },
@@ -15502,7 +15587,7 @@
             "description": "A problem: any non-2xx answer."
           }
         },
-        "summary": "Model ids the server behind a config offers. The body is an LLM config and need not be saved. 422 with the reason when the server cannot be asked.",
+        "summary": "Model ids the server behind a config offers. The body is an LLM config and need not be saved; its id names the saved config whose key an absent apiKey uses. 422 with the reason when the server cannot be asked, or when it isn't the server the saved key was entered for.",
         "tags": [
           "LlmSettingsEndpoints"
         ]
@@ -15587,7 +15672,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/LlmServerConfig"
+                "$ref": "#/components/schemas/LlmConfigRequest"
               }
             }
           },
@@ -15598,7 +15683,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/LlmServerConfig"
+                  "$ref": "#/components/schemas/LlmConfigResponse"
                 }
               }
             },
