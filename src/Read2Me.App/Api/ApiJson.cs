@@ -63,10 +63,13 @@ namespace Read2Me.App.Api
             TypedResults.Problem(detail, statusCode: StatusCodes.Status400BadRequest);
     }
 
-    /// <summary>What <see cref="ApiJson.ReadBodyAsync{T}"/> read: the body, or the 400 to answer instead.</summary>
+    /// <summary>
+    /// What reading a body gave, by <see cref="ApiJson.ReadBodyAsync{T}"/> or a further step such as
+    /// <see cref="LlmConfigRequest.ToConfig"/>: the body, or the problem to answer instead.
+    /// </summary>
     public readonly record struct BodyRead<T>(T? Body, ProblemHttpResult? Problem) where T : class
     {
-        /// <summary>True with the 400 to answer; false with the body.</summary>
+        /// <summary>True with the problem to answer; false with the body.</summary>
         public bool Failed([NotNullWhen(false)] out T? body, [NotNullWhen(true)] out ProblemHttpResult? problem)
         {
             body = Body;

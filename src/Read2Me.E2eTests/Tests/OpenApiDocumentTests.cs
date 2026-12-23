@@ -92,8 +92,8 @@ public class OpenApiDocumentTests(E2eAppFixture app) : IClassFixture<E2eAppFixtu
     [Theory]
     [InlineData("ProjectSummary", "audioPercent")]
     [InlineData("AttributionQueueSnapshot", "isBusy")]
-    [InlineData("LlmServerConfig", "baseUrl")]
-    [InlineData("LlmServerConfig", "temperature")]
+    [InlineData("LlmConfigRequest", "baseUrl")]
+    [InlineData("LlmConfigRequest", "temperature")]
     [InlineData("AppTheme", "background")]
     public async Task An_always_written_property_is_required(string component, string property)
     {

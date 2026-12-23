@@ -9,7 +9,7 @@ namespace Read2Me.App.Api
     /// Marks a property that isn't a constructor parameter required in the OpenAPI document (#175, #176).
     /// The document makes a property required only when it is a constructor parameter without a default, so
     /// a computed get-only property (<c>ProjectSummary.AudioPercent</c>) and every property of a settable
-    /// class (the settings entities, <c>LlmServerConfig</c>) read as optional in <c>schema.d.ts</c>, though
+    /// class (the settings entities, <c>LlmConfigRequest</c>) read as optional in <c>schema.d.ts</c>, though
     /// the serializer writes each of them on every answer. A get-only property can't be sent, so it asks
     /// nothing of a request body. A settable one is required of a request body too, where the host would
     /// take the type's default for it: the web client always sends whole entities, and an agent loses only

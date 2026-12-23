@@ -22,7 +22,7 @@ namespace Read2Me.App.Api
 
     /// <summary>A rung as attribution runs it.</summary>
     /// <param name="PromptStyle">The <em>effective</em> style — the rung's own when it set one, else the config's.</param>
-    public sealed record ResolvedChainStepDto(LlmServerConfig Config, bool Thinking, AttributionPromptStyle PromptStyle);
+    public sealed record ResolvedChainStepDto(LlmConfigResponse Config, bool Thinking, AttributionPromptStyle PromptStyle);
     /// <summary>
     /// The stored chain, plus <paramref name="Resolved"/> (the chain attribution runs: deduped, and the default
     /// config alone when <paramref name="Steps"/> is empty) and every config a step may name.
@@ -31,7 +31,7 @@ namespace Read2Me.App.Api
         IReadOnlyList<AttributionChainStepDto> Steps,
         bool SelfConsistency,
         IReadOnlyList<ResolvedChainStepDto> Resolved,
-        IReadOnlyList<LlmServerConfig> Available);
+        IReadOnlyList<LlmConfigResponse> Available);
 
     /// <summary>The LLM settings page's endpoints beyond the generic config area (Angular ticket 21).</summary>
     public static class LlmSettingsEndpoints
@@ -41,7 +41,7 @@ namespace Read2Me.App.Api
             var group = endpoints.MapGroup("/api/settings/llm");
 
             group.MapPost("/models", GetModelsAsync)
-                .WithSummary("Model ids the server behind a config offers. The body is an LLM config and need not be saved. 422 with the reason when the server cannot be asked.");
+                .WithSummary("Model ids the server behind a config offers. The body is an LLM config and need not be saved; its id names the saved config whose key an absent apiKey uses. 422 with the reason when the server cannot be asked, or when it isn't the server the saved key was entered for.");
 
             group.MapPost("/{id:int}/test", StartTestAsync).RefusedWhileSetupCheckRuns()
                 .WithSummary("Send a free-text test prompt to one config (202). Tokens stream on /hubs/live group stream:llm, wrapped in runStarted/runEnded; llmTest { kind: done | failed | cancelled } goes to the connectionId in the body. 409 while a test is already running.");
@@ -62,8 +62,13 @@ namespace Read2Me.App.Api
                 .WithSummary("Replace the attribution chain and the self-consistency flag. Exact duplicate steps collapse. 422 when a step names no config.");
         }
 
-        private static async Task<Results<Ok<LlmModelsResponse>, ProblemHttpResult>> GetModelsAsync(LlmServerConfig config, ILlmClient client, CancellationToken ct)
+        private static async Task<Results<Ok<LlmModelsResponse>, ProblemHttpResult>> GetModelsAsync(
+            LlmConfigRequest request, LlmSettingsService settings, ILlmClient client, CancellationToken ct)
         {
+            var saved = (await settings.GetAllConfigsAsync()).Find(c => c.Id == request.Id);
+            if (request.ToConfig(saved).Failed(out var config, out var refusal))
+                return refusal;
+
             try
             {
                 return TypedResults.Ok(new LlmModelsResponse(await client.GetModelsAsync(config, ct)));
@@ -121,8 +126,8 @@ namespace Read2Me.App.Api
             return new AttributionChainResponse(
                 [.. entries.Select(e => new AttributionChainStepDto(e.ConfigId, e.Thinking, e.Style))],
                 await settings.GetSelfConsistencyAsync(),
-                [.. resolved.Select(s => new ResolvedChainStepDto(s.Config, s.Thinking, s.Style))],
-                await settings.GetAllConfigsAsync());
+                [.. resolved.Select(s => new ResolvedChainStepDto(LlmConfigResponse.From(s.Config), s.Thinking, s.Style))],
+                [.. (await settings.GetAllConfigsAsync()).Select(LlmConfigResponse.From)]);
         }
     }
 }

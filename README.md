@@ -114,6 +114,17 @@ After `dotnet run`, open <https://localhost:5001>. Configure the AI services und
 | **AI services** | Live status of each service's container, with start / restart / stop | — |
 | **Themes** | Colour themes | — |
 
+> [!WARNING]
+> **External LLMs work, but they aren't really supported, and their API keys are stored unencrypted.**
+>
+> ReadToMe is built and tested against the local `read2me-llama` container. An LLM config can point at any OpenAI-compatible server and carry an API key, but nothing tunes or tests the app for one, the book's text goes to that provider, and you pay for what it uses.
+>
+> **The key is stored as plain text in `app.db`**, in the Workspace folder. Anything that can read that file, or a backup or copy of it, can use your key. The app never shows a saved key again or returns it from its API, but that doesn't protect the file.
+>
+> - Use a key made for this app, with a spending limit.
+> - **If you stop using the app, delete `app.db`** (with `app.db-wal` and `app.db-shm` beside it) and revoke the key at the provider. This also deletes every other app setting; your books are in their own folders.
+> - **Remove key** in the settings page isn't enough on its own: SQLite can leave the old text in the file. Revoke the key as well.
+
 Audio processing is one settings record, not a list of configs. Leave its **ffmpeg path** blank to use `Ffmpeg:Path` from `appsettings.Local.json`, or `ffmpeg` from `PATH` when that is unset; a path saved here wins over both (press **Test** to probe it).
 
 ## Using the app
@@ -161,7 +172,7 @@ The app uses two SQLite databases, both managed automatically with EF Core migra
 
 Stored in the workspace root (`{Workspace.FolderPath}/app.db`). Shared across all projects. Holds:
 
-- LLM server configs and prompt settings
+- LLM server configs and prompt settings, **including any LLM API key, unencrypted** (see the warning under [First-time setup](#first-time-setup-in-the-app))
 - TTS service configs (Breeze, VoxCPM2, Chatterbox, Qwen3 Base)
 - Voice design service configs
 - Transcription service configs (Whisper)

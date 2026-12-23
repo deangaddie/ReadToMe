@@ -2,7 +2,7 @@ import { html, nothing } from 'lit-html';
 import {
   type AttributionPromptStyle,
   type LlmApiType,
-  type LlmServerConfig,
+  type LlmConfigResponse,
   LlmSettingsApi,
   toApiError,
 } from '@app/api';
@@ -18,6 +18,7 @@ import {
   EMPTY_LLM_FORM,
   type LlmConfigForm,
   buildLlmConfig,
+  needsKeyAgain,
   sameLlmForm,
   validateLlmForm,
 } from './llm-config-form';
@@ -31,6 +32,8 @@ export interface LlmEditTarget {
   baseline: LlmConfigForm;
   /** The opening draft — differs from `baseline` for a duplicate. */
   draft: LlmConfigForm;
+  /** The draft copies a config whose saved key stayed behind. */
+  keyNotCopied?: boolean;
 }
 
 const NUMERIC_FIELDS = [
@@ -130,6 +133,18 @@ export class LlmConfigEditor extends R2mElement {
     this.form.update((f) => ({ ...f, [key]: value }));
   }
 
+  /** What Save does with the key, under its field. */
+  private keyHint(form: LlmConfigForm): string | null {
+    if (form.savedKeyFor === null)
+      return this.#target()?.keyNotCopied
+        ? "The original's key isn't copied. Enter it again."
+        : null;
+    if (form.apiKey.trim()) return 'Replaces the saved key when you save.';
+    if (form.removeKey) return 'The saved key is removed when you save.';
+    if (needsKeyAgain(form)) return 'Enter the key again for the new server, or remove it.';
+    return 'A key is saved. Leave blank to keep it.';
+  }
+
   /** Cancel: back to the saved state (an empty form for a new config). */
   private reset(): void {
     const target = this.#target();
@@ -176,7 +191,7 @@ export class LlmConfigEditor extends R2mElement {
         }),
       )}
       ${field(
-        { id: 'llm-api-key', label: 'API key (optional)' },
+        { id: 'llm-api-key', label: 'API key (optional)', hint: this.keyHint(form) },
         (a) =>
           html`<input
             id=${a.id}
@@ -184,10 +199,25 @@ export class LlmConfigEditor extends R2mElement {
             aria-invalid=${a.invalid}
             type="password"
             autocomplete="new-password"
+            data-field="apiKey"
             .value=${form.apiKey}
             @input=${(e: Event) => this.set('apiKey', valueOf(e))}
           />`,
       )}
+      ${
+        form.savedKeyFor !== null && !form.apiKey.trim()
+          ? html`<div>
+              <button
+                type="button"
+                class="r2m-button r2m-button--stroked"
+                data-action="remove-key"
+                @click=${() => this.set('removeKey', !form.removeKey)}
+              >
+                ${form.removeKey ? 'Keep key' : 'Remove key'}
+              </button>
+            </div>`
+          : nothing
+      }
 
       <div class="llm-editor__models">
         <button
@@ -361,13 +391,13 @@ export class LlmConfigEditor extends R2mElement {
     this.saving.set(true);
     try {
       if (config.id) {
-        await this.store.update(config);
+        const updated = await this.store.update(config);
         this.toast.success('Configuration updated');
-        this.emit<LlmServerConfig>('saved', config);
+        this.emit<LlmConfigResponse>('saved', updated);
       } else {
         const created = await this.store.create(config);
         this.toast.success('Configuration created');
-        this.emit<LlmServerConfig>('saved', created);
+        this.emit<LlmConfigResponse>('saved', created);
       }
     } catch (e) {
       this.error.set(toApiError(e).message);

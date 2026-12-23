@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'bun:test';
-import type { LlmServerConfig } from '@app/api';
+import type { LlmConfigRequest, LlmConfigResponse } from '@app/api';
 import {
   EMPTY_LLM_FORM,
   type LlmConfigForm,
@@ -70,12 +70,11 @@ describe('LLM config form', () => {
       9,
     );
 
-    expect(config).toEqual<LlmServerConfig>({
+    expect(config).toEqual<LlmConfigRequest>({
       id: 9,
       name: 'Local',
       apiType: 'OpenAiCompatible',
       baseUrl: 'http://localhost:8080',
-      apiKey: null,
       model: 'gemma-4b',
       temperature: 0.7,
       topP: null,
@@ -88,13 +87,44 @@ describe('LLM config form', () => {
     });
   });
 
+  it.each([
+    { does: 'keeps the saved key when none is typed', edit: {}, sent: {} },
+    { does: 'replaces it with a typed one', edit: { apiKey: ' sk-2 ' }, sent: { apiKey: 'sk-2' } },
+    { does: 'clears a removed one', edit: { removeKey: true }, sent: { apiKey: null } },
+    {
+      does: 'takes a key typed after Remove',
+      edit: { apiKey: 'sk-2', removeKey: true },
+      sent: { apiKey: 'sk-2' },
+    },
+  ])('$does', ({ edit, sent }) => {
+    const { apiKey, ...rest } = buildLlmConfig(
+      { ...valid, savedKeyFor: valid.baseUrl, ...edit },
+      1,
+    );
+    expect(rest).not.toHaveProperty('savedKeyFor');
+    expect(apiKey === undefined ? {} : { apiKey }).toEqual(sent);
+  });
+
+  it('asks for the key again only when the server changes', () => {
+    const saved = { ...valid, savedKeyFor: 'http://localhost:8080' };
+    const again = 'Enter the API key again for the new server, or remove it.';
+
+    expect(validateLlmForm({ ...saved, baseUrl: 'http://LOCALHOST:8080/v1/' })).toBeNull();
+    for (const baseUrl of ['http://localhost:9090', 'https://localhost:8080', 'http://x:8080'])
+      expect(validateLlmForm({ ...saved, baseUrl })).toBe(again);
+    const moved = { ...saved, baseUrl: 'http://x:8080' };
+    expect(validateLlmForm({ ...moved, apiKey: 'sk-2' })).toBeNull();
+    expect(validateLlmForm({ ...moved, removeKey: true })).toBeNull();
+    expect(validateLlmForm({ ...moved, savedKeyFor: null })).toBeNull();
+  });
+
   it('round-trips a config through the form', () => {
-    const config: LlmServerConfig = {
+    const config: LlmConfigResponse = {
       id: 3,
       name: 'Remote',
       apiType: 'OpenAiCompatible',
       baseUrl: 'https://api.example.com/v1',
-      apiKey: 'sk-1',
+      hasApiKey: true,
       model: null,
       temperature: 0,
       topP: 0.95,
@@ -110,7 +140,9 @@ describe('LLM config form', () => {
 
     expect(form.temperature).toBe('0');
     expect(form.maxTokens).toBe('');
-    expect(buildLlmConfig(form, config.id)).toEqual(config);
+    const { hasApiKey: _, ...sent } = config;
+    expect(form.savedKeyFor).toBe(config.baseUrl);
+    expect(buildLlmConfig(form, config.id)).toEqual(sent);
   });
 
   it('round-trips the Chapter prompt style', () => {
@@ -119,6 +151,6 @@ describe('LLM config form', () => {
     const config = buildLlmConfig(form, 4);
 
     expect(config.promptStyle).toBe('Chapter');
-    expect(toLlmForm(config).promptStyle).toBe('Chapter');
+    expect(toLlmForm({ ...config, hasApiKey: false }).promptStyle).toBe('Chapter');
   });
 });

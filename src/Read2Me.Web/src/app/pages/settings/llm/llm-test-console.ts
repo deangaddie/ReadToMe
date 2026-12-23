@@ -1,5 +1,5 @@
 import { html, nothing } from 'lit-html';
-import { type LlmServerConfig, LlmSettingsApi, toApiError } from '@app/api';
+import { type LlmConfigResponse, LlmSettingsApi, toApiError } from '@app/api';
 import { LlmStreamFeed } from '@app/activity/stream-feed';
 import { R2mElement, define } from '@app/core/element';
 import { use } from '@app/core/services';
@@ -25,11 +25,11 @@ export class LlmTestConsole extends R2mElement {
   private readonly feed = use(LlmStreamFeed);
 
   /** The default config — the one a test send goes to. */
-  readonly #config = signal<LlmServerConfig | null>(null);
+  readonly #config = signal<LlmConfigResponse | null>(null);
   get config() {
     return this.#config();
   }
-  set config(value: LlmServerConfig | null) {
+  set config(value: LlmConfigResponse | null) {
     this.#config.set(value);
   }
 
