@@ -91,7 +91,8 @@ curl -s "http://localhost:5000/api/projects/{folder}/characters?at={stepId}"
   answers 503 "try again" and marks nothing; reading the step again may work. There is no retry
   action: nothing clears `cantOpen`.
 - State files read at a step too: `/workspace/{folder}/{path}?at={stepId}` serves a Voice's
-  reference audio, the cover or the source book file as it was after that step, and
+  reference audio or the cover as it was after that step (the source book file is recorded and
+  restored too, but `/workspace` doesn't serve its type: 404), and
   `/voices/{voiceId}/original.wav?at=` the voice editor's original. 404 when the file didn't
   exist then (an item's take is a result, so it never exists at a step), with the same 400/404/409
   as the other `?at=` reads. Without `?at=` the live file is served as before.

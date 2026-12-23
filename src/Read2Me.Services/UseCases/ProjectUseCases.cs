@@ -18,7 +18,7 @@ namespace Read2Me.Services.UseCases
         IProjectCatalogReader reader, IProjectWriter writer, BookMutations mutations,
         SeriesRegistry registry, ProjectActivity activity, ILogger<ProjectUseCases> logger)
     {
-        /// <summary>The refusal of a create with a blank title; the API also answers it for a missing file.</summary>
+        /// <summary>The refusal of a create with a blank title.</summary>
         public const string TitleAndFileRequired = "Fields 'title' and 'file' are required.";
 
         /// <summary>

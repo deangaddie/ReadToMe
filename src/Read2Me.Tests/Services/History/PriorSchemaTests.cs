@@ -9,7 +9,7 @@ namespace Read2Me.Tests.Services.History;
 
 /// <summary>
 /// The old-schema helpers take a project back to the migration before the latest, which holds
-/// only while the latest leaves every state table alone (ADR 0016, "Snapshots").
+/// only while the latest leaves every state table those tests write alone (ADR 0016, "Snapshots").
 /// </summary>
 public class PriorSchemaTests
 {
@@ -56,6 +56,21 @@ public class PriorSchemaTests
         ], NotState);
 
         Assert.Equal("20260101000000_First", prior);
+    }
+
+    [Theory]
+    [InlineData("Projects", true)]
+    [InlineData("Characters", false)]
+    public void ALatestMigrationThatAddsAColumn_HasAPriorOnlyOnATableNoChunkHolds(string table, bool hasPrior)
+    {
+        string Prior() => PriorSchema.PriorOf(
+        [
+            new("20260101000000_First", [new CreateTableOperation { Name = table }]),
+            new("20260201000000_Second", [new AddColumnOperation { Table = table, Name = "Added" }]),
+        ], NotState, unwrittenTables: ["Projects"]);
+
+        if (hasPrior) Assert.Equal("20260101000000_First", Prior());
+        else Assert.Throws<InvalidOperationException>(Prior);
     }
 
     [Fact]

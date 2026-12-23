@@ -48,7 +48,9 @@ namespace Read2Me.Services
             _fs.CreateProjectFolder(folderId);
             try
             {
-                var destFile = Path.Combine(_fs.GetProjectFolderPath(folderId), originalFileName);
+                // The client's file name is only ever shown, so it can't reach a path.
+                var sourceFile = fileType == BookFileType.Epub ? "source.epub" : "source.txt";
+                var destFile = _fs.ProjectFilePath(folderId, sourceFile);
                 await _fs.WriteFileAsync(destFile, fileStream);
                 _logger.LogDebug("Saved book file: {File}", destFile);
 
@@ -61,7 +63,8 @@ namespace Read2Me.Services
                     Title = title,
                     BookTitle = bookTitle,
                     Author = author,
-                    Filename = originalFileName,
+                    Filename = sourceFile,
+                    OriginalFilename = originalFileName,
                     Type = fileType,
                 });
                 await db.SaveChangesAsync();
@@ -183,7 +186,7 @@ namespace Read2Me.Services
         }
 
         private string CoverPath(ProjectFolderId folderId, string filename) =>
-            Path.Combine(_fs.GetProjectFolderPath(folderId), filename);
+            _fs.ProjectFilePath(folderId, filename);
 
         private void DeleteCoverFile(ProjectFolderId folderId, string filename)
         {

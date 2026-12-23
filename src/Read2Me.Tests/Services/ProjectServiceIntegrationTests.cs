@@ -128,8 +128,44 @@ namespace Read2Me.Tests.Services
             Assert.Equal("My Book", project.Title);
             Assert.Equal("The Book Title", project.BookTitle);
             Assert.Equal("Author Name", project.Author);
-            Assert.Equal("book.txt", project.Filename);
+            Assert.Equal("source.txt", project.Filename);
+            Assert.Equal("book.txt", project.OriginalFilename);
+            Assert.Equal("book.txt", project.DisplayFilename);
             Assert.Equal(BookFileType.Text, project.Type);
+        }
+
+        /// <summary>The client's name is only stored to show: whatever it holds, the file lands in its own folder.</summary>
+        [Theory]
+        [InlineData("../ent/victim.txt")]
+        [InlineData(@"..\ent\victim.txt")]
+        [InlineData("C:/ent/victim.txt")]
+        [InlineData("/ent/victim.txt")]
+        [InlineData("project.db")]
+        public async Task CreateProjectAsync_NeverUsesTheClientsNameAsAPath(string clientName)
+        {
+            var victim = Path.Combine(_tempDir, "ent", "victim.txt");
+            Directory.CreateDirectory(Path.GetDirectoryName(victim)!);
+            await File.WriteAllTextAsync(victim, "Call me Ishmael.");
+
+            var folder = await _writer.CreateProjectAsync(
+                "My Book", "Title", "Author", clientName, new MemoryStream([1, 2, 3]), BookFileType.Epub);
+
+            Assert.Equal("Call me Ishmael.", await File.ReadAllTextAsync(victim));
+            Assert.Equal([1, 2, 3], await File.ReadAllBytesAsync(Path.Combine(_tempDir, folder, "source.epub")));
+            await using var db = await OpenDbAsync(Path.Combine(_tempDir, folder));
+            Assert.Equal(clientName, (await db.Projects.SingleAsync()).DisplayFilename);
+        }
+
+        [Fact]
+        public async Task SaveCoverImageAsync_OutsideTheProjectFolder_ThrowsAndWritesNothing()
+        {
+            var folder = await _writer.CreateProjectAsync(
+                "My Book", "Title", "Author", "book.txt", new MemoryStream([1]), BookFileType.Text);
+
+            await Assert.ThrowsAsync<ArgumentException>(() =>
+                _writer.SaveCoverImageAsync(folder, "../cover.png", new MemoryStream([1])));
+
+            Assert.False(File.Exists(Path.Combine(_tempDir, "cover.png")));
         }
 
         [Fact]

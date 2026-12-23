@@ -18,7 +18,7 @@ namespace Read2Me.Services
 
             var db = await _session.OpenAsync(folderId);
             var project = await db.Projects.SingleOrDefaultAsync();
-            string? filename = project?.Filename;
+            string? filename = project?.DisplayFilename;
             bool hasContent = await db.Volumes.AnyAsync();
             if (!hasContent)
                 return new BookOverview(filename, false, [], [], 0, 0, [], new Dictionary<Guid, int>());

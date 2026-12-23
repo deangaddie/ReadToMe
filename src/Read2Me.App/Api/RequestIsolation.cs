@@ -148,7 +148,7 @@ namespace Read2Me.App.Api
         // The web dev server (src/Read2Me.Web/dev.ts), whose proxy forwards the browser's headers.
         private static readonly string[] DevServerOrigins = ["http://localhost:4300", "http://127.0.0.1:4300"];
 
-        private static readonly string[] LoopbackNames = ["localhost", "127.0.0.1", "[::1]"];
+        internal static readonly string[] LoopbackNames = ["localhost", "127.0.0.1", "[::1]"];
         private static readonly string[] AnyAddress = ["+", "*", "0.0.0.0", "[::]"];
 
         /// <summary>

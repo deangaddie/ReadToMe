@@ -13,10 +13,22 @@ namespace Read2Me.Core.IO
     /// </summary>
     public static class ProjectFilePaths
     {
-        public static string ProjectFilePath(this IFileSystem fs, ProjectFolderId folder, string relativePath) =>
-            Path.Combine(
-                fs.GetProjectFolderPath(folder.Value),
-                relativePath.Replace('/', Path.DirectorySeparatorChar));
+        /// <exception cref="ArgumentException">
+        /// The reference leaves the project folder (<c>..</c>, an absolute path) or names the folder itself.
+        /// </exception>
+        public static string ProjectFilePath(this IFileSystem fs, ProjectFolderId folder, string relativePath)
+        {
+            var native = relativePath.Replace('/', Path.DirectorySeparatorChar);
+            var projectFolder = fs.GetProjectFolderPath(folder.Value);
+
+            // Resolved as the OS will resolve it, so no spelling of ".." or a root gets past.
+            var root = Path.TrimEndingDirectorySeparator(Path.GetFullPath(Path.Combine(".", projectFolder)));
+            var resolved = Path.GetFullPath(Path.Combine(root, native));
+            if (!resolved.StartsWith(root + Path.DirectorySeparatorChar, StringComparison.Ordinal))
+                throw new ArgumentException($"'{relativePath}' is not a file inside the project folder.", nameof(relativePath));
+
+            return Path.Combine(projectFolder, native);
+        }
 
         /// <summary>Removes a project-relative file if it is there. Callers that must not fail catch.</summary>
         public static void DeleteProjectFile(this IFileSystem fs, ProjectFolderId folder, string relativePath)

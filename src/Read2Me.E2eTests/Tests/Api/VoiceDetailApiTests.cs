@@ -73,6 +73,24 @@ public class VoiceDetailApiTests(E2eAppFixture app) : IClassFixture<E2eAppFixtur
         Assert.False(string.IsNullOrEmpty(problem.GetProperty("detail").GetString()));
     }
 
+    /// <summary>
+    /// A recording may be 200 MB, but a form part stops at 128 MB unless the upload raises it. This one
+    /// is read whole, so what refuses it is the Reference Limit (422), not the form reader (400).
+    /// </summary>
+    [Fact]
+    public async Task Upload_over_the_form_readers_own_limit_is_still_read()
+    {
+        var folder = $"api-voice-large-{Guid.NewGuid():N}";
+        await app.SeedProjectAsync(folder, "Voice Large", "Author");
+        var aliceId = await CharacterIdAsync(folder, "Alice");
+        var voiceId = await CreateVoiceAsync(folder, aliceId, "Reference Voice", isGenerated: false);
+        var form = new MultipartFormDataContent { { new ByteArrayContent(new byte[130 * 1024 * 1024]), "file", "large.wav" } };
+
+        var response = await Http.PutAsync($"{app.BaseUrl}/api/projects/{folder}/voices/{voiceId}/audio", form);
+
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
+    }
+
     [Fact]
     public async Task Upload_over_the_soft_reference_limit_is_stored_with_a_warning()
     {

@@ -1,6 +1,7 @@
 // Dev server: Bun's HTML bundler + HMR under BASE, forwarding the host's routes to Kestrel on :5000.
 import index from './index.html';
 import { BASE } from './base';
+import { isLoopbackHost } from './dev-host';
 
 const HOST = 'localhost:5000';
 const FORWARDED = ['/api', '/hubs', '/workspace', '/openapi', '/audio-preview', '/preview-source'];
@@ -48,6 +49,8 @@ const server = Bun.serve<Bridge>({
   async fetch(req, srv) {
     const url = new URL(req.url);
     if (!isForwarded(url.pathname)) return new Response('Not found', { status: 404 });
+    if (!isLoopbackHost(req.headers.get('host')))
+      return new Response('Refused: open the dev server on localhost', { status: 403 });
     if (req.headers.get('upgrade')?.toLowerCase() === 'websocket') {
       const data = { path: url.pathname + url.search, headers: isolationHeaders(req), pending: [] };
       return srv.upgrade(req, { data })

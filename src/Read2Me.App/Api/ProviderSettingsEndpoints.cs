@@ -151,11 +151,6 @@ namespace Read2Me.App.Api
             if ((await settings.GetAllConfigsAsync()).FirstOrDefault(c => c.Id == id) is not { } config)
                 return TypedResults.NotFound();
 
-            // Kestrel's default body cap is 30 MB; a test clip may be up to 50 MB.
-            var sizeFeature = request.HttpContext.Features.Get<IHttpMaxRequestBodySizeFeature>();
-            if (sizeFeature is { IsReadOnly: false })
-                sizeFeature.MaxRequestBodySize = MaxTestAudioBytes;
-
             var (file, refusal) = await UploadedFile.ReadAsync(
                 request, TestAudioExtensions, MaxTestAudioBytes, "Audio exceeds the 50 MB limit.", ct);
             if (file is null)

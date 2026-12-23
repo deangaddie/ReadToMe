@@ -174,11 +174,6 @@ namespace Read2Me.App.Api
             if (voice is null)
                 return TypedResults.NotFound();
 
-            // Kestrel's default body cap is 30 MB; a voice upload may be up to 200 MB.
-            var sizeFeature = request.HttpContext.Features.Get<IHttpMaxRequestBodySizeFeature>();
-            if (sizeFeature is { IsReadOnly: false })
-                sizeFeature.MaxRequestBodySize = MaxAudioBytes;
-
             var (upload, refusal) = await UploadedFile.ReadAsync(
                 request, AudioExtensions, MaxAudioBytes, "Voice audio must be 200 MB or smaller.", ct);
             if (upload is null)

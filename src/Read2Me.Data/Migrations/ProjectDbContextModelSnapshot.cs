@@ -264,6 +264,10 @@ namespace Read2Me.Data.Migrations
                     b.Property<bool>("NarratorOnlyMode")
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("OriginalFilename")
+                        .HasMaxLength(526)
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("Title")
                         .IsRequired()
                         .HasMaxLength(250)

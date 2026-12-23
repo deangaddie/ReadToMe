@@ -23,17 +23,25 @@ namespace Read2Me.TestUtils
         /// <summary>The project's tables that hold no Project state; matches <c>ProjectHistory.NotStateTables</c>.</summary>
         public static IReadOnlyList<string> NotStateTables { get; } = ReadNotStateTables();
 
-        private static readonly Lazy<string> Prior = new(() => PriorOf(ProjectMigrations.Value, NotStateTables));
+        /// <summary>
+        /// State tables no test that plays an older build writes once History has started, so no chunk holds
+        /// their rows: the latest migration may add a column to one. A test that starts writing to one
+        /// must take it off this list.
+        /// </summary>
+        private static readonly string[] UnwrittenTables = ["Projects"];
+
+        private static readonly Lazy<string> Prior = new(() => PriorOf(ProjectMigrations.Value, NotStateTables, UnwrittenTables));
 
         /// <summary>The id of the migration before the project's latest.</summary>
         public static string MigrationId => Prior.Value;
 
         /// <summary>
         /// The id of the migration before the last of <paramref name="migrations"/>; throws when the
-        /// last touches a table outside <paramref name="notStateTables"/> that it does not create, or runs SQL
-        /// nobody can read.
+        /// last touches a table outside <paramref name="notStateTables"/> that it does not create, other than
+        /// to add a column to one of <paramref name="unwrittenTables"/>, or runs SQL nobody can read.
         /// </summary>
-        public static string PriorOf(IReadOnlyList<MigrationStep> migrations, IReadOnlyCollection<string> notStateTables)
+        public static string PriorOf(IReadOnlyList<MigrationStep> migrations, IReadOnlyCollection<string> notStateTables,
+            IReadOnlyCollection<string>? unwrittenTables = null)
         {
             if (migrations.Count < 2)
                 throw new InvalidOperationException("The project has no migration before its latest to go back to.");
@@ -42,7 +50,9 @@ namespace Read2Me.TestUtils
             // so it is as safe as a not-state table, as long as the tests playing an older build never
             // write to it.
             var created = latest.Up.OfType<CreateTableOperation>().Select(c => c.Name).ToHashSet();
-            var state = latest.Up.SelectMany(TablesOf)
+            var state = latest.Up
+                .Where(o => !(o is AddColumnOperation add && unwrittenTables?.Contains(add.Table) == true))
+                .SelectMany(TablesOf)
                 .Where(t => t is null || (!notStateTables.Contains(t) && !created.Contains(t)))
                 .Distinct()
                 .ToList();
@@ -65,20 +75,26 @@ namespace Read2Me.TestUtils
         }
 
         /// <summary>
-        /// Takes <paramref name="databaseFile"/> back to <see cref="MigrationId"/> with a table the latest
-        /// migration creates already there, so migrating it, or any step opened from it, fails.
+        /// Takes <paramref name="databaseFile"/> back to <see cref="MigrationId"/> with a table or column the
+        /// latest migration adds already there, so migrating it, or any step opened from it, fails.
         /// </summary>
         public static async Task BreakAsync(string databaseFile)
         {
-            var created = ProjectMigrations.Value[^1].Up.OfType<CreateTableOperation>().FirstOrDefault()
+            var latest = ProjectMigrations.Value[^1];
+            var early = latest.Up.Select(o => o switch
+                {
+                    CreateTableOperation create => $"CREATE TABLE \"{create.Name}\" (Broken INTEGER)",
+                    AddColumnOperation add => $"ALTER TABLE \"{add.Table}\" ADD COLUMN \"{add.Name}\" INTEGER",
+                    _ => null,
+                }).FirstOrDefault(sql => sql is not null)
                 ?? throw new InvalidOperationException(
-                    $"The latest migration {ProjectMigrations.Value[^1].Id} creates no table, so {nameof(BreakAsync)} "
-                    + "can't make it fail by creating one early. Give it another way to fail.");
+                    $"The latest migration {latest.Id} adds no table or column, so {nameof(BreakAsync)} "
+                    + "can't make it fail by adding one early. Give it another way to fail.");
             await MigrateAsync(databaseFile);
             await using var connection = new SqliteConnection($"Data Source={databaseFile};Pooling=false");
             await connection.OpenAsync();
             await using var command = connection.CreateCommand();
-            command.CommandText = $"CREATE TABLE \"{created.Name}\" (Broken INTEGER)";
+            command.CommandText = early;
             await command.ExecuteNonQueryAsync();
         }
 

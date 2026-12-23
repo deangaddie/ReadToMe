@@ -261,7 +261,7 @@ public class SnapshotTests : ProjectDbTestBase
     /// <summary>
     /// As if everything so far was recorded by the app before its latest migration, which is then
     /// started again: the project, its snapshots and its cached steps taken back to <see cref="PriorSchema.MigrationId"/>.
-    /// The state tables are the same on both sides of it (PriorSchema guards that), so the chunks hold for either.
+    /// The state tables the chunks hold are the same on both sides of it (PriorSchema guards that), so the chunks hold for either.
     /// </summary>
     private async Task RestartOnPriorSchemaAsync()
     {
@@ -283,8 +283,9 @@ public class SnapshotTests : ProjectDbTestBase
     private static async Task FillDiskAsync(SqliteConnection copy, CancellationToken ct)
     {
         await using var command = copy.CreateCommand();
-        // Without free pages to reuse; SQLite keeps the pages it has.
-        command.CommandText = "VACUUM; PRAGMA max_page_count = 1";
+        // Without free pages to reuse, EF's lock table's included, which opening a step would drop and
+        // the migration then fill; SQLite keeps the pages it has.
+        command.CommandText = "DROP TABLE IF EXISTS \"__EFMigrationsLock\"; VACUUM; PRAGMA max_page_count = 1";
         await command.ExecuteNonQueryAsync(ct);
     }
 

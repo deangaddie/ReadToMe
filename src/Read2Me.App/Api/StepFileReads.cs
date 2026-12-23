@@ -1,6 +1,5 @@
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.StaticFiles;
 using Microsoft.Extensions.DependencyInjection;
 using Read2Me.Core.IO;
 using Read2Me.Services.History;
@@ -9,17 +8,15 @@ namespace Read2Me.App.Api
 {
     /// <summary>
     /// <b>View a step</b> for files (spec, "Read side"): <c>/workspace/{folder}/{path}?at=&lt;stepId&gt;</c>
-    /// serves a state file — a Voice's reference audio or stored original, the cover, the source
-    /// book file — as it was after that step, from the History blobs, so past voices play and past
-    /// covers show as they were. The same answers as a project read at <c>?at=</c>: 400 for a value
+    /// serves a state file — a Voice's reference audio or stored original, or the cover — as it was
+    /// after that step, from the History blobs, so past voices play and past covers show as they
+    /// were. The source book file is a state file too, but not a type <see cref="WorkspaceFiles"/> serves. The same answers as a project read at <c>?at=</c>: 400 for a value
     /// that isn't a step id, 404 for an unknown step or a file that didn't exist then (any file that
     /// isn't Project state, such as an item's take, never does), 409 while the project is busy or restoring.
     /// Without <c>?at=</c> the static mount serves the live file as before.
     /// </summary>
     public static class StepFileReads
     {
-        private static readonly FileExtensionContentTypeProvider ContentTypes = new();
-
         public static IApplicationBuilder UseStateFilesAtStep(this IApplicationBuilder app, PathString workspacePrefix) =>
             app.Use(async (context, next) =>
             {
@@ -38,6 +35,7 @@ namespace Read2Me.App.Api
             // "/{folder}/{path}": the folder is one segment, the path the rest, as the rows name it.
             var segments = rest.Value?.TrimStart('/').Split('/', 2);
             if (segments is not [var folder, { Length: > 0 } path]
+                || !WorkspaceFiles.ContentTypes.TryGetContentType(path, out _)
                 || !ProjectEndpoints.TryResolve(folder, context.RequestServices.GetRequiredService<IFileSystem>(), out var folderId))
                 return Results.NotFound();
             if (StepReads.RefuseReadAt(context, folderId, at, out var stepId) is { } refusal)
@@ -56,10 +54,9 @@ namespace Read2Me.App.Api
         /// </summary>
         internal static IResult Serve(HttpResponse response, StepFile file, string path)
         {
-            if (file is not StepFile.Found found)
+            if (file is not StepFile.Found found || !WorkspaceFiles.ContentTypes.TryGetContentType(path, out var contentType))
                 return Results.NotFound();
             response.Headers.CacheControl = found.StepIsOpen ? "no-store" : "private, max-age=31536000, immutable";
-            var contentType = ContentTypes.TryGetContentType(path, out var known) ? known : "application/octet-stream";
             return Results.File(found.Path, contentType, enableRangeProcessing: true);
         }
     }

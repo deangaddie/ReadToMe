@@ -950,7 +950,7 @@ export interface paths {
             };
         };
         put?: never;
-        /** Create a project from an uploaded book file (multipart: title, bookTitle, author, file). 400 for a title with no folder name in it; 409 when a project of that name exists; 422 when the write fails. */
+        /** Create a project from an uploaded book file (multipart: title, bookTitle, author, file: epub/txt, at most 100 MB). 400 for another file type or size, or a title with no folder name in it; 409 when a project of that name exists; 422 when the write fails. */
         post: {
             parameters: {
                 query?: never;

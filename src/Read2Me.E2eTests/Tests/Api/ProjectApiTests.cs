@@ -121,6 +121,57 @@ public class ProjectApiTests(E2eAppFixture app) : IClassFixture<E2eAppFixture>
     }
 
     [Fact]
+    public async Task Create_stores_the_book_under_its_own_name_and_shows_the_uploaded_one()
+    {
+        var ent = Path.Combine(app.WorkspaceDir, "ent");
+        Directory.CreateDirectory(ent);
+        await File.WriteAllTextAsync(Path.Combine(ent, "victim.txt"), "Call me Ishmael.");
+
+        var create = await Http.PostAsync($"{app.BaseUrl}/api/projects",
+            CreateForm($"api-traversal-{Guid.NewGuid():N}", "../ent/victim.txt"));
+
+        Assert.Equal(HttpStatusCode.Created, create.StatusCode);
+        Assert.Equal("Call me Ishmael.", await File.ReadAllTextAsync(Path.Combine(ent, "victim.txt")));
+        var folder = JsonElement.Parse(await create.Content.ReadAsStringAsync()).GetProperty("folderName").GetString()!;
+        Assert.True(File.Exists(Path.Combine(app.WorkspaceDir, folder, "source.txt")));
+        Assert.Equal("victim.txt", (await DetailAsync(folder)).GetProperty("filename").GetString());
+    }
+
+    [Theory]
+    [InlineData("project.db")]
+    [InlineData("page.html")]
+    [InlineData("book")]
+    public async Task Create_refuses_a_file_that_is_no_book_and_makes_no_project(string fileName)
+    {
+        var title = $"api-type-{Guid.NewGuid():N}";
+
+        var create = await Http.PostAsync($"{app.BaseUrl}/api/projects", CreateForm(title, fileName));
+
+        Assert.Equal(HttpStatusCode.BadRequest, create.StatusCode);
+        Assert.Equal("application/problem+json", create.Content.Headers.ContentType?.MediaType);
+        Assert.False(Directory.Exists(Path.Combine(app.WorkspaceDir, title)));
+    }
+
+    /// <summary>The web app offers books up to 100 MB; Kestrel's own cap is 30 MB.</summary>
+    [Theory]
+    [InlineData(40 * 1024 * 1024, HttpStatusCode.Created)]
+    [InlineData(100 * 1024 * 1024 + 1, HttpStatusCode.BadRequest)]
+    public async Task Create_takes_a_book_of_up_to_100_MB(int bytes, HttpStatusCode status)
+    {
+        var form = new MultipartFormDataContent
+        {
+            { new StringContent($"api-size-{Guid.NewGuid():N}"), "title" },
+            { new ByteArrayContent(new byte[bytes]), "file", "book.txt" },
+        };
+
+        var create = await Http.PostAsync($"{app.BaseUrl}/api/projects", form);
+
+        Assert.Equal(status, create.StatusCode);
+        if (status == HttpStatusCode.BadRequest)
+            Assert.Contains("100 MB or smaller", await create.Content.ReadAsStringAsync());
+    }
+
+    [Fact]
     public async Task Unknown_project_detail_is_404()
     {
         var response = await Http.GetAsync($"{app.BaseUrl}/api/projects/no-such-project-xyz");
