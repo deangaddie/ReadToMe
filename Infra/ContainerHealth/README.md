@@ -3,7 +3,9 @@
 This local operator console observes and exercises Read2Me's five AI services — `llama`
 (:8080), `audiocpp` (:8004), `whisper` (:9000), `minilm-l6` (:8200) and `mpnet-base-v2`
 (:8201) — without starting the Read2Me host. It is local-only: Vite binds `127.0.0.1:5173`,
-exposes only the five fixed proxy routes, and keeps inputs, diagnostics, and results in page
+exposes only the five fixed proxy routes, answers them only for its own page (any other site's
+`Origin` or `Sec-Fetch-Site` gets 403; `Origin` is then stripped, because `read2me-proxy`
+refuses it), and keeps inputs, diagnostics, and results in page
 memory. A reload discards them; there is no persistence, authentication, LAN hosting, or
 Docker control surface.
 

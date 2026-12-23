@@ -487,6 +487,11 @@ async function handle(service, request, response, server) {
     response.end(JSON.stringify({ service, method: request.method, path: url.pathname + url.search, body: body.toString("base64"), contentType: request.headers["content-type"] ?? "" }));
     return;
   }
+  if (url.pathname === "/headers") {
+    response.setHeader("content-type", "application/json");
+    response.end(JSON.stringify({ origin: request.headers.origin ?? null, site: request.headers["sec-fetch-site"] ?? null }));
+    return;
+  }
   if (url.pathname === "/sse") {
     response.writeHead(200, { "content-type": "text/event-stream", "x-fixture": "sse" });
     response.write("data: {\"part\":\"one\"}\n\n");
