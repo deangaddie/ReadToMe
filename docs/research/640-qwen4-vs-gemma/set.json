@@ -1,0 +1,8 @@
+{
+ "_about": "Benchmark chapters, by index in the import (node survey.mjs). prior = also used by the 2026-10 spike that chose gemma-12b and tuned the Chapter prompt and rules; new = never used before this benchmark.",
+ "pride-and-prejudice": { "prior": [1, 6], "new": [8] },
+ "sherlock-holmes": { "prior": [3], "new": [6] },
+ "dracula": { "prior": [12], "new": [27] },
+ "frankenstein": { "prior": [], "new": [13, 14, 21] },
+ "two-cities": { "prior": [], "new": [4, 7, 12, 18] }
+}

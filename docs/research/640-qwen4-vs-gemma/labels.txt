@@ -1,0 +1,102 @@
+# Hand labels by Claude (Opus 5.6), 2026-12-22, from reading each chapter in order plus knowledge of the books.
+# Written before any scored run; no model answer was consulted.
+# "@ book index", then "Label [| also accepted …] : positions". Position N = every dialog item of paragraph N, N.i = one item (wins over N).
+# "?" before a position = the labeller is unsure. "+" before a label = not on the starting cast (unknown is the best answer unless the run created them).
+# Also accepted: the teller of a quote nested in that character's own spoken account; the diarist/narrator for a phrase quoted inside narration.
+@ pride-and-prejudice 1
+Mrs. Bennet: 3 5 7 10 12 14 16 18 20 22 24 26 28 30 32
+Mr. Bennet: 8 11 13 15 17 19 21 23 25 27 29 31 33
+@ pride-and-prejudice 6
+Charlotte Lucas: 2 4 6 8 10 15 21
+Elizabeth Bennet: 3 5 7 9 11 14 16 18 20 22 39 42
+Mr. Darcy: 19 27 29 31 33 46 48 50 52
+Sir William Lucas: 26 28 30 32 34 36 38 41 43
+Miss Bingley: 45 47 51 53
+@ pride-and-prejudice 8
+Mrs. Hurst: 4 6 14 ?16
+Miss Bingley: 5 8 10 12 ?15 ?17 23 29 31 33 35 37 40 42 44 47 50 56
+Mr. Bingley: 7 11 18 25 27 34 36 38 43 45
+Mr. Darcy: 9 13 19 30 32 41 46 49 51 53 57
+Mr. Hurst: 22
+Elizabeth Bennet: 24 48 52 54
+@ sherlock-holmes 3
+Sherlock Holmes: 3 5 7 8 10 11 13 14 15 17 18 20 22 24 26 28 30 32 34 36 38 40 42 44 46 48 50 53 55 57 59 61 63 65 75 77 79 81 83 85 87 89 91 95
+Dr. Watson: 4 6 9 12 23 25 27 29 31 33 35 37 39 41 43 45 47 49 54 56 58 60 62 64 74.1 76 78 80 82 84 86 88 90
+Irene Adler | Sherlock Holmes: 16
+Irene Adler: 67 72 93
++Godfrey Norton | Sherlock Holmes: 19 ?21
++Crowd: 68 74.3
++Bystander: 69 ?71
++Woman in the crowd: 70
+@ sherlock-holmes 6
+Sherlock Holmes: 1 3 5 7 9 11 13 15 17 19 21 23 26 28 30 32 34 36 38 40 42 44 46 48 50 52 54 56 58 60 62 64 66 68 70 72 74 76 78 82 84 87 89 91 93 95 97 99 104 106 109 111 113 115 117 119 121 123 125 127 130 131 133 135 137
+Dr. Watson: 2 4 8 10 83 85 88 90 94 96 98 103 105 107 132 134 136
+Dr. Watson | Narrator: ?92
+Mary Sutherland: 16 18 20 22 24 27 29 31 33 35 37 39 41 43 45 47 49 51 53 55 57 59 61 63 65 67 69 71 73 75 77 79
+James Windibank: 112 114 116 118 120 122 126 129
+@ dracula 12
+Dr. Seward: 2 3 4 5 9 11 16 36 38 40.0 40.2 41 43 48 50 52 54 55.2 66 72.3 72.5 93
+Van Helsing: 8 10 12 13 15 17 20 22 23 24 27 29 30 32 33 34 37 39 40 42 44 45 65 67 69 70 71 72 73 75 77 82 85 87 91 94 96 99
+Arthur Holmwood: 19 21 23.0 25
+Lucy Westenra: 49 51 53 55 56 60 86 89 97
+Mrs. Westenra: 81
+Narrator | Van Helsing | Dr. Seward: ?14
+Narrator | Dr. Seward: 60.6 83
+@ dracula 27
+Mina Harker: 4 6 7 9 12 16 18 19 20 22 24 29 30 51 53 56 69 73 75
+Mina Harker | Narrator | Dr. Seward: 45.1 45.3
+Van Helsing: 5 13 17 46 50.3 54 55.2 58 60 62 63 65 67 68 70 71 72 74 76
+Van Helsing | Jonathan Harker: 66
+Quincey Morris: 8 11
+Arthur Holmwood: 14 52 55
+Jonathan Harker: 15 21 23
+Dr. Seward: 59 61
+Dr. Seward | Narrator: ?25
+Narrator | Jonathan Harker: 28
+Narrator | Dr. Seward: 39 41 50.1
++Rufus Smith | Narrator: 35 37 45.5 48
+@ frankenstein 13
+Alphonse Frankenstein: 2 3 4 5 6 7 8 9 10 11 12 13 43 45 50
+Henry Clerval: 15 17 19
+Victor Frankenstein: 18 23 28 36 38 41 44 48
+Narrator | Victor Frankenstein: 22
+Ernest Frankenstein: 33 35 37 39 42
+Elizabeth Lavenza: 47 49
+@ frankenstein 14
+Justine Moritz: 5 7 8 20 22 23 25 26 28 30
+Elizabeth Lavenza: 10 16 17 19 21 24 27 29
+Victor Frankenstein: 15
++Court officer: 13
+@ frankenstein 21
+The Creature: 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 19 20 22 24 26 28 30 32 34 36 38
+De Lacey | The Creature: 18 21 23 25 27 29 31 33 35 37
+@ two-cities 4
++Tom the coachman: 2 6 8 10 13 16 53 55 57
++Joe the guard: 7 9 14 17 22 24 26 28 31 33 38 41 44 46 52 54 56 58
+Jerry Cruncher: 23 25 27 29 34 36 39 48 60
+Jarvis Lorry: 32 35 37 43 45 47 49
+Narrator: 4
+@ two-cities 7
+Monsieur Defarge: 9 11 13 15 19 22 25 29 31 33 35 38 40 42 44 46 51 53 55 57 61 65 67 69
+Jarvis Lorry: 18 39 41 43 45 50 52 54 56 59 64 66 68 73 75
++First customer: 21
++Second customer: 24
++Third customer | Jacques Three: 28
+Lucie Manette: 74 76
+@ two-cities 12
++Attorney-General: 7 9 11 13 15 17 19 21 23 25 27 29 31 33 35 37 39 41 43 45 47 49 52 54 60 62 64 66 68 70 73 75 79 81 83 85 88 90
+Jarvis Lorry: 8 10 12 14 16 18 20 22 24 26 28 30 32 34 36 38 40 108 111 126 128
+Lucie Manette: 46 48 50 53 55 57 59 61 63 65 67 69 71 74 76
++Judge: 51 56 58
+Doctor Manette: 80 82 84 87 89 91
+Mr. Stryver: 94 96 98
+Jerry Cruncher: 103 127 129 131
+Sydney Carton: 104 110 112 114 116 118 121 123
+Charles Darnay: 117 120 122
+Jarvis Lorry | Narrator: ?130
+@ two-cities 18
+Marquis St. Evrémonde: 6 8 10 12 14 17 19 24 26 28 30 32 35 39 41 43 46 48 50 53 55 57 59 61 63 65 67 69 71 73 75 77 79 81 83 85 88 90 92 94 96 98 101
++Servant: 11 15
+Charles Darnay: 23 25 27 29 31 34 36 38 40 42 45 47 49 52 54 60 62 64 66 72 74 76 78 80 82 84 86 89 91 93
+Gaspard: 100
+Gaspard | Narrator: ?115
