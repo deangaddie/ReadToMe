@@ -6,7 +6,6 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.StaticFiles;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.FileProviders;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Read2Me.App.Api;
@@ -61,6 +60,10 @@ namespace Read2Me.App
             // First, so error pages, redirects, 403s and 404s carry the headers too.
             app.UseSecurityHeaders();
 
+            // Ahead of everything that answers, the redirect to HTTPS included: a rebound host name gets nothing.
+            var additionalOrigins = RequestIsolation.AdditionalOrigins(Configuration);
+            app.UseHostCheck(additionalOrigins);
+
             if (env.IsDevelopment())
             {
                 app.UseDeveloperExceptionPage();
@@ -80,7 +83,6 @@ namespace Read2Me.App
             }
 
             // Ahead of the Workspace mount and routing: another page's request is refused before anything runs.
-            var additionalOrigins = RequestIsolation.AdditionalOrigins(Configuration);
             if (additionalOrigins.Count > 0)
                 logger.LogWarning(
                     "Request isolation also trusts {Origins} ({Key}) for this run: a demo on another device. Stop the host to end it",
@@ -96,7 +98,7 @@ namespace Read2Me.App
             });
 
             if (workspaceStart.Usable)
-                UseWorkspaceFiles(app, workspaceStart.FolderPath);
+                app.UseWorkspaceFiles(workspaceStart.FolderPath);
             else
                 app.UseNoWorkspaceGuard(workspaceStart.AtStart);
 
@@ -138,25 +140,6 @@ namespace Read2Me.App
         // app prefix carrying a hash is immutable; everything else there (index.html, favicon,
         // licences) must be revalidated.
         private static readonly Regex HashedAssetName = new(@"-[A-Za-z0-9]{8}\.[a-z0-9]+$", RegexOptions.Compiled);
-
-        /// <summary>The Workspace's files at <c>/workspace</c>.</summary>
-        private static void UseWorkspaceFiles(IApplicationBuilder app, string workspacePath)
-        {
-            // Ahead of the mount: with ?at=<stepId>, a state file is served as it was at that step.
-            app.UseStateFilesAtStep("/workspace");
-            app.UseStaticFiles(new StaticFileOptions
-            {
-                FileProvider = new PhysicalFileProvider(workspacePath),
-                RequestPath = "/workspace",
-                // Voice/audio files are overwritten in place (same name across
-                // regenerations). Tell clients never to reuse a cached copy so a
-                // regenerated voice plays the new audio without a server restart.
-                OnPrepareResponse = ctx =>
-                {
-                    ctx.Context.Response.Headers.CacheControl = "no-cache, must-revalidate";
-                }
-            });
-        }
 
         private static void ApplySpaBundleCaching(StaticFileResponseContext ctx)
         {

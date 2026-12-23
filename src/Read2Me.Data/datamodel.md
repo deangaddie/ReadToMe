@@ -16,7 +16,8 @@ Every book keeps at least one Volume. Parts and Chapters may be absent: a new Vo
 | `Title`               | string | no       | max 250 — project label                                            |
 | `BookTitle`           | string | no       | max 250                                                            |
 | `Author`              | string | no       | max 250                                                            |
-| `Filename`            | string | no       | max 526                                                            |
+| `Filename`            | string | no       | max 526 — the source book in the project folder: `source.epub` or `source.txt` (older projects: the uploaded name) |
+| `OriginalFilename`    | string | yes      | max 526 — the name it was uploaded under, for display only; null when `Filename` is that name |
 | `Type`                | enum   | no       | `BookFileType` (Epub / Text)                                       |
 | `CoverImage`          | string | yes      | file name of the uploaded cover (jpg, jpeg, png or webp) in the project folder                                                  |
 | `NarratorOnlyMode`    | bool   | no       | suppress character voices                                          |

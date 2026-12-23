@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Http.Features;
 using Microsoft.AspNetCore.Http.HttpResults;
 
 namespace Read2Me.App.Api
@@ -28,13 +29,17 @@ namespace Read2Me.App.Api
     }
 
     /// <summary>
-    /// The one way a multipart upload is read off a request (cover image, voice audio): the
-    /// <c>file</c> field, its client base name (a path in it would be both a traversal and a broken
-    /// link), a lower-cased extension checked against the endpoint's whitelist, and a size cap.
-    /// A refusal is the client's error and answers 400 with the reason.
+    /// The one way a multipart upload is read off a request (book file, cover image, voice audio):
+    /// the <c>file</c> field, its client base name (a path in it would be both a traversal and a broken
+    /// link), a lower-cased extension checked against the endpoint's whitelist, and a size cap, which
+    /// the server's own limits are raised to. A refusal is the client's error and answers 400 with the
+    /// reason. Once a file is accepted, the form's other fields are on <c>request.Form</c>.
     /// </summary>
     public static class UploadedFile
     {
+        /// <summary>Room for the multipart boundaries, part headers and text fields around the file.</summary>
+        private const long FormOverheadBytes = 1024 * 1024;
+
         public sealed record Accepted(IFormFile File, string FileName, string Extension);
 
         public static async Task<(Accepted? File, ProblemHttpResult? Refusal)> ReadAsync(
@@ -44,10 +49,21 @@ namespace Read2Me.App.Api
             if (!request.HasFormContentType)
                 return (null, Refuse("Expected multipart form data."));
 
+            // Kestrel stops a body at 30 MB and a form part stops at 128 MB: both would cut off an upload
+            // the endpoint allows. Never lowered, so a file just over a small cap still gets its reason.
+            var bodyLimit = maxBytes + FormOverheadBytes;
+            if (request.HttpContext.Features.Get<IHttpMaxRequestBodySizeFeature>() is { IsReadOnly: false } size
+                && size.MaxRequestBodySize < bodyLimit)
+                size.MaxRequestBodySize = bodyLimit;
+
             IFormFile? file;
             try
             {
-                file = (await request.ReadFormAsync(ct)).Files.GetFile("file");
+                file = (await request.ReadFormAsync(new FormOptions { MultipartBodyLengthLimit = bodyLimit }, ct)).Files.GetFile("file");
+            }
+            catch (BadHttpRequestException ex) when (ex.StatusCode == StatusCodes.Status413PayloadTooLarge)
+            {
+                return (null, Refuse(sizeMessage));
             }
             catch (InvalidDataException ex)
             {
@@ -58,6 +74,8 @@ namespace Read2Me.App.Api
                 return (null, Refuse("Field 'file' is required."));
 
             var fileName = Path.GetFileName(file.FileName);
+            if (fileName.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0)
+                return (null, Refuse("The file name has characters a file name can't have."));
             var extension = Path.GetExtension(fileName).ToLowerInvariant();
             if (!extensions.Contains(extension))
                 return (null, Refuse($"Unsupported format. Use {string.Join(", ", extensions.Order())}."));

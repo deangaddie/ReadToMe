@@ -35,6 +35,7 @@ namespace Read2Me.Data
                 e.Property(p => p.BookTitle).HasMaxLength(250).IsRequired();
                 e.Property(p => p.Author).HasMaxLength(250).IsRequired();
                 e.Property(p => p.Filename).HasMaxLength(526).IsRequired();
+                e.Property(p => p.OriginalFilename).HasMaxLength(526);
                 e.Property(p => p.Type).HasConversion<string>().IsRequired();
             });
 

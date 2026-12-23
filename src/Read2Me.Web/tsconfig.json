@@ -21,6 +21,8 @@
     "csp-nonce.ts",
     "csp-nonce.spec.ts",
     "build.ts",
-    "dev.ts"
+    "dev.ts",
+    "dev-host.ts",
+    "dev-host.spec.ts"
   ]
 }

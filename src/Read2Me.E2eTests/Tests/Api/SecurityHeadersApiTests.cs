@@ -27,7 +27,7 @@ public class SecurityHeadersApiTests(E2eAppFixture app) : IClassFixture<E2eAppFi
         Directory.CreateDirectory(bundle);
         await File.WriteAllTextAsync(Path.Combine(bundle, "index.html"), "<!doctype html><app-root></app-root>");
         await File.WriteAllTextAsync(Path.Combine(bundle, HashedAsset), "console.log('stub');");
-        await File.WriteAllTextAsync(Path.Combine(app.WorkspaceDir, "headers.txt"), "Call me Ishmael.");
+        await File.WriteAllTextAsync(Path.Combine(app.WorkspaceDir, "headers.wav"), "Call me Ishmael.");
         await app.Services.GetRequiredService<AudioPreviewStore>().SaveAsync(PreviewToken, [1, 2, 3]);
     }
 
@@ -37,7 +37,7 @@ public class SecurityHeadersApiTests(E2eAppFixture app) : IClassFixture<E2eAppFi
     [InlineData("/app/projects/moby-dick", HttpStatusCode.OK)]  // the index, through the SPA fallback
     [InlineData("/app/" + HashedAsset, HttpStatusCode.OK)]
     [InlineData("/api/projects", HttpStatusCode.OK)]
-    [InlineData("/workspace/headers.txt", HttpStatusCode.OK)]
+    [InlineData("/workspace/headers.wav", HttpStatusCode.OK)]
     [InlineData("/audio-preview/" + PreviewToken, HttpStatusCode.OK)]
     [InlineData("/", HttpStatusCode.Redirect)]
     [InlineData("/no-such-page", HttpStatusCode.NotFound)]
@@ -53,7 +53,7 @@ public class SecurityHeadersApiTests(E2eAppFixture app) : IClassFixture<E2eAppFi
     [Fact]
     public async Task A_refused_cross_site_request_carries_them_too()
     {
-        using var request = new HttpRequestMessage(HttpMethod.Get, app.BaseUrl + "/workspace/headers.txt");
+        using var request = new HttpRequestMessage(HttpMethod.Get, app.BaseUrl + "/workspace/headers.wav");
         request.Headers.Add("Sec-Fetch-Site", "cross-site");
         request.Headers.Add("Sec-Fetch-Mode", "no-cors");
         request.Headers.Add("Sec-Fetch-Dest", "image");

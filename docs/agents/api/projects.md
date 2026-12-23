@@ -9,8 +9,10 @@ curl -s -X POST http://localhost:5000/api/projects/{folder}/import \
   -H 'content-type: application/json' -d '{ "reread": false }'
 ```
 
-Title, bookTitle and author are stored trimmed; a blank title, one with no folder name in it, or a
-missing file is 400, and a title whose folder already exists is 409. Both
+The file is an `.epub` or `.txt` of at most 100 MB. It is stored as `source.epub` or `source.txt`;
+`filename` in the reads is the name it was uploaded under. `/workspace` doesn't serve it.
+Title, bookTitle and author are stored trimmed; a blank title, one with no folder name in it, a
+missing file, or one of another type or size is 400, and a title whose folder already exists is 409. Both
 imports answer 204. `reread: true` clears existing content first (safe way to re-import).
 
 A manual reread re-splits the stored file by hand-chosen rules instead of the automatic

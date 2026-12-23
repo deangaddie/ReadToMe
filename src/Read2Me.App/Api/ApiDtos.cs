@@ -43,7 +43,7 @@ namespace Read2Me.App.Api
         ProjectSeries? Series)
     {
         public static ProjectDetailDto From(string folderName, Project p, NarratorIdentity narrator, ProjectSeries? series) => new(
-            folderName, p.Title, p.BookTitle, p.Author, p.Filename,
+            folderName, p.Title, p.BookTitle, p.Author, p.DisplayFilename,
             p.Type, p.CoverImage, p.NarratorOnlyMode, NarratorDto.From(narrator), series);
     }
 }

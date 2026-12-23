@@ -49,7 +49,17 @@ done
 
 ## Request isolation and security headers
 
-The host has no authentication, so any other page the user has open is the threat, another
+**Host check** (`Api/HostCheck.cs`, right after the security headers, on every route and file mount):
+the `Host` header must name this host, or the answer is a **403** problem. A malicious site can point
+its own domain at 127.0.0.1 (DNS rebinding); its page is then same-origin with the host, so its reads
+pass request isolation, and only `Host` still names the attacker's domain. Allowed, whatever the port:
+`localhost`, `127.0.0.1` and `[::1]`, each address the host is explicitly bound to, and the hosts of
+`RequestIsolation:AdditionalOrigins` (below). An any-address binding such as `0.0.0.0` adds only the
+loopback names. ASP.NET's `AllowedHosts` setting is not used: it answers ahead of the security
+headers, and a settings file can turn it off. The dev server rewrites `Host` as it forwards, so it has
+the same check for its own port (`src/Read2Me.Web/dev-host.ts`), loopback names only.
+
+**Request isolation**: the host has no authentication, so any other page the user has open is the threat, another
 `localhost` port included (it is the same site). One middleware (`Api/RequestIsolation.cs`), ahead
 of routing and every file mount, guards `/api`, `/hubs` (negotiate and the WebSocket upgrade),
 `/workspace`, `/audio-preview` and `/preview-source`:
@@ -76,17 +86,17 @@ whatever the list holds.
 Every guarded response carries `Vary: Sec-Fetch-Dest, Sec-Fetch-Mode, Sec-Fetch-Site`. The host has
 no CORS policy, and must not gain one: the rule stops requests that do harm unread, and relies on
 cross-origin reads staying refused. The dev server (`src/Read2Me.Web/dev.ts`) forwards the browser's
-headers on plain HTTP and passes `Origin` and `Sec-Fetch-*` to its upstream hub socket, so the
-host's one check covers dev too; it has no check of its own.
+headers on plain HTTP and passes `Origin` and `Sec-Fetch-*` to its upstream hub socket, so
+request isolation covers dev too; of the two checks, only the host check has a dev server copy.
 
 ASP.NET Core 11's [automatic CSRF protection][csrf] (Fetch Metadata) looks like this rule but does
-not replace `RequestIsolation`: keep `RequestIsolation` as the host's one check. For a host with no
+not replace `RequestIsolation`: keep `RequestIsolation` as the host's one origin check. For a host with no
 authentication it is weaker. It enforces only on endpoints that read form data, so a JSON endpoint
 (almost every `/api` write here) and the hub's negotiate (a `POST`) run when its check fails. Safe
 methods always pass, so a `GET` into an `<object>` or `<embed>` and the hub's WebSocket upgrade go
 unchecked. Its `Origin` fallback compares against the request's own `scheme://host[:port]`, not the
-host's own origins (bound addresses, dev server, `RequestIsolation:AdditionalOrigins`), so a
-rebound hostname passes. And only `WebApplication.CreateBuilder` adds it automatically; this host
+host's own origins (bound addresses, dev server, `RequestIsolation:AdditionalOrigins`), so by
+itself it lets a rebound hostname through; here the host check has already refused one. And only `WebApplication.CreateBuilder` adds it automatically; this host
 uses `Host.CreateDefaultBuilder` and `Startup`.
 
 [csrf]: https://learn.microsoft.com/en-us/aspnet/core/security/anti-request-forgery?view=aspnetcore-11.0
@@ -97,6 +107,9 @@ handler's `Response.Clear()` keeps them):
 
 - `X-Frame-Options: DENY`: the app never frames itself, so no page may frame it (clickjacking).
 - `X-Content-Type-Options: nosniff`: `/workspace` serves uploads typed by their extension.
+  It serves only the types the app plays and shows (`.wav`, `.jpg`, `.jpeg`, `.png`, `.webp`; anything
+  else is a 404, with `?at=` too), each with `Content-Security-Policy: sandbox; default-src 'none'`, so
+  a file opened as a page runs nothing (`Api/WorkspaceFiles.cs`).
 - `Cross-Origin-Opener-Policy: same-origin`: a page that opened the app keeps no handle on it. A
   link out to another site must carry `rel="noopener"`, as the help panel's guide links do.
 - `Cross-Origin-Resource-Policy: same-origin`: another page's `<img>`, `<audio>` or `<script>` of a

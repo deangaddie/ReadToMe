@@ -22,12 +22,17 @@ namespace Read2Me.App.Api
         private const string WriteStatuses =
             " 409 while the project is restoring or another writer holds it; 404 when the Book has no project row; 422 when the write fails.";
 
+        /// <summary>The largest book upload accepted: 100 MB, as the web app offers (<c>BOOK_MAX_BYTES</c>).</summary>
+        private const long MaxBookBytes = 100L * 1024 * 1024;
+
+        private static readonly HashSet<string> BookExtensions = [".epub", ".txt"];
+
         public static void MapProjectEndpoints(this IEndpointRouteBuilder endpoints)
         {
             endpoints.MapGet("/api/projects", ListAsync)
                 .WithSummary("List all projects with audio progress counters.");
             endpoints.MapPost("/api/projects", CreateAsync)
-                .WithSummary("Create a project from an uploaded book file (multipart: title, bookTitle, author, file). 400 for a title with no folder name in it; 409 when a project of that name exists; 422 when the write fails.");
+                .WithSummary("Create a project from an uploaded book file (multipart: title, bookTitle, author, file: epub/txt, at most 100 MB). 400 for another file type or size, or a title with no folder name in it; 409 when a project of that name exists; 422 when the write fails.");
             endpoints.MapGet("/api/projects/{folder}", GetAsync)
                 .ReadsAt()
                 .WithSummary("Project metadata for one folder.");
@@ -72,24 +77,19 @@ namespace Read2Me.App.Api
 
         private static async Task<Results<Created<CreateProjectResponse>, ProblemHttpResult>> CreateAsync(HttpRequest request, ProjectUseCases useCases)
         {
-            if (!request.HasFormContentType)
-                return TypedResults.Problem("Expected multipart form data.", statusCode: StatusCodes.Status400BadRequest);
+            var (upload, refusal) = await UploadedFile.ReadAsync(
+                request, BookExtensions, MaxBookBytes, "Book file must be 100 MB or smaller.");
+            if (upload is null)
+                return refusal!;
 
-            var form = await request.ReadFormAsync();
+            var form = request.Form;
             var title = form["title"].ToString();
             var bookTitle = form["bookTitle"].ToString();
             var author = form["author"].ToString();
-            var file = form.Files.GetFile("file");
+            var fileType = upload.Extension == ".epub" ? BookFileType.Epub : BookFileType.Text;
 
-            if (file is null)
-                return TypedResults.Problem(ProjectUseCases.TitleAndFileRequired, statusCode: StatusCodes.Status400BadRequest);
-
-            var fileType = Path.GetExtension(file.FileName).Equals(".epub", StringComparison.OrdinalIgnoreCase)
-                ? BookFileType.Epub
-                : BookFileType.Text;
-
-            await using var stream = file.OpenReadStream();
-            return await useCases.CreateAsync(title, bookTitle, author, file.FileName, stream, fileType) switch
+            await using var stream = upload.File.OpenReadStream();
+            return await useCases.CreateAsync(title, bookTitle, author, upload.FileName, stream, fileType) switch
             {
                 ProjectOutcome.Created created => TypedResults.Created(
                     $"/api/projects/{created.FolderName}", new CreateProjectResponse(created.FolderName)),
