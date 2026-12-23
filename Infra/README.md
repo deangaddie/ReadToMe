@@ -120,7 +120,7 @@ No runtime service needs the network beyond the host: every model is mounted rea
 - **DNS.** The `*hardened` anchor sets `dns: 127.0.0.1`, so no external name resolves.
 - **Routes.** Each of the five services sits on its own `internal: true` network with no `ports:`. An internal network gives a container no default route, so even a connection to an IP literal fails with "Network is unreachable".
 
-An internal network also binds no host port. **`read2me-proxy`** (nginx `stream`, `proxy/nginx.conf`) carries them instead. It is the only container on an ordinary bridge (`edge`), joins all five internal networks, and publishes the same `127.0.0.1` ports. Each port forwards raw TCP to its service:
+An internal network also binds no host port. **`read2me-proxy`** (an nginx HTTP proxy, `proxy/nginx.conf`) carries them instead. It is the only container on an ordinary bridge (`edge`), joins all five internal networks, and publishes the same `127.0.0.1` ports. Each port forwards to its service:
 
 | Host port | Upstream |
 | --- | --- |
@@ -131,14 +131,30 @@ An internal network also binds no host port. **`read2me-proxy`** (nginx `stream`
 | 8201 | `mpnet-base-v2:8201` |
 
 - The app, ContainerHealth and the Docker health checks see the same ports as before.
-- The proxy resolves each upstream per connection through Docker's DNS (`127.0.0.11`), so a stopped service never stops it starting or serving the others. A port whose service is down refuses the connection, and the proxy logs `could not be resolved`.
-- `proxy_timeout` is 900 s, because a llama model switch and an audio.cpp busy period are long and silent.
+- The proxy resolves each upstream per request through Docker's DNS (`127.0.0.11`), so a stopped service never stops it starting or serving the others. A port whose service is down drops the connection without an answer (nginx's own 502 and 504 become `444`), and the proxy logs `could not be resolved`. The Setup check and ContainerHealth read that as "not running"; an error status always comes from the service itself.
+- The proxy's read and send timeouts are 900 s, because a llama model switch and an audio.cpp busy period are long and silent. Buffering is off both ways and there is no body limit, so tokens stream out as they arrive and audio of any size streams in.
 - Every service `depends_on` the proxy, so `docker compose up -d <service>` starts it too. The app starts containers with `docker start`, which skips `depends_on`, so it starts the proxy for you first whenever it starts or restarts a service (Full check, Preflight, the AI services Start and Restart), and never stops it. The Setup check has a `read2me-proxy` row, and names the proxy when a service runs but its port doesn't answer. Without the app, run `docker compose up -d proxy`.
 - The proxy is pinned by digest and runs under `*hardened`, with nginx as the entrypoint. The image's entrypoint scripts would rewrite `/etc/nginx`, which is read-only. `scripts/refresh-pins.ps1` refreshes the digest and `scripts/scan-images.ps1` scans it.
 
+### Browser requests
+
+The services have no authentication, and llama.cpp answers any website's `Origin` with credentials allowed, so a page you visit could run prompts, switch models and read the replies. The proxy refuses with a **403**, before the request reaches a service:
+
+- any `Origin` header, the port's own and `null` included;
+- any `Sec-Fetch-Site` other than `none` or `same-origin`, so a page on another `localhost` port (`same-site`) is refused too;
+- any `Host` other than `localhost`, `127.0.0.1` or `[::1]`, whatever the port. This stops DNS rebinding, where a site points its own domain at 127.0.0.1.
+
+The app, curl and scripts send neither header, so they pass. No web page may call these ports directly: go through the app or ContainerHealth, whose proxy accepts only its own page and then strips `Origin`. Two built-in pages still open but can't send: audio.cpp's web UI (`:8004/`) and the semantic services' `/docs` ("Try it out"), because their POSTs carry an `Origin`.
+
+This covers ReadToMe's proxy only. Another project's container on the same port needs its own rule.
+
+**After changing `proxy/nginx.conf`:** run `docker compose restart proxy`; nginx reads it at start.
+
+### First start and checks
+
 **First start after this layout lands:** run `docker compose down`, then `up`. A network can only become internal by being recreated.
 
-**Check it.** Run `pwsh scripts/egress-check.ps1` after any compose change. For each running service, a throwaway probe joins that container's network namespace and tries TCP connections to public IPv4 literals. It runs the same probe from the proxy first, as a control that must connect: if it can't, the machine is offline and the result is inconclusive (exit 2). The check exits 1 if any service gets out.
+**Check it.** Run `pwsh scripts/egress-check.ps1` after any compose or proxy change. It first sends each published port the web page requests above, which must all get 403, and a plain one, which must not; that part needs only the proxy. Then, for each running service, a throwaway probe joins that container's network namespace and tries TCP connections to public IPv4 literals. It runs the same probe from the proxy first, as a control that must connect: if it can't, the machine is offline and the result is inconclusive (exit 2). The check exits 1 if a port lets a web page's request through or any service gets out.
 
 Two points are accepted:
 

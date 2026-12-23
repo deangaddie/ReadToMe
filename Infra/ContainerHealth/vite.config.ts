@@ -1,4 +1,5 @@
 import { existsSync, readFileSync } from "node:fs";
+import type { IncomingMessage } from "node:http";
 import { resolve } from "node:path";
 import { type ProxyOptions, type UserConfig } from "vite";
 
@@ -32,11 +33,34 @@ function validateTarget(service: ServiceProxy, value: string): string {
   return target.origin;
 }
 
+const port = 5173;
+const ownOrigins: readonly string[] = [`http://127.0.0.1:${port}`, `http://localhost:${port}`];
+
+/**
+ * True when a page other than the dashboard sent the request. Checked before `Origin` is stripped:
+ * read2me-proxy refuses any `Origin`, so stripping it unchecked would let other sites in through here.
+ */
+function isForeign(request: IncomingMessage): boolean {
+  const { origin } = request.headers;
+  const site = request.headers["sec-fetch-site"];
+  return (origin !== undefined && !ownOrigins.includes(origin))
+    || (site !== undefined && site !== "same-origin" && site !== "none");
+}
+
 function proxyFor(service: ServiceProxy, target: string): ProxyOptions {
   return {
     target,
     changeOrigin: true,
     rewrite: (path) => path.slice(service.prefix.length) || "/",
+    bypass(request, response) {
+      if (response && isForeign(request)) {
+        response.writeHead(403, { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" });
+        response.end("Refused: only the dashboard's own page may use its proxy.");
+        return request.url; // Vite stops here because the response has ended.
+      }
+      delete request.headers.origin;
+      return undefined;
+    },
     configure(proxy) {
       proxy.on("error", (error, _request, response) => {
         if (!("writeHead" in response) || response.headersSent) {
@@ -89,7 +113,7 @@ export default (): UserConfig => {
   return {
     server: {
       host: "127.0.0.1",
-      port: 5173,
+      port,
       strictPort: true,
       open: process.env.CHD_NO_OPEN !== "1",
       cors: false,

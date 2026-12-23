@@ -33,6 +33,30 @@ test("all five fixed prefixes rewrite to the target root without cross-matching"
   }
 });
 
+test("the page's own requests reach the service without Origin", async ({ page }) => {
+  await page.goto("/");
+  const seen = await page.evaluate(async () => await (await fetch("/proxy/llama/headers", { method: "POST" })).json() as unknown);
+  expect(seen).toEqual({ origin: null, site: "same-origin" });
+});
+
+test("requests from any other page are refused before the service", async ({ request }) => {
+  const foreign: Record<string, string>[] = [
+    { origin: "https://evil.example" },
+    { origin: "null" },
+    { origin: "http://localhost:3000" },
+    { "sec-fetch-site": "cross-site" },
+    { "sec-fetch-site": "same-site" },
+    { origin: "http://127.0.0.1:5173", "sec-fetch-site": "cross-site" }
+  ];
+  for (const headers of foreign) {
+    const response = await request.post("/proxy/llama/headers", { headers });
+    expect(response.status(), JSON.stringify(headers)).toBe(403);
+    expect(await response.text()).toContain("Refused");
+  }
+  const own = await request.post("/proxy/llama/headers", { headers: { origin: "http://localhost:5173" } });
+  expect(await own.json()).toEqual({ origin: null, site: null });
+});
+
 test("multipart uploads cross the proxy byte-for-byte", async ({ page }) => {
   await page.goto("/");
   const expected = Buffer.from("--read2me-boundary\r\nContent-Disposition: form-data; name=\"text\"\r\n\r\nhello proxy\r\n--read2me-boundary\r\nContent-Disposition: form-data; name=\"reference_audio\"; filename=\"voice.wav\"\r\nContent-Type: audio/wav\r\n\r\n\x00\x01\x02\x7f\x80\xff\r\n--read2me-boundary--\r\n", "binary");

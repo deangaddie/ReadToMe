@@ -1,7 +1,12 @@
 #!/usr/bin/env pwsh
 # Infra/scripts/egress-check.ps1
 #
-# Proves the runtime services have no egress (Infra/README.md, "Container egress"). For each
+# Proves two things about the running stack. First, that the proxy refuses requests a web page
+# sent (Infra/README.md, "Browser requests"): on each published port, a foreign Origin,
+# Sec-Fetch-Site or Host must get 403, and a plain request must not. The proxy answers those
+# itself, so this part needs no service running.
+#
+# Second, that the runtime services have no egress (Infra/README.md, "Container egress"). For each
 # running compose service except the proxy, a throwaway probe joins that container's network
 # namespace and tries a TCP connection to public IP literals, so DNS plays no part. Any
 # connection that succeeds fails the check. Re-run it after any compose change.
@@ -14,8 +19,9 @@
 #   ./egress-check.ps1                      # every running service
 #   ./egress-check.ps1 -Target 9.9.9.9:443  # other IP:port targets
 #
-# Exit 0: every running service is blocked. 1: a service got out. 2: inconclusive (no service
-# running, the proxy is down, or the proxy itself cannot get out).
+# Exit 0: both hold. 1: a port let a web page's request through or refused a plain one, or a
+# service got out. 2: inconclusive (no service running, the proxy is down, or the proxy itself
+# cannot get out).
 [CmdletBinding()]
 param(
   # IPv4 literals only: no name, so DNS can't be what blocks the connection.
@@ -73,6 +79,48 @@ if ($ProxyService -notin $running) {
   Write-Host 'The proxy is not running; nothing can be compared against. Start it first.' -ForegroundColor Yellow
   exit 2
 }
+
+# The status one request gets from a published port; 0 when the connection drops without an
+# answer, which is what a plain request to a stopped service gets.
+$curl = (Get-Command curl -CommandType Application)[0].Source
+$sink = $IsWindows ? 'NUL' : '/dev/null'
+function Get-PortStatus([string]$binding, [string[]]$header) {
+  $curlArgs = @('-s', '-o', $sink, '-w', '%{http_code}', '--max-time', $TimeoutSeconds)
+  foreach ($h in $header) { $curlArgs += @('-H', $h) }
+  [int](& $curl @curlArgs "http://$binding/health")
+}
+
+$refusals = [ordered]@{
+  'foreign Origin'            = 'Origin: https://evil.example'
+  'opaque Origin'             = 'Origin: null'
+  'Sec-Fetch-Site cross-site' = 'Sec-Fetch-Site: cross-site'
+  'Sec-Fetch-Site same-site'  = 'Sec-Fetch-Site: same-site'
+  'foreign Host'              = 'Host: evil.example'
+}
+$bindings = @(docker port (Get-Container $ProxyService) | ForEach-Object { ($_ -split ' -> ')[1] } | Sort-Object)
+if (-not $bindings) { throw 'the proxy publishes no ports' }
+$open = @()
+foreach ($binding in $bindings) {
+  Write-Host "==> $binding (web page requests: must be refused)" -ForegroundColor Cyan
+  foreach ($name in $refusals.Keys) {
+    $status = Get-PortStatus $binding $refusals[$name]
+    $ok = $status -eq 403
+    Write-Host ("    {0,-26} {1}" -f $name, $status) -ForegroundColor $(if ($ok) { 'DarkGray' } else { 'Red' })
+    if (-not $ok) { $open += "$binding ($name)" }
+  }
+  $status = Get-PortStatus $binding
+  $ok = $status -ne 403
+  Write-Host ("    {0,-26} {1}" -f 'plain request', $(if ($status) { $status } else { 'no answer (service stopped)' })) `
+    -ForegroundColor $(if ($ok) { 'DarkGray' } else { 'Red' })
+  if (-not $ok) { $open += "$binding (plain request)" }
+}
+if ($open) {
+  Write-Host "Browser request check failed: $($open -join ', ')" -ForegroundColor Red
+  exit 1
+}
+Write-Host "Web page requests refused on: $($bindings -join ', ')" -ForegroundColor Green
+Write-Host ''
+
 Write-Host "==> $ProxyService (control: must connect)" -ForegroundColor Cyan
 if (-not (Test-Egress (Get-Container $ProxyService))) {
   Write-Host 'Inconclusive: the proxy cannot get out either, so the machine looks offline.' -ForegroundColor Yellow
