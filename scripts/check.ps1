@@ -129,10 +129,9 @@ function Install-MissingPlaywrightBrowsers {
     if ($LASTEXITCODE -ne 0) { throw "playwright install $($missing -join ' ') failed ($LASTEXITCODE)" }
 }
 
-# Copies the artifact files a failed E2E run wrote to a timestamped run folder under .artifacts/e2e, keeping each
-# test's folder name, then prunes to the newest $keptRunLimit run folders. Only files written since the run started
-# go: only a passing test deletes its folder, so one that failed in an earlier run and didn't run this time (the
-# Firefox stage runs only the browser tests) still has its old trace and screenshot there.
+# Copies the artifact files a failed E2E run wrote to a timestamped run folder under .artifacts/e2e, keeping their
+# paths (a test's are in <browser>-<process id>/<test name>/), then prunes to the newest $keptRunLimit run folders. Only
+# files written since the run started go: each test process has its own folder, so earlier runs' files are still there.
 function Save-E2eArtifacts {
     param([string]$Browser, [datetime]$Since)
     $runFiles = @(Get-ChildItem $e2eBinArtifacts -File -Recurse -ErrorAction SilentlyContinue |

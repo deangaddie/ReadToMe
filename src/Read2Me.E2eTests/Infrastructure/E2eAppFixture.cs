@@ -108,6 +108,8 @@ public sealed class E2eAppFixture : IAsyncLifetime
                 s.AddSingleton<Read2Me.Services.Audio.Assembly.IAudiobookEncoder>(Encoder);
                 // Voice-editor previews expire on this clock, so a test can age them without waiting.
                 s.AddSingleton<IPreviewStore>(new PreviewStore(Clock));
+                // The default folder is one per machine, which another test process may be writing to.
+                s.AddSingleton(new AudioPreviewStore(Path.Combine(WorkspaceDir, "audio-preview")));
             })
             .Build();
 
