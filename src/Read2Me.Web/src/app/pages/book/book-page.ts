@@ -9,6 +9,7 @@ import { adoptStyles } from '@app/core/styles';
 import { LiveService } from '@app/live/live.service';
 import { ConfirmService, confirmPermanent } from '@app/ui/dialogs';
 import type { IconName } from '@app/ui/icons';
+import { isComposing } from '@app/ui/keys';
 import type { MeasuredList } from '@app/ui/measured-list';
 import { menuHeading, menuItem, menuKeys } from '@app/ui/menu';
 import { adviceLine, emptyState, gated, icon, skeleton, statusChip } from '@app/ui/partials';
@@ -274,6 +275,7 @@ export class BookPage extends R2mElement {
     this.observePage();
     // On the document, as the shell's drawer: focus may be on the page's toggle or nowhere.
     const onKeydown = (e: KeyboardEvent) => {
+      if (isComposing(e)) return;
       if (e.key !== 'Escape' || e.defaultPrevented || !this.drawerOpen()) return;
       // A dialog or an open menu takes this Escape.
       if (topmostModal() || document.querySelector('.r2m-menu:popover-open')) return;
@@ -301,7 +303,7 @@ export class BookPage extends R2mElement {
       const inTree = this.querySelector('.book__tree')?.contains(document.activeElement) === true;
       this.drawer.setPageWidth(
         this.getBoundingClientRect().width,
-        parseFloat(getComputedStyle(this).fontSize) || 16,
+        parseFloat(getComputedStyle(document.documentElement).fontSize) || 16,
       );
       if (!inTree || this.drawer.narrow() === wasNarrow) return;
       // The tree that held focus may have gone with the old layout.
@@ -328,6 +330,7 @@ export class BookPage extends R2mElement {
   };
 
   private openDrawer(): void {
+    if (this.noContent()) return;
     this.drawer.show();
     // A selection in the reader keeps its Add pronunciation pill in the top layer, over the drawer.
     document.getSelection()?.removeAllRanges();

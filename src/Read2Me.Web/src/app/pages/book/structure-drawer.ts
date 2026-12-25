@@ -1,7 +1,7 @@
 import { signal } from '@app/core/signals';
 
 /** The Book page's narrow layout starts below this page width: 700 px at the default text size. */
-const NARROW_EM = 43.75;
+const NARROW_REM = 43.75;
 
 /**
  * The structure tree as an overlay drawer on a narrow page (#652): whether the page is narrow, and
@@ -15,10 +15,10 @@ export class StructureDrawer {
   readonly #open = signal(false);
   readonly open = this.#open.asReadonly();
 
-  /** The page area was measured, in px beside its font size; 0 (not laid out) changes nothing. */
-  setPageWidth(width: number, fontSize: number): void {
+  /** The page area was measured, in px beside the root font size; 0 (not laid out) changes nothing. */
+  setPageWidth(width: number, rootFontSize: number): void {
     if (width === 0) return;
-    this.#narrow.set(width < NARROW_EM * fontSize);
+    this.#narrow.set(width < NARROW_REM * rootFontSize);
     if (!this.#narrow()) this.#open.set(false);
   }
 

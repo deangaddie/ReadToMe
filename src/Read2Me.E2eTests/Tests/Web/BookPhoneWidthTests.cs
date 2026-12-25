@@ -207,6 +207,24 @@ public class BookPhoneWidthTests(E2eAppFixture app, PlaywrightFixture pw) : E2eT
         await Page.WaitForFunctionAsync(InReader);
     }
 
+    // Needs a real browser: the breakpoint is a measured width under the app's real font sizes.
+    [Fact]
+    public async Task The_tree_is_a_column_at_700_px_of_page_width_and_a_drawer_just_below()
+    {
+        await App.SeedProjectAsync("phone-edge", "Phone Edge", "A. Author");
+        await OpenBookAsync("phone-edge");
+        const int window = 760;
+        await Page.SetViewportSizeAsync(window, 844);
+        var page = await Page.Locator("r2m-book-page").EvaluateAsync<double>("el => el.getBoundingClientRect().width");
+        var at700 = window + (int)Math.Round(700 - page);
+
+        await Page.SetViewportSizeAsync(at700, 844);
+        await Expect(Page.Locator("r2m-splitter")).ToHaveCountAsync(1);
+        await Page.SetViewportSizeAsync(at700 - 1, 844);
+        await Expect(Page.Locator("r2m-splitter")).ToHaveCountAsync(0);
+        await Expect(ShowStructure).ToBeVisibleAsync();
+    }
+
     // Needs a real browser: the breakpoint is the measured page area, under real docked columns.
     [Theory]
     [InlineData("1")]

@@ -152,7 +152,6 @@
     box-sizing: border-box;
     background: var(--r2m-surface);
     box-shadow: var(--r2m-shadow-3);
-    overscroll-behavior: contain;
   }
   .book__scrim {
     position: absolute;
