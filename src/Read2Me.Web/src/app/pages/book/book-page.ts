@@ -294,15 +294,17 @@ export class BookPage extends R2mElement {
   }
 
   /**
-   * Follows the page area's width, not the window's, so docked sheets count. The first measure is
-   * before the first render: a phone never draws the desktop tree.
+   * Follows the width of the page area (the shell's `<main>`, its padding included), not the
+   * window's, so the rail and docked sheets count. The first measure is before the first render: a
+   * phone never draws the desktop tree.
    */
   private observePage(): void {
+    const area = this.closest('main') ?? this;
     const measure = () => {
       const wasNarrow = this.drawer.narrow();
       const inTree = this.querySelector('.book__tree')?.contains(document.activeElement) === true;
       this.drawer.setPageWidth(
-        this.getBoundingClientRect().width,
+        area.getBoundingClientRect().width,
         parseFloat(getComputedStyle(document.documentElement).fontSize) || 16,
       );
       if (!inTree || this.drawer.narrow() === wasNarrow) return;
@@ -314,7 +316,7 @@ export class BookPage extends R2mElement {
     measure();
     if (typeof ResizeObserver === 'undefined') return;
     const observer = new ResizeObserver(measure);
-    observer.observe(this);
+    observer.observe(area);
     this.onDisconnect(() => observer.disconnect());
   }
 

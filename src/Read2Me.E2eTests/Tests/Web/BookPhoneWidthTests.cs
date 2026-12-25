@@ -215,7 +215,7 @@ public class BookPhoneWidthTests(E2eAppFixture app, PlaywrightFixture pw) : E2eT
         await OpenBookAsync("phone-edge");
         const int window = 760;
         await Page.SetViewportSizeAsync(window, 844);
-        var page = await Page.Locator("r2m-book-page").EvaluateAsync<double>("el => el.getBoundingClientRect().width");
+        var page = await Page.Locator("main").EvaluateAsync<double>("el => el.getBoundingClientRect().width");
         var at700 = window + (int)Math.Round(700 - page);
 
         await Page.SetViewportSizeAsync(at700, 844);
