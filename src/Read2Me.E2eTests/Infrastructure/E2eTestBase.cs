@@ -21,8 +21,8 @@ namespace Read2Me.E2eTests.Infrastructure;
 /// </para>
 /// <para>
 /// On failure, saves a Playwright trace (.zip) and a final screenshot under
-/// artifacts/&lt;test-name&gt;/ (gitignored — see repo .gitignore's generic "artifacts/" rule).
-/// Passing tests keep nothing. Open a trace with: npx playwright show-trace &lt;path&gt;
+/// artifacts/&lt;browser&gt;-&lt;process id&gt;/&lt;test-name&gt;/ (gitignored — see repo .gitignore's generic
+/// "artifacts/" rule). Passing tests write nothing. Open a trace with: npx playwright show-trace &lt;path&gt;
 /// </para>
 /// </summary>
 public abstract class E2eTestBase(E2eAppFixture app, PlaywrightFixture pw) : IClassFixture<E2eAppFixture>, IAsyncLifetime
@@ -47,8 +47,7 @@ public abstract class E2eTestBase(E2eAppFixture app, PlaywrightFixture pw) : ICl
 
         var testName = TestContext.Current.Test?.TestDisplayName ?? "unknown-test";
         var safeName = string.Concat(testName.Select(c => char.IsLetterOrDigit(c) ? c : '-'));
-        _artifactsDir = Path.Combine(AppContext.BaseDirectory, "artifacts", safeName);
-        Directory.CreateDirectory(_artifactsDir);
+        _artifactsDir = Path.Combine(pw.ArtifactsDir, safeName);
 
         _context = await pw.Browser.NewContextAsync(new BrowserNewContextOptions
         {
@@ -92,6 +91,7 @@ public abstract class E2eTestBase(E2eAppFixture app, PlaywrightFixture pw) : ICl
 
         if (failed)
         {
+            Directory.CreateDirectory(_artifactsDir);
             try { await Page.ScreenshotAsync(new PageScreenshotOptions { Path = Path.Combine(_artifactsDir, "failure.png") }); }
             catch { /* page may already be closed/navigated away */ }
 
@@ -106,7 +106,6 @@ public abstract class E2eTestBase(E2eAppFixture app, PlaywrightFixture pw) : ICl
         {
             await _context.Tracing.StopAsync(); // no Path => discarded
             await _context.CloseAsync();
-            Directory.Delete(_artifactsDir, recursive: true);
         }
 
         // A test that already failed keeps its own failure; its violations go to the output.
