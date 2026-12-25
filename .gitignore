@@ -497,3 +497,6 @@ readtome.db-wal
 
 # Per-machine App settings (copy appsettings.Local.example.json)
 src/Read2Me.App/appsettings.Local.json
+
+# Per-machine Claude Code settings
+.claude/settings.local.json
