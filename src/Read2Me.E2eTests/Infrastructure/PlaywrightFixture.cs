@@ -27,6 +27,7 @@ public sealed class PlaywrightFixture : IAsyncLifetime
     /// </summary>
     public string ArtifactsDir { get; }
 
+    private static readonly string[] Browsers = ["chromium", "firefox"];
     private static readonly string ArtifactsRoot = Path.Combine(AppContext.BaseDirectory, "artifacts");
     private static readonly TimeSpan ArtifactsKept = TimeSpan.FromDays(7);
 
@@ -66,14 +67,13 @@ public sealed class PlaywrightFixture : IAsyncLifetime
     }
 
     /// <summary>
-    /// Deletes the folders of runs from over a week ago, since no later run reuses them. The age
-    /// keeps it off a run that is still going.
+    /// Deletes the folders of runs from over a week ago, since a later run gets its own folder and
+    /// would leave them there for good. The age keeps it off a run that is still going.
     /// </summary>
     private static void DeleteOldArtifacts()
     {
         if (!Directory.Exists(ArtifactsRoot)) return;
-        foreach (var browser in new[] { "chromium", "firefox" })
-        foreach (var run in Directory.GetDirectories(ArtifactsRoot, $"{browser}-*"))
+        foreach (var run in Browsers.SelectMany(browser => Directory.GetDirectories(ArtifactsRoot, $"{browser}-*")))
         {
             try
             {
@@ -90,8 +90,8 @@ public sealed class PlaywrightFixture : IAsyncLifetime
         var value = Environment.GetEnvironmentVariable(BrowserVariable)?.Trim().ToLowerInvariant();
         return value switch
         {
-            null or "" or "chromium" => "chromium",
-            "firefox" => "firefox",
+            null or "" => "chromium",
+            _ when Browsers.Contains(value) => value,
             _ => throw new InvalidOperationException(
                 $"{BrowserVariable}='{value}' is not supported; use 'chromium' (default) or 'firefox'."),
         };

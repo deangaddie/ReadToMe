@@ -130,8 +130,8 @@ function Install-MissingPlaywrightBrowsers {
 }
 
 # Copies the artifact files a failed E2E run wrote to a timestamped run folder under .artifacts/e2e, keeping their
-# <browser>-<process id>/<test name> folders, then prunes to the newest $keptRunLimit run folders. Only files written
-# since the run started go: each test process has its own folder, so earlier runs' traces and screenshots are still there.
+# paths (a test's are in <browser>-<process id>/<test name>/), then prunes to the newest $keptRunLimit run folders. Only
+# files written since the run started go: each test process has its own folder, so earlier runs' files are still there.
 function Save-E2eArtifacts {
     param([string]$Browser, [datetime]$Since)
     $runFiles = @(Get-ChildItem $e2eBinArtifacts -File -Recurse -ErrorAction SilentlyContinue |
