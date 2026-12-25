@@ -3,6 +3,7 @@ using System.Net.Http.Json;
 using System.Text;
 using System.Text.Json;
 using Read2Me.E2eTests.Infrastructure;
+using Read2Me.TestUtils;
 
 namespace Read2Me.E2eTests.Tests.Api;
 
@@ -50,6 +51,35 @@ public class ProjectApiTests(E2eAppFixture app) : IClassFixture<E2eAppFixture>
         var project = JsonElement.Parse(await detail.Content.ReadAsStringAsync());
         Assert.Equal("A Book", project.GetProperty("bookTitle").GetString());
         Assert.Equal(folder, project.GetProperty("folderName").GetString());
+    }
+
+    [Fact]
+    public async Task The_list_answers_with_corrupt_and_locked_projects_as_unreadable_rows()
+    {
+        var id = Guid.NewGuid().ToString("N");
+        var (good, corrupt, locked) = ($"api-list-good-{id}", $"api-list-corrupt-{id}", $"api-list-locked-{id}");
+        await app.SeedProjectAsync(good, "Good Book", "An Author");
+        await app.SeedProjectAsync(corrupt, "Corrupt Book", "An Author");
+        await app.SeedProjectAsync(locked, "Locked Book", "An Author");
+        string DbOf(string folder) => Path.Combine(app.WorkspaceDir, folder, "project.db");
+        File.Delete(DbOf(corrupt) + "-wal");
+        await File.WriteAllTextAsync(DbOf(corrupt), new string('x', 8192));
+        // Needs a migration, and another host seems to be running it (dated ahead, so it stays young).
+        await PriorSchema.MigrateAsync(DbOf(locked));
+        await MigrationLock.LeaveAsync(DbOf(locked), DateTimeOffset.UtcNow.AddMinutes(5));
+
+        var response = await Http.GetAsync($"{app.BaseUrl}/api/projects");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var rows = JsonElement.Parse(await response.Content.ReadAsStringAsync()).EnumerateArray()
+            .ToDictionary(p => p.GetProperty("folderName").GetString()!);
+        Assert.Equal("Good Book", rows[good].GetProperty("title").GetString());
+        Assert.NotEqual(JsonValueKind.Null, rows[good].GetProperty("fileType").ValueKind);
+        foreach (var folder in new[] { corrupt, locked })
+        {
+            Assert.Equal(folder, rows[folder].GetProperty("title").GetString());
+            Assert.Equal(JsonValueKind.Null, rows[folder].GetProperty("fileType").ValueKind);
+        }
     }
 
     /// <summary>

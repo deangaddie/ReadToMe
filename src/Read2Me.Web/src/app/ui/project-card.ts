@@ -18,6 +18,8 @@ function menuIdFor(folder: string): string {
  * placeholder art), title, author, the audio pipeline bar or "Not read in yet", and an overflow
  * menu with Open / Delete. Clicking the cover or title calls `onOpen`; the card never navigates
  * itself. `deleting` dims the card and blocks its pointer while the delete is in flight.
+ * A project whose database can't be opened (no `fileType`) says "Can't be read" in place of its
+ * author and progress.
  * A book in a series adds `seriesLine` ("Sherlock Holmes · Book 2") or, inside its series' panel,
  * a "Book N" `badge` on the cover; `menuEntries` sit between Open and Delete, and `extra`
  * (the panel's number box) under the author.
@@ -39,6 +41,7 @@ export function projectCard(
     project.audioItemTotal === 0
       ? 0
       : Math.floor((100 * project.audioItemDone) / project.audioItemTotal);
+  const unreadable = project.fileType === null;
   const menuId = menuIdFor(project.folderName);
   const open = (e: Event) => {
     closeMenuOf(e);
@@ -121,7 +124,11 @@ export function projectCard(
           </button>
         </div>
       </div>
-      <p class="r2m-project-card__author">${project.author || 'Unknown author'}</p>
+      ${
+        unreadable
+          ? nothing
+          : html`<p class="r2m-project-card__author">${project.author || 'Unknown author'}</p>`
+      }
       ${options.seriesLine ? seriesLine(options.seriesLine) : nothing} ${options.extra ?? nothing}
       ${
         project.audioItemTotal > 0
@@ -141,7 +148,9 @@ export function projectCard(
               </div>
               <span class="r2m-project-card__percent">${percent}%</span>
             </div>`
-          : html`<p class="r2m-project-card__unread">Not read in yet</p>`
+          : html`<p class="r2m-project-card__unread">
+              ${unreadable ? "Can't be read" : 'Not read in yet'}
+            </p>`
       }
     </div>
   </article>`;

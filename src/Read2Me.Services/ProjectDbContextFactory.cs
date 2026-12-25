@@ -3,7 +3,11 @@ using Read2Me.Data;
 
 namespace Read2Me.Services
 {
-    public class ProjectDbContextProvider : IProjectDbContextFactory
+    /// <summary>
+    /// Opens a project's <c>project.db</c>, creating the folder and database of a new project and
+    /// migrating an older one (<see cref="DatabaseMigrator"/>).
+    /// </summary>
+    public class ProjectDbContextProvider(DatabaseMigrator? migrator = null) : IProjectDbContextFactory
     {
         internal const string DbFileName = "project.db";
 
@@ -14,9 +18,7 @@ namespace Read2Me.Services
             var options = new DbContextOptionsBuilder<ProjectDbContext>()
                 .UseSqlite($"Data Source={dbPath};Pooling=false")
                 .Options;
-            var db = new ProjectDbContext(options);
-            await db.Database.MigrateAsync();
-            return db;
+            return await (migrator ?? DatabaseMigrator.Default).OpenAsync(new ProjectDbContext(options));
         }
     }
 }

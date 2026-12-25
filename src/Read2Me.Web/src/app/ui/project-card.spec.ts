@@ -37,7 +37,9 @@ describe('projectCard()', () => {
     );
     expect(el.querySelector('.r2m-project-card__image')).toBeNull();
     expect(el.querySelector('.r2m-project-card__initials')?.textContent).toBe('PA');
-    expect(el.querySelector('.r2m-project-card__unread')?.textContent).toBe('Not read in yet');
+    expect(el.querySelector('.r2m-project-card__unread')?.textContent?.trim()).toBe(
+      'Not read in yet',
+    );
     expect(el.textContent).toContain('Jane Austen');
   });
 

@@ -725,5 +725,43 @@ namespace Read2Me.Tests.Services
         {
             Assert.Empty(await _reader.GetStepCheckpointsAsync(_folder));
         }
+
+        [Fact]
+        public async Task GetProjectSummaries_listsAProjectItCannotReadAsUnreadable_andTheRestIntact()
+        {
+            await using (var db = await OpenDbAsync())
+            {
+                db.Projects.Add(new Project
+                {
+                    Id = Guid.NewGuid(), Title = "Emma", BookTitle = "Emma", Author = "Jane Austen",
+                    Filename = "emma.txt", Type = BookFileType.Text,
+                });
+                await db.SaveChangesAsync();
+            }
+            var corrupt = Directory.CreateDirectory(Path.Combine(TempDir, "corrupt")).FullName;
+            await File.WriteAllTextAsync(Path.Combine(corrupt, "project.db"), new string('x', 8192));
+
+            var summaries = await _reader.GetProjectSummariesAsync();
+
+            Assert.Equal(
+                [ProjectSummary.Unreadable("corrupt"), new ProjectSummary(FolderName, "Emma", "Jane Austen", null, 0, 0, BookFileType.Text)],
+                summaries.OrderBy(s => s.FolderName));
+        }
+
+        [Fact]
+        public async Task GetProjectSummaries_letsCancellationThrough()
+        {
+            await using (await OpenDbAsync()) { }
+            var fs = new FileSystemService(Options.Create(new WorkspaceOptions { FolderPath = TempDir }));
+            await using var session = new ProjectDbSession(fs, new CancelledDbContextFactory(), NullLogger<ProjectDbSession>.Instance);
+            var reader = new ProjectReader(session, NullLogger<ProjectReader>.Instance);
+
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(() => reader.GetProjectSummariesAsync());
+        }
+
+        private sealed class CancelledDbContextFactory : IProjectDbContextFactory
+        {
+            public Task<ProjectDbContext> CreateAsync(string folderPath) => throw new OperationCanceledException();
+        }
     }
 }

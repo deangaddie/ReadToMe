@@ -40,10 +40,12 @@ namespace Read2Me.Services.Audio
             if (recent.Count == 0) return [];
 
             var titles = (await catalog.GetProjectSummariesAsync())
+                .Where(s => s.FileType is not null)
                 .ToDictionary(s => s.FolderName, s => s.Title);
 
             // The cache outlives the projects it caches for, so a deleted project can still have
-            // entries. Drop them before anyone tries to open a DB that is no longer there.
+            // entries. Drop them, and those of a project that can't be read (no FileType), before
+            // anyone tries to open the DB.
             recent = recent.Where(e => titles.ContainsKey(e.Folder.Value)).ToList();
             if (recent.Count == 0) return [];
 

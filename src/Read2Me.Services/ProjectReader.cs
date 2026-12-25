@@ -37,30 +37,41 @@ namespace Read2Me.Services
             var summaries = new List<ProjectSummary>(folders.Count);
             foreach (var folder in folders)
             {
-                var project = await GetProjectAsync(folder);
-                if (project is null)
+                try
                 {
-                    summaries.Add(ProjectSummary.Unreadable(folder));
-                    continue;
+                    summaries.Add(await SummariseAsync(folder));
                 }
-
-                var db = await _session.OpenAsync(folder);
-                var counts = await db.ParagraphItems
-                    .Where(ParagraphItemKinds.IsSpeechExpression)
-                    .GroupBy(_ => 1)
-                    .Select(g => new { Total = g.Count(), Done = g.Count(i => i.AudioFileName != null) })
-                    .SingleOrDefaultAsync();
-
-                summaries.Add(new ProjectSummary(
-                    folder,
-                    project.Title,
-                    string.IsNullOrWhiteSpace(project.Author) ? null : project.Author,
-                    project.CoverImage,
-                    counts?.Total ?? 0,
-                    counts?.Done ?? 0,
-                    project.Type));
+                catch (Exception ex) when (ex is not OperationCanceledException)
+                {
+                    // One project that can't be read must not take the rest of the list with it (#649).
+                    _logger.LogWarning(ex, "Project '{Folder}' could not be read; it is listed as unreadable", folder);
+                    summaries.Add(ProjectSummary.Unreadable(folder));
+                }
             }
             return summaries;
+        }
+
+        private async Task<ProjectSummary> SummariseAsync(string folder)
+        {
+            var project = await GetProjectAsync(folder);
+            if (project is null)
+                return ProjectSummary.Unreadable(folder);
+
+            var db = await _session.OpenAsync(folder);
+            var counts = await db.ParagraphItems
+                .Where(ParagraphItemKinds.IsSpeechExpression)
+                .GroupBy(_ => 1)
+                .Select(g => new { Total = g.Count(), Done = g.Count(i => i.AudioFileName != null) })
+                .SingleOrDefaultAsync();
+
+            return new ProjectSummary(
+                folder,
+                project.Title,
+                string.IsNullOrWhiteSpace(project.Author) ? null : project.Author,
+                project.CoverImage,
+                counts?.Total ?? 0,
+                counts?.Done ?? 0,
+                project.Type);
         }
 
         public async Task<ProjectEntity?> GetProjectAsync(ProjectFolderId folderId)

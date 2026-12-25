@@ -168,6 +168,8 @@ Typical session: start `llama` for attribution, then stop it and start `audiocpp
 
 The app uses two SQLite databases, both managed automatically with EF Core migrations — no manual setup needed.
 
+If the app is killed in the middle of a migration, its lock is cleared once it is a minute old; until then the affected project shows as "Can't be read", and a restart waits for `app.db`'s lock.
+
 ### `app.db` — application settings
 
 Stored in the workspace root (`{Workspace.FolderPath}/app.db`). Shared across all projects. Holds:
