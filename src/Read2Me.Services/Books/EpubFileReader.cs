@@ -14,14 +14,14 @@ namespace Read2Me.Services.Books
 
             var epub = await EpubReader.ReadBookAsync(filePath);
 
-            var readingOrder = EpubNavigationDocument.TextFiles(epub);
+            var readingOrder = EpubBookText.TextFiles(epub);
             var htmlByPath = readingOrder.ToDictionary(f => f.FilePath, f => ChapterHtml.Parse(f.Content));
 
             var contentByPath = htmlByPath.ToDictionary(
                 kvp => kvp.Key,
                 kvp => new ChapterContent(kvp.Value.Title ?? kvp.Key, kvp.Value.Paragraphs));
 
-            var navPoints = EpubNavigationDocument.EntriesForText(epub);
+            var navPoints = EpubBookText.EntriesForText(epub);
             BookContent content;
 
             if (navPoints.Count > 0)
@@ -68,9 +68,7 @@ namespace Read2Me.Services.Books
                 var path = group.Key;
                 if (!htmlByPath.TryGetValue(path, out var html)) continue;
 
-                var fullParas = contentByPath.TryGetValue(path, out var full)
-                    ? full.Paragraphs
-                    : html.Paragraphs;
+                var fullParas = html.Paragraphs;
 
                 // Collect ordered (anchor, startPara) for this file's TOC entries
                 var entries = group

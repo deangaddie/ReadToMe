@@ -62,6 +62,16 @@ public class EpubHtmlParsingTests
         AssertParagraphs("<style>p > a { color: red }</style><p>One</p><script>if (a > b) { run(); }</script><p>Two</p>",
             "One", "Two");
 
+    // Markup that is not HTML in the head makes the parser start the body early, title and all.
+    [Theory]
+    [InlineData("<html><head><x:foo/><title>T</title></head><body><p>A</p></body></html>")]
+    [InlineData("<!DOCTYPE html [ <!ENTITY foo \"bar\"> ]><html><head><title>T</title></head><body><p>A</p></body></html>")]
+    public void HeadContent_NeverBecomesText(string html) => AssertParagraphs(html, "A");
+
+    [Fact]
+    public void Title_DropsMarkupButKeepsEscapedBrackets() =>
+        Assert.Equal("T <b> x", ChapterHtml.Parse("<title>T &lt;b&gt; <i>x</i></title>").Title);
+
     [Fact]
     public void FigureDiv_IsDroppedWithEverythingNestedInIt() =>
         AssertParagraphs("<div role=\"figure\"><div>Plate</div><p>Caption</p></div><p>Real</p>", "Real");

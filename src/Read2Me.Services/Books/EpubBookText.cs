@@ -3,10 +3,10 @@ using VersOne.Epub;
 namespace Read2Me.Services.Books
 {
     /// <summary>
-    /// Keeps an EPUB 3's navigation document (its own contents page) out of the book text. It still
+    /// What of an EPUB is book text. An EPUB 3's navigation document (its own contents page) isn't: it only
     /// supplies the chapter structure. EPUB 2 has no such document, so nothing is left out.
     /// </summary>
-    internal static class EpubNavigationDocument
+    internal static class EpubBookText
     {
         /// <summary>The files that hold book text, in reading order.</summary>
         internal static List<EpubLocalTextContentFile> TextFiles(EpubBook epub) =>
@@ -23,17 +23,15 @@ namespace Read2Me.Services.Books
             var kept = new List<EpubNavigationItem>();
             foreach (var item in items)
             {
-                if (item.Link?.ContentFilePath != path)
-                {
-                    kept.Add(new EpubNavigationItem(
-                        item.Type, item.Title, item.Link, item.HtmlContentFile, Without(item.NestedItems, path)));
-                    continue;
-                }
-
-                // A heading that links to the contents page still groups the chapters under it.
+                var link = item.Link?.ContentFilePath == path ? null : item.Link;
                 var nested = Without(item.NestedItems, path);
-                if (nested.Count > 0)
-                    kept.Add(new EpubNavigationItem(EpubNavigationItemType.HEADER, item.Title, null, null, nested));
+
+                // It led only to the navigation document, itself or through everything under it.
+                var emptied = link is null && nested.Count == 0 && (item.Link is not null || item.NestedItems.Count > 0);
+                if (!emptied)
+                    kept.Add(new EpubNavigationItem(
+                        link is null ? EpubNavigationItemType.HEADER : item.Type,
+                        item.Title, link, link is null ? null : item.HtmlContentFile, nested));
             }
             return kept;
         }

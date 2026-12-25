@@ -246,7 +246,7 @@ namespace Read2Me.Tests.Services.Books
         [Fact]
         public void Paragraphs_NbspOnlyParagraph_Skipped()
         {
-            // &nbsp; decodes to a space, which is whitespace-only, so the paragraph is dropped
+            // &nbsp; decodes to a non-breaking space, which counts as whitespace, so the paragraph is dropped
             var result = ChapterHtml.Parse("<p>&nbsp;</p>").Paragraphs;
             Assert.Empty(result);
         }

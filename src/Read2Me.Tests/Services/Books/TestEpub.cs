@@ -8,7 +8,7 @@ namespace Read2Me.Tests.Services.Books;
 /// </summary>
 internal static class TestEpub
 {
-    public const string NavFile = "nav.xhtml";
+    private const string NavFile = "nav.xhtml";
 
     /// <param name="path">Where to write the file.</param>
     /// <param name="navList">The <c>ol</c> of the navigation document.</param>

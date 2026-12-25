@@ -1,6 +1,7 @@
 using System.Text;
 using System.Text.RegularExpressions;
 using AngleSharp.Dom;
+using AngleSharp.Html.Dom;
 using AngleSharp.Html.Parser;
 using Read2Me.Core.Models;
 
@@ -20,26 +21,28 @@ namespace Read2Me.Services.Books
     {
         internal static ChapterHtml Parse(string html)
         {
-            var document = new HtmlParser().ParseDocument(ExpandSelfClosedElements(html));
+            var document = new HtmlParser().ParseDocument(ToHtml(html));
             var walk = new Walk();
             walk.Visit(document.DocumentElement);
             walk.EndParagraph();
             return new ChapterHtml(TitleOf(document), walk.Paragraphs, walk.Anchors);
         }
 
-        // EPUB chapters are XHTML, where <title/> or <div/> is a whole element. An HTML parser reads
-        // it as a start tag and takes the text that follows as its content.
-        private static string ExpandSelfClosedElements(string html) =>
-            SelfClosedElementRegex().Replace(html, "<$1$2></$1>");
-
-        private static string? TitleOf(IDocument document)
+        // EPUB chapters are XHTML. Rewrites the three things an HTML parser reads differently:
+        // - A doctype's own declarations, which it would take as text.
+        // - A self-closed <title/> or <div/>, which it takes as a start tag, so the text after becomes its content.
+        // - Markup inside a title, which it takes as text. Removed here, while escaped brackets are still escaped.
+        private static string ToHtml(string xhtml)
         {
-            // A title's content is text to an HTML parser, so markup written inside it is still there.
-            var text = document.QuerySelector("title")?.TextContent;
-            return text is null || Normalise(TagRegex().Replace(text, string.Empty)) is not { Length: > 0 } title
-                ? null
-                : title;
+            var html = DoctypeDeclarationsRegex().Replace(xhtml, string.Empty);
+            html = SelfClosedElementRegex().Replace(html, "<$1$2></$1>");
+            return TitleContentRegex().Replace(html, m => TagRegex().Replace(m.Value, string.Empty));
         }
+
+        private static string? TitleOf(IDocument document) =>
+            document.QuerySelector("title") is { } title && Normalise(title.TextContent) is { Length: > 0 } text
+                ? text
+                : null;
 
         private static string Normalise(string text) => WhitespaceRegex().Replace(text, " ").Trim();
 
@@ -98,6 +101,7 @@ namespace Read2Me.Services.Books
             private static bool IsDropped(IElement element) => element.LocalName switch
             {
                 "head" or "script" or "style" => true,
+                "title" => element is IHtmlTitleElement, // an SVG's title is not the head's
                 "div" => string.Equals(element.GetAttribute("role"), "figure", StringComparison.OrdinalIgnoreCase),
                 "span" => element.ClassName is { } classes && CaptionClassRegex().IsMatch(classes),
                 _ => false,
@@ -106,6 +110,10 @@ namespace Read2Me.Services.Books
 
         [GeneratedRegex(@"\s+")]
         private static partial Regex WhitespaceRegex();
+        [GeneratedRegex(@"(?<=<!DOCTYPE[^>\[]*)\[.*?\](?=\s*>)", RegexOptions.IgnoreCase | RegexOptions.Singleline)]
+        private static partial Regex DoctypeDeclarationsRegex();
+        [GeneratedRegex(@"(?<=<title(?:\s[^>]*)?>).*?(?=</title)", RegexOptions.IgnoreCase | RegexOptions.Singleline)]
+        private static partial Regex TitleContentRegex();
         [GeneratedRegex(@"</?[a-zA-Z][^>]*>")]
         private static partial Regex TagRegex();
         [GeneratedRegex(@"\bcaption\b", RegexOptions.IgnoreCase)]

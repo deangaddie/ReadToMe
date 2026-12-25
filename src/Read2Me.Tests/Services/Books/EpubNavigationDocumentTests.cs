@@ -63,4 +63,17 @@ public sealed class EpubNavigationDocumentTests : IDisposable
         Assert.Equal(["One"], Chapters(book).Select(c => c.Title));
         Assert.Equal(["Text one"], Texts(book));
     }
+
+    [Fact]
+    public async Task HeadingThatOnlyHoldsTheNavigationDocument_AddsNoPart()
+    {
+        var book = await ReadAsync(
+            """
+            <ol><li><span>Front</span><ol><li><a href="nav.xhtml">Contents</a></li></ol></li>
+              <li><span>Part</span><ol><li><a href="ch1.xhtml">One</a></li></ol></li></ol>
+            """,
+            ("ch1.xhtml", "<p>Text one</p>"));
+
+        Assert.Equal(["Part"], Assert.Single(book.Volumes).Parts.Select(p => p.Title));
+    }
 }
