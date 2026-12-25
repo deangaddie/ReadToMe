@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Read2Me.AppData;
+using Read2Me.Data;
 
 namespace Read2Me.App.Services.SetupCheck
 {
@@ -88,13 +89,23 @@ namespace Read2Me.App.Services.SetupCheck
         }
 
         /// <summary>
+        /// The migrator for app.db at start-up: it waits long enough for a lock left by a crash moments
+        /// ago to go stale and be cleared, so a restart right after one recovers by itself.
+        /// </summary>
+        public static DatabaseMigrator StartupMigrator(TimeProvider? clock = null) =>
+            new(clock, DatabaseMigrator.StaleAfter + TimeSpan.FromSeconds(15));
+
+        /// <summary>
         /// Migrates app.db, remembering whether this start created it (no migration had been
         /// applied), and answers that: a new database is then seeded.
         /// </summary>
-        public bool MigrateDatabase(Read2MeDbContext db)
+        public bool MigrateDatabase(Read2MeDbContext db, DatabaseMigrator? migrator = null)
         {
             var isNew = !db.Database.GetAppliedMigrations().Any();
-            db.Database.Migrate();
+            // Start-up is synchronous; the pool thread keeps a caller's synchronization context out of it.
+            var migrated = Task.Run(() => (migrator ?? StartupMigrator()).MigrateIfPendingAsync(db)).GetAwaiter().GetResult();
+            // Another host may have created it while this one waited for its lock.
+            isNew &= migrated;
             CreatedDatabase = isNew;
             return isNew;
         }

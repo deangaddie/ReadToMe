@@ -74,6 +74,8 @@ which the host logs.
 
 The cover is served at `/workspace/{folder}/{coverImage}`; `GET /api/projects` lists
 `coverImage` and `fileType` (`Epub` | `Text`) per project alongside the audio counters.
+A project that can't be opened or read (a corrupt database, or one whose migration lock stays held)
+is still listed: `fileType: null`, its folder name as the title, and zero counters. The host logs why.
 `GET /api/projects` and `GET /api/projects/{folder}` also carry `series: { seriesId, name, position } | null`.
 
 ## Project status and checkpoints

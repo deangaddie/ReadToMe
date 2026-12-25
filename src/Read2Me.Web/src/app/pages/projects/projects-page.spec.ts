@@ -184,6 +184,14 @@ describe('r2m-projects-page', () => {
     expect(second?.textContent).toContain('Not read in yet');
   });
 
+  it("shows a project whose database can't be read as such, not as an empty book", async () => {
+    const page = await render([book('broken', 'broken', { fileType: null }), emma]);
+    expect(card(page, 'broken').textContent).toContain("Can't be read");
+    expect(card(page, 'broken').textContent).not.toContain('Not read in yet');
+    expect(card(page, 'broken').textContent).not.toContain('Unknown author');
+    expect(card(page, 'emma').textContent).not.toContain("Can't be read");
+  });
+
   it('shows the empty state with the primary action when there are no projects', async () => {
     const page = await render([]);
     expect(page.querySelector('.r2m-empty-state')).not.toBeNull();

@@ -21,29 +21,32 @@ namespace Read2Me.Data.Series
         public DbSet<NotTheSameRow> NotTheSame => Set<NotTheSameRow>();
 
         /// <summary>Opens (creating and migrating as needed) the registry in <paramref name="folderPath"/>.</summary>
-        public static Task<SeriesDbContext> OpenAsync(string folderPath, CancellationToken ct = default)
+        public static Task<SeriesDbContext> OpenAsync(
+            string folderPath, CancellationToken ct = default, DatabaseMigrator? migrator = null)
         {
             Directory.CreateDirectory(folderPath);
-            return OpenAsync(folderPath, create: true, ct);
+            return OpenAsync(folderPath, create: true, migrator, ct);
         }
 
         /// <summary>
         /// Opens (migrating as needed) a registry that is already there, for a read that takes no lock:
         /// a series deleted meanwhile is never created again, and a missing file throws <c>SqliteException</c>.
+        /// One whose migration lock stays held throws <see cref="DatabaseLockedException"/>, an
+        /// <c>InvalidOperationException</c>.
         /// </summary>
-        public static Task<SeriesDbContext> OpenExistingAsync(string folderPath, CancellationToken ct = default) =>
-            OpenAsync(folderPath, create: false, ct);
+        public static Task<SeriesDbContext> OpenExistingAsync(
+            string folderPath, CancellationToken ct = default, DatabaseMigrator? migrator = null) =>
+            OpenAsync(folderPath, create: false, migrator, ct);
 
-        private static async Task<SeriesDbContext> OpenAsync(string folderPath, bool create, CancellationToken ct)
+        private static async Task<SeriesDbContext> OpenAsync(
+            string folderPath, bool create, DatabaseMigrator? migrator, CancellationToken ct)
         {
             var mode = create ? "ReadWriteCreate" : "ReadWrite";
             var options = new DbContextOptionsBuilder<SeriesDbContext>()
                 // No pooling: a deleted series' folder must not be held open by an idle connection.
                 .UseSqlite($"Data Source={Path.Combine(folderPath, DbFileName)};Mode={mode};Pooling=false")
                 .Options;
-            var db = new SeriesDbContext(options);
-            await db.Database.MigrateAsync(ct);
-            return db;
+            return await (migrator ?? DatabaseMigrator.Default).OpenAsync(new SeriesDbContext(options), ct);
         }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)

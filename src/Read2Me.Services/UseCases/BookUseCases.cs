@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Read2Me.Core.IO;
 using Read2Me.Core.Models;
+using Read2Me.Data;
 using Read2Me.Services.Mutations;
 
 namespace Read2Me.Services.UseCases
@@ -97,7 +98,9 @@ namespace Read2Me.Services.UseCases
             // No project record, a project whose file type nothing can read, and a corrupt source
             // file (InvalidDataException, such as an EPUB entry whose CRC32 doesn't match): all are
             // things about this project that no retry will change, so none is an "unexpected" failure.
-            catch (Exception ex) when (ex is InvalidOperationException or NotSupportedException or InvalidDataException)
+            // A held migration lock is not one: it clears.
+            catch (Exception ex) when (ex is not DatabaseLockedException
+                && ex is InvalidOperationException or NotSupportedException or InvalidDataException)
             {
                 return new BookImportOutcome.Failed(BookImportFailure.Invalid, ex.Message);
             }

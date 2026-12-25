@@ -1,5 +1,6 @@
 using NSubstitute;
 using Read2Me.Core.Models;
+using Read2Me.Data.Enums;
 using Read2Me.Services;
 using Read2Me.Services.Audio;
 using Read2Me.Services.Voice;
@@ -90,6 +91,22 @@ namespace Read2Me.Tests.Services.Audio
         }
 
         [Fact]
+        public async Task Skips_a_project_that_cannot_be_read_and_keeps_the_rest()
+        {
+            await SeedItemAsync("broken-book", "Alice", "line one");
+            await SeedItemAsync("book-a", "Bob", "line two");
+            _catalog.GetProjectSummariesAsync().Returns(
+            [
+                ProjectSummary.Unreadable("broken-book"),
+                new ProjectSummary("book-a", "Book A", null, null, 0, 0, BookFileType.Text),
+            ]);
+
+            Assert.Equal("Book A", Assert.Single(await Finder().FindAsync(limit: 20)).ProjectTitle);
+            await _items.DidNotReceive().GetAudioSampleInfosAsync(
+                new ProjectFolderId("broken-book"), Arg.Any<IReadOnlyCollection<Guid>>());
+        }
+
+        [Fact]
         public async Task Empty_cache_touches_no_project_db()
         {
             SeedProjects(("book-a", "Book A"));
@@ -102,7 +119,7 @@ namespace Read2Me.Tests.Services.Audio
         {
             _catalog.GetProjects().Returns(projects.Select(p => p.Folder).ToList());
             _catalog.GetProjectSummariesAsync().Returns(
-                projects.Select(p => ProjectSummary.Unreadable(p.Folder) with { Title = p.Title }).ToList());
+                projects.Select(p => new ProjectSummary(p.Folder, p.Title, null, null, 0, 0, BookFileType.Text)).ToList());
         }
 
         private async Task<Guid> SeedItemAsync(string folder, string character, string text)
