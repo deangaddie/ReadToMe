@@ -49,10 +49,9 @@ namespace Read2Me.Services
             if (type == BookFileType.Epub)
             {
                 var epub = await EpubReader.ReadBookAsync(bookFilePath);
-                texts = epub.ReadingOrder
-                    .SelectMany(f => EpubFileReader.ParseHtml(f.Content))
+                texts = EpubBookText.TextFiles(epub)
+                    .SelectMany(f => ChapterHtml.Parse(f.Content).Paragraphs)
                     .Select(p => p.Text)
-                    .Where(t => !string.IsNullOrWhiteSpace(t))
                     .ToList();
             }
             else

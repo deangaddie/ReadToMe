@@ -5,6 +5,7 @@ using Read2Me.Data;
 using Read2Me.Data.Enums;
 using Read2Me.Services;
 using Read2Me.Services.Books;
+using Read2Me.Tests.Services.Books;
 using Xunit;
 
 namespace Read2Me.Tests.Services;
@@ -124,5 +125,20 @@ public class BookReadingServiceFlattenTests : IAsyncDisposable
         Assert.Equal(4, lines.Count);
         Assert.Equal("1", lines[0]);
         Assert.Equal("2", lines[2]);
+    }
+
+    // ── FlattenFromFileAsync (epub) ──────────────────────────────────────────
+
+    [Fact]
+    public async Task FlattenFromFile_Epub_ParsesTheHtmlAndLeavesOutTheNavigationDocument()
+    {
+        TestEpub.Write(Path.Combine(_tempDir, "book.epub"),
+            """<ol><li><a href="ch1.xhtml">One</a></li></ol>""",
+            ("ch1.xhtml", "<p>Don&#8217;t</p><ul><li>First item</li><li>Second item</li></ul>"));
+        await SeedDbProjectAsync("book.epub", BookFileType.Epub);
+
+        var lines = await _sut.FlattenFromFileAsync(FolderName);
+
+        Assert.Equal(["Don\u2019t", "First item", "Second item"], lines);
     }
 }

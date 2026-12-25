@@ -8,47 +8,47 @@ namespace Read2Me.Tests.Services.Books
     public class EpubFileReaderTests
     {
         // ---------------------------------------------------------------
-        // BuildAnchorMap
+        // ChapterHtml.Anchors
         // ---------------------------------------------------------------
 
         [Fact]
-        public void BuildAnchorMap_EmptyHtml_ReturnsEmpty()
+        public void Anchors_EmptyHtml_ReturnsEmpty()
         {
-            var map = EpubFileReader.BuildAnchorMap(string.Empty);
+            var map = ChapterHtml.Parse(string.Empty).Anchors;
             Assert.Empty(map);
         }
 
         [Fact]
-        public void BuildAnchorMap_IdOnBlockTag_MapsToParaIndex()
+        public void Anchors_IdOnBlockTag_MapsToParaIndex()
         {
             // id="sec2" is on the second block tag, which starts paragraph index 1
             var html = "<p>Para 0</p><p id=\"sec2\">Para 1</p>";
-            var map = EpubFileReader.BuildAnchorMap(html);
+            var map = ChapterHtml.Parse(html).Anchors;
             Assert.True(map.ContainsKey("sec2"));
             Assert.Equal(1, map["sec2"]);
         }
 
         [Fact]
-        public void BuildAnchorMap_IdOnFirstBlock_MapsToZero()
+        public void Anchors_IdOnFirstBlock_MapsToZero()
         {
             var html = "<p id=\"start\">First paragraph</p><p>Second</p>";
-            var map = EpubFileReader.BuildAnchorMap(html);
+            var map = ChapterHtml.Parse(html).Anchors;
             Assert.Equal(0, map["start"]);
         }
 
         [Fact]
-        public void BuildAnchorMap_AnchorNameTag_Recognized()
+        public void Anchors_AnchorNameTag_Recognized()
         {
             var html = "<p><a name=\"ch1\"></a>Content</p>";
-            var map = EpubFileReader.BuildAnchorMap(html);
+            var map = ChapterHtml.Parse(html).Anchors;
             Assert.True(map.ContainsKey("ch1"));
         }
 
         [Fact]
-        public void BuildAnchorMap_CaseInsensitive()
+        public void Anchors_CaseInsensitive()
         {
             var html = "<p ID=\"MyAnchor\">text</p>";
-            var map = EpubFileReader.BuildAnchorMap(html);
+            var map = ChapterHtml.Parse(html).Anchors;
             Assert.True(map.ContainsKey("MyAnchor"));
         }
 
@@ -76,10 +76,10 @@ namespace Read2Me.Tests.Services.Books
                 ["ch1.html"] = new("Ch 1", [new("Para 1")]),
                 ["ch2.html"] = new("Ch 2", [new("Para 2")]),
             };
-            var raw = new Dictionary<string, string>
+            var raw = new Dictionary<string, ChapterHtml>
             {
-                ["ch1.html"] = "<p>Para 1</p>",
-                ["ch2.html"] = "<p>Para 2</p>",
+                ["ch1.html"] = ChapterHtml.Parse("<p>Para 1</p>"),
+                ["ch2.html"] = ChapterHtml.Parse("<p>Para 2</p>"),
             };
 
             var result = EpubFileReader.BuildAnchoredContent(nav, contentByPath, raw);
@@ -102,12 +102,12 @@ namespace Read2Me.Tests.Services.Books
                     LeafItem("Chapter 2", "book.html", "ch2"),
                 ]),
             };
-            var fullParas = EpubFileReader.ParseHtml(html);
+            var fullParas = ChapterHtml.Parse(html).Paragraphs;
             var contentByPath = new Dictionary<string, ChapterContent>
             {
                 ["book.html"] = new("Book", fullParas),
             };
-            var raw = new Dictionary<string, string> { ["book.html"] = html };
+            var raw = new Dictionary<string, ChapterHtml> { ["book.html"] = ChapterHtml.Parse(html) };
 
             var result = EpubFileReader.BuildAnchoredContent(nav, contentByPath, raw);
 
@@ -132,9 +132,9 @@ namespace Read2Me.Tests.Services.Books
             };
             var contentByPath = new Dictionary<string, ChapterContent>
             {
-                ["f.html"] = new("Book", EpubFileReader.ParseHtml(html)),
+                ["f.html"] = new("Book", ChapterHtml.Parse(html).Paragraphs),
             };
-            var raw = new Dictionary<string, string> { ["f.html"] = html };
+            var raw = new Dictionary<string, ChapterHtml> { ["f.html"] = ChapterHtml.Parse(html) };
 
             var result = EpubFileReader.BuildAnchoredContent(nav, contentByPath, raw);
 
@@ -155,9 +155,9 @@ namespace Read2Me.Tests.Services.Books
             };
             var contentByPath = new Dictionary<string, ChapterContent>
             {
-                ["f.html"] = new("Book", EpubFileReader.ParseHtml(html)),
+                ["f.html"] = new("Book", ChapterHtml.Parse(html).Paragraphs),
             };
-            var raw = new Dictionary<string, string> { ["f.html"] = html };
+            var raw = new Dictionary<string, ChapterHtml> { ["f.html"] = ChapterHtml.Parse(html) };
 
             var result = EpubFileReader.BuildAnchoredContent(nav, contentByPath, raw);
 
@@ -169,59 +169,59 @@ namespace Read2Me.Tests.Services.Books
 
 
         // ---------------------------------------------------------------
-        // ParseHtml
+        // ChapterHtml.Paragraphs
         // ---------------------------------------------------------------
 
         [Fact]
-        public void ParseHtml_EmptyString_ReturnsEmpty()
+        public void Paragraphs_EmptyString_ReturnsEmpty()
         {
-            var result = EpubFileReader.ParseHtml(string.Empty);
+            var result = ChapterHtml.Parse(string.Empty).Paragraphs;
             Assert.Empty(result);
         }
 
         [Fact]
-        public void ParseHtml_WhitespaceOnly_ReturnsEmpty()
+        public void Paragraphs_WhitespaceOnly_ReturnsEmpty()
         {
-            var result = EpubFileReader.ParseHtml("   \t\n  ");
+            var result = ChapterHtml.Parse("   \t\n  ").Paragraphs;
             Assert.Empty(result);
         }
 
         [Fact]
-        public void ParseHtml_SingleParagraph_ReturnsSingleEntry()
+        public void Paragraphs_SingleParagraph_ReturnsSingleEntry()
         {
-            var result = EpubFileReader.ParseHtml("<p>Hello</p>");
+            var result = ChapterHtml.Parse("<p>Hello</p>").Paragraphs;
             Assert.Single(result);
             Assert.Equal("Hello", result[0].Text);
         }
 
         [Fact]
-        public void ParseHtml_MultipleParagraphs_ReturnsAllInOrder()
+        public void Paragraphs_MultipleParagraphs_ReturnsAllInOrder()
         {
-            var result = EpubFileReader.ParseHtml("<p>Hello</p><p>World</p>");
+            var result = ChapterHtml.Parse("<p>Hello</p><p>World</p>").Paragraphs;
             Assert.Equal(2, result.Count);
             Assert.Equal("Hello", result[0].Text);
             Assert.Equal("World", result[1].Text);
         }
 
         [Fact]
-        public void ParseHtml_WhitespaceOnlyParagraph_Skipped()
+        public void Paragraphs_WhitespaceOnlyParagraph_Skipped()
         {
-            var result = EpubFileReader.ParseHtml("<p>   </p>");
+            var result = ChapterHtml.Parse("<p>   </p>").Paragraphs;
             Assert.Empty(result);
         }
 
         [Fact]
-        public void ParseHtml_H1Heading_ReturnsSingleEntry()
+        public void Paragraphs_H1Heading_ReturnsSingleEntry()
         {
-            var result = EpubFileReader.ParseHtml("<h1>Chapter One</h1>");
+            var result = ChapterHtml.Parse("<h1>Chapter One</h1>").Paragraphs;
             Assert.Single(result);
             Assert.Equal("Chapter One", result[0].Text);
         }
 
         [Fact]
-        public void ParseHtml_BrInsideParagraph_ReplacedWithSpace_NoDuplicateParagraph()
+        public void Paragraphs_BrInsideParagraph_ReplacedWithSpace_NoDuplicateParagraph()
         {
-            var result = EpubFileReader.ParseHtml("<p>Hello<br>World</p>");
+            var result = ChapterHtml.Parse("<p>Hello<br>World</p>").Paragraphs;
             Assert.Single(result);
             Assert.Equal("Hello World", result[0].Text);
         }
@@ -236,77 +236,77 @@ namespace Read2Me.Tests.Services.Books
         [InlineData("<p>&rdquo;</p>", "”")]
         [InlineData("<p>&lsquo;</p>", "‘")]
         [InlineData("<p>&rsquo;</p>", "’")]
-        public void ParseHtml_HtmlEntities_DecodedCorrectly(string html, string expected)
+        public void Paragraphs_HtmlEntities_DecodedCorrectly(string html, string expected)
         {
-            var result = EpubFileReader.ParseHtml(html);
+            var result = ChapterHtml.Parse(html).Paragraphs;
             Assert.Single(result);
             Assert.Equal(expected, result[0].Text);
         }
 
         [Fact]
-        public void ParseHtml_NbspOnlyParagraph_Skipped()
+        public void Paragraphs_NbspOnlyParagraph_Skipped()
         {
-            // &nbsp; decodes to a space, which is whitespace-only, so the paragraph is dropped
-            var result = EpubFileReader.ParseHtml("<p>&nbsp;</p>");
+            // &nbsp; decodes to a non-breaking space, which counts as whitespace, so the paragraph is dropped
+            var result = ChapterHtml.Parse("<p>&nbsp;</p>").Paragraphs;
             Assert.Empty(result);
         }
 
         [Fact]
-        public void ParseHtml_NbspMixedWithText_DecodedToSpace()
+        public void Paragraphs_NbspMixedWithText_DecodedToSpace()
         {
-            var result = EpubFileReader.ParseHtml("<p>Hello&nbsp;World</p>");
+            var result = ChapterHtml.Parse("<p>Hello&nbsp;World</p>").Paragraphs;
             Assert.Single(result);
             Assert.Equal("Hello World", result[0].Text);
         }
 
         [Fact]
-        public void ParseHtml_HeadStripped_OnlyBodyContentReturned()
+        public void Paragraphs_HeadStripped_OnlyBodyContentReturned()
         {
             var html = "<head><title>Title</title></head><body><p>Content</p></body>";
-            var result = EpubFileReader.ParseHtml(html);
+            var result = ChapterHtml.Parse(html).Paragraphs;
             Assert.Single(result);
             Assert.Equal("Content", result[0].Text);
         }
 
         [Fact]
-        public void ParseHtml_FigureDiv_Stripped()
+        public void Paragraphs_FigureDiv_Stripped()
         {
             var html = "<div role=\"figure\"><p>Caption</p></div><p>Real</p>";
-            var result = EpubFileReader.ParseHtml(html);
+            var result = ChapterHtml.Parse(html).Paragraphs;
             Assert.Single(result);
             Assert.Equal("Real", result[0].Text);
         }
 
         [Fact]
-        public void ParseHtml_CaptionSpan_Removed()
+        public void Paragraphs_CaptionSpan_Removed()
         {
             var html = "<p>Text <span class=\"caption\">cap</span> more</p>";
-            var result = EpubFileReader.ParseHtml(html);
+            var result = ChapterHtml.Parse(html).Paragraphs;
             Assert.Single(result);
             Assert.Equal("Text more", result[0].Text);
         }
 
         [Fact]
-        public void ParseHtml_InlineTags_Stripped()
+        public void Paragraphs_InlineTags_Stripped()
         {
-            var result = EpubFileReader.ParseHtml("<p><strong>Bold</strong> text</p>");
+            var result = ChapterHtml.Parse("<p><strong>Bold</strong> text</p>").Paragraphs;
             Assert.Single(result);
             Assert.Equal("Bold text", result[0].Text);
         }
 
         [Fact]
-        public void ParseHtml_ExtraWhitespace_Collapsed()
+        public void Paragraphs_ExtraWhitespace_Collapsed()
         {
-            var result = EpubFileReader.ParseHtml("<p>Hello   World</p>");
+            var result = ChapterHtml.Parse("<p>Hello   World</p>").Paragraphs;
             Assert.Single(result);
             Assert.Equal("Hello World", result[0].Text);
         }
 
         [Fact]
-        public void ParseHtml_MultipleConsecutiveBlockElements_AllProduceParagraphs()
+        public void Paragraphs_MultipleConsecutiveBlockElements_AllProduceParagraphs()
         {
             var html = "<h1>Title</h1><p>Para 1</p><p>Para 2</p><h2>Section</h2>";
-            var result = EpubFileReader.ParseHtml(html);
+            var result = ChapterHtml.Parse(html).Paragraphs;
             Assert.Equal(4, result.Count);
             Assert.Equal("Title", result[0].Text);
             Assert.Equal("Para 1", result[1].Text);
@@ -315,63 +315,63 @@ namespace Read2Me.Tests.Services.Books
         }
 
         [Fact]
-        public void ParseHtml_Blockquote_ReturnsParagraph()
+        public void Paragraphs_Blockquote_ReturnsParagraph()
         {
-            var result = EpubFileReader.ParseHtml("<blockquote>Quote</blockquote>");
+            var result = ChapterHtml.Parse("<blockquote>Quote</blockquote>").Paragraphs;
             Assert.Single(result);
             Assert.Equal("Quote", result[0].Text);
         }
 
         // ---------------------------------------------------------------
-        // ExtractHtmlTitle
+        // ChapterHtml.Title
         // ---------------------------------------------------------------
 
         [Fact]
-        public void ExtractHtmlTitle_ReturnsTitle()
+        public void Title_ReturnsTitle()
         {
-            var result = EpubFileReader.ExtractHtmlTitle("<title>My Book</title>");
+            var result = ChapterHtml.Parse("<title>My Book</title>").Title;
             Assert.Equal("My Book", result);
         }
 
         [Fact]
-        public void ExtractHtmlTitle_CaseInsensitive()
+        public void Title_CaseInsensitive()
         {
-            var result = EpubFileReader.ExtractHtmlTitle("<TITLE>My Book</TITLE>");
+            var result = ChapterHtml.Parse("<TITLE>My Book</TITLE>").Title;
             Assert.Equal("My Book", result);
         }
 
         [Fact]
-        public void ExtractHtmlTitle_NoTitleTag_ReturnsNull()
+        public void Title_NoTitleTag_ReturnsNull()
         {
-            var result = EpubFileReader.ExtractHtmlTitle("<p>No title here</p>");
+            var result = ChapterHtml.Parse("<p>No title here</p>").Title;
             Assert.Null(result);
         }
 
         [Fact]
-        public void ExtractHtmlTitle_EmptyTitle_ReturnsNull()
+        public void Title_EmptyTitle_ReturnsNull()
         {
-            var result = EpubFileReader.ExtractHtmlTitle("<title></title>");
+            var result = ChapterHtml.Parse("<title></title>").Title;
             Assert.Null(result);
         }
 
         [Fact]
-        public void ExtractHtmlTitle_WhitespaceOnlyTitle_ReturnsNull()
+        public void Title_WhitespaceOnlyTitle_ReturnsNull()
         {
-            var result = EpubFileReader.ExtractHtmlTitle("<title>   </title>");
+            var result = ChapterHtml.Parse("<title>   </title>").Title;
             Assert.Null(result);
         }
 
         [Fact]
-        public void ExtractHtmlTitle_TitleWithInnerTags_ReturnsPlainText()
+        public void Title_TitleWithInnerTags_ReturnsPlainText()
         {
-            var result = EpubFileReader.ExtractHtmlTitle("<title><em>Fancy Title</em></title>");
+            var result = ChapterHtml.Parse("<title><em>Fancy Title</em></title>").Title;
             Assert.Equal("Fancy Title", result);
         }
 
         [Fact]
-        public void ExtractHtmlTitle_TitleWithEntities_DecodesEntities()
+        public void Title_TitleWithEntities_DecodesEntities()
         {
-            var result = EpubFileReader.ExtractHtmlTitle("<title>Hello &amp; World</title>");
+            var result = ChapterHtml.Parse("<title>Hello &amp; World</title>").Title;
             Assert.Equal("Hello & World", result);
         }
     }
