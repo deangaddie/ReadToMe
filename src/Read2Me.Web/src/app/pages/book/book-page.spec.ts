@@ -1,5 +1,5 @@
 import type { QueueMessage } from '@app/api';
-import { afterEach, beforeEach, describe, expect, it, mock } from 'bun:test';
+import { afterEach, beforeEach, describe, expect, it, mock, spyOn } from 'bun:test';
 import {
   type BookOverviewDto,
   type ParagraphDto,
@@ -371,18 +371,18 @@ describe('r2m-book-page', () => {
   });
 
   describe('structure drawer on a narrow page (#652)', () => {
-    const realRect = HTMLElement.prototype.getBoundingClientRect;
+    let rects: { mockRestore(): void };
     beforeEach(() => {
       localStorage.clear();
       // happy-dom has no layout: the page area of a 390 px window.
-      HTMLElement.prototype.getBoundingClientRect = function (this: HTMLElement) {
-        return this.localName === 'r2m-book-page'
-          ? new DOMRect(0, 0, 343, 600)
-          : realRect.call(this);
-      };
+      rects = spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (
+        this: HTMLElement,
+      ) {
+        return new DOMRect(0, 0, this.localName === 'r2m-book-page' ? 343 : 0, 0);
+      });
     });
     afterEach(() => {
-      HTMLElement.prototype.getBoundingClientRect = realRect;
+      rects.mockRestore();
       localStorage.clear();
     });
 
