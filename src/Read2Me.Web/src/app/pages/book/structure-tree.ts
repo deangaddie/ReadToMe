@@ -241,6 +241,13 @@ export class StructureTree extends R2mElement {
     </div>`;
   }
 
+  /** Puts focus on the tab stop (the drawer opening); false when the tree has no rows yet. */
+  focusTabStop(): boolean {
+    const id = this.#tabStop();
+    if (id !== null) this.#focusRow(id);
+    return id !== null;
+  }
+
   // ---- pointer ----------------------------------------------------------------------------------
 
   /** A click focuses the row and, on a chapter, opens it; a parent's chevron is its toggle. */

@@ -16,6 +16,37 @@
     gap: var(--r2m-space-3);
     padding-bottom: var(--r2m-space-3);
   }
+  /* Everything after the structure toggle, so the open drawer can make it inert in one go. */
+  .book__toolbar-controls {
+    display: contents;
+  }
+  /*
+   * The narrow page (#652, StructureDrawer): one row of controls that wraps when large text needs
+   * it, then the selection bar on its own row. Saving… hangs under the row rather than wrapping it,
+   * which would move the reader on every edit.
+   */
+  .book__toolbar--narrow {
+    position: relative;
+    flex-wrap: wrap;
+    gap: var(--r2m-space-2) var(--r2m-space-1);
+
+    & .book__selection {
+      flex: 1 1 100%;
+      flex-wrap: wrap;
+      border-radius: var(--r2m-radius-md);
+    }
+    & .r2m-segmented label {
+      padding-inline: var(--r2m-space-2);
+    }
+    & .book__saving {
+      position: absolute;
+      inset: 100% 0 auto auto;
+      z-index: 1;
+      border-radius: var(--r2m-radius-pill);
+      background: var(--r2m-surface);
+      pointer-events: none;
+    }
+  }
   .book__spacer {
     flex: 1 1 auto;
   }
@@ -66,8 +97,10 @@
     display: grid;
     grid-template-columns: var(--book-tree-width, 280px) minmax(0, 1fr);
     gap: var(--r2m-space-4);
-    /* The narrow page's floating Pronunciations panel sits against it. */
+    /* The narrow page's floating Pronunciations panel and structure drawer sit against it, stacked
+       inside it so they stay under the shell's own drawer. */
     position: relative;
+    isolation: isolate;
   }
   .book__body--tree-hidden {
     grid-template-columns: minmax(0, 1fr);
@@ -109,6 +142,28 @@
     overflow: auto;
     border-right: 1px solid var(--r2m-outline-variant);
     padding-right: var(--r2m-space-2);
+  }
+  /* The narrow page's tree: an overlay over the reader and the Pronunciations panel. */
+  .book__tree--drawer {
+    position: absolute;
+    inset: 0 auto 0 0;
+    z-index: 4;
+    width: min(320px, 85%);
+    box-sizing: border-box;
+    background: var(--r2m-surface);
+    box-shadow: var(--r2m-shadow-3);
+    overscroll-behavior: contain;
+  }
+  .book__scrim {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    background: rgb(0 0 0 / 0.32);
+  }
+  /* Focused only by script (the drawer opening on an empty tree, a chapter pick): no ring. */
+  .book__tree:focus,
+  .book__reader:focus {
+    outline: none;
   }
   /* The gutter between the tree and the reader resizes the tree (spec #309); out of the grid flow. */
   .book__splitter {
