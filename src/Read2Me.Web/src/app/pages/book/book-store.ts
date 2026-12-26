@@ -304,8 +304,8 @@ export class BookStore {
   }
 
   private async extend(direction: Direction, dropFar: boolean): Promise<void> {
-    const window = this._window();
-    const edge = direction === 'next' ? window.at(-1) : window[0];
+    const edgeOf = (w: string[]) => (direction === 'next' ? w.at(-1) : w[0]);
+    const edge = edgeOf(this._window());
     if (!edge) return;
     const key = `extend:${direction}`;
     if (this.inFlight.has(key)) return;
@@ -321,6 +321,9 @@ export class BookStore {
       if (!target || this._window().includes(target)) return;
       await this.loadChapter(target);
       this._window.update((w) => {
+        // The window changed during the read (another chapter was opened, or a reload dropped
+        // some): the target may be in it already, or the chapter it adjoins no longer be at the edge.
+        if (edgeOf(w) !== edge || w.includes(target)) return w;
         const next = direction === 'next' ? [...w, target] : [target, ...w];
         if (next.length <= WINDOW_CAP || !dropFar) return next;
         return direction === 'next' ? next.slice(1) : next.slice(0, WINDOW_CAP);

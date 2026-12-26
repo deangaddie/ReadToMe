@@ -213,6 +213,43 @@ describe('BookStore', () => {
     expect(store.window()).toEqual(['c1', 'c2', 'c3']);
   });
 
+  describe('a chapter opened while the reader loads a neighbour', () => {
+    /** Starts `load` and opens `opened` while the read of `target` is held in flight. */
+    async function openDuring(load: () => Promise<void>, target: string, opened: string) {
+      const path = `/nodes/Chapter/${target}/children`;
+      let answer!: (children: unknown) => void;
+      const held = new Promise((r) => (answer = r));
+      api.on('GET', `${BASE}${path}`, () => held);
+      const loading = load();
+      await settle();
+      expect(calls(path)).toBe(1);
+      const opening = store.openChapter(opened);
+      answer(paragraphs('held'));
+      await Promise.all([loading, opening]);
+    }
+
+    beforeEach(() => store.open('dracula'));
+
+    it('is shown once when it is the next chapter being loaded', async () => {
+      await store.openFirstChapter();
+      await openDuring(() => store.loadNext(), 'c2', 'c2');
+      expect(store.window()).toEqual(['c2']);
+    });
+
+    it('is shown once when it is the previous chapter being loaded', async () => {
+      await expand('p1');
+      await store.openChapter('c2');
+      await openDuring(() => store.loadPrevious(), 'c1', 'c1');
+      expect(store.window()).toEqual(['c1']);
+    });
+
+    it('is not joined by the neighbour of the chapter it replaced', async () => {
+      await store.openFirstChapter();
+      await openDuring(() => store.loadNext(), 'c2', 'c3');
+      expect(store.window()).toEqual(['c3']);
+    });
+  });
+
   it('atEnd is false while a later part is unread', async () => {
     await store.open('dracula');
     await store.openFirstChapter();
