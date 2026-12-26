@@ -13,7 +13,7 @@
 #
 # uv keeps every pin already in requirements.txt. To take a fix, a transitive security bump
 # included, name the package with -UpgradePackage: only it, and whatever it forces, moves.
-# A comma list (certifi,filelock) splits only when called from a PowerShell prompt.
+# A comma list (filelock,setuptools) splits only when called from a PowerShell prompt.
 #
 # --exclude-newer '7 days' makes uv ignore any version uploaded less than 7 days ago, so a
 # hand-picked bump gets the same cooldown Dependabot applies (relative durations need

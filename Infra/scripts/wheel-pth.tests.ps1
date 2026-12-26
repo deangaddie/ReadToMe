@@ -150,9 +150,9 @@ Test-Case 'a source distribution pin is skipped and says why' {
 
 Test-Case 'a real lock reads as one pin per package, with its hashes' {
   $pins = @(Read-PythonLock (Get-Content -Raw (Join-Path $PSScriptRoot '../minilm-l6/requirements.txt')))
-  $certifi = $pins | Where-Object Name -eq 'certifi'
+  $h11 = $pins | Where-Object Name -eq 'h11'
   $torch = $pins | Where-Object Name -eq 'torch'
-  Assert-True ($certifi.Version -and $certifi.Hashes.Count -eq 2) "certifi: $($certifi | Out-String)"
+  Assert-True ($h11.Version -and $h11.Hashes.Count -eq 2) "h11: $($h11 | Out-String)"
   Assert-True ($torch.Url -like 'https://download.pytorch.org/*.whl' -and $torch.Hashes.Count -eq 1) "torch: $($torch | Out-String)"
   Assert-True (@($pins | Where-Object { -not $_.Version -and -not $_.Url }).Count -eq 0) 'a pin with no version or URL'
 }
