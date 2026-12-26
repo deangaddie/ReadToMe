@@ -308,8 +308,11 @@
   .shell__nav {
     display: flex;
     flex-direction: column;
+    box-sizing: border-box;
     height: 100%;
     padding: var(--r2m-space-2) 0;
+    /* A window too short for every link scrolls them; the rail itself clips. */
+    overflow-y: auto;
   }
   .shell__nav-spacer {
     flex: 1 1 auto;
