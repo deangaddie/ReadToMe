@@ -49,7 +49,7 @@ internal sealed record GuardedEpub(
     }
 
     private static InvalidDataException OverLimit(string problem, string setting) =>
-        new($"This EPUB {problem}, the most allowed. To raise the limit, change {EpubImportOptions.SectionName}:{setting} in the app's settings file and restart.");
+        new($"This EPUB {problem}, the most allowed. To raise the limit, change {EpubImportOptions.SectionName}:{setting} in appsettings.Local.json and restart the app.");
 
     private static string Number(int value) => value.ToString("N0", CultureInfo.InvariantCulture);
 }

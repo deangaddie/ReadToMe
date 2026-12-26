@@ -131,6 +131,16 @@ public sealed class EpubImportLimitTests : ProjectDbTestBase
         await AssertImportedAsync(await ReadAsync(route), "Text “one”");
     }
 
+    [Theory, MemberData(nameof(Routes))]
+    public async Task AChapterTheReadingOrderRepeats_IsReadOnce(Route route)
+    {
+        // Otherwise a tiny EPUB could have one chapter parsed any number of times, within every limit.
+        await SeedBookAsync("<p>Text one</p>");
+        await RepeatFirstChapterInReadingOrderAsync(times: 50);
+
+        await AssertImportedAsync(await ReadAsync(route), "Text one");
+    }
+
     // ── sizes that understate the data ───────────────────────────────────
 
     [Theory, MemberData(nameof(Routes))]
@@ -229,6 +239,20 @@ public sealed class EpubImportLimitTests : ProjectDbTestBase
         using var padded = ZipFile.Open(BookPath, ZipArchiveMode.Update);
         using var stream = padded.CreateEntry("padding.bin").Open();
         stream.Write(new byte[total - unpadded]);
+    }
+
+    private async Task RepeatFirstChapterInReadingOrderAsync(int times)
+    {
+        const string package = "OEBPS/content.opf";
+        const string itemRef = """<itemref idref="c0"/>""";
+        await using var zip = await ZipFile.OpenAsync(BookPath, ZipArchiveMode.Update);
+        string opf;
+        using (var reader = new StreamReader(zip.GetEntry(package)!.Open()))
+            opf = await reader.ReadToEndAsync();
+        Assert.Contains(itemRef, opf);
+        zip.GetEntry(package)!.Delete();
+        await using var writer = new StreamWriter(zip.CreateEntry(package).Open());
+        await writer.WriteAsync(opf.Replace(itemRef, string.Concat(Enumerable.Repeat(itemRef, times))));
     }
 
     private async Task<string> ReadChapterAsync()

@@ -299,18 +299,24 @@ namespace Read2Me.Tests.Services.UseCases
             Assert.Empty(_logger.At(LogLevel.Warning));
         }
 
-        [Fact]
-        public async Task Reread_OfAnEpubOverALimit_LeavesTheBookAsItWas()
+        [Theory]
+        [InlineData(false, null)]
+        [InlineData(false, "my-custom-cover.jpg")]
+        [InlineData(true, null)]
+        [InlineData(true, "my-custom-cover.jpg")]
+        public async Task Reread_OfAnEpubOverALimit_LeavesTheBookAsItWas(bool manual, string? cover)
         {
             _root.GetRequiredService<IOptions<EpubImportOptions>>().Value.MaxEntries = 1;
-            await SeedProjectAsync("book.epub", BookFileType.Epub, epub: BuildEpub("with-cover", includeCover: true));
+            await SeedProjectAsync("book.epub", BookFileType.Epub, epub: BuildEpub("with-cover", includeCover: true), coverImage: cover);
             var alice = new Read2Me.Data.Entities.Character { Id = Guid.NewGuid(), Name = "Alice" };
             await new BookHierarchyBuilder(OpenDbAsync)
                 .WithCharacter("alice", alice)
                 .AddVolume("v1", v => v.AddChapter("c1", c => c.AddParagraph("pg1", g => g.AddCharacterLine("i1", "The old text.", "alice"))))
                 .AddHierarchyAsync();
 
-            var outcome = await Sut.ImportAsync(_folder, reread: true);
+            var outcome = manual
+                ? await Sut.ImportManuallyAsync(_folder, new ManualReadOptions(HasVolumes: false, HasParts: false, VolumeRule: null, PartRule: null, ChapterRule: new SectionSplitRule(SplitDetectionMode.Prefix, "Chapter")))
+                : await Sut.ImportAsync(_folder, reread: true);
 
             var failed = Assert.IsType<BookImportOutcome.Failed>(outcome);
             Assert.Equal(BookImportFailure.Invalid, failed.Reason);
@@ -318,7 +324,7 @@ namespace Read2Me.Tests.Services.UseCases
             var item = Assert.Single(await db.ParagraphItems.AsNoTracking().ToListAsync());
             Assert.Equal("The old text.", item.Text);
             Assert.Equal(alice.Id, item.CharacterId);
-            Assert.Null((await db.Projects.AsNoTracking().SingleAsync()).CoverImage);
+            Assert.Equal(cover, (await db.Projects.AsNoTracking().SingleAsync()).CoverImage);
             Assert.False(File.Exists(Path.Combine(FolderPath, "cover.jpg")));
         }
 
