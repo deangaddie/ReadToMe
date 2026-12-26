@@ -16,24 +16,14 @@ public class NavigationRailLayoutTests(E2eAppFixture app, PlaywrightFixture pw) 
     /// <summary>The links whose box is not wholly inside the rail's box, with both boxes' edges.</summary>
     private Task<string[]> ClippedLinksAsync() => Page.EvaluateAsync<string[]>("""
         () => {
+          const edges = (r) => `x ${r.left}-${r.right}, y ${r.top}-${r.bottom}`;
           const rail = document.querySelector('.shell__rail').getBoundingClientRect();
           return [...document.querySelectorAll('.shell__rail a')]
             .map((a) => [a.getAttribute('href'), a.getBoundingClientRect()])
             .filter(([, r]) => r.top < rail.top || r.bottom > rail.bottom || r.left < rail.left || r.right > rail.right)
-            .map(([href, r]) => `${href} ${r.top}-${r.bottom} in ${rail.top}-${rail.bottom}`);
+            .map(([href, r]) => `${href} ${edges(r)} in rail ${edges(rail)}`);
         }
         """);
-
-    private async Task AssertNoSidewaysScrollAsync()
-    {
-        var overflowing = await Page.EvaluateAsync<string[]>("""
-            () => ['.shell__rail', '.shell__nav']
-              .map((s) => [s, document.querySelector(s)])
-              .filter(([, el]) => el.scrollWidth > el.clientWidth)
-              .map(([s, el]) => `${s} ${el.scrollWidth} > ${el.clientWidth}`)
-            """);
-        Assert.True(overflowing.Length == 0, string.Join(", ", overflowing));
-    }
 
     // Needs a real browser: link boxes, overflow and wheel scrolling are real layout.
     [Theory]
@@ -53,7 +43,7 @@ public class NavigationRailLayoutTests(E2eAppFixture app, PlaywrightFixture pw) 
         await Expect(Rail.Locator($"a[href='projects/{folder}/book']")).ToBeVisibleAsync();
 
         Assert.Empty(await ClippedLinksAsync());
-        await AssertNoSidewaysScrollAsync();
+        await AssertNoSidewaysScrollAsync("at 720 px", ".shell__rail", ".shell__nav");
 
         // The wheel, not a scroll into view: script can scroll clipped overflow that a user cannot.
         await Page.SetViewportSizeAsync(width, 300);
@@ -65,6 +55,6 @@ public class NavigationRailLayoutTests(E2eAppFixture app, PlaywrightFixture pw) 
         Assert.DoesNotContain(await ClippedLinksAsync(), link => link.StartsWith("settings ", StringComparison.Ordinal));
         Assert.All(await Links.EvaluateAllAsync<double[]>("els => els.map((el) => el.getBoundingClientRect().height)"),
             height => Assert.True(height >= 40, $"a link is {height} px tall"));
-        await AssertNoSidewaysScrollAsync();
+        await AssertNoSidewaysScrollAsync("in a short window", ".shell__rail", ".shell__nav");
     }
 }
