@@ -23,4 +23,8 @@
     <ProjectReference Include="..\Read2Me.ChildProcessParent\Read2Me.ChildProcessParent.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <None Include="..\..\tools\browse\books\*.epub" LinkBase="BundledBooks" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>

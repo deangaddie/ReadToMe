@@ -22,6 +22,14 @@ dotnet run --project src/Read2Me.App
 
 Copy `src/Read2Me.App/appsettings.Local.example.json` to `appsettings.Local.json` in the same folder (git-ignored) and edit its Workspace folder and ffmpeg path.
 
+`EpubImport` limits what an EPUB may hold, because a small file can unzip to far more memory than its own size. An import over a limit is refused, and says which one. The defaults are in `appsettings.json`; override them in `appsettings.Local.json`, with an environment variable (`EpubImport__MaxEntries`) or on the command line, then restart. The host refuses to start if one is zero or negative.
+
+| Setting | Default | Limit |
+|---|---|---|
+| `EpubImport:MaxUnzippedMegabytes` | 250 | Total unzipped size of every file in the EPUB, in MB of 1024 × 1024 bytes |
+| `EpubImport:MaxEntries` | 10,000 | Number of files in the EPUB |
+| `EpubImport:MaxChapterCharacters` | 10,000,000 | Characters of HTML in one chapter file; parsing it can take about 60 times its size in memory |
+
 ### Web app
 
 The host serves the web app (custom elements on Bun, ADR 0014) at `/app` once it has been built; `/` redirects there. It is a thin

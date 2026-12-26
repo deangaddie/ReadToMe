@@ -95,10 +95,11 @@ namespace Read2Me.Services.UseCases
             {
                 return Cancelled();
             }
-            // No project record, a project whose file type nothing can read, and a corrupt source
-            // file (InvalidDataException, such as an EPUB entry whose CRC32 doesn't match): all are
-            // things about this project that no retry will change, so none is an "unexpected" failure.
-            // A held migration lock is not one: it clears.
+            // No project record, a project whose file type nothing can read, and a source file that is
+            // corrupt or over an import limit (InvalidDataException, such as an EPUB entry whose CRC32
+            // doesn't match, or a refusal by GuardedEpub): all are things about this project that no
+            // retry will change, so none is an "unexpected" failure. A held migration lock is not one:
+            // it clears.
             catch (Exception ex) when (ex is not DatabaseLockedException
                 && ex is InvalidOperationException or NotSupportedException or InvalidDataException)
             {

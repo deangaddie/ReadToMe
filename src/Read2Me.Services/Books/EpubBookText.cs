@@ -8,9 +8,12 @@ namespace Read2Me.Services.Books
     /// </summary>
     internal static class EpubBookText
     {
-        /// <summary>The files that hold book text, in reading order.</summary>
+        /// <summary>
+        /// The files that hold book text, in reading order. Each is there once: the EPUB standard forbids
+        /// repeating one, and a tiny EPUB that did could have it parsed any number of times.
+        /// </summary>
         internal static List<EpubLocalTextContentFile> TextFiles(EpubBook epub) =>
-            epub.ReadingOrder.Where(f => f.FilePath != PathOf(epub)).ToList();
+            epub.ReadingOrder.Where(f => f.FilePath != PathOf(epub)).DistinctBy(f => f.FilePath).ToList();
 
         /// <summary>The navigation entries, without those that only lead to the navigation document itself.</summary>
         internal static List<EpubNavigationItem> EntriesForText(EpubBook epub) =>

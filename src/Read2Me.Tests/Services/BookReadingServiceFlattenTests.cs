@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Options;
 using Read2Me.Core.IO;
 using Read2Me.Data;
 using Read2Me.Data.Enums;
@@ -61,7 +62,7 @@ public class BookReadingServiceFlattenTests : IAsyncDisposable
 
         _sut = new BookReadingService(
             _session,
-            new EpubFileReader(NullLogger<EpubFileReader>.Instance),
+            new EpubFileReader(Options.Create(new EpubImportOptions()), NullLogger<EpubFileReader>.Instance),
             new TextFileReader(NullLogger<TextFileReader>.Instance),
             NullLogger<BookReadingService>.Instance);
     }

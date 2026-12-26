@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using Read2Me.Core.Models;
 using VersOne.Epub;
 
@@ -6,16 +7,16 @@ namespace Read2Me.Services.Books
 {
     public sealed record EpubReadResult(BookContent Content, byte[]? CoverImage);
 
-    public class EpubFileReader(ILogger<EpubFileReader> logger)
+    public class EpubFileReader(IOptions<EpubImportOptions> limits, ILogger<EpubFileReader> logger)
     {
         public async Task<EpubReadResult> ReadAsync(string filePath, CancellationToken cancellationToken = default)
         {
             logger.LogInformation("Reading EPUB: {Path}", filePath);
 
-            var epub = await EpubReader.ReadBookAsync(filePath);
+            var (epub, chapterFiles) = await GuardedEpub.LoadAsync(filePath, limits.Value);
 
-            var readingOrder = EpubBookText.TextFiles(epub);
-            var htmlByPath = readingOrder.ToDictionary(f => f.FilePath, f => ChapterHtml.Parse(f.Content));
+            var readingOrder = chapterFiles.Select(f => f.File).ToList();
+            var htmlByPath = chapterFiles.ToDictionary(f => f.File.FilePath, f => f.Html);
 
             var contentByPath = htmlByPath.ToDictionary(
                 kvp => kvp.Key,
@@ -45,6 +46,13 @@ namespace Read2Me.Services.Books
             logger.LogInformation("EPUB parsed (flat): {Chapters} chapter(s)", chapters.Count);
             return new EpubReadResult(content, epub.CoverImage);
         }
+
+        /// <summary>The EPUB's text alone, one line per paragraph in reading order, without its chapter structure.</summary>
+        public async Task<List<string>> ReadLinesAsync(string filePath) =>
+            (await GuardedEpub.LoadAsync(filePath, limits.Value)).ChapterFiles
+                .SelectMany(f => f.Html.Paragraphs)
+                .Select(p => p.Text)
+                .ToList();
 
         // Builds a lookup keyed by "filePath#anchor" for TOC entries that share a file.
         // For files with no anchored entries the full ChapterContent is kept under plain "filePath".
