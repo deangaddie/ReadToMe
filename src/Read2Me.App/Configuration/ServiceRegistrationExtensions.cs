@@ -66,6 +66,7 @@ public static class ServiceRegistrationExtensions
         services.AddBookCommandHandlers();
         services.Configure<BookMutationOptions>(configuration.GetSection(BookMutationOptions.SectionName));
         services.Configure<HistoryOptions>(configuration.GetSection(HistoryOptions.SectionName));
+        services.AddEpubImportOptions(configuration);
         
         services.AddScoped<BookCommandApiAdapter>();
 
@@ -78,6 +79,20 @@ public static class ServiceRegistrationExtensions
         services.AddSingleton<TextFileReader>();
 
         return services;
+    }
+
+    // A limit of zero or less would refuse every EPUB, so it stops the host at startup instead.
+    private static void AddEpubImportOptions(this IServiceCollection services, IConfiguration configuration)
+    {
+        var options = services.AddOptions<EpubImportOptions>()
+            .Bind(configuration.GetSection(EpubImportOptions.SectionName))
+            .ValidateOnStart();
+        MustBePositive(nameof(EpubImportOptions.MaxUnzippedMegabytes), o => o.MaxUnzippedMegabytes);
+        MustBePositive(nameof(EpubImportOptions.MaxEntries), o => o.MaxEntries);
+        MustBePositive(nameof(EpubImportOptions.MaxChapterCharacters), o => o.MaxChapterCharacters);
+
+        void MustBePositive(string setting, Func<EpubImportOptions, int> value) =>
+            options.Validate(o => value(o) > 0, $"{EpubImportOptions.SectionName}:{setting} must be greater than 0.");
     }
 
     public static IServiceCollection AddLlmServices(this IServiceCollection services)

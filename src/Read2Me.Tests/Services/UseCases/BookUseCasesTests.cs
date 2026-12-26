@@ -3,15 +3,18 @@ using System.Text;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using Read2Me.Core.Configuration;
 using Read2Me.Core.Models;
 using Read2Me.Data;
 using Read2Me.Data.Enums;
 using Read2Me.Services;
+using Read2Me.Services.Books;
 using Read2Me.Services.Mutations;
 using Read2Me.Services.UseCases;
 using Read2Me.Tests.Fakes;
 using Read2Me.Tests.Infrastructure;
+using Read2Me.Tests.Services.Books;
 using Read2Me.TestUtils;
 using Xunit;
 
@@ -284,7 +287,7 @@ namespace Read2Me.Tests.Services.UseCases
             // Since .NET 11 reading a ZIP entry whose CRC32 doesn't match throws InvalidDataException.
             // A corrupt file is a fault in the user's input, and no retry will mend it.
             var epub = BuildEpub("corrupt", includeCover: false);
-            CorruptCrc32(epub, "OEBPS/chapter1.xhtml");
+            ZipForgery.CorruptCrc32(epub, "OEBPS/chapter1.xhtml");
             await SeedProjectAsync("book.epub", BookFileType.Epub, epub: epub);
 
             var outcome = await Sut.ImportAsync(_folder);
@@ -294,6 +297,29 @@ namespace Read2Me.Tests.Services.UseCases
             var thrown = await Assert.ThrowsAsync<InvalidDataException>(() => ReadEntryAsync(epub, "OEBPS/chapter1.xhtml"));
             Assert.Equal(thrown.Message, failed.Message);
             Assert.Empty(_logger.At(LogLevel.Warning));
+        }
+
+        [Fact]
+        public async Task Reread_OfAnEpubOverALimit_LeavesTheBookAsItWas()
+        {
+            _root.GetRequiredService<IOptions<EpubImportOptions>>().Value.MaxEntries = 1;
+            await SeedProjectAsync("book.epub", BookFileType.Epub, epub: BuildEpub("with-cover", includeCover: true));
+            var alice = new Read2Me.Data.Entities.Character { Id = Guid.NewGuid(), Name = "Alice" };
+            await new BookHierarchyBuilder(OpenDbAsync)
+                .WithCharacter("alice", alice)
+                .AddVolume("v1", v => v.AddChapter("c1", c => c.AddParagraph("pg1", g => g.AddCharacterLine("i1", "The old text.", "alice"))))
+                .AddHierarchyAsync();
+
+            var outcome = await Sut.ImportAsync(_folder, reread: true);
+
+            var failed = Assert.IsType<BookImportOutcome.Failed>(outcome);
+            Assert.Equal(BookImportFailure.Invalid, failed.Reason);
+            await using var db = await OpenDbAsync();
+            var item = Assert.Single(await db.ParagraphItems.AsNoTracking().ToListAsync());
+            Assert.Equal("The old text.", item.Text);
+            Assert.Equal(alice.Id, item.CharacterId);
+            Assert.Null((await db.Projects.AsNoTracking().SingleAsync()).CoverImage);
+            Assert.False(File.Exists(Path.Combine(FolderPath, "cover.jpg")));
         }
 
         // ── harness ──────────────────────────────────────────────────────────
@@ -369,34 +395,6 @@ namespace Read2Me.Tests.Services.UseCases
                 }
             }
             return ms.ToArray();
-        }
-
-        /// <summary>
-        /// Flips the stored CRC32 of <paramref name="entryName"/>, in its local header and in the
-        /// central directory alike, so the entry's data no longer matches the checksum it claims.
-        /// </summary>
-        private static void CorruptCrc32(byte[] zip, string entryName)
-        {
-            var name = Encoding.UTF8.GetBytes(entryName);
-            var corrupted = 0;
-            for (var i = 0; i + 4 <= zip.Length; i++)
-            {
-                // Local file header: CRC at +14, name length at +26, name at +30.
-                // Central directory header: CRC at +16, name length at +28, name at +46.
-                var (crcAt, nameLengthAt, nameAt) = BitConverter.ToUInt32(zip, i) switch
-                {
-                    0x04034b50 => (14, 26, 30),
-                    0x02014b50 => (16, 28, 46),
-                    _ => (-1, -1, -1),
-                };
-                if (crcAt < 0 || i + nameAt + name.Length > zip.Length
-                    || BitConverter.ToUInt16(zip, i + nameLengthAt) != name.Length
-                    || !zip.AsSpan(i + nameAt, name.Length).SequenceEqual(name))
-                    continue;
-                zip[i + crcAt] ^= 0xFF;
-                corrupted++;
-            }
-            Assert.Equal(2, corrupted);
         }
 
         /// <summary>Reads one entry to its end, as the EPUB reader does.</summary>

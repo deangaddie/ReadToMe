@@ -15,6 +15,12 @@ Title, bookTitle and author are stored trimmed; a blank title, one with no folde
 missing file, or one of another type or size is 400, and a title whose folder already exists is 409. Both
 imports answer 204. `reread: true` clears existing content first (safe way to re-import).
 
+Every read of an EPUB (import, reread and manual reread) has three limits: 250 MB total unzipped size,
+10,000 files, and 10,000,000 characters of HTML in one chapter file. One over a limit is a 422 whose
+`detail` names the limit and its setting, and the existing content stays as it was. Creating the project
+doesn't check them. They are the host's `EpubImport` settings (`MaxUnzippedMegabytes`, `MaxEntries`,
+`MaxChapterCharacters`), read at startup.
+
 A manual reread re-splits the stored file by hand-chosen rules instead of the automatic
 reader (the book page's "Manual reread" dialog on the wire). It also replaces existing content:
 

@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Options;
 using Read2Me.Core.Models;
 using Read2Me.Services.Books;
 using Xunit;
@@ -15,7 +16,7 @@ public sealed class EpubNavigationDocumentTests : IDisposable
     private async Task<BookContent> ReadAsync(string navList, params (string, string)[] chapters)
     {
         TestEpub.Write(_path, navList, chapters);
-        return (await new EpubFileReader(NullLogger<EpubFileReader>.Instance).ReadAsync(_path)).Content;
+        return (await new EpubFileReader(Options.Create(new EpubImportOptions()), NullLogger<EpubFileReader>.Instance).ReadAsync(_path)).Content;
     }
 
     private static IEnumerable<ChapterContent> Chapters(BookContent book) =>

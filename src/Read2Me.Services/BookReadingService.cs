@@ -3,7 +3,6 @@ using Microsoft.Extensions.Logging;
 using Read2Me.Core.Models;
 using Read2Me.Data.Enums;
 using Read2Me.Services.Books;
-using VersOne.Epub;
 
 namespace Read2Me.Services
 {
@@ -48,11 +47,7 @@ namespace Read2Me.Services
             List<string> texts;
             if (type == BookFileType.Epub)
             {
-                var epub = await EpubReader.ReadBookAsync(bookFilePath);
-                texts = EpubBookText.TextFiles(epub)
-                    .SelectMany(f => ChapterHtml.Parse(f.Content).Paragraphs)
-                    .Select(p => p.Text)
-                    .ToList();
+                texts = await epubReader.ReadLinesAsync(bookFilePath);
             }
             else
             {
