@@ -1,5 +1,6 @@
 import { html, nothing } from 'lit-html';
 import { type BookNodeLevel, withLocal } from '@app/api';
+import { topmostModal } from '@app/core/dialog';
 import { R2mElement, define } from '@app/core/element';
 import { Router } from '@app/core/router';
 import { use } from '@app/core/services';
@@ -8,6 +9,7 @@ import { adoptStyles } from '@app/core/styles';
 import { LiveService } from '@app/live/live.service';
 import { ConfirmService, confirmPermanent } from '@app/ui/dialogs';
 import type { IconName } from '@app/ui/icons';
+import { isComposing } from '@app/ui/keys';
 import type { MeasuredList } from '@app/ui/measured-list';
 import { menuHeading, menuItem, menuKeys } from '@app/ui/menu';
 import { adviceLine, emptyState, gated, icon, skeleton, statusChip } from '@app/ui/partials';
@@ -54,7 +56,9 @@ import { AudioSelectionStore, SelectionStore } from './selection-store';
 import { type ActionNode, SelectionWorkflow } from './selection-workflow';
 import { SpeakerAssigner } from './speaker-assigner';
 import { buildRoster } from './speaker-roster';
+import { StructureDrawer } from './structure-drawer';
 import { structureNodeMenu } from './structure-node-menu';
+import type { StructureTree } from './structure-tree';
 import '@app/ui/measured-list';
 import '@app/ui/speaker-menu';
 import '@app/ui/splitter';
@@ -102,6 +106,11 @@ const ACTIONS_MENU_ID = 'r2m-book-actions-menu';
  * the book-level actions (titles, pauses, Edit with AI, reread, manual reread); Edit with AI
  * (ticket 27) is `r2m-edit-with-ai-dialog`, full screen, applying through this page's
  * {@link BookEditor}.
+ *
+ * Below 700 px of page width (#652, {@link StructureDrawer}) the tree is an overlay drawer the page
+ * makes modal while open: the rest of the page is inert but the toggle and the shared menu, and
+ * Escape, the scrim, the toggle or a chapter pick close it. The Pronunciations toggle is an icon
+ * there and the selection bar has its own row.
  */
 export class BookPage extends R2mElement {
   private readonly router = use(Router);
@@ -125,6 +134,10 @@ export class BookPage extends R2mElement {
   private itemsWithAudio = computed<ReadonlySet<string>>(() => new Set());
   /** The structure tree's width and Show/Hide, remembered per browser (spec #309). */
   private readonly treeLayout = new TreeLayout();
+  /** The narrow page's layout, and the structure drawer it has instead of the tree column (#652). */
+  private readonly drawer = new StructureDrawer();
+  /** The drawer is on show, so the rest of the page is inert; a book not read in has no tree. */
+  private readonly drawerOpen = computed(() => this.drawer.open() && !this.noContent());
   /** Docked or floating, from the measured Book body and tree widths (see {@link observeDock}). */
   private readonly dock = signal<PronunciationsDock>('docked');
   private dockObserver: ResizeObserver | null = null;
@@ -224,6 +237,8 @@ export class BookPage extends R2mElement {
     this.effect(() => {
       const folder = project.folder();
       if (!folder) return;
+      // The element outlives a change of project: the next book's visit starts with the drawer closed.
+      untracked(() => this.drawer.close());
       untracked(() => void this.start(folder));
     });
 
@@ -257,6 +272,19 @@ export class BookPage extends R2mElement {
       else this.removeAttribute('data-current-chapter');
     });
 
+    this.observePage();
+    // On the document, as the shell's drawer: focus may be on the page's toggle or nowhere.
+    const onKeydown = (e: KeyboardEvent) => {
+      if (isComposing(e)) return;
+      if (e.key !== 'Escape' || e.defaultPrevented || !this.drawerOpen()) return;
+      // A dialog or an open menu takes this Escape.
+      if (topmostModal() || document.querySelector('.r2m-menu:popover-open')) return;
+      e.preventDefault();
+      this.closeDrawer();
+    };
+    document.addEventListener('keydown', onKeydown);
+    this.onDisconnect(() => document.removeEventListener('keydown', onKeydown));
+
     const edges = setInterval(() => this.reader.tick(), EDGE_POLL_MS);
     this.onDisconnect(() => clearInterval(edges));
   }
@@ -266,14 +294,73 @@ export class BookPage extends R2mElement {
   }
 
   /**
+   * Follows the width of the page area (the shell's `<main>`, its padding included), not the
+   * window's, so the rail and docked sheets count. The first measure is before the first render: a
+   * phone never draws the desktop tree.
+   */
+  private observePage(): void {
+    const area = this.closest('main') ?? this;
+    const measure = () => {
+      const wasNarrow = this.drawer.narrow();
+      const inTree = this.querySelector('.book__tree')?.contains(document.activeElement) === true;
+      this.drawer.setPageWidth(
+        area.getBoundingClientRect().width,
+        parseFloat(getComputedStyle(document.documentElement).fontSize) || 16,
+      );
+      if (!inTree || this.drawer.narrow() === wasNarrow) return;
+      // The tree that held focus may have gone with the old layout.
+      void this.rendered().then(() => {
+        if (!this.querySelector('.book__tree')) this.focusToggle();
+      });
+    };
+    measure();
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(area);
+    this.onDisconnect(() => observer.disconnect());
+  }
+
+  private focusToggle(): void {
+    this.querySelector<HTMLElement>('.book__structure-toggle')?.focus();
+  }
+
+  /** The toolbar's Show/Hide structure: the drawer on a narrow page, else the saved setting. */
+  private readonly toggleStructure = (): void => {
+    if (!this.drawer.narrow()) this.treeLayout.setOpen(!this.treeLayout.open());
+    else if (this.drawer.open()) this.closeDrawer();
+    else this.openDrawer();
+  };
+
+  private openDrawer(): void {
+    if (this.noContent()) return;
+    this.drawer.show();
+    // A selection in the reader keeps its Add pronunciation pill in the top layer, over the drawer.
+    document.getSelection()?.removeAllRanges();
+    void this.rendered().then(async () => {
+      const tree = this.querySelector<StructureTree>('r2m-structure-tree');
+      await tree?.rendered();
+      if (!tree?.focusTabStop()) this.querySelector<HTMLElement>('.book__tree')?.focus();
+    });
+  }
+
+  /** Closes the drawer and gives focus back to the toggle, or to the reader after a chapter pick. */
+  private readonly closeDrawer = (focus: 'toggle' | 'reader' = 'toggle'): void => {
+    this.drawer.close();
+    void this.rendered().then(() => {
+      if (focus === 'toggle') this.focusToggle();
+      else this.querySelector<HTMLElement>('.book__reader')?.focus({ preventScroll: true });
+    });
+  };
+
+  /**
    * Watches the Book body and its tree (spec #309): whenever either is replaced or resized, the
    * structure tree's max width follows the body and the Pronunciations panel docks or floats by
-   * {@link pronunciationsDock}.
+   * {@link pronunciationsDock}. The drawer is an overlay, so it counts as no tree.
    */
   private observeDock(): void {
     if (typeof ResizeObserver === 'undefined') return;
     const body = this.querySelector('.book__body');
-    const tree = body?.querySelector(':scope > .book__tree') ?? null;
+    const tree = body?.querySelector(':scope > .book__tree:not(.book__tree--drawer)') ?? null;
     if (body === this.dockBody && tree === this.dockTree) return;
     if (!this.dockObserver) {
       const observer = (this.dockObserver = new ResizeObserver(() => this.measureBody()));
@@ -303,56 +390,62 @@ export class BookPage extends R2mElement {
     const store = this.store;
     const rows = this.rows();
     const stale = store.stale();
-    const treeOpen = this.treeLayout.open();
     const noContent = this.noContent();
+    const narrow = this.drawer.narrow();
+    // While the drawer is open only it, the toggle and the menus it opens take focus.
+    const modal = this.drawerOpen();
+    const treeOpen = narrow ? modal : this.treeLayout.open();
+    const treeColumn = treeOpen && !narrow;
+    const pronOpen = this.pronunciations.open();
     return html`
-      <div class="book__toolbar" role="group" aria-label="Reader">
+      <div
+        class="book__toolbar ${narrow ? 'book__toolbar--narrow' : ''}"
+        role="group"
+        aria-label="Reader"
+      >
         <button
           type="button"
-          class="r2m-icon-button"
+          class="r2m-icon-button book__structure-toggle"
           aria-label=${treeOpen ? 'Hide structure' : 'Show structure'}
           aria-expanded=${treeOpen ? 'true' : 'false'}
-          @click=${() => this.treeLayout.setOpen(!treeOpen)}
+          @click=${this.toggleStructure}
         >
           ${icon(treeOpen ? 'left_panel_close' : 'left_panel_open')}
         </button>
-        <fieldset class="r2m-segmented" role="radiogroup" aria-label="Reader mode">
-          ${READER_MODES.map(
-            (m) =>
-              html`<label>
-                <input
-                  type="radio"
-                  name="reader-mode"
-                  .value=${m}
-                  .checked=${store.mode() === m}
-                  @change=${() => this.setMode(m)}
-                />
-                ${MODE_LABELS[m]}
-              </label>`,
-          )}
-        </fieldset>
-        ${noContent ? nothing : this.pronunciationsToggle()}
-        ${
-          this.workflow.active().count() === 0
-            ? nothing
-            : this.workflow.kind() === 'items'
-              ? this.audioSelectionBar()
-              : this.selectionBar()
-        }
-        <span class="book__spacer"></span>
-        ${
-          this.editor.saving()
-            ? html`<span data-testid="book-saving"
-                >${statusChip({ status: 'busy', label: 'Saving…', compact: true })}</span
-              >`
-            : nothing
-        }
-        ${noContent ? nothing : this.bookActions()}
+        <div class="book__toolbar-controls" ?inert=${modal}>
+          <fieldset class="r2m-segmented" role="radiogroup" aria-label="Reader mode">
+            ${READER_MODES.map(
+              (m) =>
+                html`<label>
+                  <input
+                    type="radio"
+                    name="reader-mode"
+                    .value=${m}
+                    .checked=${store.mode() === m}
+                    @change=${() => this.setMode(m)}
+                  />
+                  ${MODE_LABELS[m]}
+                </label>`,
+            )}
+          </fieldset>
+          ${noContent ? nothing : this.pronunciationsToggle(narrow)}
+          ${narrow ? nothing : this.activeSelectionBar()}
+          <span class="book__spacer"></span>
+          ${
+            this.editor.saving()
+              ? html`<span class="book__saving" data-testid="book-saving"
+                  >${statusChip({ status: 'busy', label: 'Saving…', compact: true })}</span
+                >`
+              : nothing
+          }
+          ${noContent ? nothing : this.bookActions()}
+          ${narrow ? this.activeSelectionBar() : nothing}
+        </div>
       </div>
 
       ${
         stale
-          ? html`<div class="book__stale" role="alert">
+          ? html`<div class="book__stale" role="alert" ?inert=${modal}>
               ${icon('sync_problem')}
               <span>This view may be out of date: ${stale}</span>
               <button type="button" class="r2m-button" @click=${this.refresh}>Refresh</button>
@@ -370,18 +463,23 @@ export class BookPage extends R2mElement {
               [{ label: 'Go to overview', href: './' }],
             )
           : html`<div
-              class="book__body ${treeOpen ? '' : 'book__body--tree-hidden'} ${
-                this.pronunciations.open() ? 'book__body--pron' : ''
-              } ${
-                this.pronunciations.open() && this.dock() === 'floating'
-                  ? 'book__body--pron-floating'
-                  : ''
-              }"
+              class="book__body ${treeColumn ? '' : 'book__body--tree-hidden'} ${
+                pronOpen ? 'book__body--pron' : ''
+              } ${pronOpen && this.dock() === 'floating' ? 'book__body--pron-floating' : ''}"
               style="--book-tree-width: ${this.treeLayout.width()}px"
             >
               ${
+                modal
+                  ? html`<div class="book__scrim" @click=${() => this.closeDrawer()}></div>`
+                  : nothing
+              }
+              ${
                 treeOpen
-                  ? html`<nav class="book__tree" aria-label="Structure">
+                  ? html`<nav
+                        class="book__tree ${narrow ? 'book__tree--drawer' : ''}"
+                        aria-label="Structure"
+                        tabindex=${narrow ? '-1' : nothing}
+                      >
                         <r2m-structure-tree
                           .nodes=${store.tree()}
                           .statuses=${this.project.nodes()}
@@ -396,20 +494,26 @@ export class BookPage extends R2mElement {
                           @node-action=${this.onNodeAction}
                         ></r2m-structure-tree>
                       </nav>
-                      <r2m-splitter
-                        class="book__splitter"
-                        .label=${'Resize structure'}
-                        .value=${this.treeLayout.width()}
-                        .min=${TREE_MIN_PX}
-                        .max=${this.treeLayout.max()}
-                        .defaultValue=${TREE_DEFAULT_PX}
-                        @value-change=${this.onTreeResize}
-                      ></r2m-splitter>`
+                      ${
+                        treeColumn
+                          ? html`<r2m-splitter
+                              class="book__splitter"
+                              .label=${'Resize structure'}
+                              .value=${this.treeLayout.width()}
+                              .min=${TREE_MIN_PX}
+                              .max=${this.treeLayout.max()}
+                              .defaultValue=${TREE_DEFAULT_PX}
+                              @value-change=${this.onTreeResize}
+                            ></r2m-splitter>`
+                          : nothing
+                      }`
                   : nothing
               }
               <section
                 class="book__reader"
                 aria-label="Chapter"
+                tabindex=${narrow ? '-1' : nothing}
+                ?inert=${modal}
                 @r2m-node-menu-open=${this.onRowMenuOpen}
               >
                 ${
@@ -432,6 +536,7 @@ export class BookPage extends R2mElement {
               </section>
               <r2m-pronunciation-panel
                 class="book__pron"
+                ?inert=${modal}
                 .state=${this.pronunciations}
                 .folder=${store.folder()}
                 .marks=${this.marks.marks()}
@@ -442,33 +547,47 @@ export class BookPage extends R2mElement {
       }
       <r2m-node-menu></r2m-node-menu>
       <r2m-pronunciation-card
+        ?inert=${modal}
         .folder=${store.folder()}
         .marks=${this.marks.marks()}
         .block=${this.project.block()}
         @pronunciation-edit=${this.onPronunciationEdit}
       ></r2m-pronunciation-card>
       <r2m-pronunciation-pill
+        ?inert=${modal}
         .state=${this.pronunciations}
         .block=${this.project.block()}
       ></r2m-pronunciation-pill>
     `;
   }
 
-  /** The toolbar's Pronunciations toggle (pronunciation ticket 16): off while a step is viewed. */
-  private pronunciationsToggle() {
+  /** The current mode's selection bar, while anything is selected. */
+  private activeSelectionBar() {
+    if (this.workflow.active().count() === 0) return nothing;
+    return this.workflow.kind() === 'items' ? this.audioSelectionBar() : this.selectionBar();
+  }
+
+  /**
+   * The toolbar's Pronunciations toggle (pronunciation ticket 16): off while a step is viewed, and
+   * an icon button on a narrow page.
+   */
+  private pronunciationsToggle(narrow: boolean) {
     const open = this.pronunciations.open();
     return gated(
       this.project.block(),
       (gate) =>
         html`<button
           type="button"
-          class="r2m-button book__pron-toggle ${open ? 'book__pron-toggle--on' : ''}"
+          class="${narrow ? 'r2m-icon-button' : 'r2m-button'} book__pron-toggle ${
+            open ? 'book__pron-toggle--on' : ''
+          }"
+          aria-label=${narrow ? 'Pronunciations' : nothing}
           data-action="toggle-pronunciations"
           aria-pressed=${open ? 'true' : 'false'}
-          ${gate.attrs()}
+          ${gate.attrs(narrow ? 'Pronunciations' : undefined)}
           @click=${() => this.pronunciations.toggle()}
         >
-          ${icon('text_to_speech')} Pronunciations
+          ${icon('text_to_speech')} ${narrow ? nothing : 'Pronunciations'}
         </button>`,
     );
   }
@@ -670,6 +789,7 @@ export class BookPage extends R2mElement {
     const chapterId = (e as CustomEvent<string>).detail;
     void this.store.openChapter(chapterId);
     this.router.replaceQuery(bookQuery({ chapter: chapterId }));
+    if (this.drawerOpen()) this.closeDrawer('reader');
   };
 
   /** Reads {@link ctx} inside the list's effect, so status deltas re-render only the rows. */

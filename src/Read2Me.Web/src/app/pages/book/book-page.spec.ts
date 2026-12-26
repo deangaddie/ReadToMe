@@ -1,5 +1,5 @@
 import type { QueueMessage } from '@app/api';
-import { afterEach, beforeEach, describe, expect, it, mock } from 'bun:test';
+import { afterEach, beforeEach, describe, expect, it, mock, spyOn } from 'bun:test';
 import {
   type BookOverviewDto,
   type ParagraphDto,
@@ -367,6 +367,75 @@ describe('r2m-book-page', () => {
       splitter.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
       await page.rendered();
       expect(treeWidth(page)).toBe('280px');
+    });
+  });
+
+  describe('structure drawer on a narrow page (#652)', () => {
+    let rects: { mockRestore(): void };
+    beforeEach(() => {
+      localStorage.clear();
+      // happy-dom has no layout: the page area of a 390 px window.
+      rects = spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (
+        this: HTMLElement,
+      ) {
+        return new DOMRect(0, 0, this.localName === 'r2m-book-page' ? 343 : 0, 0);
+      });
+    });
+    afterEach(() => {
+      rects.mockRestore();
+      localStorage.clear();
+    });
+
+    const toggle = (page: BookPage) =>
+      page.querySelector<HTMLButtonElement>('.book__structure-toggle')!;
+    const inert = (page: BookPage) =>
+      ['.book__toolbar-controls', '.book__reader', 'r2m-pronunciation-panel'].map((s) =>
+        page.querySelector(s)!.hasAttribute('inert'),
+      );
+    const said = (page: BookPage) => [
+      toggle(page).getAttribute('aria-label'),
+      toggle(page).getAttribute('aria-expanded'),
+    ];
+
+    it('starts closed, opens modal but for the toggle and node menu, and never saves', async () => {
+      const { page } = await start('projects/dracula/book');
+      expect(page.querySelector('r2m-structure-tree')).toBeNull();
+      expect(said(page)).toEqual(['Show structure', 'false']);
+      expect(inert(page)).toEqual([false, false, false]);
+
+      toggle(page).click();
+      await settle();
+      expect(said(page)).toEqual(['Hide structure', 'true']);
+      expect(inert(page)).toEqual([true, true, true]);
+      expect(page.querySelector('r2m-node-menu')!.hasAttribute('inert')).toBe(false);
+      expect(document.activeElement?.getAttribute('data-node-id')).toBe('c1');
+
+      toggle(page).click();
+      await settle();
+      expect(page.querySelector('r2m-structure-tree')).toBeNull();
+      expect(inert(page)).toEqual([false, false, false]);
+      expect(document.activeElement).toBe(toggle(page));
+      expect(localStorage.getItem('r2m.tree.open')).toBeNull();
+    });
+
+    it('a chapter pick closes it and moves focus to the reader', async () => {
+      const { page, store } = await start('projects/dracula/book');
+      toggle(page).click();
+      await settle();
+      page.querySelector<HTMLElement>('[data-node-id=c2] .tree__title')!.click();
+      for (let i = 0; i < 4; i++) await settle();
+      expect(page.querySelector('r2m-structure-tree')).toBeNull();
+      expect(store.currentChapterId()).toBe('c2');
+      expect(document.activeElement).toBe(page.querySelector('.book__reader'));
+    });
+
+    it('stays closed for a book not read in, so nothing turns inert', async () => {
+      api.on('GET', `${BASE}/book`, { ...OVERVIEW, hasContent: false, volumes: [] });
+      const { page } = await start('projects/dracula/book');
+      toggle(page).click();
+      await settle();
+      expect(said(page)).toEqual(['Show structure', 'false']);
+      expect(page.querySelector('[inert]')).toBeNull();
     });
   });
 

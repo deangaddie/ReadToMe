@@ -18,7 +18,7 @@ const TREE_HIDDEN_PX = 860;
 
 /**
  * Docks when tree + reader + panel and their gaps fit in the Book body, measured; `treeWidth` is
- * the tree column's measured width, or null while the tree is hidden.
+ * the tree column's measured width, or null while there is no tree column (hidden, or a drawer).
  */
 export function pronunciationsDock(
   bodyWidth: number,

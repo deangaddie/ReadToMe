@@ -32,6 +32,8 @@ public abstract class E2eTestBase(E2eAppFixture app, PlaywrightFixture pw) : ICl
     private const string BundleFolder = "app";
 
     protected E2eAppFixture App => app;
+    /// <summary>Whether the page has a touch screen, which <c>TapAsync</c> needs.</summary>
+    protected virtual bool HasTouch => false;
     protected IPage Page { get; private set; } = null!;
     private IBrowserContext? _context;
     private string _artifactsDir = "";
@@ -53,6 +55,7 @@ public abstract class E2eTestBase(E2eAppFixture app, PlaywrightFixture pw) : ICl
         {
             ViewportSize = new ViewportSize { Width = 1440, Height = 900 },
             BaseURL = app.BaseUrl,
+            HasTouch = HasTouch,
         });
         await _context.Tracing.StartAsync(new TracingStartOptions
         {
