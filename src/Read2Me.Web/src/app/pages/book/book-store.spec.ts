@@ -214,13 +214,18 @@ describe('BookStore', () => {
   });
 
   describe('a chapter opened while the reader loads a neighbour', () => {
-    /** Starts `load` and opens `opened` once the read of `target` is in flight. */
+    /** Starts `load` and opens `opened` while the read of `target` is held in flight. */
     async function openDuring(load: () => Promise<void>, target: string, opened: string) {
       const path = `/nodes/Chapter/${target}/children`;
-      const before = calls(path);
+      let answer!: (children: unknown) => void;
+      const held = new Promise((r) => (answer = r));
+      api.on('GET', `${BASE}${path}`, () => held);
       const loading = load();
-      while (calls(path) === before) await Promise.resolve();
-      await Promise.all([loading, store.openChapter(opened)]);
+      await settle();
+      expect(calls(path)).toBe(1);
+      const opening = store.openChapter(opened);
+      answer(paragraphs('held'));
+      await Promise.all([loading, opening]);
     }
 
     beforeEach(() => store.open('dracula'));
