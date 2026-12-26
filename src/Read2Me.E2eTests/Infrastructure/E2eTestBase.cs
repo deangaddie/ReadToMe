@@ -162,6 +162,18 @@ public abstract class E2eTestBase(E2eAppFixture app, PlaywrightFixture pw) : ICl
             $"panel x {panel.X}..{panel.X + panel.Width} does not overlap trigger x {anchor.X}..{anchor.X + anchor.Width}");
     }
 
+    /// <summary>None of the elements (the first match of each selector) scrolls sideways.</summary>
+    protected async Task AssertNoSidewaysScrollAsync(string when, params string[] selectors)
+    {
+        var overflowing = await Page.EvaluateAsync<string[]>("""
+            (selectors) => selectors
+              .map((s) => [s, document.querySelector(s)])
+              .filter(([, el]) => el.scrollWidth > el.clientWidth)
+              .map(([s, el]) => `${s} ${el.scrollWidth} > ${el.clientWidth}`)
+            """, selectors);
+        Assert.True(overflowing.Length == 0, $"{when}: {string.Join(", ", overflowing)}");
+    }
+
     private static void StageBundle(string source, string target)
     {
         if (Directory.Exists(target)) Directory.Delete(target, recursive: true);

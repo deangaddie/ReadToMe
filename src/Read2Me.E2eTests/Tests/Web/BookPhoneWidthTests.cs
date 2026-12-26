@@ -31,16 +31,8 @@ public class BookPhoneWidthTests(E2eAppFixture app, PlaywrightFixture pw) : E2eT
     }
 
     /// <summary>Nothing scrolls sideways: not the document, the page area or the reader's list.</summary>
-    private async Task AssertNoSidewaysScrollAsync(string when)
-    {
-        var overflowing = await Page.EvaluateAsync<string[]>("""
-            () => ['html', '.shell__main', 'r2m-book-page', 'r2m-measured-list']
-              .map((s) => [s, document.querySelector(s)])
-              .filter(([, el]) => el.scrollWidth > el.clientWidth)
-              .map(([s, el]) => `${s} ${el.scrollWidth} > ${el.clientWidth}`)
-            """);
-        Assert.True(overflowing.Length == 0, $"{when}: {string.Join(", ", overflowing)}");
-    }
+    private Task AssertNoSidewaysScrollAsync(string when) =>
+        AssertNoSidewaysScrollAsync(when, "html", ".shell__main", "r2m-book-page", "r2m-measured-list");
 
     /// <summary>Every visible toolbar control lies inside the page area.</summary>
     private async Task AssertToolbarFitsAsync(string when)
