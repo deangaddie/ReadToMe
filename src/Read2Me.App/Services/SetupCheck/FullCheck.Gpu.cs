@@ -255,30 +255,34 @@ namespace Read2Me.App.Services.SetupCheck
 
         private const string GgufFolder = "the folder GGUF_MODELS_DIR names in Infra/.env (mounted at /models)";
 
-        /// <summary>Where llama's GGUFs come from: /llm-models is that folder too, or the volume docker-compose.model-volume.yml mounts.</summary>
-        private const string LlamaGgufSource =
-            "the folder GGUF_MODELS_DIR names in Infra/.env (mounted at /models and /llm-models), or in the Docker volume mounted at /llm-models if Infra/.env turns that on";
+        /// <summary>Where a preset's /llm-models path is, unlike every /models one: docker-compose.model-volume.yml swaps that folder for a volume.</summary>
+        private const string VolumePath = "/llm-models/";
+        private const string VolumeSource = "the Docker volume if Infra/.env turns that on (Infra/README.md, \"Load qwen4-35b from a Docker volume\")";
 
         /// <summary>
         /// audio.cpp answers 500 "model path does not exist" with the path: the hint names it and where
-        /// the mount comes from. llama's "failed to load" names no path and may be a missing GGUF, too
-        /// little memory or a bad preset: the hint says where the GGUF should be and to read the logs.
+        /// the mount comes from. A volume may be another project's, so its hint never says to put a file there.
+        /// llama's "failed to load" names no path and may be a missing GGUF, too little memory or a bad
+        /// preset: the hint says where the GGUF should be and to read the logs.
         /// Null when the error is something else.
         /// </summary>
         private static SetupFixHint? ModelLoadFix(DockerAiService? service, string? model, string error)
         {
             var restart = service is null ? "then restart the service where it runs" : $"then run docker compose up -d {service.Name} from Infra/";
-            var source = service?.Name == Llama ? LlamaGgufSource : GgufFolder;
             if (error.Contains("does not exist", StringComparison.OrdinalIgnoreCase))
             {
                 var path = ModelPath().Match(error) is { Success: true } match ? match.Value : null;
                 var file = path ?? $"the GGUF the {model} entry names in Infra/audiocpp/server.json";
-                return new SetupFixHint($"The model file is missing: {file}. Put it in {source}, {restart}.", null, path ?? "Infra/.env");
+                var fix = path?.StartsWith(VolumePath, StringComparison.Ordinal) is true
+                    ? $"It comes from the folder GGUF_MODELS_DIR names in Infra/.env, or from {VolumeSource}. Check which one is mounted and that it holds the file"
+                    : $"Put it in {GgufFolder}";
+                return new SetupFixHint($"The model file is missing: {file}. {fix}, {restart}.", null, path ?? "Infra/.env");
             }
             if (!error.Contains("failed to load", StringComparison.OrdinalIgnoreCase))
                 return null;
 
             var where = service?.Name == Llama ? "the GGUF its preset names in Infra/llama/config/models.ini" : "its GGUF";
+            var source = service?.Name == Llama ? $"{GgufFolder}, or for a {VolumePath} path in {VolumeSource}" : GgufFolder;
             var logs = service is null ? "the service's logs" : $"docker logs -f {service.ContainerName}";
             return new SetupFixHint(
                 $"{service?.Name ?? "The service"} couldn't load {model}: check that {where} is in {source}, then read why with {logs}.", null, service is null ? "Infra/.env" : $"docker logs -f {service.ContainerName}");

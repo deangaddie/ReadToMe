@@ -568,6 +568,8 @@ namespace Read2Me.Tests.App.SetupCheck
             Assert.Contains($"The model file is missing: {path}.", row.Fix.Text);
             Assert.Contains("GGUF_MODELS_DIR", row.Fix.Text);
             Assert.Contains("Docker volume", row.Fix.Text);
+            // The volume may be another project's: never tell the user to write to it.
+            Assert.DoesNotContain("Put it in", row.Fix.Text);
             Assert.Equal(path, row.Fix.Copy);
         }
 
@@ -583,7 +585,7 @@ namespace Read2Me.Tests.App.SetupCheck
             Assert.Contains("failed to load", row.Found);
             // No path in the error, and it may not be the file: the hint hedges and points at the logs.
             Assert.Equal(
-                "llama couldn't load qwen-28b: check that the GGUF its preset names in Infra/llama/config/models.ini is in the folder GGUF_MODELS_DIR names in Infra/.env (mounted at /models and /llm-models), or in the Docker volume mounted at /llm-models if Infra/.env turns that on, then read why with docker logs -f read2me-llama.",
+                "llama couldn't load qwen-28b: check that the GGUF its preset names in Infra/llama/config/models.ini is in the folder GGUF_MODELS_DIR names in Infra/.env (mounted at /models), or for a /llm-models/ path in the Docker volume if Infra/.env turns that on (Infra/README.md, \"Load qwen4-35b from a Docker volume\"), then read why with docker logs -f read2me-llama.",
                 row.Fix.Text);
             Assert.Equal("docker logs -f read2me-llama", row.Fix.Copy);
         }

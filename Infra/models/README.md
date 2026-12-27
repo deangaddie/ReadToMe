@@ -6,7 +6,7 @@ Model files (`.gguf`, `.bin`, etc.) are excluded from git — this folder exists
 
 ## GGUF location
 
-The GGUF directory mounted into `llama` and `audiocpp` is configurable so the files can be shared with other projects. Set `GGUF_MODELS_DIR` in `Infra/.env` (see `Infra/.env.example`); it defaults to `./models` when unset. The container path is always `/models` (and, for `qwen4-35b` only, `/llm-models` as well), so `llama/config/models.ini` and `audiocpp/server.json` never change. Bind mounts resolve at container start — changing this needs no image rebuild, only `docker compose up -d llama audiocpp`. The audio.cpp TTS GGUFs and where to get them are listed in [../README.md](../README.md#audiocpp-tts).
+The GGUF directory mounted into `llama` and `audiocpp` is configurable so the files can be shared with other projects. Set `GGUF_MODELS_DIR` in `Infra/.env` (see `Infra/.env.example`); it defaults to `./models` when unset. The container path is always `/models` (and, for `qwen4-35b` only, `/llm-models` as well), so `llama/config/models.ini` and `audiocpp/server.json` don't change when the folder does. Bind mounts resolve at container start — changing this needs no image rebuild, only `docker compose up -d llama audiocpp`. The audio.cpp TTS GGUFs and where to get them are listed in [../README.md](../README.md#audiocpp-tts).
 
 **`qwen4-35b` can load from a Docker volume instead**, which is several times faster than a Windows folder. It is optional, and the volume's name is configurable, so you can use one you already have: see [../README.md](../README.md#load-qwen4-35b-from-a-docker-volume). By default its path, `/llm-models`, is this same folder.
 

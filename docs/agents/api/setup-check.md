@@ -84,7 +84,7 @@ stopped again."). A URL the app doesn't manage is sent the same request but neve
 put back. When audiocpp answers 500 "model path does not exist", the fix hint names the missing path and
 `GGUF_MODELS_DIR` in `Infra/.env`; when llama's model "failed to load" (no path; a missing GGUF, too
 little memory or a bad preset), it says to check the GGUF the `models.ini` preset names is under
-`GGUF_MODELS_DIR`, or in the Docker volume at `/llm-models` if that is turned on, and to read `docker logs -f read2me-llama`. `fullCheckEstimateSeconds` reads the
+`GGUF_MODELS_DIR` (or, for a `/llm-models` path, in the Docker volume if that is turned on) and to read `docker logs -f read2me-llama`. `fullCheckEstimateSeconds` reads the
 containers as they are: each step's time with a model load (9–31 s, taken as 30) per GPU step, a start
 for each container the run must start or restart after a sweep, and a model load for a running llama's
 reload.

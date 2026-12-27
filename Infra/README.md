@@ -334,7 +334,7 @@ LocalLLM's measured `qwen4-35b` preset (that repo's `docs/research/173-qwen4-str
   app's 300 s model-switch budget (`AiWatchdog:ModelLoadBudgetSeconds`). Raise that budget in
   `appsettings.Local.json` if a switch to `qwen4-35b` times out, or load it
   [from a Docker volume](#load-qwen4-35b-from-a-docker-volume): **22–91 s** cold and 5–13 s cached (2026-12-27, same
-  VM), which needs no raise. Neither is measured at the documented 16 GB VM, where both are likely slower.
+  VM), which needs no raise at that VM size. Neither is measured at the documented 16 GB VM, where both are likely slower.
 
 Checked through the app on b13056 (26 GB VM): an autoload switch from `gemma-4b`, discovery with thinking off and
 on, and Full-style attribution of a *Pride and Prejudice* chapter (about 4 s a paragraph). Direct requests confirmed
@@ -355,13 +355,14 @@ same machine and llama.cpp build (medians of three runs; 128K context, vision on
 | Prompt reading (4K prompt), tok/s | 638 | **707** |
 
 With ReadToMe's own preset (32000 context, no vision, 26 GB VM, 2026-12-27) the volume gave cold loads of 91, 39 and
-22 s, loads after a restart of 13, 7 and 5 s, and a switch from `gemma-4b` in 6.5 s, against 236–269 s cold from the
+22 s, loads after a restart of 13, 7 and 5 s, and a switch from `gemma-4b` in 6.5 s with the files still cached, against 236–269 s cold from the
 folder. The cold runs emptied the VM's cache but not Windows' own, so the first, 91 s, is the closest to a freshly
 booted PC.
 
 A Windows folder reaches the VM over a slow file share, and its cached pages are dropped whenever the model unloads,
-so every model switch starts cold. A volume lives on the VM's own disk and stays cached. The cost is disk space: a
-volume holds its own 37 GB copy. On Linux the default folder is already on a native disk, so expect little gain.
+so every model switch starts cold. A volume lives on the VM's own disk, and its pages stay
+cached after an unload, as far as the VM's memory allows. The cost is disk space: a
+volume holds its own 36 GB copy. On Linux the default folder is already on a native disk, so expect little gain.
 
 **1. Have a volume with the files in it.** It must hold both shards at its root, under their original names, readable
 by any user (llama runs as uid 10001):
