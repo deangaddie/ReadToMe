@@ -12,9 +12,10 @@ duplicating the service contracts below.
 ```text
 Infra/
 ├── docker-compose.yml          # All AI service containers
+├── docker-compose.model-volume.yml # Opt-in: qwen4-35b from a Docker volume (see Load qwen4-35b from a Docker volume)
 ├── docker-compose.warmup.yml   # Model-cache warm-up services (see Model cache warm-up)
 ├── warmup.ps1                  # Runs every warm-up service
-├── .env.example                # GGUF_MODELS_DIR override → copy to .env
+├── .env.example                # GGUF_MODELS_DIR override, model-volume opt-in → copy to .env
 ├── Dockerfile.llama            # llama.cpp server (upstream b13056, multi-model preset)
 ├── Dockerfile.whisper          # Whisper.CPP server (CPU)
 ├── Dockerfile.minilm-l6        # Semantic similarity (MiniLM-L6)
@@ -329,14 +330,83 @@ LocalLLM's measured `qwen4-35b` preset (that repo's `docs/research/173-qwen4-str
   slower on an 8 GB card).
 - 32000 context, `b = ub = 1024`, `reasoning-budget = 4096` as `qwen-28b` (ADR 0011). Sampling fallback is Qwen's
   thinking-mode defaults (temp 1.0, top-p 0.95, top-k 20, presence 0); the app's LLM configs send their own.
-- **Cold load: 236–269 s** with the WSL VM at 26 GB (2026-12-11), close to the app's 300 s model-switch budget
-  (`AiWatchdog:ModelLoadBudgetSeconds`). At the documented 16 GB VM it is unmeasured and likely slower; raise that
-  budget in `appsettings.Local.json` if a switch to `qwen4-35b` times out.
+- **Cold load: 236–269 s from a Windows folder** (the default) with the WSL VM at 26 GB (2026-12-11), close to the
+  app's 300 s model-switch budget (`AiWatchdog:ModelLoadBudgetSeconds`). Raise that budget in
+  `appsettings.Local.json` if a switch to `qwen4-35b` times out, or load it
+  [from a Docker volume](#load-qwen4-35b-from-a-docker-volume): **22–91 s** cold and 5–13 s cached (2026-12-27, same
+  VM), which needs no raise at that VM size. Neither is measured at the documented 16 GB VM, where both are likely slower.
 
 Checked through the app on b13056 (26 GB VM): an autoload switch from `gemma-4b`, discovery with thinking off and
 on, and Full-style attribution of a *Pride and Prejudice* chapter (about 4 s a paragraph). Direct requests confirmed
 `enable_thinking` on and off, a `json_schema` answer, a GBNF `grammar` answer and the streamed `timings` shape.
 Decode measured 17 tok/s on a short answer.
+
+#### Load `qwen4-35b` from a Docker volume
+
+By default `qwen4-35b` loads from the `GGUF_MODELS_DIR` folder, like every other model, and needs no setup. On
+Windows, copying its two files into a Docker volume makes it much faster. LocalLLM measured the same files on the
+same machine and llama.cpp build (medians of three runs; 128K context, vision on, 26 GB VM):
+
+| | Windows folder (default) | Docker volume |
+| --- | --- | --- |
+| Cold load | 207 s | **23 s** |
+| Load again after a restart | 209 s | **7 s** |
+| Generation, tok/s | 24.3 | **33.5** |
+| Prompt reading (4K prompt), tok/s | 638 | **707** |
+
+With ReadToMe's own preset (32000 context, no vision, 26 GB VM, 2026-12-27) the volume gave cold loads of 91, 39 and
+22 s, loads after a restart of 13, 7 and 5 s, and a switch from `gemma-4b` in 6.5 s with the files still cached, against 236–269 s cold from the
+folder. The cold runs emptied the VM's cache but not Windows' own, so the first, 91 s, is the closest to a freshly
+booted PC.
+
+A Windows folder reaches the VM over a slow file share, and its cached pages are dropped whenever the model unloads,
+so every model switch starts cold. A volume lives on the VM's own disk, and its pages stay
+cached after an unload, as far as the VM's memory allows. The cost is disk space: a
+volume holds its own 36 GB copy. On Linux the default folder is already on a native disk, so expect little gain.
+
+**1. Have a volume with the files in it.** It must hold both shards at its root, under their original names, readable
+by any user (llama runs as uid 10001):
+
+```text
+Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf
+Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00002.gguf
+```
+
+- **You already have one** (from another project, say): use it as it is and go to step 2. If the files sit in a
+  subfolder or have other names, change the `model =` path under `[qwen4-35b]` in `llama/config/models.ini` to
+  match; the volume's root is `/llm-models`.
+- **You use LocalLLM:** its `Infra/llama/Update-ModelVolume.ps1` creates and fills `llm-models`, the default name.
+- **Otherwise, make your own.** Build the llama image first (`docker compose build llama`), replace
+  `D:/Dev/LLMModels` with the folder holding the two shards, and run each line:
+
+  ```bash
+  docker volume create read2me-models
+  docker run --rm --user root --network none --entrypoint sh -v D:/Dev/LLMModels:/src:ro -v read2me-models:/dst read2me-llama -c "cp /src/Qwen4-35B-A3B-UD-Q4_K_XL-0000?-of-00002.gguf /dst/ && chmod 0444 /dst/*.gguf && sha256sum /dst/*.gguf"
+  ```
+
+  Check the two hashes against [models/README.md](models/README.md#required-files).
+
+**2. Turn it on** in `Infra/.env`:
+
+```ini
+COMPOSE_PATH_SEPARATOR=;
+COMPOSE_FILE=docker-compose.yml;docker-compose.model-volume.yml
+# Only when the volume isn't called llm-models:
+LLM_MODELS_VOLUME=read2me-models
+```
+
+**3. Recreate the container** from `Infra/`: `docker compose up -d llama`. Check what it sees with
+`docker exec read2me-llama ls -l /llm-models`.
+
+To go back, remove those lines and run step 3 again.
+
+- **The volume must exist.** With the lines in `.env` and no such volume, `docker compose up` stops with
+  `external volume "…" not found`. Compose never creates it.
+- **ReadToMe only reads it.** The mount is read-only, and the volume is `external`, so `docker compose down -v` leaves
+  it alone. A volume another project fills is that project's: don't write to, prune or remove it from here.
+- **Only `qwen4-35b` uses it.** Every other preset, and audio.cpp, stays on `GGUF_MODELS_DIR`.
+- **`docker compose -f docker-compose.yml …` ignores `COMPOSE_FILE`,** so an `up` run that way puts llama back on the
+  folder.
 
 ### All presets
 
@@ -357,7 +427,7 @@ an opt-in alternative (above); the other small presets are kept for experiments.
 (Gemma 4 26B, Qwen3.6-35B MTP, Nemotron, Ornith) were removed on 2026-09-30; they are archived in
 `.scratch/completed/llm-model-upgrade/research/models.ini.bench-2026-09-30`.
 
-GGUF files go in the models directory (`GGUF_MODELS_DIR`, see [models/README.md](models/README.md)); they are bind-mounted, not built in. Example:
+GGUF files go in the models directory (`GGUF_MODELS_DIR`, see [models/README.md](models/README.md)); they are bind-mounted, not built in. Only `qwen4-35b` can come from a [Docker volume](#load-qwen4-35b-from-a-docker-volume) instead. Example:
 
 ```bash
 pip install huggingface-hub

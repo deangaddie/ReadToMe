@@ -33,6 +33,9 @@ services:
       # Host GGUF directory. Override with GGUF_MODELS_DIR in Infra/.env to share
       # model files with other projects; container path stays /models.
       - ${GGUF_MODELS_DIR:-./models}:/models:ro
+      # The same folder again, for the qwen4-35b preset. docker-compose.model-volume.yml replaces
+      # this mount with a Docker volume, which loads faster (README.md, "Load qwen4-35b from a Docker volume").
+      - ${GGUF_MODELS_DIR:-./models}:/llm-models:ro
       - ./llama/config:/config:ro
       - ./logs:/logs
     # Exception: models.ini enables mlock so model pages stay resident.
