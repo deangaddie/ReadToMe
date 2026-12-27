@@ -6,14 +6,16 @@ Model files (`.gguf`, `.bin`, etc.) are excluded from git — this folder exists
 
 ## GGUF location
 
-The GGUF directory mounted into `llama` and `audiocpp` is configurable so the files can be shared with other projects. Set `GGUF_MODELS_DIR` in `Infra/.env` (see `Infra/.env.example`); it defaults to `./models` when unset. The container path is always `/models`, so `llama/config/models.ini` and `audiocpp/server.json` never change. Bind mounts resolve at container start — changing this needs no image rebuild, only `docker compose up -d llama audiocpp`. The audio.cpp TTS GGUFs and where to get them are listed in [../README.md](../README.md#audiocpp-tts).
+The GGUF directory mounted into `llama` and `audiocpp` is configurable so the files can be shared with other projects. Set `GGUF_MODELS_DIR` in `Infra/.env` (see `Infra/.env.example`); it defaults to `./models` when unset. The container path is always `/models` (and, for `qwen4-35b` only, `/llm-models` as well), so `llama/config/models.ini` and `audiocpp/server.json` never change. Bind mounts resolve at container start — changing this needs no image rebuild, only `docker compose up -d llama audiocpp`. The audio.cpp TTS GGUFs and where to get them are listed in [../README.md](../README.md#audiocpp-tts).
+
+**`qwen4-35b` can load from a Docker volume instead**, which is several times faster than a Windows folder. It is optional, and the volume's name is configurable, so you can use one you already have: see [../README.md](../README.md#load-qwen4-35b-from-a-docker-volume). By default its path, `/llm-models`, is this same folder.
 
 The Whisper model stays in this folder regardless of `GGUF_MODELS_DIR`.
 
 ## Used by
 
 **Services:** `llama` and `audiocpp` in [docker-compose.yml](../docker-compose.yml); `whisper` mounts only `ggml-base.en.bin` (below)  
-**Mount:** `${GGUF_MODELS_DIR:-./models}:/models:ro` (read-only inside container)  
+**Mount:** `${GGUF_MODELS_DIR:-./models}:/models:ro` (read-only inside container); `llama` also mounts it at `/llm-models`, unless a Docker volume replaces that  
 **Referenced via:** preset config in `llama/config/models.ini`, model entries in `audiocpp/server.json`
 
 Switch model without restart via **autoload** — name the target model in an inference request and `--models-max 1` evicts the currently loaded model (the request blocks until the new model loads):
@@ -47,7 +49,7 @@ update and review the manifest first, then rerun the provisioner.
 
 ## Required files
 
-Each preset in `llama/config/models.ini` points at a `.gguf` file expected in this folder. Download whichever preset(s) you intend to use; the app needs `qwen-28b` and `gemma-12b` (see [../README.md](../README.md#attribution-preset--qwen-28b)). Filenames must match the `model = /models/...` path in the preset exactly.
+Each preset in `llama/config/models.ini` points at a `.gguf` file expected in this folder. Download whichever preset(s) you intend to use; the app needs `qwen-28b` and `gemma-12b` (see [../README.md](../README.md#attribution-preset--qwen-28b)). Filenames must match the `model = /models/...` (or `/llm-models/...`) path in the preset exactly.
 
 | Preset | Expected file |
 | --- | --- |
@@ -67,7 +69,7 @@ expert layers (`n-cpu-moe`). The offloaded experts are mlocked in the WSL VM, wh
 
 `qwen4-35b` is optional (see [../README.md](../README.md#qwen4-option--qwen4-35b)). Its files come from Unsloth's
 `unsloth/Qwen4-35B-A3B-GGUF`, revision `252c8a4e6592fd0e6e9a603f0230eb55eddcbe5c`, folder `UD-Q4_K_XL/`. Put both
-shards flat in this folder (the preset names shard 1; llama loads shard 2 from beside it) and check them:
+shards flat in this folder, or in the root of [your Docker volume](../README.md#load-qwen4-35b-from-a-docker-volume) (the preset names shard 1; llama loads shard 2 from beside it) and check them:
 
 | File | Bytes | SHA-256 |
 | --- | --- | --- |

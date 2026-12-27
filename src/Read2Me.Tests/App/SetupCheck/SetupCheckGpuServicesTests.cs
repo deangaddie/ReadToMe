@@ -556,6 +556,22 @@ namespace Read2Me.Tests.App.SetupCheck
         }
 
         [Fact]
+        public async Task A_missing_file_under_llm_models_names_its_path_and_the_volume_it_may_come_from()
+        {
+            const string path = "/llm-models/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf";
+            await AddLlmAsync("Qwen4", "qwen4-35b", active: true);
+            _http.LlamaErrors["qwen4-35b"] = $$$"""{"error":{"message":"model path does not exist: {{{path}}}"}}""";
+
+            var row = Row(await FullCheckAsync(), SetupCheckIds.Llm);
+
+            Assert.Equal(SetupCheckResult.Failed, row.Result);
+            Assert.Contains($"The model file is missing: {path}.", row.Fix.Text);
+            Assert.Contains("GGUF_MODELS_DIR", row.Fix.Text);
+            Assert.Contains("Docker volume", row.Fix.Text);
+            Assert.Equal(path, row.Fix.Copy);
+        }
+
+        [Fact]
         public async Task A_llama_model_that_fails_to_load_points_at_its_preset_GGUF_MODELS_DIR_and_the_logs()
         {
             await AddLlmAsync("Qwen", "qwen-28b", active: true);
@@ -567,7 +583,7 @@ namespace Read2Me.Tests.App.SetupCheck
             Assert.Contains("failed to load", row.Found);
             // No path in the error, and it may not be the file: the hint hedges and points at the logs.
             Assert.Equal(
-                "llama couldn't load qwen-28b: check that the GGUF its preset names in Infra/llama/config/models.ini is in the folder GGUF_MODELS_DIR names in Infra/.env (mounted at /models), then read why with docker logs -f read2me-llama.",
+                "llama couldn't load qwen-28b: check that the GGUF its preset names in Infra/llama/config/models.ini is in the folder GGUF_MODELS_DIR names in Infra/.env (mounted at /models and /llm-models), or in the Docker volume mounted at /llm-models if Infra/.env turns that on, then read why with docker logs -f read2me-llama.",
                 row.Fix.Text);
             Assert.Equal("docker logs -f read2me-llama", row.Fix.Copy);
         }

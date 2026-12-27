@@ -1,0 +1,16 @@
+# Opt-in: llama reads /llm-models (the qwen4-35b preset) from a Docker volume instead of the
+# GGUF_MODELS_DIR folder, for a faster load. Turn it on with COMPOSE_FILE in Infra/.env; see
+# README.md, "Load qwen4-35b from a Docker volume".
+#
+# external: compose never creates the volume, and `down -v` leaves it alone. It may belong to
+# another project, so nothing here may write to it, prune it or remove it.
+services:
+  llama:
+    volumes:
+      # Same container path as the base file's mount, so this replaces it.
+      - model-volume:/llm-models:ro
+
+volumes:
+  model-volume:
+    external: true
+    name: ${LLM_MODELS_VOLUME:-llm-models}

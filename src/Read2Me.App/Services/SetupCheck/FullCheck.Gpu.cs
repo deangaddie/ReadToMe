@@ -250,10 +250,14 @@ namespace Read2Me.App.Services.SetupCheck
             }
         }
 
-        [GeneratedRegex(@"/models/[^\s""',;}\]]+")]
+        [GeneratedRegex(@"/(?:llm-)?models/[^\s""',;}\]]+")]
         private static partial Regex ModelPath();
 
         private const string GgufFolder = "the folder GGUF_MODELS_DIR names in Infra/.env (mounted at /models)";
+
+        /// <summary>Where llama's GGUFs come from: /llm-models is that folder too, or the volume docker-compose.model-volume.yml mounts.</summary>
+        private const string LlamaGgufSource =
+            "the folder GGUF_MODELS_DIR names in Infra/.env (mounted at /models and /llm-models), or in the Docker volume mounted at /llm-models if Infra/.env turns that on";
 
         /// <summary>
         /// audio.cpp answers 500 "model path does not exist" with the path: the hint names it and where
@@ -264,11 +268,12 @@ namespace Read2Me.App.Services.SetupCheck
         private static SetupFixHint? ModelLoadFix(DockerAiService? service, string? model, string error)
         {
             var restart = service is null ? "then restart the service where it runs" : $"then run docker compose up -d {service.Name} from Infra/";
+            var source = service?.Name == Llama ? LlamaGgufSource : GgufFolder;
             if (error.Contains("does not exist", StringComparison.OrdinalIgnoreCase))
             {
                 var path = ModelPath().Match(error) is { Success: true } match ? match.Value : null;
                 var file = path ?? $"the GGUF the {model} entry names in Infra/audiocpp/server.json";
-                return new SetupFixHint($"The model file is missing: {file}. Put it in {GgufFolder}, {restart}.", null, path ?? "Infra/.env");
+                return new SetupFixHint($"The model file is missing: {file}. Put it in {source}, {restart}.", null, path ?? "Infra/.env");
             }
             if (!error.Contains("failed to load", StringComparison.OrdinalIgnoreCase))
                 return null;
@@ -276,7 +281,7 @@ namespace Read2Me.App.Services.SetupCheck
             var where = service?.Name == Llama ? "the GGUF its preset names in Infra/llama/config/models.ini" : "its GGUF";
             var logs = service is null ? "the service's logs" : $"docker logs -f {service.ContainerName}";
             return new SetupFixHint(
-                $"{service?.Name ?? "The service"} couldn't load {model}: check that {where} is in {GgufFolder}, then read why with {logs}.", null, service is null ? "Infra/.env" : $"docker logs -f {service.ContainerName}");
+                $"{service?.Name ?? "The service"} couldn't load {model}: check that {where} is in {source}, then read why with {logs}.", null, service is null ? "Infra/.env" : $"docker logs -f {service.ContainerName}");
         }
     }
 }
