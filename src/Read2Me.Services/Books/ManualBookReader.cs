@@ -19,24 +19,26 @@ namespace Read2Me.Services.Books
         /// </summary>
         public static List<ParagraphContent> SeparateHeadings(List<ParagraphContent> paragraphs, ManualReadOptions options)
         {
-            List<SectionSplitRule> rules = [options.ChapterRule];
-            if (options.HasVolumes) rules.Add(options.VolumeRule!);
-            if (options.HasParts) rules.Add(options.PartRule!);
-
             var result = new List<ParagraphContent>();
             foreach (var p in paragraphs)
             {
-                if (p is not { Script: null, Lines: [var heading, ..] lines } || !rules.Exists(r => IsMatch(heading, r)))
+                if (p is not { Script: null, Lines: [var heading, ..] lines } || !StartsSection(heading, options))
                 {
                     result.Add(p);
                     continue;
                 }
                 var rest = lines.Skip(1).ToList();
-                result.Add(new ParagraphContent(heading));
-                result.Add(new ParagraphContent(string.Join(" ", rest)) { Lines = rest.Count > 1 ? rest : null });
+                result.Add(p with { Text = heading, Lines = null });
+                result.Add(p with { Text = string.Join(" ", rest), Lines = rest.Count > 1 ? rest : null });
             }
             return result;
         }
+
+        /// <summary>Whether a line starts a volume, part or chapter, so it becomes a title and leaves the text.</summary>
+        internal static bool StartsSection(string line, ManualReadOptions options) =>
+            IsMatch(line, options.ChapterRule)
+            || (options.HasVolumes && IsMatch(line, options.VolumeRule!))
+            || (options.HasParts && IsMatch(line, options.PartRule!));
 
         private readonly record struct Line(ParagraphContent Paragraph, bool IsSpeech)
         {

@@ -199,6 +199,57 @@ public class ProjectApiTests(E2eAppFixture app) : IClassFixture<E2eAppFixture>
         }
     }
 
+    /// <summary>A Fountain file from upload to both rereads (#702). What each element becomes is FountainReaderTests'.</summary>
+    [Fact]
+    public async Task A_fountain_file_is_always_read_as_a_script()
+    {
+        var create = await Http.PostAsync($"{app.BaseUrl}/api/projects", CreateForm($"api-fountain-{Guid.NewGuid():N}", "Loaf.Fountain", text: """
+            # Before dawn
+
+            INT. BAKERY - DAY #1#
+
+            The sign says "OPEN".
+
+            BRAM (CONT'D)
+            Are you open?
+
+            # Later
+
+            INT. STREET - DAY
+
+            NELL
+            No.
+            """));
+        Assert.Equal(HttpStatusCode.Created, create.StatusCode);
+        var folder = JsonElement.Parse(await create.Content.ReadAsStringAsync()).GetProperty("folderName").GetString()!;
+        Assert.True(File.Exists(Path.Combine(app.WorkspaceDir, folder, "source.fountain")));
+        var created = await DetailAsync(folder);
+        Assert.Equal(("Fountain", "Loaf.Fountain"), (created.GetProperty("fileType").GetString(), created.GetProperty("filename").GetString()));
+
+        string?[] whole = ["INT. BAKERY - DAY", "The sign says \"OPEN\".", "Are you open?"];
+        Assert.Equal(HttpStatusCode.NoContent, (await PostAsync("import", new { reread = false })).StatusCode);
+        Assert.Equal(whole, await FirstChapterTextsAsync(folder));
+        Assert.Equal("BRAM (CONT'D)", (await FirstChapterItemsAsync(folder)).Last().GetProperty("scriptLabel").GetString());
+        var chapters = (await DetailAsync(folder)).GetProperty("scriptFound").GetProperty("chapters").EnumerateArray();
+        Assert.Equal(["Before dawn", "Later"], chapters.Select(c => c.GetProperty("title").GetString()));
+
+        var ordinary = await PostAsync("import", new { reread = true, detectScripts = false });
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, ordinary.StatusCode);
+        Assert.Contains(".txt", JsonElement.Parse(await ordinary.Content.ReadAsStringAsync()).GetProperty("detail").GetString());
+        Assert.Equal(whole, await FirstChapterTextsAsync(folder));
+        Assert.True((await DetailAsync(folder)).GetProperty("detectScripts").GetBoolean());
+
+        var rules = new { hasMultipleVolumes = false, hasMultipleParts = false, chapter = new { mode = "Prefix", prefix = "INT." } };
+        Assert.Equal(HttpStatusCode.NoContent, (await PostAsync("import/manual", rules)).StatusCode);
+        Assert.Equal(whole[1..], await FirstChapterTextsAsync(folder));
+
+        Assert.Equal(HttpStatusCode.NoContent, (await PostAsync("import", new { reread = true })).StatusCode);
+        Assert.Equal(whole, await FirstChapterTextsAsync(folder));
+
+        Task<HttpResponseMessage> PostAsync(string route, object body) =>
+            Http.PostAsJsonAsync($"{app.BaseUrl}/api/projects/{folder}/{route}", body);
+    }
+
     /// <summary>
     /// The manual reread binds its form and answers 204. How the rules split the book is
     /// ManualBookReaderTests'; the form's parsing is ManualImportRequestTests'.

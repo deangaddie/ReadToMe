@@ -43,7 +43,12 @@ namespace Read2Me.Services
                             db.Paragraphs.Add(paragraph);
                             added++;
 
-                            var items = para.Script is { } speech ? SpeechItems(speech, speakers, tally) : SplitItems(para.Text);
+                            var items = para switch
+                            {
+                                { Script: { } speech } => SpeechItems(speech, speakers, tally),
+                                { IsNarration: true } => [Narration(para.Text)],
+                                _ => SplitItems(para.Text),
+                            };
                             foreach (var item in items)
                             {
                                 item.Id = Guid.NewGuid();
@@ -78,6 +83,9 @@ namespace Read2Me.Services
             return speakers.ByLabel.ToDictionary(l => l.Key, l => byId[l.Value]);
         }
 
+        private static ParagraphItem Narration(string text) =>
+            new() { ItemType = ParagraphItemType.Speech, Text = text, CharacterId = ProjectDbContext.NarratorId };
+
         private static IEnumerable<ParagraphItem> SplitItems(string text) =>
             NarrationClassifier.Classify(ParagraphSplitter.Split(text), ProjectDbContext.NarratorId)
                 .Select(seg => new ParagraphItem { ItemType = seg.ItemType, CharacterId = seg.CharacterId, Text = seg.Text });
@@ -97,7 +105,7 @@ namespace Read2Me.Services
             {
                 if (part.Kind is not ScriptPartKind.Spoken)
                 {
-                    yield return new() { ItemType = ParagraphItemType.Speech, Text = part.Text, CharacterId = ProjectDbContext.NarratorId };
+                    yield return Narration(part.Text);
                     continue;
                 }
                 yield return new()

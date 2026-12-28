@@ -130,6 +130,8 @@ public class ScriptImportMutationTests : ProjectDbTestBase
     [InlineData("ALL.", "All")]
     [InlineData("SEVERAL BYSTANDERS", "Several Bystanders")]
     [InlineData("MR. AND MRS. SMITH.", "Mr. And Mrs. Smith")]
+    [InlineData("NELL (O.S.)", "Nell")]
+    [InlineData("HANS (on the radio) (CONT'D)", "Hans")]
     [InlineData("NARRATOR:", "Narrator")]
     public async Task ANamedLabel_GetsAProtectedSpeaker(string label, string name)
     {

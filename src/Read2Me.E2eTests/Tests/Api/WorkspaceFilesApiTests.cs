@@ -35,6 +35,7 @@ public class WorkspaceFilesApiTests(E2eAppFixture app) : IClassFixture<E2eAppFix
     [InlineData("script.js")]
     [InlineData("source.txt")]
     [InlineData("source.epub")]
+    [InlineData("source.fountain")]
     [InlineData("step.files.json")]
     [InlineData("project.db")]
     public async Task Any_other_type_is_404(string name)

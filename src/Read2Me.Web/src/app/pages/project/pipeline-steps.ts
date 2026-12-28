@@ -4,7 +4,7 @@ import type {
   ProjectStatusDto,
   StepCheckpointDto,
 } from '@app/api';
-import type { Block, NodeStatusSummaryDto } from '@app/api';
+import type { Block, BookFileType, NodeStatusSummaryDto } from '@app/api';
 import type { StatusKind } from '@app/ui/partials';
 import type { PipelineAction, PipelineCheckpointPill, PipelineStepView } from '@app/ui/pipeline';
 
@@ -85,6 +85,8 @@ export interface PipelineInput {
   scriptFound: boolean;
   /** Imports of this book look for scripts. */
   detectScripts: boolean;
+  /** The kind of source file, or null while it isn't known. */
+  fileType: BookFileType | null;
 }
 
 const STATUS_OF: Record<StepState, StatusKind> = {
@@ -246,6 +248,10 @@ export function derivePipeline(input: PipelineInput): PipelineStep[] {
     hasPauses || !pausesRow ? done : rowOutcome(pausesRow),
   );
 
+  // A Fountain file is always read as a script (#702).
+  const isFountain = input.fileType === 'Fountain';
+  const looksForScripts = input.detectScripts || isFountain;
+
   const steps: Draft[] = [
     {
       id: 'Import',
@@ -253,16 +259,16 @@ export function derivePipeline(input: PipelineInput): PipelineStep[] {
       icon: 'upload_file',
       outcome: resolve([contentCondition], done),
       detail: content
-        ? `Book read in · ${plural(s.items.total, 'item')}${input.detectScripts ? '' : ' · read without looking for scripts'}`
+        ? `Book read in · ${plural(s.items.total, 'item')}${looksForScripts ? '' : ' · read without looking for scripts'}`
         : 'Read the book file into chapters and paragraphs.',
       checkpoint: [],
       actions: content
         ? [
             rereadStep('reread', 'Reread… (auto splits)'),
-            ...(input.scriptFound
+            ...(input.scriptFound && !isFountain
               ? [rereadStep('rereadOrdinary', 'Reread as an ordinary book…')]
               : []),
-            ...(input.detectScripts
+            ...(looksForScripts
               ? []
               : [rereadStep('rereadForScripts', 'Reread and look for scripts…')]),
           ]

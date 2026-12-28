@@ -1474,6 +1474,21 @@ describe('r2m-book-page', () => {
       ]);
     });
 
+    it('hides Reread as an ordinary book for a Fountain file (#702)', async () => {
+      api.on('GET', BASE, {
+        folderName: 'dracula',
+        title: 'Dracula',
+        narrator: null,
+        narratorOnlyMode: false,
+        fileType: 'Fountain',
+        scriptFound: { chapters: [] },
+        detectScripts: true,
+      });
+      const { page } = await open1();
+      expect(page.querySelector('[data-action=reread]')).not.toBeNull();
+      expect(page.querySelector('[data-action=reread-ordinary]')).toBeNull();
+    });
+
     it('Manual reread opens the dialog and sends its request', async () => {
       api.on('POST', `${BASE}/import/manual`, undefined);
       const { page } = await open1();

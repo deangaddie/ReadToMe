@@ -950,7 +950,7 @@ export interface paths {
             };
         };
         put?: never;
-        /** Create a project from an uploaded book file (multipart: title, bookTitle, author, file: epub/txt, at most 100 MB). 400 for another file type or size, or a title with no folder name in it; 409 when a project of that name exists; 422 when the write fails. */
+        /** Create a project from an uploaded book file (multipart: title, bookTitle, author, file: epub/txt/fountain, at most 100 MB). 400 for another file type or size, or a title with no folder name in it; 409 when a project of that name exists; 422 when the write fails. */
         post: {
             parameters: {
                 query?: never;
@@ -3227,7 +3227,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Read the stored book file into volumes/chapters/paragraphs. reread=true clears existing content first. detectScripts says whether to look for scripts and is remembered; left out, the book's own setting holds. 204 on success. An X-Origin-Id header (GUID) is echoed as originId on the mutation receipt the live hub publishes. */
+        /** Read the stored book file into volumes/chapters/paragraphs. reread=true clears existing content first. detectScripts says whether to look for scripts and is remembered; left out, the book's own setting holds. 204 on success; 422 for detectScripts=false on a Fountain file, which is always read as a script. An X-Origin-Id header (GUID) is echoed as originId on the mutation receipt the live hub publishes. */
         post: {
             parameters: {
                 query?: never;
@@ -9430,7 +9430,7 @@ export interface components {
          */
         BookFacets: "Structure" | "ItemText" | "Attribution" | "Audio" | "Reviews" | "Characters" | "Narrator" | "Voices" | "VoiceRules" | "ProjectPolicy" | "NodeTitle" | "Checkpoints" | "Pronunciations";
         /** @enum {unknown} */
-        BookFileType: "Text" | "Epub";
+        BookFileType: "Text" | "Epub" | "Fountain";
         /**
          * @description Whether the affected identifiers on BookMutationEffects are exhaustive.
          *                 BookMutationScope.Exact means they name everything the mutation touched; BookMutationScope.WholeProject

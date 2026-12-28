@@ -5,7 +5,7 @@ What `ScriptImportScoreTests` measures script import against (ADR 0020). Built i
 | Path | Holds |
 |---|---|
 | `texts/` | Six Project Gutenberg texts, unaltered, licence included, downloaded 2026-12-28. Git keeps them byte for byte (`.gitattributes`) |
-| `written/` | Examples written for this: a short name-above script, and a story with a `Q.`/`A.` section broken up by narration |
+| `written/` | Examples written for this: a short name-above script, a story with a `Q.`/`A.` section broken up by narration, and two Fountain files, which `FountainImportTests` checks as stored |
 | `expected/` | One JSON line per paragraph of each script section |
 | `openings.json` | The 545 distinct opening directions of the scripts, each sorted by hand into a kind (`delivery` or another) for `ScriptDirectionTests` |
 | `openings-unseen.json` | The same for 300 from five plays the rules were not written on: Gutenberg 790, 854, 3790, 4023 and 5722 |
