@@ -5333,7 +5333,7 @@
         "type": "object"
       },
       "ProjectStatusDto": {
-        "description": "The whole-project roll-up behind the pipeline stepper and the reader tree badges.\r\nIReadOnlyDictionary&lt;string, NodeStatusSummaryDto&gt; ProjectStatusDto.Nodes is keyed by Volume/Part/Chapter id and is the same map the live hub's\r\n`nodeStatus` deltas patch; IReadOnlyList&lt;Guid&gt; ProjectStatusDto.VolumeIds are in book order. IReadOnlyDictionary&lt;PipelineStep, StepCheckpointDto&gt; ProjectStatusDto.Checkpoints\r\nholds only the steps the user confirmed or skipped, keyed by step id. Served by\r\n`GET /api/projects/{folder}/status`. Item counts are items; Attribution,\r\nAudio and Review count paragraphs, like the node summaries.\r\nRevision is the book revision the reads started at.",
+        "description": "The whole-project roll-up behind the pipeline stepper and the reader tree badges.\r\nIReadOnlyDictionary&lt;string, NodeStatusSummaryDto&gt; ProjectStatusDto.Nodes is keyed by Volume/Part/Chapter id and is the same map the live hub's\r\n`nodeStatus` deltas patch; IReadOnlyList&lt;Guid&gt; ProjectStatusDto.VolumeIds are in book order. IReadOnlyDictionary&lt;PipelineStep, StepCheckpointDto&gt; ProjectStatusDto.Checkpoints\r\nholds only the steps the user confirmed or skipped, keyed by step id. Served by\r\n`GET /api/projects/{folder}/status`. Item counts and WaitingCues are items; Attribution,\r\nAudio and Review count paragraphs, like the node summaries.\r\nRevision is the book revision the reads started at.",
         "properties": {
           "attribution": {
             "$ref": "#/components/schemas/AttributionCountsDto"
@@ -5389,6 +5389,9 @@
               "type": "string"
             },
             "type": "array"
+          },
+          "waitingCues": {
+            "$ref": "#/components/schemas/WaitingCueCountsDto"
           }
         },
         "required": [
@@ -5398,6 +5401,7 @@
           "readyVoices",
           "items",
           "attribution",
+          "waitingCues",
           "audio",
           "review",
           "volumeIds",
@@ -9410,6 +9414,24 @@
           "Generated"
         ]
       },
+      "WaitingCueCountsDto": {
+        "description": "Lines with a speaker other than the narrator, no delivery cue and never asked for one, and how\r\nmany of them (ScriptLines) have a Script label. They are not unattributed.",
+        "properties": {
+          "lines": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "scriptLines": {
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "lines",
+          "scriptLines"
+        ],
+        "type": "object"
+      },
       "WatchdogKind": {
         "description": "A watchdog transition; the snapshot keeps the last one per service.",
         "enum": [
@@ -10571,7 +10593,7 @@
             "description": "A problem: any non-2xx answer."
           }
         },
-        "summary": "Queue LLM character attribution for the paragraphs under a node (level: Volume|Part|Chapter). Poll /api/attribution/queue.",
+        "summary": "Queue LLM character attribution for the paragraphs under a node (level: Volume|Part|Chapter). unprocessedOnly (the default) takes those holding an unattributed line, or a script line with a speaker that was never asked for its delivery cue. Poll /api/attribution/queue.",
         "tags": [
           "AttributionEndpoints"
         ]
@@ -13495,7 +13517,7 @@
             "description": "A problem: any non-2xx answer."
           }
         },
-        "summary": "Whole-project roll-up: content, cast and voice counts, item/attribution/audio/review remaining, per-node summaries, pause paragraphs, the confirmed or skipped Pipeline step checkpoints (step id → state, stale, at; only steps with a row) and the book revision they were read at.",
+        "summary": "Whole-project roll-up: content, cast and voice counts, item/attribution/audio/review remaining, lines waiting for a delivery cue, per-node summaries, pause paragraphs, the confirmed or skipped Pipeline step checkpoints (step id → state, stale, at; only steps with a row) and the book revision they were read at.",
         "tags": [
           "ProjectStatusEndpoints"
         ]

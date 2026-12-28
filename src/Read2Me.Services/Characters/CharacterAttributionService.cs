@@ -101,7 +101,8 @@ namespace Read2Me.Services.Characters
     /// </summary>
     /// <param name="ItemIds">
     /// The item behind each prompt index, recorded when the prompt was built — <c>null</c> where the
-    /// index names a narration item, which nothing may stamp (spec §2). Recorded rather than
+    /// index names a narration item, which nothing may stamp (spec §2), or one whose speaker the
+    /// script gave, which is asked only for its cue (<see cref="ForCues"/>). Recorded rather than
     /// re-resolved, because the apply happens after the answer leaves the chain and the user may have
     /// edited the paragraph meanwhile.
     /// </param>
@@ -116,7 +117,16 @@ namespace Read2Me.Services.Characters
         /// <summary>The model's <paramref name="answered"/> indices against the items it was asked about.</summary>
         public static AttributionAnswer For(
             IReadOnlyList<AttributedItem> answered, IReadOnlyList<ContextItem> items) =>
-            new(answered, [.. items.Select(i => i.IsDialog ? i.ItemId : (Guid?)null)]);
+            new(answered, [.. items.Select(i => i.IsDialog && !i.IsSettled ? i.ItemId : (Guid?)null)]);
+
+        /// <summary>
+        /// Delivery cues alone, by item index; a null cue is "plain". The speaker of each is the unknown
+        /// sentinel, which stamps nobody, so whoever is stored stays.
+        /// </summary>
+        public static AttributionAnswer ForCues(
+            IReadOnlyDictionary<int, string?> cues, IReadOnlyList<ContextItem> items) =>
+            new([.. cues.Select(c => new AttributedItem(c.Key, AttributionWire.Unknown, c.Value))],
+                [.. items.Select((i, index) => cues.ContainsKey(index) ? i.ItemId : (Guid?)null)]);
     }
 
     /// <summary>
@@ -126,10 +136,15 @@ namespace Read2Me.Services.Characters
     /// failure). <see cref="AttributionStatus.Unknown"/> means the answer left ≥1 dialog item
     /// unstamped; whether the paragraph ends up unattributed is decided on apply, per item.
     /// </summary>
+    /// <param name="IsPartial">
+    /// The answer is to be saved now, and another outcome for the same paragraph follows: its speakers
+    /// are written before its delivery cues are asked for (<see cref="AttributionRun"/>).
+    /// </param>
     public sealed record AttributionOutcome(
         AttributionStatus Status,
         AttributionAnswer? Answer,
-        string? FailureReason)
+        string? FailureReason,
+        bool IsPartial = false)
     {
         /// <summary>
         /// This answer reduced to provider behaviour — what the queue decides retries and settles

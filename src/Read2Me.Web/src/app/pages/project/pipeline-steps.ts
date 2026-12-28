@@ -329,7 +329,10 @@ export function derivePipeline(input: PipelineInput): PipelineStep[] {
           primary: true,
           blockedReason:
             needsContent() ??
-            (attribution.unassigned === 0 ? 'Every paragraph has a speaker' : null),
+            // A script line waiting for its delivery cue is work for this too (#693).
+            (attribution.unassigned === 0 && s.waitingCues.scriptLines === 0
+              ? 'Every paragraph has a speaker'
+              : null),
         },
         {
           id: 'openSpeakers',

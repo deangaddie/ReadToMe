@@ -28,6 +28,7 @@ using Read2Me.Services.Audio.VoiceDesign;
 using Read2Me.Services.Books;
 using Read2Me.Services.Characters;
 using Read2Me.Services.Characters.ChapterPass;
+using Read2Me.Services.Characters.Cues;
 using Read2Me.Services.Characters.Exchanges;
 using Read2Me.Services.Events;
 using Read2Me.Services.Health;
@@ -238,6 +239,8 @@ public static class ServiceRegistrationExtensions
                 sp.GetRequiredService<CharacterAttributionService>(),
                 sp.GetRequiredService<ChapterAttributionStep>())));
         services.AddScoped<AttributionEscalationChain>();
+        services.AddScoped<CueStep>();
+        services.AddScoped<AttributionRun>();
         services.AddScoped<Read2Me.App.Services.VoiceOrchestrator>();
         services.AddSingleton<EventBroadcaster<VoiceBatchEvent>>();
         services.AddSingleton<VoiceBatchRunner>();

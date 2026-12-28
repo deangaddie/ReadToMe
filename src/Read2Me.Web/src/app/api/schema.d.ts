@@ -1334,7 +1334,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Queue LLM character attribution for the paragraphs under a node (level: Volume|Part|Chapter). Poll /api/attribution/queue. */
+        /** Queue LLM character attribution for the paragraphs under a node (level: Volume|Part|Chapter). unprocessedOnly (the default) takes those holding an unattributed line, or a script line with a speaker that was never asked for its delivery cue. Poll /api/attribution/queue. */
         post: {
             parameters: {
                 query?: never;
@@ -4182,7 +4182,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Whole-project roll-up: content, cast and voice counts, item/attribution/audio/review remaining, per-node summaries, pause paragraphs, the confirmed or skipped Pipeline step checkpoints (step id → state, stale, at; only steps with a row) and the book revision they were read at. */
+        /** Whole-project roll-up: content, cast and voice counts, item/attribution/audio/review remaining, lines waiting for a delivery cue, per-node summaries, pause paragraphs, the confirmed or skipped Pipeline step checkpoints (step id → state, stale, at; only steps with a row) and the book revision they were read at. */
         get: {
             parameters: {
                 query?: {
@@ -10718,7 +10718,7 @@ export interface components {
          *     IReadOnlyDictionary&lt;string, NodeStatusSummaryDto&gt; ProjectStatusDto.Nodes is keyed by Volume/Part/Chapter id and is the same map the live hub's
          *     `nodeStatus` deltas patch; IReadOnlyList&lt;Guid&gt; ProjectStatusDto.VolumeIds are in book order. IReadOnlyDictionary&lt;PipelineStep, StepCheckpointDto&gt; ProjectStatusDto.Checkpoints
          *     holds only the steps the user confirmed or skipped, keyed by step id. Served by
-         *     `GET /api/projects/{folder}/status`. Item counts are items; Attribution,
+         *     `GET /api/projects/{folder}/status`. Item counts and WaitingCues are items; Attribution,
          *     Audio and Review count paragraphs, like the node summaries.
          *     Revision is the book revision the reads started at.
          */
@@ -10746,6 +10746,7 @@ export interface components {
             /** Format: int64 */
             revision: number;
             volumeIds: string[];
+            waitingCues: components["schemas"]["WaitingCueCountsDto"];
         };
         /**
          * @description One row of the project list (`GET /api/projects`). BookFileType? ProjectSummary.FileType is null for a folder
@@ -12214,6 +12215,16 @@ export interface components {
         /** @enum {unknown} */
         VoiceSource: "Uploaded" | "Generated";
         /**
+         * @description Lines with a speaker other than the narrator, no delivery cue and never asked for one, and how
+         *     many of them (ScriptLines) have a Script label. They are not unattributed.
+         */
+        WaitingCueCountsDto: {
+            /** Format: int32 */
+            lines: number;
+            /** Format: int32 */
+            scriptLines: number;
+        };
+        /**
          * @description A watchdog transition; the snapshot keeps the last one per service.
          * @enum {unknown}
          */
@@ -12584,6 +12595,7 @@ export type VoiceDesignTestResponse = components['schemas']['VoiceDesignTestResp
 export type VoiceDto = components['schemas']['VoiceDto'];
 export type VoiceRuleDto = components['schemas']['VoiceRuleDto'];
 export type VoiceSource = components['schemas']['VoiceSource'];
+export type WaitingCueCountsDto = components['schemas']['WaitingCueCountsDto'];
 export type WatchdogKind = components['schemas']['WatchdogKind'];
 export type WatchdogMessage = components['schemas']['WatchdogMessage'];
 export type $defs = Record<string, never>;

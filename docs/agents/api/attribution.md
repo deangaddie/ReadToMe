@@ -42,10 +42,21 @@ curl -s 'http://localhost:5000/api/projects/{folder}/paragraphs/{paragraphId}/co
 ```
 
 Script lines whose `scriptLabel` is not a name (`Q.`, `A.`, `HE:`) are worked out once per
-**exchange** (`context/attribution.md`), before the rest of the chapter: only the speaker is written,
-never the cue. To fix one that came back unknown, assign one line and enqueue with
-`unprocessedOnly` again: the exchange's other unattributed lines with that label take the same
-speaker without an LLM request.
+**exchange** (`context/attribution.md`), before the rest of the chapter. That answer gives only the
+speakers; each line's cue is asked for afterwards. To fix one that came back unknown, assign one line
+and enqueue with `unprocessedOnly` again: the exchange's other unattributed lines with that label
+take the same speaker without an LLM request.
+
+A line is asked **only for its delivery cue** when its speaker is protected, or when its exchange has
+just been worked out. A line with a protected cue isn't asked for one. These questions come last in a
+run, one LLM request per line, and use the attribution chain's first step only. An answer that can't be used
+is asked for once more; then the paragraph shows **Failed**, the line keeps its speaker, and
+`cueAsked` stays false, so a later run takes it again.
+
+`attribution/enqueue` with `unprocessedOnly: true` takes the paragraphs with an unattributed line and
+those with a script line waiting for its cue: a `scriptLabel`, a speaker other than the narrator, no
+cue, never asked. `paragraph-ids?unprocessedOnly=true` keeps only the unattributed ones. `/status`
+counts the waiting lines as `waitingCues` ([projects.md](projects.md)).
 
 Manual fixes go through the generic commands endpoint ([book-commands.md](book-commands.md)), e.g.
 `SetParagraphCharacter`, or `SetParagraphsCharacter` for a whole selection — preview what it

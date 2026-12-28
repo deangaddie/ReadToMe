@@ -20,7 +20,8 @@ namespace Read2Me.Services.Characters.ChapterPass
     /// A paragraph's number <c>k</c> is its index in the snapshot, fixed when the snapshot was taken;
     /// an item's <c>ii</c> is its index in the paragraph's item list, which is what
     /// <c>AttributedItem.Index</c> names. Labels start from the stamps, except on the dialog of the
-    /// paragraphs being asked: a stale stamp must not be shown as the answer to its own question.
+    /// paragraphs being asked: a stale stamp must not be shown as the answer to its own question. A
+    /// speaker the script gave can't be stale, so it always shows.
     /// Partly attributed paragraphs are rendered as they are (unstamped items without a label), unlike
     /// the <c>Full</c> path's context.
     /// </para>
@@ -51,7 +52,7 @@ namespace Read2Me.Services.Characters.ChapterPass
             SystemText = BuildSystemText(bookTitle, author, roster);
 
             _labels = [.. snapshot.Select(p => p.Items
-                .Select(i => i.IsDialog && !queued.Contains(p.ParagraphId) && IsStampedName(i.Speaker)
+                .Select(i => i.IsDialog && (i.IsSettled || !queued.Contains(p.ParagraphId)) && IsStampedName(i.Speaker)
                     ? i.Speaker
                     : null)
                 .ToArray())];
