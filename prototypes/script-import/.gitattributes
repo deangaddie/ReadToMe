@@ -1,0 +1,2 @@
+# Gutenberg's files keep their own line endings, so their hashes stay true.
+texts/* -text

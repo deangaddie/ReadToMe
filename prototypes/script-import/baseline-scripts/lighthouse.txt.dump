@@ -1,0 +1,36 @@
+@ Narrator	{IsNarrator=True}
+# Volume 1
+## <null>
+### lighthouse
+P
+	Speech	Narrator	Marta
+P
+	Speech	Narrator	You've let the lamp go out again, Fenn. That's twice this week, and the herring boats are due before dawn.
+P
+	Speech	Narrator	Fenn
+P
+	Speech	Narrator	I did not let it go out. The wind blew it out. There's a difference, and the harbour master's own rule book says 
+	Speech	?	'acts of weather are nobody's fault'
+	Speech	Narrator	.
+P
+	Speech	Narrator	Marta
+P
+	Speech	Narrator	[wearily] The harbour master wrote that about hats.
+P
+	Speech	Narrator	Fenn
+P
+	Speech	Narrator	Then he should have said 
+	Speech	?	"hats"
+	Speech	Narrator	! A rule that means hats ought to have a hat in it.
+P
+	Speech	Narrator	Marta
+P
+	Speech	Narrator	Light it. [She holds out the matches.] And this time
+P
+	Speech	Narrator	stand between the door and the flame until it catches,
+P
+	Speech	Narrator	the way your father did.
+P
+	Speech	Narrator	Fenn
+P
+	Speech	Narrator	[Takes the matches and climbs the stair.] My father was a wider man.

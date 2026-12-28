@@ -1,0 +1,21 @@
+{"kind":"other","element":"title page","text":"Title: The Last Loaf Credit: Written by Author: The ReadToMe project Notes: Written for the import tests."}
+{"kind":"other","element":"scene heading","text":"INT. BAKERY - BEFORE DAWN"}
+{"kind":"other","element":"action","text":"Flour hangs in the lamplight. NELL (60s) shapes a loaf. The bell over the door rings."}
+{"kind":"speech","label":"BRAM","speaker":"Bram","opening":"(out of breath)","openingKind":"delivery","spoken":"Are you open?"}
+{"kind":"speech","label":"NELL","speaker":"Nell","spoken":"The door is. I'm not."}
+{"kind":"speech","label":"BRAM (CONT'D)","speaker":"Bram","note":"a line of two spaces keeps the speech going; round brackets inside a dialogue line are not a Fountain parenthetical","spoken":"I only want one loaf. It's for my mother. (He hesitates.) She says yours are the only ones that taste of anything."}
+{"kind":"other","element":"action","text":"She looks at him."}
+{"kind":"other","element":"note","text":"Too sentimental?"}
+{"kind":"speech","label":"NELL","speaker":"Nell","opening":"(softening)","openingKind":"delivery","later":["(then, quickly)"],"spoken":"What's her name? (then, quickly) No. Don't tell me. I'll only like her."}
+{"kind":"other","element":"action","text":"THE OVEN It ticks as it cools."}
+{"kind":"speech","label":"McKay","speaker":"McKay","opening":"(O.S.)","openingKind":"other","note":"forced character, so the case is kept; an extension on its own line reads as a parenthetical","spoken":"Nell! Is that the oven I can hear?"}
+{"kind":"speech","label":"NELL","speaker":"Nell","simultaneous":true,"spoken":"No!"}
+{"kind":"speech","label":"BRAM ^","speaker":"Bram","simultaneous":true,"spoken":"Yes!"}
+{"kind":"other","element":"boneyard","text":"Cut the scene with the cat. CAT Miaow."}
+{"kind":"speech","label":"BRAM","speaker":"Bram","note":"a lyric: the ~ is removed","spoken":"One loaf, one loaf, my mother's one loaf"}
+{"kind":"other","element":"action","text":"Nell wraps the loaf in paper."}
+{"kind":"speech","label":"NELL (O.S.)","speaker":"Nell","spoken":"Mind the step."}
+{"kind":"other","element":"transition","text":"CUT TO:"}
+{"kind":"other","element":"scene heading","text":"EXT. STREET - DAY"}
+{"kind":"other","element":"action","text":"Bram minds the step."}
+{"kind":"other","element":"centred text","text":"THE END"}

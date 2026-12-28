@@ -1,0 +1,88 @@
+@ Narrator	{IsNarrator=True}
+# Volume 1
+## <null>
+### the-last-loaf
+P
+	Speech	Narrator	Title: The Last Loaf
+P
+	Speech	Narrator	Credit: Written by
+P
+	Speech	Narrator	Author: The ReadToMe project
+P
+	Speech	Narrator	Notes:
+P
+	Speech	Narrator	Written for the import tests.
+P
+	Speech	Narrator	INT. BAKERY - BEFORE DAWN
+P
+	Speech	Narrator	Flour hangs in the lamplight. NELL (60s) shapes a loaf. The bell over the door rings.
+P
+	Speech	Narrator	BRAM
+P
+	Speech	Narrator	(out of breath)
+P
+	Speech	Narrator	Are you open?
+P
+	Speech	Narrator	NELL
+P
+	Speech	Narrator	The door is. I'm not.
+P
+	Speech	Narrator	BRAM (CONT'D)
+P
+	Speech	Narrator	I only want one loaf.
+P
+	Speech	Narrator	It's for my mother. (He hesitates.) She says yours are the only ones that taste of anything.
+P
+	Speech	Narrator	She looks at him. [[Too sentimental?]]
+P
+	Speech	Narrator	NELL
+P
+	Speech	Narrator	(softening)
+P
+	Speech	Narrator	What's her name?
+P
+	Speech	Narrator	(then, quickly)
+P
+	Speech	Narrator	No. Don't tell me. I'll only like her.
+P
+	Speech	Narrator	!THE OVEN
+P
+	Speech	Narrator	It ticks as it cools.
+P
+	Speech	Narrator	@McKay
+P
+	Speech	Narrator	(O.S.)
+P
+	Speech	Narrator	Nell! Is that the oven I can hear?
+P
+	Speech	Narrator	NELL
+P
+	Speech	Narrator	No!
+P
+	Speech	Narrator	BRAM ^
+P
+	Speech	Narrator	Yes!
+P
+	Speech	Narrator	/* Cut the scene with the cat.
+P
+	Speech	Narrator	CAT
+P
+	Speech	Narrator	Miaow. */
+P
+	Speech	Narrator	BRAM
+P
+	Speech	Narrator	~One loaf, one loaf, my mother's one loaf
+P
+	Speech	Narrator	Nell *wraps* the loaf in paper.
+P
+	Speech	Narrator	NELL (O.S.)
+P
+	Speech	Narrator	Mind the step.
+P
+	Speech	Narrator	CUT TO:
+P
+	Speech	Narrator	EXT. STREET - DAY
+P
+	Speech	Narrator	Bram minds the step.
+P
+	Speech	Narrator	> THE END <

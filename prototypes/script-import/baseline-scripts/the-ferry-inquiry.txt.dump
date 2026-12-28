@@ -1,0 +1,52 @@
+@ Narrator	{IsNarrator=True}
+# Volume 1
+## <null>
+### the-ferry-inquiry
+P
+	Speech	Narrator	The inquiry sat in the back room of the Anchor, because the town hall roof had been taken off to be mended and nobody had yet put it back.
+P
+	Speech	Narrator	Mr. Pell, who was to ask the questions, had borrowed a gown. Ada Crane, who kept the ferry, had not dressed up at all.
+P
+	Speech	?	"We may as well begin,"
+	Speech	Narrator	 said Mr. Pell, and he did.
+P
+	Speech	Narrator	Q. You are the keeper of the ferry, Mrs. Crane?
+P
+	Speech	Narrator	A. I am. Nineteen years this spring.
+P
+	Speech	Narrator	Q. And on the night of the third, did you take a passenger across?
+P
+	Speech	Narrator	A. I took a goat across.
+P
+	Speech	Narrator	There was laughter from the benches by the fire. Mr. Pell waited for it to stop, and turned over a page that had nothing written on the other side.
+P
+	Speech	Narrator	Q. (Holding up a collar.) Was the goat wearing this?
+P
+	Speech	Narrator	A. It was wearing it when it got on. It said 
+	Speech	?	"Property of the Mayor"
+	Speech	Narrator	 as plain as you like, and
+P
+	Speech	Narrator	I thought, well, the Mayor can pay for his own goat.
+P
+	Speech	Narrator	Q. Did he?
+P
+	Speech	Narrator	A. He did not.
+P
+	Speech	?	"That will do,"
+	Speech	Narrator	 said Mr. Pell, and he wrote down a number.
+P
+	Speech	Narrator	Ada went back to her bench. A. J. Finch, the grocer, moved up to make room for her, and then it was his nephew's turn to stand by the window and be looked at.
+P
+	Speech	Narrator	Q. Your name is Tobias Finch?
+P
+	Speech	Narrator	A. Toby, sir.
+P
+	Speech	Narrator	Q. Where were you on the night of the third, Toby?
+P
+	Speech	Narrator	A. Under the jetty.
+P
+	Speech	Narrator	Q. For what purpose?
+P
+	Speech	Narrator	A. I was looking for a goat.
+P
+	Speech	Narrator	Nobody laughed this time. Outside, quite close to the window, something bleated.
