@@ -801,6 +801,7 @@ export class BookPage extends R2mElement {
 
   /** Reads {@link ctx} inside the list's effect, so status deltas re-render only the rows. */
   private readonly renderRow = (row: ReaderRow) => {
+    ProtoS.track();
     switch (row.kind) {
       case 'volume':
       case 'part':

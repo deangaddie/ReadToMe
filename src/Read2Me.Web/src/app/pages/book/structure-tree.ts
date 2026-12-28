@@ -153,6 +153,7 @@ export class StructureTree extends R2mElement {
   }
 
   protected template() {
+    ProtoS.track();
     const rows = this.#rows();
     const tabStop = this.#tabStop();
     const current = this.#currentChapterId();

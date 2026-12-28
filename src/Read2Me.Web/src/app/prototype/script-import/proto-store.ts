@@ -42,7 +42,11 @@ export const cues = signal<V>(pick('cues'));
 export const labelsOn = signal(saved('labels', '1') === '1');
 /** Pretend every tenth line has audio, to see the confirm. */
 export const pretendAudio = signal(saved('audio', '0') === '1');
+/** Rows are drawn in lit's repeat, outside the effect: read what they use inside it. */
+export function track() { found(); cues(); labelsOn(); report(); asked(); }
 export function save(key: string, value: string) { sessionStorage.setItem(`proto-${key}`, value); }
+
+save('found', found()); save('cues', cues()); save('labels', labelsOn() ? '1' : '0'); save('audio', pretendAudio() ? '1' : '0');
 
 export const folder = signal<string | null>(null);
 export const report = signal<Report | null>(null);
