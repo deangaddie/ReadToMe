@@ -2389,6 +2389,85 @@
         ],
         "type": "object"
       },
+      "CueEnqueueResponse": {
+        "description": "The answer of both cue enqueues, in lines: Lines were queued, and\r\nSkippedNoSpeaker skipped for having no speaker. A paragraph already queued counts in neither.",
+        "properties": {
+          "lines": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "skippedNoSpeaker": {
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "lines",
+          "skippedNoSpeaker"
+        ],
+        "type": "object"
+      },
+      "CuePreviewDto": {
+        "description": "What a delivery cue run would do now, in lines. Unattributed is every line with no\r\nspeaker; Lines are those the run would queue, LinesWithAudio of them\r\nwith audio it discards where the cue changes; SkippedNoSpeaker are those it would skip\r\nfor having no speaker (lower than unattributed only while some are in paragraphs already queued).",
+        "properties": {
+          "lines": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "linesWithAudio": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "skippedNoSpeaker": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "unattributed": {
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "unattributed",
+          "lines",
+          "skippedNoSpeaker",
+          "linesWithAudio"
+        ],
+        "type": "object"
+      },
+      "CuePreviewRequest": {
+        "description": "The body of `POST …/attribution/cues/preview`: a node (Level and\r\nNodeId), a selection (ParagraphIds), or neither for the whole book.",
+        "properties": {
+          "level": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/BookNodeLevel"
+              }
+            ]
+          },
+          "nodeId": {
+            "format": "uuid",
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "paragraphIds": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "type": [
+              "null",
+              "array"
+            ]
+          }
+        },
+        "type": "object"
+      },
       "DeleteChapterCommand": {
         "description": "Wire type: DeleteChapter (the record name minus Command). The folder comes from the route, never the body.",
         "properties": {
@@ -4280,6 +4359,23 @@
           "parts",
           "chapters",
           "paragraphs"
+        ],
+        "type": "object"
+      },
+      "NodeCueEnqueueRequest": {
+        "description": "The body of `POST …/attribution/cues/enqueue`.",
+        "properties": {
+          "level": {
+            "$ref": "#/components/schemas/BookNodeLevel"
+          },
+          "nodeId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "level",
+          "nodeId"
         ],
         "type": "object"
       },
@@ -10543,6 +10639,165 @@
         "summary": "Download one assembled audiobook (audio/mp4 attachment; Range requests supported).",
         "tags": [
           "AssemblyEndpoints"
+        ]
+      }
+    },
+    "/api/projects/{folder}/attribution/cues/enqueue": {
+      "post": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "folder",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NodeCueEnqueueRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CueEnqueueResponse"
+                }
+              }
+            },
+            "description": "Accepted"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "A problem: any non-2xx answer."
+          }
+        },
+        "summary": "Queue a delivery cue run for a node (level: Volume|Part|Chapter): the lines with a speaker other than the narrator, no cue, and never asked for one. It never changes a speaker. A changed cue discards the line's audio. Answers how many lines were queued and how many skipped for having no speaker. Poll /api/attribution/queue.",
+        "tags": [
+          "AttributionEndpoints"
+        ]
+      }
+    },
+    "/api/projects/{folder}/attribution/cues/enqueue-paragraphs": {
+      "post": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "folder",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ParagraphsEnqueueRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CueEnqueueResponse"
+                }
+              }
+            },
+            "description": "Accepted"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "A problem: any non-2xx answer."
+          }
+        },
+        "summary": "Queue a delivery cue run for an explicit list of paragraph ids (a selection): every line with a speaker other than the narrator, even one with a cue or already asked, except a protected cue. Otherwise as cues/enqueue.",
+        "tags": [
+          "AttributionEndpoints"
+        ]
+      }
+    },
+    "/api/projects/{folder}/attribution/cues/preview": {
+      "post": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "folder",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CuePreviewRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CuePreviewDto"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "A problem: any non-2xx answer."
+          }
+        },
+        "summary": "What a delivery cue run would do now for a node (level + nodeId), a selection (paragraphIds) or the whole book (an empty object): the lines it would queue, how many of them have audio, the lines it would skip for having no speaker, and every line with no speaker. 400 for half a node, or a node and a selection together.",
+        "tags": [
+          "AttributionEndpoints"
         ]
       }
     },

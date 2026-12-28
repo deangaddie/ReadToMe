@@ -270,6 +270,17 @@ public sealed record AttributeParagraphItemsMutation(
     IReadOnlyList<ItemAttribution> Items,
     bool SpeakersOnly = false) : ProjectStateMutation(FolderId);
 
+/// <summary>
+/// A <b>Delivery cue run</b>'s answers for one Paragraph's lines. A changed cue discards the line's
+/// audio and the verdict on it, as a cue typed by hand does; the same cue keeps both. Either way the
+/// line's cue has been asked. An answer whose line is no longer as it was asked about is dropped.
+/// </summary>
+public sealed record WriteDeliveryCuesMutation(
+    ProjectFolderId FolderId, Guid ParagraphId, IReadOnlyList<CueAnswer> Answers) : ProjectStateMutation(FolderId);
+
+/// <summary>One line's answered cue (null for "plain") and the line as the question showed it.</summary>
+public sealed record CueAnswer(Guid ItemId, string? Cue, string AskedText, Guid? AskedSpeakerId, string? AskedCue);
+
 // ── audio assignment and reviews ─────────────────────────────────────────────
 // The Audio Queue's half of the high-frequency traffic, and the same shape as speaker attribution:
 // one known item, one known Paragraph, no node created or moved. A queue run writes one of these

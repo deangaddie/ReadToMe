@@ -96,7 +96,8 @@ namespace Read2Me.Tests.Services.Characters.Cues
 
         /// <summary>Runs the paragraphs (all by default) over a chain of <paramref name="rungs"/> rungs of one style.</summary>
         private async Task<List<AttributionOutcome>> RunAsync(
-            Book book, AttributionPromptStyle style, IEnumerable<int>? asked = null, int rungs = 1, params int[] cuesOnly)
+            Book book, AttributionPromptStyle style, IEnumerable<int>? asked = null, int rungs = 1,
+            ParagraphAsk ask = ParagraphAsk.Speakers, Func<QueuedParagraph, bool>? superseded = null, params int[] cuesOnly)
         {
             var settings = new LlmSettingsService(Factory, NullLogger<LlmSettingsService>.Instance);
             var entries = new List<AttributionChainEntry>();
@@ -122,10 +123,12 @@ namespace Read2Me.Tests.Services.Characters.Cues
                 new CueStep(_llm, book, prompts, NullLogger<CueStep>.Instance), book, settings);
 
             var queued = (asked ?? Enumerable.Range(0, book.Chapter.Count)).Select(k => new QueuedParagraph(
-                Folder, book.Chapter[k].ParagraphId, $"{k}", ChapterId, Guid.NewGuid(), Guid.NewGuid(), CuesOnly: cuesOnly.Contains(k))).ToList();
+                Folder, book.Chapter[k].ParagraphId, $"{k}", ChapterId, Guid.NewGuid(), Guid.NewGuid(),
+                Ask: cuesOnly.Contains(k) ? ParagraphAsk.ScriptCues : ask)).ToList();
             var outcomes = new List<AttributionOutcome>();
             var callbacks = new AttributionQueueCallbacks(
-                chunk => _signals.Add("start " + string.Join(",", chunk.Select(c => c.Preview))), item => _signals.Add("defer " + item.Preview));
+                chunk => _signals.Add("start " + string.Join(",", chunk.Select(c => c.Preview))), item => _signals.Add("defer " + item.Preview),
+                superseded);
             await foreach (var (item, outcome) in run.RunAsync(queued, callbacks, TestContext.Current.CancellationToken))
             {
                 outcomes.Add(outcome);
@@ -250,8 +253,8 @@ namespace Read2Me.Tests.Services.Characters.Cues
         {
             // Speaker and cue both protected: only context. A cue typed on an exchange line: its speaker is asked.
             var book = new Book(
-                [Named("Proceed.") with { HasCue = true, CueProtected = true }],
-                [Labelled("Q.", "You keep the ferry, Ada Crane? asked Toby Finch") with { HasCue = true, CueProtected = true }]);
+                [Named("Proceed.") with { Cue = "firm", CueProtected = true }],
+                [Labelled("Q.", "You keep the ferry, Ada Crane? asked Toby Finch") with { Cue = "firm", CueProtected = true }]);
             _llm.ForConfig(First, "Q = Toby Finch");
 
             var outcomes = await RunAsync(book, style);
@@ -405,6 +408,52 @@ namespace Read2Me.Tests.Services.Characters.Cues
             Assert.True(IsCueOnly(Assert.Single(_llm.Requests), AttributionPromptStyle.Full));
             Assert.Equal(["curious", "(not asked)", "(not asked)"], [book.Cue(0), book.Cue(0, 1), book.Cue(0, 2)]);
             Assert.Equal("Toby Finch", book.Item(0).Speaker);
+        }
+
+        // ── a Delivery cue run ───────────────────────────────────────────────────
+
+        [Theory]
+        [InlineData(ParagraphAsk.WaitingCues, new[] { true, false, false, false })]
+        [InlineData(ParagraphAsk.EveryCue, new[] { true, true, true, false })]
+        public async Task A_cue_run_asks_only_how_lines_with_a_speaker_are_spoken(ParagraphAsk ask, bool[] asked)
+        {
+            // Waiting, answered "plain", with a cue, with a protected one; then nobody's, and the narrator's.
+            var book = new Book([
+                Ordinary("“Always.”", "Ada Crane"),
+                Ordinary("“Since when?”", "Toby Finch") with { CueAsked = true },
+                Ordinary("“Since ever.”", "Ada Crane") with { Cue = "dry" },
+                Ordinary("“Oh.”", "Ada Crane") with { Cue = "wry", CueProtected = true },
+                Ordinary("“Who?”"),
+                Narr("said nobody.")]);
+            _llm.ForConfig(First, CueAnswer(AttributionPromptStyle.Full, "firm"));
+
+            var outcomes = await RunAsync(book, AttributionPromptStyle.Full, rungs: 2, ask: ask);
+
+            Assert.All(_llm.Requests, r => Assert.True(IsCueOnly(r, AttributionPromptStyle.Full)));
+            Assert.Equal(asked, Enumerable.Range(0, 4).Select(ii => book.Cue(0, ii) == "firm"));
+            Assert.Equal(AttributionWire.Unknown, book.Item(0, 4).Speaker);
+            Assert.Equal((AttributionStatus.Resolved, false), (Assert.Single(outcomes).Status, outcomes[0].IsPartial));
+            // The answer carries the lines as they were asked about.
+            Assert.Equal("dry", outcomes[0].Answer!.Asked![2].Cue);
+        }
+
+        [Fact]
+        public async Task A_paragraph_attribution_took_over_is_asked_nothing_more()
+        {
+            var book = new Book(
+                [Ordinary("“Always.”", "Ada Crane")],
+                [Ordinary("“Never.”", "Ada Crane"), Ordinary("“Or once.”", "Ada Crane")],
+                [Ordinary("“Now.”", "Ada Crane")]);
+            _llm.ForConfig(First, CueAnswer(AttributionPromptStyle.Full, "firm"));
+
+            // Taken over: the first before its turn, the second while its first line was being asked about.
+            await RunAsync(book, AttributionPromptStyle.Full, ask: ParagraphAsk.WaitingCues,
+                superseded: p => p.Preview == "0" || (p.Preview == "1" && _llm.Requests.Count > 0));
+
+            Assert.Equal(2, _llm.Requests.Count);
+            Assert.Contains("⟦“Never.”⟧", _llm.Requests[0].Prompt);
+            Assert.Contains("⟦“Now.”⟧", _llm.Requests[1].Prompt);
+            Assert.Equal(["start 1", "start 2"], _signals);
         }
 
         [Fact]

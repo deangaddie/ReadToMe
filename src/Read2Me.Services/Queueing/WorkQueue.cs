@@ -19,6 +19,12 @@ namespace Read2Me.Services.Queueing
 
         /// <summary>The same payload with <paramref name="attempts"/> in place of its own.</summary>
         TSelf WithAttempts(AttemptState attempts);
+
+        /// <summary>
+        /// Whether this payload, enqueued while <paramref name="queued"/> still has the same key in
+        /// the queue, takes its place. By default the one already there stays.
+        /// </summary>
+        bool Supersedes(TSelf queued) => false;
     }
 
     /// <summary>The marker a settled-but-not-completed item keeps: <b>Queue outcome</b> (CONTEXT: queueing).</summary>
@@ -53,6 +59,11 @@ namespace Read2Me.Services.Queueing
     /// busy until it ends, even after Cancel all. A turn Cancel all cut loose no longer changes the
     /// queue: its <see cref="MarkProcessing"/>, <see cref="Defer"/> and <see cref="Apply"/> are ignored.
     /// </para>
+    /// <para>
+    /// An item enqueued over one it <see cref="IQueuedWork{TSelf}.Supersedes"/> takes its place, even
+    /// when the worker has already taken that one: from then on the queue ignores the old item, and
+    /// the worker asks <see cref="IsSuperseded"/> before it spends work on it.
+    /// </para>
     /// </summary>
     public sealed class WorkQueue<TItem> : IQueueSource<TItem>, IBusySource where TItem : IQueuedWork<TItem>
     {
@@ -63,6 +74,8 @@ namespace Read2Me.Services.Queueing
         private Channel<TItem> _channel = NewChannel();
         private CancellationTokenSource _itemCts = new();
         private readonly QueueStateStore<WorkItemKey, QueueOutcome> _store = new();
+        // The payload behind each key the store tracks.
+        private readonly Dictionary<WorkItemKey, TItem> _items = [];
         private readonly ProjectActivity _activity;
         private readonly WorkQueueBusy _busy;
         private readonly Action<WorkItemKey>? _onComplete;
@@ -102,10 +115,14 @@ namespace Read2Me.Services.Queueing
         /// <summary>
         /// Queues the items, or refuses them all — queuing and announcing nothing — when the gate
         /// refuses a start for any of their projects. An item already queued or processing is not
-        /// queued twice. Null means queued. The queuing is the gate's start, so a Restore either sees
-        /// the items as busy or is seen by the enqueue.
+        /// queued twice, unless the new one supersedes it. Null means queued. The queuing is the gate's
+        /// start, so a Restore either sees the items as busy or is seen by the enqueue.
         /// </summary>
-        public ActivityRefusal? Enqueue(IEnumerable<TItem> items)
+        /// <param name="onQueued">
+        /// Called for each item that really was queued, so not for one already there. Runs under the
+        /// queue's lock, so it must only note the item.
+        /// </param>
+        public ActivityRefusal? Enqueue(IEnumerable<TItem> items, Action<TItem>? onQueued = null)
         {
             var list = items.ToList();
             // Gate lock, then this queue's: the lock order ProjectActivity's lock rules allow.
@@ -115,8 +132,14 @@ namespace Read2Me.Services.Queueing
                 {
                     foreach (var item in list)
                     {
-                        if (_store.TryMarkQueued(item.Key))
-                            _channel.Writer.TryWrite(item);
+                        if (!_store.TryMarkQueued(item.Key))
+                        {
+                            if (!item.Supersedes(_items[item.Key])) continue;
+                            _store.ReturnToQueued(item.Key);
+                        }
+                        _items[item.Key] = item;
+                        _channel.Writer.TryWrite(item);
+                        onQueued?.Invoke(item);
                     }
                 }
             });
@@ -129,14 +152,14 @@ namespace Read2Me.Services.Queueing
         /// The worker's <b>Worker turn</b> for <paramref name="item"/>, just taken off the channel. Its
         /// project stays busy until the turn is disposed, which the worker does once the item's work
         /// has let go of the project (after its DI scope). Disposing it raises <see cref="Changed"/>.
-        /// Null when <see cref="CancelAll"/> cleared the item between its read and its turn: the
-        /// worker drops it unworked. Only the channel's single reader may call it, and one turn at a time.
+        /// Null when <see cref="CancelAll"/> cleared the item between its read and its turn, or
+        /// another item superseded it: the worker drops it unworked. Only the channel's single reader may call it, and one turn at a time.
         /// </summary>
         public IDisposable? BeginTurn(TItem item)
         {
             lock (_lock)
             {
-                if (_store.StatusOf(item.Key) is null) return null;
+                if (!Holds(item)) return null;
                 return _turn = new WorkerTurn(this, item.Key.Folder, _generation);
             }
         }
@@ -146,7 +169,7 @@ namespace Read2Me.Services.Queueing
         {
             lock (_lock)
             {
-                if (TurnCutLoose()) return;
+                if (TurnCutLoose() || Superseded(item)) return;
                 _store.MarkProcessing(item.Key);
             }
             Changed?.Invoke();
@@ -161,7 +184,7 @@ namespace Read2Me.Services.Queueing
         {
             lock (_lock)
             {
-                if (TurnCutLoose()) return;
+                if (TurnCutLoose() || Superseded(item)) return;
                 _store.ReturnToQueued(item.Key);
             }
             Changed?.Invoke();
@@ -169,7 +192,7 @@ namespace Read2Me.Services.Queueing
 
         /// <summary>
         /// Returns <paramref name="first"/> plus every remaining queued item, drained from the head of
-        /// the queue in the order it was enqueued. Marks, settles and requeues nothing; the Worker
+        /// the queue in the order it was enqueued, without those superseded since. Marks, settles and requeues nothing; the Worker
         /// turn now holds every drained item's project. Only the channel's single reader (the queue
         /// worker) may call it.
         /// </summary>
@@ -179,8 +202,11 @@ namespace Read2Me.Services.Queueing
             while (_channel.Reader.TryRead(out var item))
                 all.Add(item);
             lock (_lock)
+            {
                 _turn?.Folders.UnionWith(all.Select(i => i.Key.Folder));
-            return all;
+                // A superseded item's delayed retry can also land beside a later enqueue of its key.
+                return [.. all.Where(Holds).DistinctBy(i => i.Key)];
+            }
         }
 
         /// <summary>
@@ -200,8 +226,9 @@ namespace Read2Me.Services.Queueing
         {
             lock (_lock)
             {
-                if (TurnCutLoose()) return;
+                if (TurnCutLoose() || Superseded(item)) return;
                 RunDisposition(item, disposition);
+                if (_store.StatusOf(item.Key) is null) _items.Remove(item.Key);
             }
             Changed?.Invoke();
         }
@@ -274,6 +301,7 @@ namespace Read2Me.Services.Queueing
                 oldChannel = _channel;
                 _channel = NewChannel();
                 _store.ClearAll();
+                _items.Clear();
                 _onCancel?.Invoke();
             }
 
@@ -298,6 +326,27 @@ namespace Read2Me.Services.Queueing
 
         /// <summary>Every item queued or processing (a moment-in-time copy).</summary>
         public IReadOnlyCollection<WorkItemKey> TrackedKeys() => _store.TrackedKeys();
+
+        /// <summary>The payload behind each of <see cref="TrackedKeys"/> (a moment-in-time copy).</summary>
+        public IReadOnlyCollection<TItem> TrackedItems()
+        {
+            lock (_lock)
+                return [.. _items.Values];
+        }
+
+        /// <summary>Whether another item has taken this one's place since it was enqueued.</summary>
+        public bool IsSuperseded(TItem item)
+        {
+            lock (_lock)
+                return Superseded(item);
+        }
+
+        /// <summary>Whether an enqueue of the item now would queue it: its key is free, or it supersedes what is there.</summary>
+        public bool WouldQueue(TItem item)
+        {
+            lock (_lock)
+                return !_items.TryGetValue(item.Key, out var queued) || item.Supersedes(queued);
+        }
 
         /// <summary>Every item queued, processing, or carrying a Queue outcome (a moment-in-time copy).</summary>
         public IEnumerable<WorkItemKey> KnownKeys() => _store.TrackedKeys().Concat(_store.OutcomeKeys());
@@ -333,6 +382,12 @@ namespace Read2Me.Services.Queueing
 
         /// <summary>Under the lock: the worker's current turn began before the last Cancel all.</summary>
         private bool TurnCutLoose() => _turn is { } turn && turn.Generation != _generation;
+
+        /// <summary>Under the lock: the queue still tracks this item itself, not a cleared or superseded one.</summary>
+        private bool Holds(TItem item) => _items.ContainsKey(item.Key) && !Superseded(item);
+
+        /// <summary>Under the lock.</summary>
+        private bool Superseded(TItem item) => _items.TryGetValue(item.Key, out var queued) && queued.Supersedes(item);
 
         private void EndTurn(WorkerTurn turn)
         {

@@ -109,10 +109,15 @@ namespace Read2Me.Services.Characters
     /// <param name="SpeakersOnly">
     /// The model was asked who speaks and not how: the items keep their delivery cue and Cue asked.
     /// </param>
+    /// <param name="Asked">
+    /// The items as they stood when a cue-only question was put, by index: what a Delivery cue run
+    /// checks its answer still fits. Null for an answer that names speakers.
+    /// </param>
     public sealed record AttributionAnswer(
         IReadOnlyList<AttributedItem> Items,
         IReadOnlyList<Guid?> ItemIds,
-        bool SpeakersOnly = false)
+        bool SpeakersOnly = false,
+        IReadOnlyList<ContextItem>? Asked = null)
     {
         /// <summary>The model's <paramref name="answered"/> indices against the items it was asked about.</summary>
         public static AttributionAnswer For(
@@ -126,7 +131,8 @@ namespace Read2Me.Services.Characters
         public static AttributionAnswer ForCues(
             IReadOnlyDictionary<int, string?> cues, IReadOnlyList<ContextItem> items) =>
             new([.. cues.Select(c => new AttributedItem(c.Key, AttributionWire.Unknown, c.Value))],
-                [.. items.Select((i, index) => cues.ContainsKey(index) ? i.ItemId : (Guid?)null)]);
+                [.. items.Select((i, index) => cues.ContainsKey(index) ? i.ItemId : (Guid?)null)],
+                Asked: items);
     }
 
     /// <summary>
@@ -178,10 +184,13 @@ namespace Read2Me.Services.Characters
     /// LLM call.
     /// <see cref="ItemDeferred"/> fires for an item whose chunk answered it but left it suspect —
     /// it is no longer in flight and waits, un-decided, for the next escalation step.
+    /// <see cref="IsSuperseded"/> is asked back: whether another request has taken the item's place,
+    /// so it needs no more questions and no outcome.
     /// </summary>
     public sealed record AttributionQueueCallbacks(
         Action<IReadOnlyList<QueuedParagraph>>? ChunkStarted = null,
-        Action<QueuedParagraph>? ItemDeferred = null);
+        Action<QueuedParagraph>? ItemDeferred = null,
+        Func<QueuedParagraph, bool>? IsSuperseded = null);
 
     /// <summary>
     /// One config's run over a set of paragraphs — the "step" half of the escalation chain. Owns

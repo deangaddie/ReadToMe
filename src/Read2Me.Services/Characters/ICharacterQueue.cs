@@ -36,6 +36,12 @@ namespace Read2Me.Services.Characters
         /// </summary>
         IReadOnlyList<QueuedParagraph> DrainAll(QueuedParagraph first);
 
+        /// <summary>
+        /// Whether another request has taken this one's place since it was drained: attribution over a
+        /// cue run. Its answer must not be saved, and what is signalled about it is ignored.
+        /// </summary>
+        bool IsSuperseded(QueuedParagraph item);
+
         /// <summary>The item's chunk has gone in flight.</summary>
         void MarkProcessing(QueuedParagraph item);
 
