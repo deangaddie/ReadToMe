@@ -29,6 +29,8 @@ export type StepState =
 export type StepActionId =
   | 'readBook'
   | 'reread'
+  | 'rereadOrdinary'
+  | 'rereadForScripts'
   | 'checkStructure'
   | 'manualReread'
   | 'attribute'
@@ -79,6 +81,10 @@ export interface PipelineInput {
   assemblyRunning: boolean;
   /** The newest assembled audiobook, its date already formatted for display; null when there is none. */
   lastBuild: { date: string; isPartial: boolean } | null;
+  /** The last import found a script. */
+  scriptFound: boolean;
+  /** Imports of this book look for scripts. */
+  detectScripts: boolean;
 }
 
 const STATUS_OF: Record<StepState, StatusKind> = {
@@ -130,6 +136,18 @@ function rowPills(row: StepCheckpointDto | undefined, confirmable: boolean): Che
 
 function plural(n: number, one: string, many = `${one}s`): string {
   return `${n} ${n === 1 ? one : many}`;
+}
+
+/** One of the Import row's rereads: quiet, and red for what it deletes. */
+function rereadStep(id: StepActionId, label: string): StepAction {
+  return {
+    id,
+    label,
+    icon: 'restart_alt',
+    primary: false,
+    destructive: true,
+    blockedReason: null,
+  };
 }
 
 /** Book-wide attribution from the volume roll-ups, which partition the book. */
@@ -235,19 +253,18 @@ export function derivePipeline(input: PipelineInput): PipelineStep[] {
       icon: 'upload_file',
       outcome: resolve([contentCondition], done),
       detail: content
-        ? `Book read in · ${plural(s.items.total, 'item')}`
+        ? `Book read in · ${plural(s.items.total, 'item')}${input.detectScripts ? '' : ' · read without looking for scripts'}`
         : 'Read the book file into chapters and paragraphs.',
       checkpoint: [],
       actions: content
         ? [
-            {
-              id: 'reread',
-              label: 'Reread… (auto splits)',
-              icon: 'restart_alt',
-              primary: false,
-              destructive: true,
-              blockedReason: null,
-            },
+            rereadStep('reread', 'Reread… (auto splits)'),
+            ...(input.scriptFound
+              ? [rereadStep('rereadOrdinary', 'Reread as an ordinary book…')]
+              : []),
+            ...(input.detectScripts
+              ? []
+              : [rereadStep('rereadForScripts', 'Reread and look for scripts…')]),
           ]
         : [
             {

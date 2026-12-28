@@ -3077,8 +3077,16 @@
       },
       "ImportRequest": {
         "properties": {
+          "detectScripts": {
+            "description": "Whether to look for scripts, remembered for later imports. Null or left out: the book's own setting.",
+            "type": [
+              "null",
+              "boolean"
+            ]
+          },
           "reread": {
             "default": false,
+            "description": "Clears existing content first.",
             "type": "boolean"
           }
         },
@@ -5177,6 +5185,10 @@
               "string"
             ]
           },
+          "detectScripts": {
+            "description": "Whether imports of this book look for scripts.",
+            "type": "boolean"
+          },
           "fileType": {
             "$ref": "#/components/schemas/BookFileType"
           },
@@ -5191,6 +5203,17 @@
           },
           "narratorOnlyMode": {
             "type": "boolean"
+          },
+          "scriptFound": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ScriptFound",
+                "description": "What the last import found when it read a script; null for an ordinary book."
+              }
+            ]
           },
           "series": {
             "oneOf": [
@@ -5216,7 +5239,9 @@
           "coverImage",
           "narratorOnlyMode",
           "narrator",
-          "series"
+          "series",
+          "scriptFound",
+          "detectScripts"
         ],
         "type": "object"
       },
@@ -6303,6 +6328,109 @@
           "Up",
           "Down"
         ]
+      },
+      "ScriptChapter": {
+        "description": "What an import found in one chapter.",
+        "properties": {
+          "cues": {
+            "description": "Directions that became delivery cues.",
+            "format": "int32",
+            "type": "integer"
+          },
+          "id": {
+            "description": "The chapter's id when the book was read in. The chapter may be gone since.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "labels": {
+            "description": "The labels, the most used first.",
+            "items": {
+              "$ref": "#/components/schemas/ScriptLabelCount"
+            },
+            "type": "array"
+          },
+          "narratedDirections": {
+            "description": "Directions of a speech that the narrator reads.",
+            "format": "int32",
+            "type": "integer"
+          },
+          "partTitle": {
+            "description": "The title of the chapter's part, or null when it has none.",
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "speeches": {
+            "description": "Paragraphs printed under a label.",
+            "format": "int32",
+            "type": "integer"
+          },
+          "title": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "unattributed": {
+            "description": "Those of them whose words were left for attribution, as their label is not a name.",
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "partTitle",
+          "speeches",
+          "unattributed",
+          "cues",
+          "narratedDirections",
+          "labels"
+        ],
+        "type": "object"
+      },
+      "ScriptFound": {
+        "description": "What an import found when it read a script (ADR 0020): fixed when the book was read in, so it does not\r\nfollow later edits. Stored as JSON on ScriptFound? Project.ScriptFound.",
+        "properties": {
+          "chapters": {
+            "description": "The chapters that hold a script, in book order. Never empty.",
+            "items": {
+              "$ref": "#/components/schemas/ScriptChapter"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "chapters"
+        ],
+        "type": "object"
+      },
+      "ScriptLabelCount": {
+        "properties": {
+          "count": {
+            "description": "Speeches under it.",
+            "format": "int32",
+            "type": "integer"
+          },
+          "label": {
+            "description": "The label as printed: `ALGERNON.`",
+            "type": "string"
+          },
+          "speaker": {
+            "description": "The name of the Character it gave them, or null when it is not a name (`Q.`).",
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "required": [
+          "label",
+          "count",
+          "speaker"
+        ],
+        "type": "object"
       },
       "SemanticSimilarityServiceConfig": {
         "properties": {
@@ -12288,7 +12416,7 @@
             "description": "A problem: any non-2xx answer."
           }
         },
-        "summary": "Read the stored book file into volumes/chapters/paragraphs. reread=true clears existing content first. 204 on success. An X-Origin-Id header (GUID) is echoed as originId on the mutation receipt the live hub publishes.",
+        "summary": "Read the stored book file into volumes/chapters/paragraphs. reread=true clears existing content first. detectScripts says whether to look for scripts and is remembered; left out, the book's own setting holds. 204 on success. An X-Origin-Id header (GUID) is echoed as originId on the mutation receipt the live hub publishes.",
         "tags": [
           "ProjectEndpoints"
         ]

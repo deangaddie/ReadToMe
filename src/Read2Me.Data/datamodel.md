@@ -22,6 +22,8 @@ Every book keeps at least one Volume. Parts and Chapters may be absent: a new Vo
 | `CoverImage`          | string | yes      | file name of the uploaded cover (jpg, jpeg, png or webp) in the project folder                                                  |
 | `NarratorOnlyMode`    | bool   | no       | suppress character voices                                          |
 | `NarratorCharacterId` | Guid   | yes      | narrator link — no FK; read only via `NarratorIdentity` (ADR-0004) |
+| `ScriptFound`         | JSON   | yes      | what the last import found when it read a script (`ScriptFound`: labels, counts and speakers per chapter), fixed at import; null for an ordinary book (ADR 0020) |
+| `ScriptDetectionOff`  | bool   | no       | imports don't look for scripts in this book; set only by an import that says so |
 
 ### Volume
 

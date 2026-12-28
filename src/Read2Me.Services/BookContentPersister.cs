@@ -10,11 +10,12 @@ namespace Read2Me.Services
 {
     public class BookContentPersister : IBookContentPersister
     {
-        public async Task<int> PersistAsync(ProjectDbContext db, BookContent content, CancellationToken cancellationToken = default)
+        public async Task<PersistedContent> PersistAsync(ProjectDbContext db, BookContent content, CancellationToken cancellationToken = default)
         {
             var added = 0;
             string? prev = null;
             var speakers = await StageSpeakersAsync(db, content, cancellationToken);
+            var scripts = new List<ScriptChapter>();
             string NextKey() => prev = OrderHelper.GetNextOrder(prev);
 
             foreach (var vol in content.Volumes)
@@ -35,13 +36,14 @@ namespace Read2Me.Services
                         db.Chapters.Add(chapter);
                         added++;
 
+                        var tally = new ScriptTally();
                         foreach (var para in ch.Paragraphs)
                         {
                             var paragraph = new Paragraph { Id = Guid.NewGuid(), ChapterId = chapter.Id, Order = NextKey() };
                             db.Paragraphs.Add(paragraph);
                             added++;
 
-                            var items = para.Script is { } speech ? SpeechItems(speech, speakers) : SplitItems(para.Text);
+                            var items = para.Script is { } speech ? SpeechItems(speech, speakers, tally) : SplitItems(para.Text);
                             foreach (var item in items)
                             {
                                 item.Id = Guid.NewGuid();
@@ -51,26 +53,29 @@ namespace Read2Me.Services
                                 added++;
                             }
                         }
+                        if (tally.ToChapter(chapter, partEntity) is { } found) scripts.Add(found);
                     }
                 }
             }
 
-            return added;
+            return new(added, scripts.Count > 0 ? new ScriptFound(scripts) : null);
         }
 
         /// <summary>Stages a Character for each named Script label nobody in the book answers to yet.</summary>
-        private static async Task<IReadOnlyDictionary<string, Guid>> StageSpeakersAsync(
+        /// <returns>The Character of each label that names one.</returns>
+        private static async Task<IReadOnlyDictionary<string, Character>> StageSpeakersAsync(
             ProjectDbContext db, BookContent content, CancellationToken cancellationToken)
         {
             var labels = content.Volumes.SelectMany(v => v.Parts).SelectMany(p => p.Chapters)
                 .SelectMany(c => c.Paragraphs).Select(p => p.Script?.Label).OfType<string>().ToList();
             if (labels.Count == 0)
-                return new Dictionary<string, Guid>();
+                return new Dictionary<string, Character>();
 
             var roster = await db.Characters.Include(c => c.Aliases).ToListAsync(cancellationToken);
             var speakers = ScriptSpeakers.Resolve(labels, roster);
             db.Characters.AddRange(speakers.Created);
-            return speakers.ByLabel;
+            var byId = roster.Concat(speakers.Created).ToDictionary(c => c.Id);
+            return speakers.ByLabel.ToDictionary(l => l.Key, l => byId[l.Value]);
         }
 
         private static IEnumerable<ParagraphItem> SplitItems(string text) =>
@@ -82,10 +87,12 @@ namespace Read2Me.Services
         /// protected cue of the first spoken item, and the narrator reads the others. A speaker the label names is
         /// protected; one it doesn't (<c>Q.</c>) is left for attribution (ADR 0020).
         /// </summary>
-        private static IEnumerable<ParagraphItem> SpeechItems(ScriptSpeech speech, IReadOnlyDictionary<string, Guid> speakers)
+        private static IEnumerable<ParagraphItem> SpeechItems(
+            ScriptSpeech speech, IReadOnlyDictionary<string, Character> speakers, ScriptTally tally)
         {
-            Guid? speaker = speakers.TryGetValue(speech.Label, out var id) ? id : null;
+            var speaker = speakers.GetValueOrDefault(speech.Label);
             var (cue, parts) = TakeCue(speech.Parts);
+            tally.Add(speech, speaker, parts);
             foreach (var part in parts)
             {
                 if (part.Kind is not ScriptPartKind.Spoken)
@@ -96,7 +103,7 @@ namespace Read2Me.Services
                 yield return new()
                 {
                     ItemType = ParagraphItemType.Speech, Text = part.Text,
-                    CharacterId = speaker, ScriptLabel = speech.Label, SpeakerProtected = speaker is not null,
+                    CharacterId = speaker?.Id, ScriptLabel = speech.Label, SpeakerProtected = speaker is not null,
                     VoiceInstructions = cue, CueProtected = cue is not null,
                 };
                 cue = null;

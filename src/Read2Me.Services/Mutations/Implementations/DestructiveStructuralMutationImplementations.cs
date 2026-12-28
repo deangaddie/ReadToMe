@@ -274,9 +274,15 @@ public sealed class ClearBookContentMutationImplementation
         ClearBookContentMutation mutation, ProjectDbContext db, CancellationToken ct)
     {
         var removed = await BookContentRemoval.ClearAsync(db, ct);
-        return removed.RemovedNothing
-            ? BookMutationEffects.Nothing
-            : DestructiveEffects.Removed with { Facets = DestructiveEffects.RemovedFacets | removed.CheckpointFacet };
+        if (removed.RemovedNothing) return BookMutationEffects.Nothing;
+
+        var facets = DestructiveEffects.RemovedFacets | removed.CheckpointFacet;
+        if (await db.Projects.SingleOrDefaultAsync(ct) is { ScriptFound: not null } project)
+        {
+            project.ScriptFound = null;
+            facets |= BookFacets.ProjectPolicy;
+        }
+        return DestructiveEffects.Removed with { Facets = facets };
     }
 }
 

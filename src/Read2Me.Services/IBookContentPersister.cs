@@ -1,8 +1,13 @@
 using Read2Me.Core.Models;
 using Read2Me.Data;
+using Read2Me.Data.Entities;
 
 namespace Read2Me.Services
 {
+    /// <param name="Rows">How many rows were staged.</param>
+    /// <param name="Script">What the content's speeches are, or null when it has none.</param>
+    public sealed record PersistedContent(int Rows, ScriptFound? Script);
+
     /// <summary>
     /// Turns read Book content into rows on <c>db</c>'s change tracker.
     /// <para>
@@ -14,7 +19,7 @@ namespace Read2Me.Services
     /// </summary>
     public interface IBookContentPersister
     {
-        /// <summary>Stages the content and returns how many rows it added.</summary>
-        Task<int> PersistAsync(ProjectDbContext db, BookContent content, CancellationToken cancellationToken = default);
+        /// <summary>Stages the content.</summary>
+        Task<PersistedContent> PersistAsync(ProjectDbContext db, BookContent content, CancellationToken cancellationToken = default);
     }
 }

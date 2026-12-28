@@ -23,8 +23,8 @@ only after the user finds them, and it leaves the labels in the spoken text.
 
 ## Decision
 
-**Import recognises a script, or a script section inside a book, by fixed rules.** There is no LLM and no setting.
-When the rules are unsure, the answer is "not a script", and the text imports exactly as it did before.
+**Import recognises a script, or a script section inside a book, by fixed rules.** There is no LLM. When
+the rules are unsure, the answer is "not a script", and the text imports exactly as it did before.
 
 - **Detection** looks for labels at the start of printed paragraphs and needs several of them, from at least two
   speakers, taking turns. The rules and limits are in
@@ -40,6 +40,10 @@ When the rules are unsure, the answer is "not a script", and the text imports ex
 - **A direction is sorted by fixed word lists.** One before the speech that is only about delivery, or only a sound,
   becomes a protected cue. One inside the speech that is only a sound stays in the text, where Breeze performs it. The
   narrator reads the rest, and anything unclear, so no printed word is lost.
+- **A wrong guess is undone by rereading the book without detection**
+  ([#678](https://github.com/deangaddie/ReadToMe/issues/678)). The Project row stores that choice for later rereads, and
+  what the last import found. Those counts aren't taken from the items, which change as the book is edited. Both are
+  Project state.
 - **Fountain is chosen by its file ending, not detected**
   ([#683](https://github.com/deangaddie/ReadToMe/issues/683)). A `.fountain` file has its own reader, which knows each
   element for certain. Its action is not split on quotes, because in a screenplay those are mostly signs and titles.

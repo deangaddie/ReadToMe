@@ -141,6 +141,35 @@ public class BookReadingServiceManualTests : IAsyncDisposable
         Assert.All(chapters[1].Paragraphs, p => Assert.Null(p.Script));
     }
 
+    /// <summary>With detection off a script line is any other line, so a rule may split at it too.</summary>
+    [Theory]
+    [InlineData(BookFileType.Epub)]
+    [InlineData(BookFileType.Text)]
+    public async Task WithDetectionOff_NeitherReadFindsAScript(BookFileType type)
+    {
+        const string text = $"Part 1\n\n{Scene}";
+        var file = type is BookFileType.Epub ? "book.epub" : "book.txt";
+        if (type is BookFileType.Epub)
+            TestEpub.Write(Path.Combine(_tempDir, file), """<ol><li><a href="ch1.xhtml">One</a></li></ol>""",
+                ("ch1.xhtml", string.Concat(text.Split("\n\n").Select(p => $"<p>{p}</p>"))));
+        else
+            await File.WriteAllTextAsync(Path.Combine(_tempDir, file), text);
+        await SeedDbProjectAsync(file, type);
+        await using (var db = await OpenFreshDbAsync())
+            await db.Projects.ExecuteUpdateAsync(s => s.SetProperty(p => p.ScriptDetectionOff, true), TestContext.Current.CancellationToken);
+
+        var automatic = (await _sut.ReadBookAsync(FolderName, cancellationToken: TestContext.Current.CancellationToken)).Content;
+        var manual = await SplitAsync("Part");
+
+        Assert.All(automatic.Volumes.SelectMany(v => v.Parts).SelectMany(p => p.Chapters).Concat(manual).SelectMany(c => c.Paragraphs),
+            p => Assert.Null(p.Script));
+        Assert.True(manual.Count > 1, "PARTRIDGE. matches the prefix");
+
+        // An import that says so overrides the setting.
+        var asked = (await _sut.ReadBookAsync(FolderName, detectScripts: true, TestContext.Current.CancellationToken)).Content;
+        Assert.Equal(6, asked.Volumes.SelectMany(v => v.Parts).SelectMany(p => p.Chapters).SelectMany(c => c.Paragraphs).Count(p => p.Script is not null));
+    }
+
     [Fact]
     public async Task ReadManually_TextFile_FollowsTheRulesAndNotTheActs()
     {

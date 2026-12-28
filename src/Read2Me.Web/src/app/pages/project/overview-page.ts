@@ -8,6 +8,7 @@ import { pipeline } from '@app/ui/pipeline';
 import { helpPanel } from './help-panel';
 import { type StepId, readOnlyPipeline } from './pipeline-steps';
 import { ProjectStore } from './project-store';
+import { scriptNote } from './script-note';
 import { StepRunner } from './step-runner';
 import './project-details-panel';
 import overviewCss from './overview-page.css' with { type: 'text' };
@@ -28,6 +29,8 @@ export class OverviewPage extends R2mElement {
 
   /** The one step whose help is open, or null. */
   readonly helpOpen = signal<StepId | null>(null);
+  /** The labels of the script that import found are listed. */
+  private readonly labelsOpen = signal(false);
 
   protected override connected(): void {
     this.classList.add('overview');
@@ -45,6 +48,18 @@ export class OverviewPage extends R2mElement {
       pipelineSteps && block !== null ? readOnlyPipeline(pipelineSteps, block) : pipelineSteps;
     const author = detail?.author;
     const helpStep = steps?.find((s) => s.id === this.helpOpen()) ?? null;
+    const found = detail?.scriptFound;
+    const nodes = this.store.status()?.nodes ?? {};
+    const labelsOpen = this.labelsOpen();
+    const importNote = found
+      ? scriptNote({
+          folder: this.store.folder() ?? '',
+          found,
+          chapterExists: (id) => id in nodes,
+          open: labelsOpen,
+          onToggle: () => this.labelsOpen.set(!labelsOpen),
+        })
+      : null;
     const closeHelp = () => this.helpOpen.set(null);
     return html`
       <header class="r2m-page-header">
@@ -70,6 +85,7 @@ export class OverviewPage extends R2mElement {
                   onCheckpoint: (e) => void this.runner.checkpoint(e),
                   onHelp: (id) => this.helpOpen.set(this.helpOpen() === id ? null : id),
                   renderHelp: (step) => helpPanel(step, closeHelp, 'inline'),
+                  renderNote: (step) => (step.id === 'Import' ? importNote : null),
                 })
               : this.store.loading()
                 ? skeleton('Loading pipeline', 'overview__skeleton')
