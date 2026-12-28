@@ -98,3 +98,18 @@ dotnet prototypes/script-import/ImportDump/bin/Debug/net11.0/ImportDump.dll --op
 `openings-unseen.json` is 300 of the 965 distinct openings in Gutenberg 790, 854, 3790, 4023 and 5722, picked by hash. An agent sorted them by hand before running the rules on them, and the rules were not changed afterwards. The owner has not checked them.
 
 In `score.mjs`, "cue wrong" counts delivery directions left to the narrator too, and a cue is only looked for on speeches it found.
+
+## Who is `Q.` and `A.` (#676, branch `prototype/qa-labels`)
+
+`labels.mjs` asks llama who speaks each `Q.`/`A.` (and `HE:`/`SHE:`) line: `line` (the app's Chapter prompt), `full` (the app's Full batch prompt) or `block` (one call per run of labelled lines). It reads `expected/`, not the import. Needs llama on port 8080, so stop `audiocpp` first.
+
+```bash
+bun prototypes/script-import/labels.mjs anthony block                     # also savannah, ferry, paradise
+bun prototypes/script-import/labels.mjs anthony line                      # 10 minutes
+bun prototypes/script-import/labels.mjs savannah full --model qwen-28b --limit 42
+bun prototypes/script-import/labels.mjs anthony block --roster import --open   # only names import knows, and new names allowed
+bun prototypes/script-import/labels.mjs anthony block --blind             # nobody is named in the text shown
+bun prototypes/script-import/name-check.mjs                               # replays saved block answers, dropping names the text does not contain
+```
+
+Run `name-check.mjs` from this folder. *Savannah*'s true speakers are typed by hand per block in `labels.mjs`, read off the lines around each block by an agent; 13 lines the text does not settle are not scored.
