@@ -246,7 +246,8 @@ namespace Read2Me.App.Characters
             // open Book View — in this tab or any other — converges on the stamps, so the
             // queue neither patches a view nor publishes an event of its own.
             var outcome = await mutations.CommitAsync(
-                new AttributeParagraphItemsMutation(item.Folder, item.ParagraphId, attributions), ct);
+                new AttributeParagraphItemsMutation(
+                    item.Folder, item.ParagraphId, attributions, answer.SpeakersOnly), ct);
 
             // A cancelled apply is a cancelled item, not a settled one — the legacy command path
             // threw here, and the drain's own handler is what turns that into "cancelled paragraph".

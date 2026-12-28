@@ -22,7 +22,23 @@ namespace Read2Me.Services.Characters
     internal enum EscalationTrigger { None, Unknown, UnlistedName, ParseFailure, Inconsistent }
 
     /// <summary>An <see cref="AttributionOutcome"/> plus the quality trigger that classifies it.</summary>
-    internal sealed record StepOutcome(AttributionOutcome Outcome, EscalationTrigger Trigger);
+    internal sealed record StepOutcome(AttributionOutcome Outcome, EscalationTrigger Trigger)
+    {
+        /// <summary>
+        /// A run that produced no answer: still loading, unavailable or failed. The trigger is None,
+        /// because none of them says the model is too weak for the paragraph.
+        /// </summary>
+        public static StepOutcome Infra(LlmRunOutcome outcome, string? error) =>
+            new(new AttributionOutcome(
+                    outcome switch
+                    {
+                        LlmRunOutcome.ModelLoading => AttributionStatus.ModelLoading,
+                        LlmRunOutcome.ServiceUnavailable => AttributionStatus.ServiceUnavailable,
+                        _ => AttributionStatus.Failed,
+                    },
+                    null, error),
+                EscalationTrigger.None);
+    }
 
     /// <summary>
     /// Per-step config + flags for a chain step. <see cref="IsFinal"/> gates final-step behaviour
@@ -89,9 +105,13 @@ namespace Read2Me.Services.Characters
     /// re-resolved, because the apply happens after the answer leaves the chain and the user may have
     /// edited the paragraph meanwhile.
     /// </param>
+    /// <param name="SpeakersOnly">
+    /// The model was asked who speaks and not how: the items keep their delivery cue and Cue asked.
+    /// </param>
     public sealed record AttributionAnswer(
         IReadOnlyList<AttributedItem> Items,
-        IReadOnlyList<Guid?> ItemIds)
+        IReadOnlyList<Guid?> ItemIds,
+        bool SpeakersOnly = false)
     {
         /// <summary>The model's <paramref name="answered"/> indices against the items it was asked about.</summary>
         public static AttributionAnswer For(

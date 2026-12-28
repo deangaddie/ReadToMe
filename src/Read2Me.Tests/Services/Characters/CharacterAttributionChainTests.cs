@@ -5,6 +5,7 @@ using Read2Me.Core.Models;
 using Read2Me.Data.Entities;
 using Read2Me.Services;
 using Read2Me.Services.Characters;
+using Read2Me.Services.Characters.Exchanges;
 using Read2Me.Services.Events;
 using Read2Me.Services.Health;
 using Read2Me.Services.Llm;
@@ -894,9 +895,24 @@ namespace Read2Me.Tests.Services.Characters
                         new ContextItem(Guid.NewGuid(), t, AttributionWire.Dialog, AttributionWire.Unknown))]))
                     .ToList();
                 _chapters[chapterId] = snapshot;
-                return [.. snapshot.Select(p => new QueuedParagraph(
-                    Folder, p.ParagraphId, p.Items[0].Text, chapterId, Guid.NewGuid(), Guid.NewGuid()))];
+                return Queue(chapterId, snapshot);
             }
+
+            /// <summary>Adds a chapter of script lines, one paragraph each: its label and its text.</summary>
+            public List<QueuedParagraph> AddScript(params (string Label, string Text)[] lines)
+            {
+                var chapterId = Guid.NewGuid();
+                var snapshot = lines
+                    .Select(l => new ChapterParagraph(Guid.NewGuid(), [new ContextItem(
+                        Guid.NewGuid(), l.Text, AttributionWire.Dialog, AttributionWire.Unknown, l.Label)]))
+                    .ToList();
+                _chapters[chapterId] = snapshot;
+                return Queue(chapterId, snapshot);
+            }
+
+            private static List<QueuedParagraph> Queue(Guid chapterId, List<ChapterParagraph> snapshot) =>
+                [.. snapshot.Select(p => new QueuedParagraph(
+                    Folder, p.ParagraphId, p.Items[0].Text, chapterId, Guid.NewGuid(), Guid.NewGuid()))];
 
             public override Task<IReadOnlyList<ChapterParagraph>> GetChapterParagraphsForAttributionAsync(
                 ProjectFolderId f, Guid chapterId) =>
@@ -943,15 +959,19 @@ namespace Read2Me.Tests.Services.Characters
             await settings.SetActiveConfigAsync(entries[0].ConfigId);
             await settings.SetAttributionChainEntriesAsync(entries);
 
-            var router = new StyleRoutedChainStep(
-                NewService(llm, reader),
+            var step = new ExchangeStep(
+                NewRouter(llm, reader), llm, reader, new NoCreateResolver(), NullLogger<ExchangeStep>.Instance);
+            return new AttributionEscalationChain(
+                step, settings, broadcaster ?? new EventBroadcaster<LlmStreamEvent>(),
+                NullLogger<AttributionEscalationChain>.Instance);
+        }
+
+        /// <summary>The step the exchange step wraps: all there was before exchanges.</summary>
+        private StyleRoutedChainStep NewRouter(SequenceCompletionRunner llm, BookReader reader) =>
+            new(NewService(llm, reader),
                 new Read2Me.Services.Characters.ChapterPass.ChapterAttributionStep(
                     llm, reader, new NoCreateResolver(),
                     NullLogger<Read2Me.Services.Characters.ChapterPass.ChapterAttributionStep>.Instance));
-            return new AttributionEscalationChain(
-                router, settings, broadcaster ?? new EventBroadcaster<LlmStreamEvent>(),
-                NullLogger<AttributionEscalationChain>.Instance);
-        }
 
         private Task<AttributionEscalationChain> GemmaThenQwenAsync(
             SequenceCompletionRunner llm, BookReader reader, EventBroadcaster<LlmStreamEvent>? broadcaster = null) =>
@@ -1084,6 +1104,61 @@ namespace Read2Me.Tests.Services.Characters
             Assert.Equal(AttributionStatus.Unknown, outcome.Status);
             Assert.Equal([0, 1], outcome.Answer!.Items.Select(i => i.Index));
             Assert.All(outcome.Answer.Items, i => Assert.True(AttributionWire.IsUnknownSpeaker(i.Speaker)));
+        }
+
+        // ── exchanges ────────────────────────────────────────────────────────────
+
+        [Theory]
+        [InlineData(AttributionPromptStyle.Full)]
+        [InlineData(AttributionPromptStyle.Simple)]
+        [InlineData(AttributionPromptStyle.Chapter)]
+        public async Task Exchange_IsOneRequestInEveryStyle_AndOnlyItsUnknownLabelGoesToTheNextRung(AttributionPromptStyle style)
+        {
+            var reader = new BookReader();
+            var queued = reader.AddScript(
+                ("Q.", "You keep the ferry, Bob?"), ("A.", "I do, Alice."), ("Q.", "Since when?"), ("A.", "Always."));
+            var llm = new SequenceCompletionRunner()
+                .ForConfig(Gemma, "Q = Alice\nA = Unknown")
+                .ForConfig(Qwen, "Q = Alice\nA = Bob");
+            var walk = await ChapterChainAsync(llm, reader, broadcaster: null, (Gemma, false, style), (Qwen, false, style));
+
+            var results = await DrainChapterChainAsync(walk, llm, queued);
+
+            Assert.Equal([Gemma, Qwen], llm.Configs.Select(c => c.Name));
+            Assert.All(llm.Calls, c => Assert.Contains("In the run of lines from [0] to [3]", c.Prompt));
+            // The questions are settled on the first rung, the answers on the second.
+            Assert.Equal([("Alice", 0), ("Alice", 0), ("Bob", 1), ("Bob", 1)],
+                results.Select(r => (r.Outcome.Answer!.Items.Single().Speaker, r.QwenCallsBefore)));
+        }
+
+        [Theory]
+        [InlineData(AttributionPromptStyle.Full)]
+        [InlineData(AttributionPromptStyle.Simple)]
+        [InlineData(AttributionPromptStyle.Chapter)]
+        public async Task ChapterWithoutScriptLabels_SendsTheSameRequestsAsWithoutTheExchangeStep(AttributionPromptStyle style)
+        {
+            var reader = new BookReader();
+            var queued = reader.AddChapter(["“Alpha”", "“Bravo”"], ["“Charlie”"]);
+            queued.AddRange(reader.AddChapter(["“Delta”"]));
+            var opts = new ChainStepOptions(
+                new LlmServerConfig { Name = Gemma, AttributionBatchSize = 1 }, IsFinal: false, SelfConsistency: false, Style: style);
+
+            async Task<List<LlmRunRequest>> RequestsAsync(Func<SequenceCompletionRunner, IChainStep> step)
+            {
+                var llm = new SequenceCompletionRunner()
+                    .ForConfig(Gemma, style == AttributionPromptStyle.Chapter ? "Alice | calm" : Resolved("Alice"));
+                await foreach (var _ in step(llm).RunAsync(queued, opts, callbacks: null, CancellationToken.None))
+                {
+                }
+                return llm.Requests;
+            }
+
+            var before = await RequestsAsync(llm => NewRouter(llm, reader));
+            var now = await RequestsAsync(llm => new ExchangeStep(
+                NewRouter(llm, reader), llm, reader, new NoCreateResolver(), NullLogger<ExchangeStep>.Instance));
+
+            Assert.NotEmpty(before);
+            Assert.Equal(before, now);
         }
     }
 }

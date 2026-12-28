@@ -258,10 +258,17 @@ public sealed record ReleaseNarrationMutation(
 /// The Character Queue's answer applied to one Paragraph's existing items. Unlike a hand-flip this
 /// keeps generated audio: see ADR-0006 for why that asymmetry stands.
 /// </summary>
+/// <param name="FolderId">The project.</param>
+/// <param name="ParagraphId">The Paragraph the answer is about.</param>
+/// <param name="Items">Who speaks each item, and how.</param>
+/// <param name="SpeakersOnly">
+/// The answer says nothing about delivery, so each item keeps its cue and Cue asked as they are.
+/// </param>
 public sealed record AttributeParagraphItemsMutation(
     ProjectFolderId FolderId,
     Guid ParagraphId,
-    IReadOnlyList<ItemAttribution> Items) : ProjectStateMutation(FolderId);
+    IReadOnlyList<ItemAttribution> Items,
+    bool SpeakersOnly = false) : ProjectStateMutation(FolderId);
 
 // ── audio assignment and reviews ─────────────────────────────────────────────
 // The Audio Queue's half of the high-frequency traffic, and the same shape as speaker attribution:

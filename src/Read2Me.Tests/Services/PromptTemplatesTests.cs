@@ -260,6 +260,23 @@ namespace Read2Me.Tests.Services
         }
 
         [Fact]
+        public void BuildContextJson_ShowsAPrintedLabelThatIsNotAName_InFrontOfTheText()
+        {
+            var ctx = new ParagraphContext(
+                new ContextParagraph("“Hm.”", [new ContextItem(Guid.NewGuid(), "“Hm.”", "dialog", "unknown")]),
+                [
+                    new ContextParagraph("Your name?", [new ContextItem(Guid.NewGuid(), "Your name?", "dialog", "Mr. Pell", "Q.")]),
+                    new ContextParagraph("Proceed.", [new ContextItem(Guid.NewGuid(), "Proceed.", "dialog", "The Court", "THE COURT.")]),
+                ],
+                []);
+
+            var json = PromptTemplates.BuildContextJson(ctx);
+
+            Assert.Contains("\"Q. Your name?\"", json);
+            Assert.Contains("\"Proceed.\"", json);
+        }
+
+        [Fact]
         public void BuildContextJson_UnattributedContextSegment_KeepsUnknownSentinel()
         {
             var ctx = new ParagraphContext(

@@ -27,9 +27,20 @@ namespace Read2Me.Services
     /// <see cref="ItemId"/> is the item's own id — the query paragraph's items are numbered for the
     /// answer, and the id behind each index is what the apply stamps by (never a re-resolved
     /// position).
+    /// <see cref="ScriptLabel"/> is the speaker label a script prints before the item, and
+    /// <see cref="SpeakerProtected"/> whether the script gave the speaker (ADR 0020).
     /// </summary>
-    public sealed record ContextItem(Guid ItemId, string Text, string Type, string Speaker)
+    public sealed record ContextItem(
+        Guid ItemId, string Text, string Type, string Speaker,
+        string? ScriptLabel = null, bool SpeakerProtected = false)
     {
+        /// <summary>
+        /// The text as a prompt shows it: a printed label that is not a name (<c>Q.</c>) stands in
+        /// front, because without it a question can't be told from an answer.
+        /// </summary>
+        public string PromptText =>
+            Characters.Exchanges.ScriptLabels.IsNotAName(ScriptLabel) ? $"{ScriptLabel} {Text}" : Text;
+
         /// <summary>
         /// A spoken item — the only kind an attribution answer may stamp, and so the only kind whose
         /// missing speaker is worth escalating. Narration is never attributable: its speaker is

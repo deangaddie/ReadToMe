@@ -9,7 +9,7 @@ namespace Read2Me.Services.Characters.ChapterPass
     /// The chapter pass's answer contract: a GBNF grammar that admits only a roster name or
     /// <c>Unknown</c>, then <c>" |"</c> and an optional short delivery cue, and the parse that maps
     /// such an answer back. The model can never name anyone off the list, so its answer cannot
-    /// create a Character; only rules-discover adds to the roster, before the chapter is asked.
+    /// create a Character; rules-discover and the chapter's exchanges add to the roster, before it is asked.
     /// </summary>
     internal static class RosterGrammar
     {
@@ -112,7 +112,7 @@ namespace Read2Me.Services.Characters.ChapterPass
         }
 
         /// <summary>A GBNF string literal: backslash, quote and control characters escaped; UTF-8 as is.</summary>
-        private static string Literal(string value)
+        public static string Literal(string value)
         {
             var sb = new StringBuilder(value.Length + 2).Append('"');
             foreach (var c in value)

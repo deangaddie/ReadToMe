@@ -236,7 +236,8 @@ public sealed class ReleaseNarrationMutationImplementation
 /// <para>
 /// A Protected speaker and a Protected cue are the exceptions (ADR 0020): the answer's value for one
 /// is ignored, and its other value is still written. An item that has a speaker once answered has had
-/// its cue asked, "plain" included; one left without a speaker has not.
+/// its cue asked, "plain" included; one left without a speaker has not. A speakers-only answer leaves
+/// both the cue and Cue asked alone.
 /// </para>
 /// <para>
 /// Only non-narrator speech items are stamped. A pause carries no speech at all, and a
@@ -273,13 +274,13 @@ public sealed class AttributeParagraphItemsMutationImplementation
                 changed = true;
             }
 
-            if (!item.CueProtected && item.VoiceInstructions != attribution.VoiceInstructions)
+            if (!mutation.SpeakersOnly && !item.CueProtected && item.VoiceInstructions != attribution.VoiceInstructions)
             {
                 item.VoiceInstructions = attribution.VoiceInstructions;
                 changed = true;
             }
 
-            if (!item.CueAsked && item.CharacterId is not null)
+            if (!mutation.SpeakersOnly && !item.CueAsked && item.CharacterId is not null)
             {
                 item.CueAsked = true;
                 changed = true;

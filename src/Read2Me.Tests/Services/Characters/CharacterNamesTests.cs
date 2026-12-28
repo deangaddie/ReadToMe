@@ -52,5 +52,26 @@ namespace Read2Me.Tests.Services.Characters
                 Assert.Null(CharacterNames.Canonicalize(null, Roster, narrator));
             }
         }
+
+        [Theory]
+        [InlineData("ALGERNON", "Algernon")]
+        [InlineData("O'BRIEN", "O'Brien")]
+        [InlineData("O’BRIEN", "O’Brien")]
+        [InlineData("MR. LLOYD-JONES", "Mr. Lloyd-Jones")]
+        [InlineData("SUSAN B. ANTHONY", "Susan B. Anthony")]
+        [InlineData("J.B. PRIESTLEY", "J.B. Priestley")]
+        [InlineData("1ST NANTUCKET SAILOR", "1st Nantucket Sailor")]
+        [InlineData("BOATMAN'S MATE", "Boatman's Mate")]
+        [InlineData("ÉMILE", "Émile")]
+        public void A_name_in_capitals_gets_normal_case(string printed, string expected) =>
+            Assert.Equal(expected, CharacterNames.NormalCase(printed));
+
+        [Theory]
+        [InlineData("McKay")]
+        [InlineData("Beverly W. Jones")]
+        [InlineData("the Court")]
+        [InlineData("42")]
+        public void Any_other_name_keeps_the_case_it_was_printed_in(string printed) =>
+            Assert.Equal(printed, CharacterNames.NormalCase(printed));
     }
 }
