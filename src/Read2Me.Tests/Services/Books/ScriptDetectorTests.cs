@@ -127,6 +127,44 @@ public class ScriptDetectorTests
     }
 
     [Theory]
+    [InlineData("JACK. I went twice. [Coughs.] No cucumbers.", "I went twice. [Coughs.] No cucumbers.")]
+    [InlineData("JACK. I went [she sighs deeply], twice.", "I went [she sighs deeply], twice.")]
+    [InlineData("JACK. I went twice. [Sobs.]", "I went twice. [Sobs.]")]
+    [InlineData("JACK. All right [laughing].", "All right [laughing].")]
+    [InlineData("JACK. I went (Sighs.) twice.", "I went (Sighs.) twice.")]
+    public void ASoundInsideASpeech_StaysInItsText(string paragraph, string spoken) =>
+        Assert.Equal([new(ScriptPartKind.Spoken, spoken)], InASection(paragraph).Script!.Parts);
+
+    [Fact]
+    public void ASound_StaysWithTheWordsAroundItAndIsADirectionWithoutAny()
+    {
+        var speech = InASection("JACK. [Sighs.] Yes. [Sits.] [Coughs.] No. [Rises.] [Laughs.] [He groans.]").Script!;
+
+        Assert.Equal(
+            [
+                new(ScriptPartKind.OpeningDirection, "[Sighs.]"), new(ScriptPartKind.Spoken, "Yes."),
+                new(ScriptPartKind.LaterDirection, "[Sits.]"), new(ScriptPartKind.Spoken, "[Coughs.] No."),
+                new(ScriptPartKind.LaterDirection, "[Rises.]"), new(ScriptPartKind.LaterDirection, "[Laughs.]"),
+                new(ScriptPartKind.LaterDirection, "[He groans.]"),
+            ],
+            speech.Parts);
+    }
+
+    [Fact]
+    public void ARoundBracketSound_StaysWhereRoundBracketsAreDirections()
+    {
+        var found = ScriptDetector.Detect(Blocks([
+            "PIP. (Shrinking.) No.", "ALL. (Dancing.) Yes.", "PIP. (Rising.) No.", "ALL. Yes.", "PIP. I (coughs) am (he sits) here."]));
+
+        Assert.Equal(
+            [
+                new(ScriptPartKind.Spoken, "I (coughs) am"), new(ScriptPartKind.LaterDirection, "(he sits)"),
+                new(ScriptPartKind.Spoken, "here."),
+            ],
+            found[^1].Script!.Parts);
+    }
+
+    [Theory]
     [InlineData("HIGGINS. Oh, that’s all right [rising].", "Oh, that’s all right.")]
     [InlineData("HIGGINS. Nonsense! [He sits].", "Nonsense!")]
     [InlineData("LIZA [darting at his face] !!", "!!")]

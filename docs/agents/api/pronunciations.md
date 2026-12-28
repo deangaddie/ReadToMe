@@ -3,7 +3,7 @@
 A book's **Pronunciations** respell made-up words for TTS: wherever an item's text has the written
 form, TTS is asked to say the spoken form (the item's **Spoken text**); the book text never changes.
 Whole words, any case (the match's case carries over to the spoken form), the longer written form
-wins where two overlap. Verify scores the transcript against the text and the spoken text and keeps
+wins where two overlap. A bracketed sound the TTS performs (`[Coughs.]`) is never respelled. Verify scores the transcript against the text and the spoken text and keeps
 the lower WER.
 
 ```bash

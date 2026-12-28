@@ -17,7 +17,7 @@ ReadToMe looks for script sections, in a play or inside an ordinary novel: lines
 
 - **Labels** such as **ALGERNON.** leave the spoken text, and the named character gets the line. Characters the cast doesn't have yet are created. A line labelled for several known people goes to the first one named, and a crowd (**ALL.**) becomes a character of its own.
 - **Q.**, **A.**, **HE**, **SHE**, **THEY** and **IT** name nobody, so those lines have no speaker until you attribute them.
-- **Directions** in square brackets go to the narrator. So do round ones right after a label, and all of them where the script clearly uses them that way.
+- **Directions** are what stands in square brackets, in round ones right after a label, and in all round ones where the script clearly uses them that way. One before the speech that is only about how it is said, such as **[Languidly.]** or **[With a sigh.]**, becomes the line's delivery cue and is not read aloud. A laugh, chuckle, sigh, sob, cough or gasp inside a speech, such as **[Coughs.]**, stays in the text, for the voice to perform. The narrator reads every other direction.
 - **Paragraphs without a label** are read in as usual.
 - **Acts** start chapters in a text file: a line such as **ACT I**, **ACT ONE** or **FIRST ACT** with at least 5 labelled speeches after it. The heading becomes the chapter title and leaves the text. Everything before the first act is one untitled chapter, and the narrator reads the scene headings. A script with numbered scenes (**SCENE II.**) and no acts is split by scene instead. An epub keeps its table of contents, and **Reread with split rules…** follows your rules, not the acts.
 
