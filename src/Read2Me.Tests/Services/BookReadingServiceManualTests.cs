@@ -141,6 +141,22 @@ public class BookReadingServiceManualTests : IAsyncDisposable
         Assert.All(chapters[1].Paragraphs, p => Assert.Null(p.Script));
     }
 
+    [Fact]
+    public async Task ReadManually_TextFile_FollowsTheRulesAndNotTheActs()
+    {
+        await File.WriteAllTextAsync(Path.Combine(_tempDir, "book.txt"),
+            $"A Comedy\n\nACT I\n\nSCENE I\n\n{Scene}\n\nSCENE II\n\n{Scene}\n\nACT II\n\nSCENE I\n\n{Scene}\n\nACT III\n\nSCENE I\n\nJACK. Eight.");
+        await SeedDbProjectAsync("book.txt", BookFileType.Text);
+
+        var book = await _sut.ReadBookManuallyAsync(FolderName, new ManualReadOptions(HasVolumes: false, HasParts: true,
+            VolumeRule: null, PartRule: new(SplitDetectionMode.Prefix, "ACT"), ChapterRule: new(SplitDetectionMode.Prefix, "SCENE")));
+
+        // An act with one speech is a part too.
+        Assert.Equal(
+            ["-: -", "ACT I: SCENE I, SCENE II", "ACT II: SCENE I", "ACT III: SCENE I"],
+            Assert.Single(book.Volumes).Parts.Select(p => $"{p.Title ?? "-"}: {string.Join(", ", p.Chapters.Select(c => c.Title ?? "-"))}"));
+    }
+
     // No line of these files matches the rule, so all the text comes back as one chapter.
     private async Task<List<string>> ReadUnsplitAsync()
     {

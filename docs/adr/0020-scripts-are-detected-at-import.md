@@ -34,6 +34,9 @@ When the rules are unsure, the answer is "not a script", and the text imports ex
 - **A script paragraph is not split on quotes.** Its directions are what split it
   ([#675](https://github.com/deangaddie/ReadToMe/issues/675),
   [#684](https://github.com/deangaddie/ReadToMe/issues/684)).
+- **In a text file with a script, act headings start chapters**
+  ([#686](https://github.com/deangaddie/ReadToMe/issues/686)): each needs 5 labelled paragraphs before the next one, which
+  skips contents lists. Without acts, numbered scenes do. An EPUB keeps its contents list.
 - **A direction is sorted by fixed word lists.** One before the speech that is only about delivery, or only a sound,
   becomes a protected cue. One inside the speech that is only a sound stays in the text, where Breeze performs it. The
   narrator reads the rest, and anything unclear, so no printed word is lost.

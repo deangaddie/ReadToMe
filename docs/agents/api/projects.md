@@ -25,6 +25,11 @@ the item unattributed. The mutation receipt carries `Characters` when it created
 searched as a whole and an EPUB chapter by chapter, for a manual reread the chapters its rules made.
 The rules are never checked against a speech.
 
+The automatic import of a text file with a script starts a chapter at each act heading (`ACT I`, `FIRST ACT`)
+that has at least 5 labelled paragraphs before the next one, or at each numbered scene when no act does. The
+heading is the chapter's `title` and not in its text, and what comes before the first one is a chapter with a
+null title. Any other text file is one chapter, titled with the source file's name.
+
 Every read of an EPUB (import, reread and manual reread) has three limits: 250 MB total unzipped size,
 10,000 files, and 10,000,000 characters of HTML in one chapter file. One over a limit is a 422 whose
 `detail` names the limit and its setting, and the existing content stays as it was. Creating the project
