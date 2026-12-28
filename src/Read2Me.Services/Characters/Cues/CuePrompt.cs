@@ -16,9 +16,6 @@ namespace Read2Me.Services.Characters.Cues
     internal sealed class CuePrompt(
         string bookTitle, string author, IReadOnlyList<ChapterParagraph> chapter, int before, int after) : ICuePrompt
     {
-        /// <summary>The longest cue accepted. A longer one drifts from how the line sounds into what it is about.</summary>
-        public const int MaxCueLength = 40;
-
         /// <summary>Room for a cue and its JSON, and to see that a cue ran over the limit.</summary>
         private const int MaxTokens = 64;
 
@@ -71,7 +68,7 @@ namespace Read2Me.Services.Characters.Cues
 
         /// <summary>
         /// <c>{"cue": "…"}</c>. "plain" and an empty cue are both the neutral line, so null. A missing
-        /// cue, or one over <see cref="MaxCueLength"/>, is no answer.
+        /// cue, or one over <see cref="DeliveryCue.MaxAnswerLength"/>, is no answer.
         /// </summary>
         private static bool TryParseCue(string raw, out string? cue, out string? error)
         {
@@ -82,10 +79,10 @@ namespace Read2Me.Services.Characters.Cues
                 if (answer.RootElement.ValueKind == JsonValueKind.Object
                     && answer.RootElement.TryGetProperty("cue", out var value) && value.ValueKind == JsonValueKind.String)
                 {
-                    var text = value.GetString()!.Trim();
-                    error = text.Length > MaxCueLength ? $"The delivery cue is over {MaxCueLength} characters." : null;
-                    if (error is null && text.Length > 0 && !text.Equals(RosterGrammar.PlainAnswer, StringComparison.OrdinalIgnoreCase))
-                        cue = text;
+                    const int max = DeliveryCue.MaxAnswerLength;
+                    var answered = DeliveryCue.FromAnswer(value.GetString());
+                    error = answered?.Length > max ? $"The delivery cue is over {max} characters." : null;
+                    cue = error is null ? answered : null;
                     return error is null;
                 }
             }
@@ -112,7 +109,7 @@ namespace Read2Me.Services.Characters.Cues
             - If the narrator's text says how the line is spoken ("softly", "whispered", "shouted"), the cue must agree with it.
             - Describe only the voice. Never sounds or actions other than speech ("chuckling", "laughing", "sighing", "smiling"), gestures, or what the line is about. Never speech verbs ("said", "replied", "asked").
             - Many lines are neutral: a routine question, a short factual answer, a statement of fact with no feeling behind it. For those the cue is exactly "plain", with no other word. Do not describe neutrality ("formal", "matter-of-fact", "calm", "brief").
-            - At most {{MaxCueLength}} characters.
+            - At most {{DeliveryCue.MaxAnswerLength}} characters.
             - Return only JSON: {"cue": "..."}
             """.ReplaceLineEndings("\n");
     }

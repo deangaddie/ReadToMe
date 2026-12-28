@@ -51,6 +51,9 @@ namespace Read2Me.Services
         /// <summary>The in-memory form of <see cref="WaitingCue.IsLineExpression"/>.</summary>
         public bool WaitsForCue => HasSpeaker && !HasCue && !CueAsked;
 
+        /// <summary><see cref="WaitsForCue"/>, narrowed by <see cref="WaitingCue.HasScriptLabelExpression"/>.</summary>
+        public bool WaitsForScriptCue => WaitsForCue && ScriptLabel is not null;
+
         /// <summary>
         /// The text as a prompt shows it: a printed label that is not a name (<c>Q.</c>) stands in
         /// front, because without it a question can't be told from an answer.

@@ -124,17 +124,11 @@ namespace Read2Me.Services.Characters.ChapterPass
                         ask = VoiceOnly(tag);
                     }
 
-                    while (prompt.NeedsTrim(k, ii) && prompt.Trim(k))
-                        Trimmed(stats, first.ChapterId, prompt, k, ii, "over budget");
-
-                    var run = await AskAsync(prompt, k, ii, item, opts, ask, stats, ct);
-                    if (run.Outcome == LlmRunOutcome.Failed && ChapterPassBudget.IsContextOverflow(run.Error) && prompt.Trim(k))
-                    {
-                        // The character budget is an estimate of tokens; llama's 400 is the truth.
-                        // One more trim and one retry; a second overflow falls through to the fan-out.
-                        Trimmed(stats, first.ChapterId, prompt, k, ii, "context overflow");
-                        run = await AskAsync(prompt, k, ii, item, opts, ask, stats, ct);
-                    }
+                    var at = ii;
+                    var run = await ChapterPassBudget.AskAsync(
+                        () => prompt.NeedsTrim(k, at), () => prompt.Trim(k),
+                        () => AskAsync(prompt, k, at, item, opts, ask, stats, ct),
+                        reason => Trimmed(stats, first.ChapterId, prompt, k, at, reason));
 
                     switch (run.Outcome)
                     {

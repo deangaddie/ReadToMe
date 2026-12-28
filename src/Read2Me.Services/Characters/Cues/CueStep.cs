@@ -7,16 +7,17 @@ using Read2Me.Services.Llm;
 namespace Read2Me.Services.Characters.Cues
 {
     /// <summary>A paragraph with lines to ask the cue-only question about.</summary>
+    /// <param name="Item">The paragraph; <see cref="QueuedParagraph.CuesLeft"/> says whether its speakers fell short.</param>
     /// <param name="Lines">The items to ask about.</param>
-    /// <param name="Reason">Why its speakers fell short, when they did; carried onto its last outcome.</param>
-    internal sealed record CueRequest(QueuedParagraph Item, IReadOnlySet<Guid> Lines, string? Reason = null);
+    internal sealed record CueRequest(QueuedParagraph Item, IReadOnlySet<Guid> Lines);
 
     /// <summary>
     /// Asks how lines are spoken whose speaker is already settled: one short, thinking-off question per
     /// line, worded by the rung's prompt style (<see cref="ICuePrompt"/>). It never changes a speaker.
     /// <para>
-    /// The chapter is read when its turn comes, so speakers saved a moment ago are shown. A line that
-    /// has lost its speaker since, or whose cue has become protected, is not asked.
+    /// The chapter is read again before each paragraph, so speakers saved a moment ago are shown and an
+    /// edit made while the run goes on counts. A line that has lost its speaker since, or whose cue has
+    /// become protected, is not asked.
     /// </para>
     /// <para>
     /// An unusable answer is asked again once, off greedy. After that the paragraph fails, but the cues
@@ -43,7 +44,7 @@ namespace Read2Me.Services.Characters.Cues
             var first = requests[0].Item;
             var chapter = await reader.GetChapterParagraphsForAttributionAsync(first.Folder, first.ChapterId);
             var prompt = await OpenAsync(first, chapter, opts.EffectiveStyle);
-            var index = chapter.Select((p, k) => (p.ParagraphId, k)).ToDictionary(x => x.ParagraphId, x => x.k);
+            var index = Index(chapter);
 
             AttributionOutcome? down = null;
             foreach (var request in requests.OrderBy(r => index.GetValueOrDefault(r.Item.ParagraphId, -1)))
@@ -61,6 +62,16 @@ namespace Read2Me.Services.Characters.Cues
                     continue;
 
                 callbacks?.ChunkStarted?.Invoke([request.Item]);
+
+                var now = await reader.GetChapterParagraphsForAttributionAsync(first.Folder, first.ChapterId);
+                // A new prompt loses its trim, and with it the prefix llama has cached, so only for a
+                // chapter that reads differently: a saved cue isn't shown.
+                if (!ReadsTheSame(chapter, now))
+                {
+                    prompt = await OpenAsync(first, now, opts.EffectiveStyle);
+                    index = Index(now);
+                }
+                chapter = now;
 
                 var k = index.GetValueOrDefault(request.Item.ParagraphId, -1);
                 IReadOnlyList<ContextItem> items = k < 0 ? [] : chapter[k].Items;
@@ -80,9 +91,10 @@ namespace Read2Me.Services.Characters.Cues
                         failure = down = StepOutcome.Infra(run.Outcome, run.Error).Outcome;
                 }
 
+                var left = request.Item.CuesLeft;
                 var answered = new AttributionOutcome(
-                    request.Reason is null ? AttributionStatus.Resolved : AttributionStatus.Unknown,
-                    AttributionAnswer.ForCues(cues, items), request.Reason);
+                    left is { SpeakersFellShort: true } ? AttributionStatus.Unknown : AttributionStatus.Resolved,
+                    AttributionAnswer.ForCues(cues, items), left?.Reason);
                 if (failure is null)
                 {
                     yield return (request.Item, answered);
@@ -94,6 +106,19 @@ namespace Read2Me.Services.Characters.Cues
             }
 
             bool Superseded(CueRequest request) => callbacks?.IsSuperseded?.Invoke(request.Item) ?? false;
+
+            static Dictionary<Guid, int> Index(IReadOnlyList<ChapterParagraph> chapter) =>
+                chapter.Select((p, k) => (p.ParagraphId, k)).ToDictionary(x => x.ParagraphId, x => x.k);
+        }
+
+        /// <summary>Whether a prompt built on one reading of the chapter still shows the other: everything but the cues.</summary>
+        private static bool ReadsTheSame(IReadOnlyList<ChapterParagraph> a, IReadOnlyList<ChapterParagraph> b)
+        {
+            return a.Count == b.Count && a.Zip(b).All(p => p.First.ParagraphId == p.Second.ParagraphId
+                && p.First.Items.Select(Shown).SequenceEqual(p.Second.Items.Select(Shown)));
+
+            static ContextItem Shown(ContextItem item) =>
+                item with { Cue = null, CueAsked = false, CueProtected = false };
         }
 
         private async Task<ICuePrompt> OpenAsync(
@@ -116,14 +141,8 @@ namespace Read2Me.Services.Characters.Cues
         private async Task<LlmRunResult<string>> AskAsync(
             ICuePrompt prompt, int k, int ii, QueuedParagraph item, ChainStepOptions opts, CancellationToken ct)
         {
-            while (prompt.NeedsTrim(k, ii) && prompt.Trim(k))
-            {
-            }
-
-            var run = await RunAsync(temperature: 0);
-            // The character budget is an estimate of tokens; llama's 400 is the truth. One more trim.
-            if (run.Outcome == LlmRunOutcome.Failed && ChapterPassBudget.IsContextOverflow(run.Error) && prompt.Trim(k))
-                run = await RunAsync(temperature: 0);
+            var run = await ChapterPassBudget.AskAsync(
+                () => prompt.NeedsTrim(k, ii), () => prompt.Trim(k), () => RunAsync(temperature: 0));
             if (run.Outcome != LlmRunOutcome.ParseFailed)
                 return run;
 

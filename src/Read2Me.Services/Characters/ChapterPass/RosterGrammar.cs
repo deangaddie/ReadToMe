@@ -16,14 +16,8 @@ namespace Read2Me.Services.Characters.ChapterPass
         /// <summary>The answer for "not identified"; maps to <see cref="AttributionWire.Unknown"/>.</summary>
         public const string UnknownAnswer = "Unknown";
 
-        /// <summary>The cue the prompt asks for on a neutral or expository line; maps to no delivery.</summary>
-        public const string PlainAnswer = "plain";
-
-        /// <summary>
-        /// The delivery cue: a space and up to 40 characters with no newline or bar. Longer cues
-        /// drift from how the line sounds into what it is about.
-        /// </summary>
-        private const string VoiceRule = "voice ::= ( \" \" [^\\n|]{1,40} )?";
+        /// <summary>The delivery cue: a space and as much as <see cref="DeliveryCue"/> allows, with no newline or bar.</summary>
+        private static readonly string VoiceRule = $$"""voice ::= ( " " [^\n|]{1,{{DeliveryCue.MaxAnswerLength}}} )?""";
 
         /// <summary>Between the name and the cue.</summary>
         private const string Bar = " |";
@@ -92,17 +86,14 @@ namespace Read2Me.Services.Characters.ChapterPass
 
         /// <summary>
         /// The delivery half of <c>Name | delivery</c>: what follows the first <c>" |"</c>, trimmed;
-        /// null when empty, when there is no bar, or when it is <see cref="PlainAnswer"/> (any case):
-        /// a neutral line gets no instruction. A voice-only answer is read with this alone, since its
-        /// name is the rule's, not the model's.
+        /// null when empty, when there is no bar, or when it is "plain": a neutral line gets no
+        /// instruction (<see cref="DeliveryCue.FromAnswer"/>). A voice-only answer is read with this
+        /// alone, since its name is the rule's, not the model's.
         /// </summary>
-        public static string? ParseDelivery(string raw)
-        {
-            var cue = Split(raw).Cue?.Trim();
-            return string.IsNullOrEmpty(cue) || cue.Equals(PlainAnswer, StringComparison.OrdinalIgnoreCase)
-                ? null
-                : cue;
-        }
+        public static string? ParseDelivery(string raw) => DeliveryCue.FromAnswer(Split(raw).Cue);
+
+        /// <summary>Whether the answer got as far as the bar the cue stands behind.</summary>
+        public static bool HasBar(string raw) => raw.Contains(Bar, StringComparison.Ordinal);
 
         /// <summary>The answer split at its first <c>" |"</c>; no cue when there is no bar.</summary>
         private static (string Name, string? Cue) Split(string raw)

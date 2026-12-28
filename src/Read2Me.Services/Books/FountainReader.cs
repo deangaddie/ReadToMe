@@ -111,7 +111,7 @@ public static partial class FountainReader
     }
 
     private static ParagraphContent Narration(List<string> lines) =>
-        new(string.Join(" ", lines)) { Lines = lines.Count > 1 ? lines : null, IsNarration = true };
+        ParagraphContent.FromLines(lines) with { IsNarration = true };
 
     // ── lines ────────────────────────────────────────────────────────────
 
@@ -201,18 +201,14 @@ public static partial class FountainReader
             {
                 // not read
             }
-            else if (!begun)
-            {
-                parts.Add(new(ScriptPartKind.OpeningDirection, line));
-            }
-            else if (SoundNote.IsOnlySound(line))
+            else if (begun && SoundNote.IsOnlySound(line))
             {
                 spoken.Add(line); // the TTS performs it (#684)
             }
             else
             {
                 EndSpoken();
-                parts.Add(new(ScriptPartKind.LaterDirection, line));
+                parts.AddDirection(line);
             }
         }
         EndSpoken();
@@ -220,11 +216,9 @@ public static partial class FountainReader
 
         void EndSpoken()
         {
-            // Sounds with no words beside them have no text to stay in.
-            if (spoken.TrueForAll(l => Parenthetical().IsMatch(l)))
-                parts.AddRange(spoken.Select(l => new ScriptPart(ScriptPartKind.LaterDirection, l)));
-            else
-                parts.Add(new(ScriptPartKind.Spoken, string.Join(" ", spoken)));
+            if (spoken.Count == 0) return;
+            var sounds = spoken.FindAll(l => Parenthetical().IsMatch(l));
+            parts.AddSpoken(string.Join(" ", spoken), sounds, hasWords: sounds.Count < spoken.Count);
             spoken.Clear();
         }
     }

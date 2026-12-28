@@ -28,8 +28,7 @@ describe('addPausesAction', () => {
 
 describe('the rereads that turn script detection off and on (#699)', () => {
   const lost =
-    'This deletes all book data — attribution, generated audio, and edits — and clears your ' +
-    'confirmed and skipped steps. This cannot be undone.';
+    'This deletes all book data — attribution, generated audio, and edits. This cannot be undone.';
 
   it('Reread as an ordinary book says what happens to the labels, their speakers and the cast', () => {
     expect(ordinaryRereadAction.confirm({})).toEqual({
@@ -51,6 +50,20 @@ describe('the rereads that turn script detection off and on (#699)', () => {
       confirmLabel: 'Delete and reread',
     });
   });
+
+  it.each([ordinaryRereadAction, scriptRereadAction])(
+    'says that the confirmed and skipped steps go when there are any',
+    (action) => {
+      expect(
+        action.confirm({
+          Structure: { state: 'Skipped', stale: false, at: '2026-10-18T00:00:00Z' },
+        }).message,
+      ).toEndWith(
+        'This deletes all book data — attribution, generated audio, and edits — and clears your ' +
+          'confirmed and skipped steps. This cannot be undone.',
+      );
+    },
+  );
 
   it('each says to the import whether to look', async () => {
     const calls: unknown[][] = [];

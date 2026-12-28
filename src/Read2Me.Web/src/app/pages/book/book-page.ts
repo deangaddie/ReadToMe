@@ -24,6 +24,7 @@ import { openAddTitlesDialog } from './add-titles-dialog';
 import { AudioGenerator } from './audio-generator';
 import {
   addPausesAction,
+  canRereadAsOrdinary,
   ordinaryRereadAction,
   type RereadAction,
   rereadAction,
@@ -602,8 +603,8 @@ export class BookPage extends R2mElement {
       (gate) =>
         html`<button
           type="button"
-          class="${narrow ? 'r2m-icon-button' : 'r2m-button'} book__pron-toggle ${
-            open ? 'book__pron-toggle--on' : ''
+          class="${narrow ? 'r2m-icon-button' : 'r2m-button'} book__toggle ${
+            open ? 'book__toggle--on' : ''
           }"
           aria-label=${mayBeIcon ? 'Pronunciations' : nothing}
           data-action="toggle-pronunciations"
@@ -631,8 +632,8 @@ export class BookPage extends R2mElement {
         html`<span class="book__script-labels"
           ><button
             type="button"
-            class="${narrow ? 'r2m-icon-button' : 'r2m-button'} book__pron-toggle ${
-              on ? 'book__pron-toggle--on' : ''
+            class="${narrow ? 'r2m-icon-button' : 'r2m-button'} book__toggle ${
+              on ? 'book__toggle--on' : ''
             }"
             aria-label="Script labels"
             aria-pressed=${on ? 'true' : 'false'}
@@ -790,6 +791,7 @@ export class BookPage extends R2mElement {
         ...(hint === null ? {} : { hint }),
       });
     const block = withLocal(this.editor.block(), !this.store.overview());
+    const detail = this.project.detail();
     return html`${gated(
         block,
         (gate) =>
@@ -818,7 +820,7 @@ export class BookPage extends R2mElement {
         ${entry('reread', 'Reread… (auto splits)', 'restart_alt', () => void this.reread())}
         ${entry('manual-reread', 'Reread with split rules…', 'tune', () => void this.rereadManually())}
         ${
-          this.project.detail()?.scriptFound && this.project.detail()?.fileType !== 'Fountain'
+          detail && canRereadAsOrdinary(detail)
             ? entry(
                 'reread-ordinary',
                 'Reread as an ordinary book…',
@@ -859,14 +861,17 @@ export class BookPage extends R2mElement {
       .pipeline()
       ?.find((s) => s.id === 'Speakers')
       ?.actions.find((a) => a.id === 'attribute');
-    const blocked = attribute ? attribute.blockedReason : '';
-    const hint = blocked ?? this.advice('attribute');
+    const reason = attribute?.blockedReason ?? null;
+    const hint = this.advice('attribute');
     return menuItem({
       action: 'attribute',
       label: 'Attribute…',
       icon: 'auto_awesome',
       run: () => void this.runner.act({ step: 'Speakers', action: 'attribute' }),
-      disabled: blocked !== null || this.runner.busy() !== null,
+      block: withLocal(
+        attribute && reason === null ? null : { reason },
+        this.runner.busy() !== null,
+      ),
       ...(hint ? { hint } : {}),
     });
   }

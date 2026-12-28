@@ -14,22 +14,38 @@ namespace Read2Me.Services.Books
                 options);
 
         /// <summary>
-        /// Script detection joins the lines of a text file's unlabelled paragraphs. A first line that matches a rule
-        /// becomes a paragraph of its own again, so a heading with no blank line after it still starts a section.
+        /// Script detection joins the lines of a text file's unlabelled paragraphs. Each line that matches a rule
+        /// becomes a paragraph of its own again, so a heading needs no blank line around it to start a section.
         /// </summary>
         public static List<ParagraphContent> SeparateHeadings(List<ParagraphContent> paragraphs, ManualReadOptions options)
         {
             var result = new List<ParagraphContent>();
             foreach (var p in paragraphs)
             {
-                if (p is not { Script: null, Lines: [var heading, ..] lines } || !StartsSection(heading, options))
+                if (p is not { Script: null, Lines: { } lines } || !lines.Any(l => StartsSection(l, options)))
                 {
                     result.Add(p);
                     continue;
                 }
-                var rest = lines.Skip(1).ToList();
-                result.Add(p with { Text = heading, Lines = null });
-                result.Add(p with { Text = string.Join(" ", rest), Lines = rest.Count > 1 ? rest : null });
+                var text = new List<string>();
+                foreach (var line in lines)
+                {
+                    if (!StartsSection(line, options))
+                    {
+                        text.Add(line);
+                        continue;
+                    }
+                    EndText();
+                    result.Add(p.WithLines([line]));
+                }
+                EndText();
+
+                void EndText()
+                {
+                    if (text.Count > 0)
+                        result.Add(p.WithLines([.. text]));
+                    text.Clear();
+                }
             }
             return result;
         }

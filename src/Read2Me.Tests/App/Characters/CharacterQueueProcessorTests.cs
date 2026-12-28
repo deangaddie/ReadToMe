@@ -198,6 +198,22 @@ namespace Read2Me.Tests.App.Characters
             Assert.Equal("no cue", DispositionFor<Disposition.Failed>(_item).Reason);
         }
 
+        /// <summary>
+        /// Once the speakers are saved, whatever goes wrong leaves only the cues to ask for: the
+        /// paragraph goes back as its saved outcome carried it.
+        /// </summary>
+        [Fact]
+        public async Task OnceTheSpeakersAreSaved_OnlyTheCuesRunAgain()
+        {
+            var saved = _item with { CuesLeft = new CuesLeft(new HashSet<Guid> { Guid.NewGuid() }, null, false) };
+            _attribution.StreamThenThrow((saved, Resolved() with { IsPartial = true }), new ProjectRestoringException("restoring"));
+
+            await _sut.ProcessItemAsync(_item, CancellationToken.None);
+
+            DispositionFor<Disposition.RetryAfterRestore>(saved);
+            Assert.Single(_queue.Applied);
+        }
+
         /// <summary>A partial outcome refused by a Restore leaves the whole paragraph to run again after it.</summary>
         [Fact]
         public async Task PartialOutcomeRefusedWhileRestoring_RunsAgainAfterTheRestore()

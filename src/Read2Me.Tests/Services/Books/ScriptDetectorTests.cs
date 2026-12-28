@@ -25,6 +25,8 @@ public class ScriptDetectorTests
     [InlineData("GWENDOLEN and CECILY [Speaking together.] That is all!", "GWENDOLEN and CECILY", "[Speaking together.]", "That is all!")]
     [InlineData("MRS. PEARCE. Will you tell him?", "MRS. PEARCE.", null, "Will you tell him?")]
     [InlineData("Miss PRISM. I know no one.", "Miss PRISM.", null, "I know no one.")]
+    [InlineData("MR. and MRS. SMITH. Good evening.", "MR. and MRS. SMITH.", null, "Good evening.")]
+    [InlineData("Mr. and Mrs. SMITH [together] Good evening.", "Mr. and Mrs. SMITH", "[together]", "Good evening.")]
     public void ALabel_LeavesTheSpokenText(string paragraph, string label, string? opening, string spoken)
     {
         var speech = Assert.IsType<ScriptSpeech>(InASection(paragraph).Script);
@@ -266,6 +268,77 @@ public class ScriptDetectorTests
             "MY DEAR BOY: One.", "MY DEAR SIR: Two.", "MY DEAR BOY: Three.", "MY DEAR SIR: Four.", "MY DEAR BOY: Five."]);
 
         Assert.Same(paragraphs, ScriptDetector.Detect(paragraphs));
+    }
+
+    /// <summary>Prose with headers that repeat, in the shapes they come in. Both cases of the first two were reported.</summary>
+    [Theory]
+    [InlineData("emails", "FROM: Alice Hart|TO: Ben Cole|SUBJECT: The key|I left it under the mat.|FROM: Ben Cole|TO: Alice Hart|SUBJECT: Re: The key|Not there.")]
+    [InlineData("emails, all headers", "From: Alice Hart|To: Ben Cole|Subject: The key|From: Ben Cole|To: Alice Hart|Subject: No|From: Alice Hart|To: Ben Cole|Subject: Yes")]
+    [InlineData("emails that miss a header", "FROM: Alice|TO: Ben|CC: Dan|SUBJECT: The key|Mat.|FROM: Ben|TO: Alice|Not there.|FROM: Alice|TO: Ben|SENT: Late|Oh.")]
+    [InlineData("a diary", "MONDAY. Rain all day.|TUESDAY. Walked to the mill.|WEDNESDAY. No letter.|THURSDAY. A letter.|MONDAY. Rain again.|TUESDAY. The mill is shut.")]
+    [InlineData("a diary by months", "MAY. The wheat is up.|JUNE. Dry.|JULY. Cut the hay.|MAY. Late frost.|JUNE. Dry again.|JULY. No hay.")]
+    [InlineData("a diary by dates", "MONDAY 4. Rain.|EVENING. Wind.|TUESDAY 5. Rain.|EVENING. Hail.|WEDNESDAY 6. Rain.|EVENING. Calm.|MONDAY 11. Rain.|EVENING. Fog.")]
+    [InlineData("a diary by the time of day", "MORNING. Rain.|NOON. Rain.|EVENING. Rain.|MORNING. Sun.|EVENING. Rain.|MORNING. Rain.")]
+    [InlineData("a memo", "TO: All hands|FROM: The office|DATE: Friday|RE: The pump|It is mended.|TO: All hands|FROM: The office|DATE: Monday|RE: The pump|It is not.")]
+    [InlineData("telegrams", "LONDON OFFICE. Send the plans. STOP|YES. Plans sent.|NO. Plans not here.|YES. Sent by rail.|NO. Rail is shut.|YES. Sent by sea.")]
+    [InlineData("letters to two people", "SIR: One.|MADAM: Two.|SIR: Three.|MADAM: Four.|SIR: Five.|MADAM: Six.")]
+    [InlineData("a ship's log", "WIND: North.|COURSE: East.|WEATHER: Thick.|WIND: West.|COURSE: East.|WEATHER: Clear.|WIND: West.|WEATHER: Clear.")]
+    [InlineData("a log by the hour", "0800 HOURS. All well.|1200 HOURS. All well.|0800 HOURS. A sail.|1200 HOURS. No sail.|0800 HOURS. All well.")]
+    [InlineData("forms with fields no list has", "BERTH: Four.|CARGO: Salt.|MASTER: Hale.|BERTH: Five.|CARGO: Coal.|MASTER: Ness.|BERTH: Six.|CARGO: Tar.|MASTER: Orme.")]
+    [InlineData("a glossary", "ABAFT. Toward the stern.|ABEAM. At right angles to the keel.|NOTE. Said of a sail.|BELAY. To make fast.|NOTE. Also to stop.|BILGE. The lowest part.")]
+    [InlineData("a dictionary with a few words twice", "SPIT. To rain.|SPIT. A sword.|STICKS. Pistols.|SLANG. Cant.|STICKS. Furniture.|SMUT. Soot.|ROW. A noise.|RUG. Asleep.|RAG. Money.|POT. Beer.|SPIT. A roast.|POUND. A gaol.|PIG. An officer.|PIT. A pocket.|NOSE. A spy.|NOB. The head.")]
+    [InlineData("lists that miss an entry", "FISH.--Carp.|MEAT.--Beef.|POULTRY.--Fowls.|GAME.--Hares.|FRUIT.--Pears.|FISH.--Cod.|MEAT.--Veal.|POULTRY.--Ducks.|FRUIT.--Figs.|FISH.--Eels.|MEAT.--Pork.|POULTRY.--Geese.|GAME.--Snipe.|FRUIT.--Plums.|FISH.--Crab.|MEAT.--Lamb.|POULTRY.--Fowls.|GAME.--Hares.|FRUIT.--Nuts.")]
+    [InlineData("a prayer book", "THE EPISTLE. Rom. xiii. 8.|THE GOSPEL. St Matth. xxi. 1.|THE EPISTLE. Rom. xv. 4.|THE GOSPEL. St Luke xxi. 25.|FOR THE EPISTLE. Acts vii. 55.|THE GOSPEL. St John i. 19.")]
+    [InlineData("a manual", "PROBLEM. It leaks.|SOLUTION. Tar it.|PROBLEM. It sinks.|SOLUTION. Bail it.|PROBLEM. It has sunk.|SOLUTION. Swim.")]
+    [InlineData("questions and answers", "QUESTION: Does it float?|ANSWER: It does.|QUESTION: Always?|ANSWER: Mostly.|QUESTION: And now?|ANSWER: No.")]
+    [InlineData("a sermon", "FIRST. Be kind.|SECONDLY. Be brief.|LASTLY. Sit down.|FIRST. Stand up.|SECONDLY. Sing.|LASTLY. Go home.")]
+    [InlineData("a treatise", "OBJECTION. It is dear.|REPLY. It is good.|OBJECTION. It is old.|REPLY. It is sound.|OBJECTION. It is mine.")]
+    [InlineData("a song", "VERSE. Row the boat.|REFRAIN. Row, row.|VERSE. Row it back.|REFRAIN. Row, row.|VERSE. Leave the boat.")]
+    [InlineData("votes", "AYES. Hale, Ness.|NOES. Orme.|AYES. Hale.|NOES. Ness, Orme.|AYES. None.|NOES. All.")]
+    public void OrdinaryProseWithRepeatedHeaders_IsNoScript(string what, string text)
+    {
+        var headers = text.Split('|');
+        // In a chapter of prose, and as a chapter of its own.
+        var inProse = Blocks([.. Prose(9), .. headers, .. Prose(9)]);
+        var alone = Blocks(headers);
+
+        Assert.True(ReferenceEquals(inProse, ScriptDetector.Detect(inProse)), $"{what} in prose");
+        Assert.True(ReferenceEquals(alone, ScriptDetector.Detect(alone)), $"{what} alone");
+    }
+
+    [Theory]
+    [InlineData("CRUSOE. Friday!|FRIDAY. Yes, master.|CRUSOE. A sail!|FRIDAY. Where?|CRUSOE. There.")] // one weekday is a person
+    [InlineData("MAY. Rain.|JUNE. Sun.|JACK. Neither.|ANN. Both.|JACK. No.|ANN. Yes.|JACK. MAY. No.|MAY. Yes.")] // others prove it
+    [InlineData("SIR. My boots.|NORMAN. Yes, Sir.|SIR. My hat.|NORMAN. Yes, Sir.|SIR. Now go.")]
+    [InlineData("1ST SAILOR. Aye.|2ND SAILOR. Aye.|1ST SAILOR. No.|2ND SAILOR. No.|1ST SAILOR. Aye.")]
+    [InlineData("JACK. One.|ANN. Two.|BOB. Three.|JACK. Four.|BOB. Five.|ANN. Six.")]
+    [InlineData("FIRST WITCH. When?|SECOND WITCH. Then.|THIRD WITCH. Ere sunset.|FIRST WITCH. Where?|SECOND WITCH. There.|THIRD WITCH. With Macbeth.|FIRST WITCH. I come.|SECOND WITCH. Paddock.|THIRD WITCH. Anon.|ALL. Fair is foul.")]
+    [InlineData("VIC. Morning.|ANN. Morning.|VIC. Rain again.|ANN. Rain again.|VIC. Yes.")] // no Roman numeral
+    [InlineData("LIL. Morning.|ANN. Morning.|LIL. Rain again.|ANN. Rain again.|LIL. Yes.")]
+    public void PeopleWithNamesLikeHeaders_AreStillAScript(string text)
+    {
+        var found = ScriptDetector.Detect(Blocks(text.Split('|')));
+
+        Assert.All(found, p => Assert.NotNull(p.Script));
+    }
+
+    [Fact]
+    public void AHeaderInsideAScript_IsNotASpeechEither()
+    {
+        var found = ScriptDetector.Detect(Blocks([.. Talk, "FROM: Alice Hart", "TO: Ben Cole", .. Talk, "FROM: Ben Cole", .. Talk]));
+
+        Assert.Equal(3 * Talk.Length, found.Count(p => p.Script is not null));
+    }
+
+    [Fact]
+    public void TheGutenbergLicence_HoldsNoSpeeches()
+    {
+        var found = ScriptDetector.Detect(Blocks([
+            .. Talk, "THE END", "*** END OF THE PROJECT GUTENBERG EBOOK THE PLAY ***", "Updated editions will replace the previous one.",
+            "START: FULL LICENSE", "JACK. Not a speech any more."]));
+
+        Assert.Equal(Talk.Length, found.Count(p => p.Script is not null));
+        Assert.Equal("START: FULL LICENSE", found[^2].Text);
     }
 
     [Fact]

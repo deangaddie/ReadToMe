@@ -81,6 +81,20 @@ public class CueEnqueueTests
         Assert.Equal(1, _queue.Snapshot().QueuedCount);
     }
 
+    /// <summary>A run over a node keeps the speakers there are (#692); selected lines, or everything, are asked again.</summary>
+    [Theory]
+    [InlineData(true, ParagraphAsk.MissingSpeakers)]
+    [InlineData(false, ParagraphAsk.Speakers)]
+    public async Task AnAttributionEnqueueOverANode_SaysWhetherItReplacesSpeakers(bool unprocessedOnly, ParagraphAsk ask)
+    {
+        Add(lines: 1);
+
+        await _sut.EnqueueAttributionAsync(Folder, BookNodeLevel.Volume, Guid.NewGuid(), unprocessedOnly);
+
+        Assert.True(_queue.Reader.TryRead(out var queued));
+        Assert.Equal(ask, queued.Ask);
+    }
+
     [Fact]
     public async Task WhileTheProjectRestores_NothingIsQueued_AndTheRefusalIsAnswered()
     {
@@ -108,6 +122,15 @@ public class CueEnqueueTests
 
         public override Task<List<CueParagraphRef>> GetCueParagraphsAsync(
             ProjectFolderId folderId, CueRunScope scope, CancellationToken ct = default) => Task.FromResult(Paragraphs);
+
+        public override Task<List<CharacterParagraphRef>> GetUnprocessedParagraphsAsync(
+            ProjectFolderId folderId, BookNodeLevel level, Guid nodeId) => RefsAsync();
+
+        public override Task<List<CharacterParagraphRef>> GetCharacterParagraphsAsync(
+            ProjectFolderId folderId, BookNodeLevel level, Guid nodeId, bool unprocessedOnly = false) => RefsAsync();
+
+        private Task<List<CharacterParagraphRef>> RefsAsync() =>
+            Task.FromResult(Paragraphs.Select(p => new CharacterParagraphRef(p.ParagraphId, p.ChapterId, p.PartId, p.VolumeId)).ToList());
 
         public override Task<List<CharacterParagraphRef>> GetCharacterParagraphRefsAsync(
             ProjectFolderId folderId, IReadOnlyList<Guid> paragraphIds) =>

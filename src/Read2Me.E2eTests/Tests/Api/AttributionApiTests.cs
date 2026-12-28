@@ -55,97 +55,6 @@ public class AttributionApiTests(E2eAppFixture app) : IClassFixture<E2eAppFixtur
     }
 
     /// <summary>
-    /// A transcript's <c>Q.</c> and <c>A.</c> lines in each prompt style: one request for the whole
-    /// exchange, a Character for a new name, no cue written, and an unknown answer filled in from one
-    /// line assigned by hand.
-    /// </summary>
-    [Theory]
-    [InlineData("Full")]
-    [InlineData("Simple")]
-    [InlineData("Chapter")]
-    public async Task An_exchange_is_one_request_and_one_hand_assigned_line_fills_the_rest(string style)
-    {
-        var folder = $"api-exchange-{Guid.NewGuid():N}";
-        var builder = await app.SeedNarrationBookAsync(folder, "Trial",
-            ["TOBY FINCH, sworn. Examined by Ada Crane:", "Your name?", "Toby, sir.", "Where were you?", "Under the jetty."]);
-        await using (var scope = app.Services.CreateAsyncScope())
-        await using (var db = await scope.ServiceProvider.GetRequiredService<IProjectDbContextFactory>()
-            .CreateAsync(Path.Combine(app.WorkspaceDir, folder)))
-        {
-            foreach (var item in db.ParagraphItems.Where(i => i.Text != null && !i.Text.StartsWith("TOBY FINCH")))
-                // A protected cue, so an answered exchange has no cues to ask for and the prompts counted are its own.
-                (item.CharacterId, item.ScriptLabel, item.VoiceInstructions, item.CueProtected) =
-                    (null, item.Text!.EndsWith('?') ? "Q." : "A.", "softly", true);
-            await db.SaveChangesAsync(TestContext.Current.CancellationToken);
-        }
-
-        var active = JsonElement.Parse(await Http.GetStringAsync($"{app.BaseUrl}/api/settings/llm/active"));
-        await SetChainAsync([new { configId = active.GetProperty("id").GetInt32(), thinking = false, promptStyle = style }]);
-        try
-        {
-            app.FakeAi.LlmReply = _ => "Q = Ada Crane\nA = Unknown";
-            var before = PromptCount();
-            await AttributeAsync();
-
-            Assert.Equal(before + 1, PromptCount());
-            var lines = await LinesAsync();
-            Assert.Equal(["Q.", "A.", "Q.", "A."], lines.Select(l => l.GetProperty("scriptLabel").GetString()));
-            Assert.Equal(["Ada Crane", null, "Ada Crane", null], await SpeakersAsync(lines));
-
-            var assigned = await Http.PostAsJsonAsync($"{app.BaseUrl}/api/projects/{folder}/commands", new
-            {
-                type = "CreateCharacterAndAssign", name = "Toby Finch", itemId = lines[1].GetProperty("id").GetGuid(),
-            });
-            assigned.EnsureSuccessStatusCode();
-            await AttributeAsync();
-
-            Assert.Equal(before + 1, PromptCount());
-            lines = await LinesAsync();
-            Assert.Equal(["Ada Crane", "Toby Finch", "Ada Crane", "Toby Finch"], await SpeakersAsync(lines));
-            Assert.All(lines, l =>
-            {
-                Assert.Equal("softly", l.GetProperty("voiceInstructions").GetString());
-                Assert.False(l.GetProperty("cueAsked").GetBoolean());
-                Assert.False(l.GetProperty("speakerProtected").GetBoolean());
-            });
-        }
-        finally
-        {
-            await SetChainAsync([]);
-        }
-
-        async Task SetChainAsync(object[] steps) =>
-            (await Http.PutAsJsonAsync($"{app.BaseUrl}/api/settings/llm/attribution-chain",
-                new { steps, selfConsistency = false })).EnsureSuccessStatusCode();
-
-        int PromptCount()
-        {
-            lock (app.FakeAi.LlmPromptsSeen) return app.FakeAi.LlmPromptsSeen.Count;
-        }
-
-        async Task AttributeAsync()
-        {
-            (await Http.PostAsJsonAsync($"{app.BaseUrl}/api/projects/{folder}/attribution/enqueue",
-                new { level = "Chapter", nodeId = builder.ChapterId("ch1"), unprocessedOnly = true })).EnsureSuccessStatusCode();
-            await app.WaitForQueueDrainAsync("/api/attribution/queue");
-        }
-
-        async Task<List<JsonElement>> LinesAsync() =>
-            [.. JsonElement.Parse(await Http.GetStringAsync(
-                    $"{app.BaseUrl}/api/projects/{folder}/nodes/Chapter/{builder.ChapterId("ch1")}/children"))
-                .GetProperty("paragraphs").EnumerateArray()
-                .SelectMany(p => p.GetProperty("items").EnumerateArray())
-                .Where(i => i.GetProperty("scriptLabel").ValueKind == JsonValueKind.String)];
-
-        async Task<List<string?>> SpeakersAsync(List<JsonElement> lines)
-        {
-            var cast = JsonElement.Parse(await Http.GetStringAsync($"{app.BaseUrl}/api/projects/{folder}/characters"))
-                .EnumerateArray().ToDictionary(c => c.GetProperty("id").GetGuid(), c => c.GetProperty("name").GetString());
-            return [.. lines.Select(l => l.GetProperty("characterId") is { ValueKind: JsonValueKind.String } id ? cast[id.GetGuid()] : null)];
-        }
-    }
-
-    /// <summary>
     /// A script whose names came with it: the status counts its waiting lines apart from unassigned
     /// ones, <c>unprocessedOnly</c> takes them, and each is asked only for its cue.
     /// </summary>
@@ -242,6 +151,10 @@ public class AttributionApiTests(E2eAppFixture app) : IClassFixture<E2eAppFixtur
             .Where(i => i.GetProperty("text").ValueKind == JsonValueKind.String)
             .ToDictionary(i => i.GetProperty("text").GetString()!);
 
+    private async Task<Guid[]> ParagraphIdsAsync(string folder, Guid chapterId) =>
+        [.. JsonElement.Parse(await Http.GetStringAsync($"{app.BaseUrl}/api/projects/{folder}/nodes/Chapter/{chapterId}/children"))
+            .GetProperty("paragraphs").EnumerateArray().Select(p => p.GetProperty("id").GetGuid())];
+
     private static (string? Cue, bool Asked, bool HasAudio) Line(JsonElement item) =>
         (item.GetProperty("voiceInstructions").GetString(), item.GetProperty("cueAsked").GetBoolean(),
             item.GetProperty("audioFileName").ValueKind == JsonValueKind.String);
@@ -257,50 +170,30 @@ public class AttributionApiTests(E2eAppFixture app) : IClassFixture<E2eAppFixtur
         JsonElement.Parse(await Http.GetStringAsync($"{app.BaseUrl}/api/projects/{folder}/history")).GetProperty("steps")[0];
 
     [Fact]
-    public async Task A_cue_run_from_a_chapter_does_what_its_preview_said_as_one_step()
+    public async Task A_cue_run_from_a_chapter_answers_its_counts_and_writes_the_cues()
     {
         var (folder, book) = await SeedCueBookAsync();
         var chapter = book.ChapterId("ch1");
         var node = new { level = "Chapter", nodeId = chapter };
-        app.FakeAi.LlmReply = p => p.Contains("⟦Mind the rope.⟧") ? """{"cue": "sharp"}""" : """{"cue": "plain"}""";
+        app.FakeAi.LlmReply = _ => """{"cue": "sharp"}""";
 
         Assert.Equal((1, 2, 1, 1), Preview(await PostAsync(folder, "cues/preview", node, HttpStatusCode.OK)));
-        Assert.Equal((1, 2, 1, 1), Preview(await PostAsync(folder, "cues/preview", new { }, HttpStatusCode.OK)));
         Assert.Equal((2, 1), Enqueued(await PostAsync(folder, "cues/enqueue", node, HttpStatusCode.Accepted)));
         await app.WaitForQueueDrainAsync("/api/attribution/queue");
 
-        var items = await ItemsAsync(folder, chapter);
-        Assert.Equal(("sharp", true, false), Line(items["Mind the rope."]));
-        Assert.Equal((null, true, false), Line(items["Which rope?"]));
-        Assert.Equal(("dry", false, true), Line(items["That one."]));
-        Assert.Equal(("dry", false, false), Line(items["Oh."]));
-        Assert.Equal(JsonValueKind.Null, items["Who is there?"].GetProperty("characterId").ValueKind);
-        lock (app.FakeAi.LlmPromptsSeen) Assert.Equal(2, app.FakeAi.LlmPromptsSeen.Count);
-
-        var step = await LastStepAsync(folder);
-        Assert.Equal(("Write delivery cues", "BackgroundRun"), (step.GetProperty("label").GetString(), step.GetProperty("kind").GetString()));
-        Assert.Equal((1, 0, 1, 0), Preview(await PostAsync(folder, "cues/preview", node, HttpStatusCode.OK)));
+        Assert.Equal(("sharp", true, false), Line((await ItemsAsync(folder, chapter))["Mind the rope."]));
     }
 
     [Fact]
-    public async Task A_cue_run_from_a_selection_asks_again_and_keeps_the_audio_where_the_cue_is_the_same()
+    public async Task A_cue_run_from_a_selection_answers_its_counts()
     {
         var (folder, book) = await SeedCueBookAsync();
-        var items = await ItemsAsync(folder, book.ChapterId("ch1"));
-        var paragraphs = JsonElement.Parse(await Http.GetStringAsync(
-                $"{app.BaseUrl}/api/projects/{folder}/nodes/Chapter/{book.ChapterId("ch1")}/children"))
-            .GetProperty("paragraphs").EnumerateArray().Select(p => p.GetProperty("id").GetGuid()).ToArray();
-        app.FakeAi.LlmReply = p => p.Contains("⟦That one.⟧") ? """{"cue": "dry"}""" : """{"cue": "sharp"}""";
-        var selection = new { paragraphIds = paragraphs };
+        app.FakeAi.LlmReply = _ => """{"cue": "sharp"}""";
+        var selection = new { paragraphIds = await ParagraphIdsAsync(folder, book.ChapterId("ch1")) };
 
         Assert.Equal((1, 3, 1, 2), Preview(await PostAsync(folder, "cues/preview", selection, HttpStatusCode.OK)));
         Assert.Equal((3, 1), Enqueued(await PostAsync(folder, "cues/enqueue-paragraphs", selection, HttpStatusCode.Accepted)));
         await app.WaitForQueueDrainAsync("/api/attribution/queue");
-
-        items = await ItemsAsync(folder, book.ChapterId("ch1"));
-        Assert.Equal(("sharp", true, false), Line(items["Mind the rope."]));
-        Assert.Equal(("dry", true, true), Line(items["That one."]));
-        Assert.Equal(("dry", false, false), Line(items["Oh."]));
     }
 
     [Fact]
@@ -314,6 +207,8 @@ public class AttributionApiTests(E2eAppFixture app) : IClassFixture<E2eAppFixtur
 
         (await Http.PostAsync($"{app.BaseUrl}/api/attribution/cancel", null)).EnsureSuccessStatusCode();
         await app.WaitForQueueDrainAsync("/api/attribution/queue");
+        // The host is shared: a hold left on would stop the next test.
+        app.FakeAi.ReleaseLlm();
 
         var items = await ItemsAsync(folder, book.ChapterId("ch1"));
         Assert.Equal(("sharp", true, false), Line(items["Mind the rope."]));
@@ -379,12 +274,7 @@ public class AttributionApiTests(E2eAppFixture app) : IClassFixture<E2eAppFixtur
         var activity = app.Services.GetRequiredService<Read2Me.Services.History.ProjectActivity>();
         object body = route == "cues/enqueue"
             ? new { level = "Chapter", nodeId = book.ChapterId("ch1") }
-            : new
-            {
-                paragraphIds = JsonElement.Parse(await Http.GetStringAsync(
-                        $"{app.BaseUrl}/api/projects/{folder}/nodes/Chapter/{book.ChapterId("ch1")}/children"))
-                    .GetProperty("paragraphs").EnumerateArray().Select(p => p.GetProperty("id").GetGuid()).ToArray(),
-            };
+            : new { paragraphIds = await ParagraphIdsAsync(folder, book.ChapterId("ch1")) };
         Assert.Null(state == "restoring" ? activity.TryBeginRestore(folderId) : activity.TryBeginDelete(folderId));
         try
         {

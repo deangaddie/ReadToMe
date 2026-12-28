@@ -10,8 +10,14 @@ namespace Read2Me.Services.Characters
     /// <summary>What a queued paragraph's lines are asked, and by which kind of run.</summary>
     public enum ParagraphAsk
     {
-        /// <summary>Attribution: who speaks and how, or only how where the speaker is settled.</summary>
+        /// <summary>Attribution of selected lines: who speaks and how, or only how where the speaker is settled.</summary>
         Speakers,
+
+        /// <summary>
+        /// Attribution from a node, taken because a line has no speaker. As <see cref="Speakers"/>, but a
+        /// line of an <b>Exchange</b> that has a speaker keeps it, and tells who its label is.
+        /// </summary>
+        MissingSpeakers,
 
         /// <summary>
         /// Attribution, taken only because a script line waits for its delivery cue: every speaker is
@@ -26,6 +32,16 @@ namespace Read2Me.Services.Characters
         EveryCue,
     }
 
+    /// <summary>
+    /// What is left of a paragraph whose speakers are saved: the lines still to ask how they are
+    /// spoken, and why its speakers fell short, when they did.
+    /// </summary>
+    public sealed record CuesLeft(IReadOnlySet<Guid> Lines, string? Reason, bool SpeakersFellShort);
+
+    /// <param name="CuesLeft">
+    /// Set once a run has saved the speakers, so a retry asks only for these cues whatever
+    /// <paramref name="Ask"/> says: the speakers may have been corrected by hand since.
+    /// </param>
     public readonly record struct QueuedParagraph(
         ProjectFolderId Folder,
         Guid ParagraphId,
@@ -34,7 +50,8 @@ namespace Read2Me.Services.Characters
         Guid PartId,
         Guid VolumeId,
         AttemptState Attempts = default,
-        ParagraphAsk Ask = ParagraphAsk.Speakers) : IQueuedWork<QueuedParagraph>
+        ParagraphAsk Ask = ParagraphAsk.Speakers,
+        CuesLeft? CuesLeft = null) : IQueuedWork<QueuedParagraph>
     {
         public WorkItemKey Key => new(Folder, ParagraphId);
 

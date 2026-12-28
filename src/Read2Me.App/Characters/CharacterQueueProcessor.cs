@@ -42,7 +42,9 @@ namespace Read2Me.App.Characters
 
             // Drained items that have not received an outcome yet — failed wholesale if processing
             // throws, so no drained item is silently dropped. Whittled down as the stream decides each.
-            var pending = new List<QueuedParagraph> { item };
+            // One whose speakers are saved is held as its outcome carried it, so it runs again only for
+            // its cues.
+            var pending = new Dictionary<WorkItemKey, QueuedParagraph> { [item.Key] = item };
 
             try
             {
@@ -54,7 +56,7 @@ namespace Read2Me.App.Characters
                 // drops back to Queued (ItemDeferred) — it is waiting on a later escalation step,
                 // not being worked, so it must not linger on the Processing chip.
                 IReadOnlyList<QueuedParagraph> queued = queue.DrainAll(item);
-                pending = new List<QueuedParagraph>(queued);
+                pending = queued.ToDictionary(q => q.Key);
 
                 logger.LogInformation("Processing {Count} paragraph(s) starting at {ParagraphId} in {Folder}",
                     queued.Count, item.ParagraphId, item.Folder);
@@ -77,7 +79,7 @@ namespace Read2Me.App.Characters
                     // Attribution took its place while its question was out: that run decides it.
                     if (queue.IsSuperseded(streamItem))
                     {
-                        pending.Remove(streamItem);
+                        pending.Remove(streamItem.Key);
                         continue;
                     }
 
@@ -87,13 +89,14 @@ namespace Read2Me.App.Characters
                     if (outcome.IsPartial)
                     {
                         await ApplyAnswerAsync(streamItem, outcome.Answer!, narrators, ct);
+                        pending[streamItem.Key] = streamItem;
                     }
                     else
                     {
                         var elapsed = sw.Elapsed.TotalSeconds;
                         sw.Restart();
                         await ApplyOutcomeAsync(streamItem, outcome, elapsed, narrators, ct);
-                        pending.Remove(streamItem);
+                        pending.Remove(streamItem.Key);
                     }
 
                     stepScope.JoinBackgroundRuns(BackgroundRunKind.Attribution);
@@ -112,7 +115,7 @@ namespace Read2Me.App.Characters
             // was refused because the project began a Restore: the undecided paragraphs run again after it.
             catch (ProjectRestoringException)
             {
-                foreach (var p in pending)
+                foreach (var p in pending.Values)
                 {
                     Log(p, new Disposition.RetryAfterRestore());
                     queue.Apply(p, new Disposition.RetryAfterRestore());
@@ -121,7 +124,7 @@ namespace Read2Me.App.Characters
             catch (Exception ex)
             {
                 logger.LogError(ex, "Failed processing paragraph {ParagraphId}", item.ParagraphId);
-                foreach (var p in pending)
+                foreach (var p in pending.Values)
                     queue.Apply(p, new Disposition.Failed(ex.Message));
             }
         }

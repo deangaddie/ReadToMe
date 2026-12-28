@@ -56,6 +56,15 @@ namespace Read2Me.Tests.Services.Characters.Cues
 
             public string? Cue(int k, int ii = 0) => Cues.GetValueOrDefault(Item(k, ii).ItemId, "(not asked)");
 
+            public void Assign(int k, int ii, string speaker) => Change(k, ii, i => i with { Speaker = speaker });
+
+            public void Edit(int k, int ii, string text) => Change(k, ii, i => i with { Text = text });
+
+            public void Protect(int k, int ii, string cue) => Change(k, ii, i => i with { Cue = cue, CueProtected = true });
+
+            private void Change(int k, int ii, Func<ContextItem, ContextItem> change) =>
+                Chapter[k] = Chapter[k] with { Items = [.. Chapter[k].Items.Select((i, at) => at == ii ? change(i) : i)] };
+
             public void Save(QueuedParagraph paragraph, AttributionAnswer answer)
             {
                 var k = Chapter.FindIndex(p => p.ParagraphId == paragraph.ParagraphId);
@@ -122,16 +131,31 @@ namespace Read2Me.Tests.Services.Characters.Cues
                 new AttributionEscalationChain(step, settings, new EventBroadcaster<LlmStreamEvent>(), NullLogger<AttributionEscalationChain>.Instance),
                 new CueStep(_llm, book, prompts, NullLogger<CueStep>.Instance), book, settings);
 
+            _run = run;
             var queued = (asked ?? Enumerable.Range(0, book.Chapter.Count)).Select(k => new QueuedParagraph(
                 Folder, book.Chapter[k].ParagraphId, $"{k}", ChapterId, Guid.NewGuid(), Guid.NewGuid(),
                 Ask: cuesOnly.Contains(k) ? ParagraphAsk.ScriptCues : ask)).ToList();
+            return await RunItemsAsync(book, queued, superseded);
+        }
+
+        private AttributionRun _run = null!;
+
+        /// <summary>The paragraphs as their last outcomes carried them: what the queue puts back for a retry.</summary>
+        private List<QueuedParagraph> _ended = [];
+
+        private async Task<List<AttributionOutcome>> RunItemsAsync(
+            Book book, IReadOnlyList<QueuedParagraph> queued, Func<QueuedParagraph, bool>? superseded = null)
+        {
+            _ended = [];
             var outcomes = new List<AttributionOutcome>();
             var callbacks = new AttributionQueueCallbacks(
                 chunk => _signals.Add("start " + string.Join(",", chunk.Select(c => c.Preview))), item => _signals.Add("defer " + item.Preview),
                 superseded);
-            await foreach (var (item, outcome) in run.RunAsync(queued, callbacks, TestContext.Current.CancellationToken))
+            await foreach (var (item, outcome) in _run.RunAsync(queued, callbacks, TestContext.Current.CancellationToken))
             {
                 outcomes.Add(outcome);
+                if (!outcome.IsPartial)
+                    _ended.Add(item);
                 if (outcome.Answer is { } answer)
                     book.Save(item, answer);
             }
@@ -468,6 +492,124 @@ namespace Read2Me.Tests.Services.Characters.Cues
             Assert.All(_llm.Requests, r => Assert.True(IsCueOnly(r, AttributionPromptStyle.Full)));
             Assert.Equal(["Ada Crane", "Ada Crane"], [book.Item(0).Speaker, book.Item(1).Speaker]);
             Assert.Equal(["firm", "firm"], [book.Cue(0), book.Cue(1)]);
+        }
+
+        // ── lines assigned by hand (#692) ────────────────────────────────────────
+
+        [Fact]
+        public async Task A_run_over_a_node_takes_a_hand_assigned_line_as_known_beside_an_unassigned_one()
+        {
+            // One answer cut in two by a direction. The user has assigned the first half.
+            var book = new Book([Labelled("A.", "I was there.", "Ada Crane"), Narr("[Pointing.]"), Labelled("A.", "By the door.")]);
+            _llm.ForConfig(First, CueAnswer(AttributionPromptStyle.Full, "firm"));
+
+            var outcomes = await RunAsync(book, AttributionPromptStyle.Full, ask: ParagraphAsk.MissingSpeakers);
+
+            Assert.All(_llm.Requests, r => Assert.True(IsCueOnly(r, AttributionPromptStyle.Full)));
+            Assert.Equal([2], outcomes[0].Answer!.Items.Select(i => i.Index));
+            Assert.Equal(["Ada Crane", "Ada Crane"], [book.Item(0).Speaker, book.Item(0, 2).Speaker]);
+            // Both still waited for a cue.
+            Assert.Equal(["firm", "firm"], [book.Cue(0), book.Cue(0, 2)]);
+        }
+
+        [Fact]
+        public async Task A_run_over_a_node_keeps_a_hand_assigned_line_when_it_has_to_ask_about_another()
+        {
+            var book = new Book([
+                Labelled("Q.", "Who kept the ferry?", "Toby Finch") with { CueAsked = true },
+                Narr("[Pointing.]"),
+                Labelled("A.", "Ada Crane did.")]);
+            _llm.ForConfig(First, "A = Ada Crane", CueAnswer(AttributionPromptStyle.Full, "firm"));
+
+            await RunAsync(book, AttributionPromptStyle.Full, ask: ParagraphAsk.MissingSpeakers);
+
+            Assert.Contains("{Toby Finch} Q. Who kept", _llm.Requests[0].Prompt);
+            Assert.Contains("who is \"A.\"? Answer", _llm.Requests[0].Prompt);
+            Assert.Equal(["Toby Finch", "Ada Crane"], [book.Item(0).Speaker, book.Item(0, 2).Speaker]);
+            Assert.Equal(["(not asked)", "firm"], [book.Cue(0), book.Cue(0, 2)]);
+        }
+
+        [Fact]
+        public async Task Selected_lines_are_asked_about_again_whoever_has_them()
+        {
+            var book = new Book([
+                Labelled("A.", "I was there, said Ada Crane.", "Toby Finch"), Narr("[Pointing.]"), Labelled("A.", "By the door.")]);
+            _llm.ForConfig(First, "A = Ada Crane", CueAnswer(AttributionPromptStyle.Full, "firm"));
+
+            await RunAsync(book, AttributionPromptStyle.Full);
+
+            Assert.Equal(["Ada Crane", "Ada Crane"], [book.Item(0).Speaker, book.Item(0, 2).Speaker]);
+        }
+
+        // ── a retry after the speakers were saved (#693) ─────────────────────────
+
+        [Fact]
+        public async Task A_retry_once_the_speakers_are_saved_asks_only_for_the_cues()
+        {
+            var book = new Book([Labelled("Q.", "Ada Crane?"), Narr("[He turns.]"), Labelled("A.", "Yes, said Ada Crane.")]);
+            _llm.ForConfig(First, "Q = Unknown\nA = Ada Crane").FailFor(First, LlmRunOutcome.ServiceUnavailable, "down");
+
+            var first = await RunAsync(book, AttributionPromptStyle.Full);
+            Assert.Equal([AttributionStatus.Unknown, AttributionStatus.ServiceUnavailable], first.Select(o => o.Status));
+
+            // The user corrects the line while the service is away.
+            book.Assign(0, 2, "Toby Finch");
+            _llm.Requests.Clear();
+            _llm.Forget(First).ForConfig(First, CueAnswer(AttributionPromptStyle.Full, "firm"));
+            var retried = Assert.Single(await RunItemsAsync(book, _ended));
+
+            Assert.True(IsCueOnly(Assert.Single(_llm.Requests), AttributionPromptStyle.Full));
+            Assert.Equal(("Toby Finch", "firm"), (book.Item(0, 2).Speaker, book.Cue(0, 2)));
+            // The line nobody could be named for still leaves the paragraph unfinished.
+            Assert.Equal(AttributionStatus.Unknown, retried.Status);
+        }
+
+        // ── the chapter changes while the run goes on (#694) ─────────────────────
+
+        [Theory]
+        [InlineData(AttributionPromptStyle.Full)]
+        [InlineData(AttributionPromptStyle.Chapter)]
+        public async Task A_line_edited_while_an_earlier_one_was_asked_about_is_asked_as_it_now_reads(AttributionPromptStyle style)
+        {
+            var book = new Book([Named("Mind the rope.")], [Named("The old words.")], [Named("The last.")]);
+            _llm.ForConfig(First, CueAnswer(style, "sharp"));
+            _llm.OnRequest = n => { if (n == 1) book.Edit(1, 0, "The new words."); };
+
+            var outcomes = await RunAsync(book, style, ask: ParagraphAsk.EveryCue);
+
+            Assert.Contains("The new words.", _llm.Requests[1].Prompt);
+            Assert.DoesNotContain("The old words.", _llm.Requests[1].Prompt);
+            Assert.Equal("The new words.", outcomes[1].Answer!.Asked![0].Text);
+            Assert.Contains("The last.", _llm.Requests[2].Prompt);
+        }
+
+        [Fact]
+        public async Task A_line_cleared_or_protected_while_an_earlier_one_was_asked_about_is_not_asked()
+        {
+            var book = new Book([Named("Mind the rope.")], [Ordinary("“Which?”", "Toby Finch")], [Named("The last.")]);
+            _llm.ForConfig(First, CueAnswer(AttributionPromptStyle.Full, "sharp"));
+            _llm.OnRequest = n =>
+            {
+                if (n != 1) return;
+                book.Assign(1, 0, AttributionWire.Unknown);
+                book.Protect(2, 0, "wry");
+            };
+
+            await RunAsync(book, AttributionPromptStyle.Full, ask: ParagraphAsk.EveryCue);
+
+            Assert.Single(_llm.Requests);
+        }
+
+        [Fact]
+        public async Task A_chapter_style_answer_with_no_bar_is_unusable()
+        {
+            var book = new Book([Named("Mind the rope.")]);
+            _llm.ForConfig(First, "Ada Crane");
+
+            var outcome = Assert.Single(await RunAsync(book, AttributionPromptStyle.Chapter));
+
+            Assert.Equal(2, _llm.Requests.Count);
+            Assert.Equal((AttributionStatus.Failed, "(not asked)"), (outcome.Status, book.Cue(0)));
         }
     }
 }

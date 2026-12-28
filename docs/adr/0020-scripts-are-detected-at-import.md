@@ -28,7 +28,10 @@ the rules are unsure, the answer is "not a script", and the text imports exactly
 
 - **Detection** looks for labels at the start of printed paragraphs and needs several of them, from at least two
   speakers, taking turns. The rules and limits are in
-  [#674](https://github.com/deangaddie/ReadToMe/issues/674).
+  [#674](https://github.com/deangaddie/ReadToMe/issues/674). Capital headers that repeat in ordinary prose are left out:
+  words that head letters, notices and prayer books, days, months and times, a word list's entries, and a form's fields
+  in their fixed order. Two headers that could both be names, such as `LONDON.` and `PARIS.` in turn, still pass for
+  speakers.
 - **The label leaves the spoken text and is stored.** Without it, attribution could not tell a `Q.` line from an `A.`
   line.
 - **A script paragraph is not split on quotes.** Its directions are what split it

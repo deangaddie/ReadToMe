@@ -387,7 +387,7 @@ describe('r2m-overview-page', () => {
     api.on('POST', `${BASE}/audio/enqueue`, { enqueued: 1 });
 
     button(page, 'generateAudio').click();
-    await settle();
+    for (let i = 0; i < 4; i++) await settle();
 
     expect(ensureReady).toHaveBeenCalledWith('audio');
     expect(api.calls('POST', `${BASE}/audio/enqueue`).map((r) => r.body)).toEqual([

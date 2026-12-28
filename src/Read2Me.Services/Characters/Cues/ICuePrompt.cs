@@ -34,8 +34,8 @@ namespace Read2Me.Services.Characters.Cues
         public TryParse<string> Parser { get; } = (string raw, out string? cue, out string? error) =>
         {
             cue = RosterGrammar.ParseDelivery(raw);
-            error = null;
-            return true;
+            error = RosterGrammar.HasBar(raw) ? null : "Could not read a delivery cue in the answer.";
+            return error is null;
         };
 
         public bool NeedsTrim(int k, int ii) => prompt.NeedsTrim(k, ii);

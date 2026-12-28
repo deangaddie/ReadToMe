@@ -5,7 +5,8 @@ import type {
   CuePreviewRequest,
   Guid,
 } from '@app/api';
-import { plural } from './permanent-changes';
+import { enqueueInOrder } from '@app/shared/enqueue';
+import { counted } from '@app/ui/wording';
 
 /** What **Attribute…** covers: the place it was chosen from. */
 export type AttributeScope =
@@ -47,7 +48,7 @@ export function attributeTitle(scope: AttributeScope): string {
     case 'node':
       return `Attribute “${scope.title}”`;
     case 'selection':
-      return `Attribute ${plural(scope.paragraphIds.length, 'selected paragraph')}`;
+      return `Attribute ${counted(scope.paragraphIds.length, 'selected paragraph')}`;
   }
 }
 
@@ -69,7 +70,7 @@ export function speakersNote(
   const speakers =
     n === 0
       ? 'Every line has a speaker.'
-      : `${plural(n, 'line')} ${n === 1 ? 'has' : 'have'} no speaker.`;
+      : `${counted(n, 'line')} ${n === 1 ? 'has' : 'have'} no speaker.`;
   return script ? `${speakers} Script lines that only lack a cue get one too.` : speakers;
 }
 
@@ -82,8 +83,8 @@ export function cuesNote(scope: AttributeScope, preview: CuePreviewDto): string 
       : 'No line is waiting for a delivery cue.';
   const taken =
     scope.kind === 'selection'
-      ? `${plural(lines, 'line')} with a speaker, including any that have a cue.`
-      : `${plural(lines, 'line')} with a speaker and no cue yet.`;
+      ? `${counted(lines, 'line')} with a speaker, including any that have a cue.`
+      : `${counted(lines, 'line')} with a speaker and no cue yet.`;
   return [
     lines === 0 ? none : `${taken} No speaker changes.`,
     ...(linesWithAudio > 0
@@ -91,14 +92,13 @@ export function cuesNote(scope: AttributeScope, preview: CuePreviewDto): string 
           `${linesWithAudio} of them ${linesWithAudio === 1 ? 'has' : 'have'} audio, discarded where the cue changes.`,
         ]
       : []),
-    ...(skippedNoSpeaker > 0 ? [`Skips ${plural(skippedNoSpeaker, 'line')} with no speaker.`] : []),
+    ...(skippedNoSpeaker > 0
+      ? [`Skips ${counted(skippedNoSpeaker, 'line')} with no speaker.`]
+      : []),
   ].join(' ');
 }
 
-/**
- * Sends the chosen run. The whole book is one enqueue per volume, awaited in book order: the queue
- * works in arrival order, so parallel requests could start volume 3 before volume 1.
- */
+/** Sends the chosen run. The whole book is one enqueue per volume, in book order. */
 export async function enqueueAttribute(
   api: AttributionApi,
   folder: string,
@@ -115,12 +115,9 @@ export async function enqueueAttribute(
     scope.kind === 'node'
       ? [{ level: scope.level, nodeId: scope.id }]
       : scope.volumeIds.map((nodeId) => ({ level: 'Volume' as const, nodeId }));
-  let enqueued = 0;
-  for (const node of nodes) {
-    enqueued +=
-      choice === 'speakers'
-        ? (await api.enqueue(folder, { ...node, unprocessedOnly: true })).enqueued
-        : (await api.enqueueCues(folder, node)).lines;
-  }
-  return { enqueued };
+  return enqueueInOrder(nodes, async (node) =>
+    choice === 'speakers'
+      ? (await api.enqueue(folder, { ...node, unprocessedOnly: true })).enqueued
+      : (await api.enqueueCues(folder, node)).lines,
+  );
 }

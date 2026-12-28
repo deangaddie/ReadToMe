@@ -144,6 +144,22 @@ describe('Attribute… dialog', () => {
     expect(await second.answer).toBeNull();
   });
 
+  it('is a form: Enter on a choice submits it, and Cancel does not', async () => {
+    const { answer, dialog } = await open(BOOK, { unattributed: 3 });
+    const cues = dialog.querySelector<HTMLInputElement>('input[value=cues]')!;
+    const form = cues.form!;
+    expect(form.noValidate).toBe(true);
+    expect(
+      Array.from(dialog.querySelectorAll('button'), (b) => `${b.dataset['action']}: ${b.type}`),
+    ).toEqual(['cancel: button', 'start-attribute: submit']);
+
+    cues.checked = true;
+    cues.dispatchEvent(new Event('change'));
+    // What a browser does for Enter on a radio of a form with a submit button.
+    form.requestSubmit();
+    expect(await answer).toBe('cues');
+  });
+
   it('a failed preview is a problem toast and no dialog; asking again works', async () => {
     api.on('POST', PREVIEW, () => problem(500, 'the book is locked'));
     expect(await use(AttributePrompt).ask('dracula', BOOK, false)).toBeNull();

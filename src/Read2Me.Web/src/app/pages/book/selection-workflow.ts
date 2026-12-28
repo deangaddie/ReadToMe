@@ -1,5 +1,4 @@
 import {
-  AttributionApi,
   BookApi,
   type Guid,
   type NarrationReleaseScope,
@@ -8,12 +7,11 @@ import {
 } from '@app/api';
 import { use } from '@app/core/services';
 import { computed, effect, signal, untracked } from '@app/core/signals';
-import { enqueueWithPreflight } from '@app/shared/enqueue';
 import { confirmPermanent } from '@app/ui/dialogs';
 import { ToastService } from '@app/ui/toast';
 import type { ProjectStore } from '../project/project-store';
-import { ATTRIBUTE_UNIT, type AttributeScope, enqueueAttribute } from './attribute';
-import { AttributePrompt } from './attribute-dialog';
+import type { AttributeScope } from './attribute';
+import { runAttribute } from './attribute-run';
 import type { AudioGenerator } from './audio-generator';
 import type { BookStore } from './book-store';
 import type { TreeNode } from './book-tree';
@@ -37,8 +35,6 @@ export type ActionNode = Pick<TreeNode, 'level' | 'id' | 'title'>;
  */
 export class SelectionWorkflow {
   private readonly api = use(BookApi);
-  private readonly attribution = use(AttributionApi);
-  private readonly attributePrompt = use(AttributePrompt);
   private readonly toast = use(ToastService);
 
   /** Which selection the mode is in: items in Audio, paragraphs otherwise. */
@@ -207,19 +203,12 @@ export class SelectionWorkflow {
     this.audioSelection.learnTotals(chapterVoicedTotals(chapters, this.narratorOnlyMode()));
   }
 
-  /** The **Attribute…** dialog over a scope, then the run it was answered with; true when queued. */
+  /** **Attribute…** over a scope; true when something was queued. */
   private async runAttribute(scope: AttributeScope): Promise<boolean> {
     const folder = this.book.folder();
     if (!folder) return false;
     const script = !!this.store.detail()?.scriptFound;
-    const choice = await this.attributePrompt.ask(folder, scope, script);
-    if (choice === null) return false;
-    return enqueueWithPreflight({
-      busy: this._working,
-      task: 'attribution',
-      unit: ATTRIBUTE_UNIT[choice],
-      request: () => enqueueAttribute(this.attribution, folder, scope, choice),
-    });
+    return runAttribute({ folder, scope, script, busy: this._working });
   }
 
   /**

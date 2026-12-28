@@ -17,11 +17,11 @@ namespace Read2Me.Data
                  && (item.VoiceInstructions == null || item.VoiceInstructions == "")
                  && !item.CueAsked;
 
-        /// <summary>Such a line under a Script label: what an attribution run over a node also takes.</summary>
-        public static readonly Expression<Func<ParagraphItem, bool>> IsScriptLineExpression =
-            item => item.CharacterId != null
-                 && (item.VoiceInstructions == null || item.VoiceInstructions == "")
-                 && !item.CueAsked
-                 && item.ScriptLabel != null;
+        /// <summary>
+        /// Narrows such lines to those under a Script label: what an attribution run over a node also
+        /// takes. Query it after <see cref="IsLineExpression"/>.
+        /// </summary>
+        public static readonly Expression<Func<ParagraphItem, bool>> HasScriptLabelExpression =
+            item => item.ScriptLabel != null;
     }
 }

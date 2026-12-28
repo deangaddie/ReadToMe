@@ -271,7 +271,8 @@ namespace Read2Me.Services
             var db = await _session.OpenAsync(folderId);
 
             var waiting = await DialogUnder(db, level, nodeId)
-                .Where(WaitingCue.IsScriptLineExpression)
+                .Where(WaitingCue.IsLineExpression)
+                .Where(WaitingCue.HasScriptLabelExpression)
                 .Select(i => new CharacterParagraphRef(
                     i.ParagraphId,
                     i.Paragraph.ChapterId,
@@ -330,10 +331,10 @@ namespace Read2Me.Services
         public async Task<WaitingCueCounts> GetWaitingCueCountsAsync(ProjectFolderId folderId, CancellationToken ct = default)
         {
             var db = await _session.OpenAsync(folderId);
-            var dialog = db.ParagraphItems.Where(NarrationRule.IsDialogExpression);
+            var waiting = db.ParagraphItems.Where(NarrationRule.IsDialogExpression).Where(WaitingCue.IsLineExpression);
             return new WaitingCueCounts(
-                await dialog.CountAsync(WaitingCue.IsLineExpression, ct),
-                await dialog.CountAsync(WaitingCue.IsScriptLineExpression, ct));
+                await waiting.CountAsync(ct),
+                await waiting.CountAsync(WaitingCue.HasScriptLabelExpression, ct));
         }
 
         public async Task<List<CharacterParagraphRef>> GetCharacterParagraphRefsAsync(

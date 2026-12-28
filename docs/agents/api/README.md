@@ -148,7 +148,7 @@ Read the part for the area you are calling or changing:
 - [setup-check.md](setup-check.md) — the Setup check: Quick, Full, re-run one check, no-Workspace mode
 - [projects.md](projects.md) — create, import, reread, project metadata and cover, `X-Origin-Id`, status, checkpoints
 - [series.md](series.md) — series, positions, posters, Series characters, shared Voices, differs/push/take
-- [attribution.md](attribution.md) — character discovery, attribution queue, cast reads, bulk assign, release narration
+- [attribution.md](attribution.md) — character discovery, attribution queue, exchanges, delivery cue runs and their preview, cast reads, bulk assign, release narration
 - [voices.md](voices.md) — voice batches, one voice, reference audio, design prompts, overrides, voice editor, voice rules
 - [audio.md](audio.md) — paragraph audio queue, chapter voices, audio reviews
 - [pronunciations.md](pronunciations.md) — the Pronunciation list, impact, try-outs
