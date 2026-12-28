@@ -1,0 +1,26 @@
+ee0e68ff7a9a6b94	0	0	(the book itself)
+31713132e5bafde1	13	13	<null>
+91970c6ba60201f5	0	0	CHAPTER I. Down the Rabbit-Hole
+a3eda3f57672d8c1	0	0	CHAPTER II. The Pool of Tears
+dbc7f6bf119fce48	0	0	CHAPTER III. A Caucus-Race and a Long Tale
+ac427df2134a0efc	0	0	CHAPTER IV. The Rabbit Sends in a Little Bill
+c652d404ee239aca	0	0	CHAPTER V. Advice from a Caterpillar
+5d3f66dcf0ea20c2	0	0	CHAPTER VI. Pig and Pepper
+16ad01c5727ecc7f	0	0	CHAPTER VII. A Mad Tea-Party
+462f759bb9b241dc	0	0	CHAPTER VIII. The Queen’s Croquet-Ground
+d7d0d7b0c72590bc	0	0	CHAPTER IX. The Mock Turtle’s Story
+96bbb0f906a10ac5	0	0	CHAPTER X. The Lobster Quadrille
+fcf5c479f8d73d54	0	0	CHAPTER XI. Who Stole the Tarts?
+506a665a367a4af3	0	0	CHAPTER XII. Alice’s Evidence
+2fcb203a68b2eeb7	26	96	CHAPTER I. Down the Rabbit-Hole
+1e8afb29e93c44d6	25	101	CHAPTER II. The Pool of Tears
+558c020a20179e18	48	137	CHAPTER III. A Caucus-Race and a Long Tale
+b5850972e5108f15	42	128	CHAPTER IV. The Rabbit Sends in a Little Bill
+93f752c07efe5731	69	186	CHAPTER V. Advice from a Caterpillar
+08104680a2581d98	80	209	CHAPTER VI. Pig and Pepper
+491c390cf9794e8e	105	276	CHAPTER VII. A Mad Tea-Party
+46b930e6b0523c3e	71	181	CHAPTER VIII. The Queen’s Croquet-Ground
+27d942d6f362385a	92	243	CHAPTER IX. The Mock Turtle’s Story
+883951cad74d9007	76	209	CHAPTER X. The Lobster Quadrille
+7d89cf02a51c6c4d	74	193	CHAPTER XI. Who Stole the Tarts?
+2c265a5b88a5fba2	118	243	CHAPTER XII. Alice’s Evidence

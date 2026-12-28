@@ -31,6 +31,16 @@ public class PronunciationMatcherTests
         Assert.Equal(spoken, new PronunciationMatcher([Watson]).SpokenTextOf(text));
     }
 
+    [Fact]
+    public void ASoundTheTtsPerforms_IsNeverRespelled()
+    {
+        var matcher = new PronunciationMatcher([Entry("coughs", "KOFFS")]);
+
+        const string text = "He coughs. [Coughs.] It (coughs a lot) and (he coughs).";
+        Assert.Equal("He kOFFS. [Coughs.] It (kOFFS a lot) and (he coughs).", matcher.SpokenTextOf(text));
+        Assert.Equal(2, matcher.MatchesIn(text).Count);
+    }
+
     [Theory]
     // Title case: the spoken form's first letter follows, the rest stays as entered.
     [InlineData("Watson came.", "WAT-sun came.")]

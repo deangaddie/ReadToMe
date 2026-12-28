@@ -62,10 +62,10 @@ namespace Read2Me.Services.UseCases
                 folderId,
                 async ct =>
                 {
-                    // Flattened from the source file rather than from the Book, so a manual reread
+                    // From the source file rather than from the Book, so a manual reread
                     // re-splits the original text and not the last split of it.
-                    var lines = await bookReadingService.FlattenFromFileAsync(folderId, ct);
-                    return (bookReadingService.ReadManually(lines, options), (byte[]?)null, true);
+                    var content = await bookReadingService.ReadBookManuallyAsync(folderId, options, ct);
+                    return (content, (byte[]?)null, true);
                 },
                 commit,
                 cancellationToken);

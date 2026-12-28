@@ -1,5 +1,6 @@
 using System.Security.Cryptography;
 using System.Text;
+using Read2Me.Core.Models;
 using Read2Me.Tests.Infrastructure;
 using Read2Me.TestUtils;
 using Xunit;
@@ -55,6 +56,28 @@ public sealed class OrdinaryBookImportTests : ProjectDbTestBase
         var differences = Differences(await File.ReadAllLinesAsync(baselinePath), now);
         Assert.True(differences.Count == 0,
             $"{file} imports differently:\n{string.Join("\n", differences)}\nFull dump: {dumpPath}");
+    }
+
+    /// <summary>
+    /// A reread with split rules (#696). The digests in <c>ImportBaselines/reread</c> were made by the import
+    /// from before scripts were detected.
+    /// </summary>
+    [Theory, MemberData(nameof(EpubImportLimitTests.BundledBooks), MemberType = typeof(EpubImportLimitTests))]
+    public async Task ABundledBook_RereadWithSplitRules_ReadsAsItsBaselineSays(string file)
+    {
+        var rules = new ManualReadOptions(HasVolumes: false, HasParts: true, VolumeRule: null,
+            PartRule: new SectionSplitRule(SplitDetectionMode.RomanNumeral, null),
+            ChapterRule: new SectionSplitRule(SplitDetectionMode.Prefix, "Chapter"));
+        var dump = await ImportDump.OfFileAsync(Path.Combine(AppContext.BaseDirectory, "BundledBooks", file), rules);
+        var dumpPath = Path.Combine(AppContext.BaseDirectory, "ImportDumps", "reread", file + ".dump");
+        await WriteAsync(dumpPath, dump.FullText);
+        var now = dump.Digests(withTitles: true);
+        await WriteAsync(dumpPath + ".digests", string.Concat(now.Select(line => line + "\n")));
+
+        var differences = Differences(await File.ReadAllLinesAsync(Path.Combine(
+            SourceTree.Root, "Read2Me.Tests", "Services", "UseCases", "ImportBaselines", "reread", file + ".txt")), now);
+        Assert.True(differences.Count == 0,
+            $"{file} rereads differently:\n{string.Join("\n", differences)}\nFull dump: {dumpPath}");
     }
 
     [Fact]

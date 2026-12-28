@@ -9,7 +9,7 @@ namespace Read2Me.Tests.Services.Books
         // ── helpers ──────────────────────────────────────────────────────────
 
         private static BookContent Read(List<string> lines, ManualReadOptions options) =>
-            ManualBookReader.Read(lines, options);
+            ManualBookReader.Read([.. lines.Select(l => new ParagraphContent(l))], options);
 
         private static ManualReadOptions ChaptersOnly(SplitDetectionMode mode, string? prefix = null) =>
             new(false, false, null, null, new SectionSplitRule(mode, prefix));

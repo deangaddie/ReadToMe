@@ -15,6 +15,16 @@ Title, bookTitle and author are stored trimmed; a blank title, one with no folde
 missing file, or one of another type or size is 400, and a title whose folder already exists is 409. Both
 imports answer 204. `reread: true` clears existing content first (safe way to re-import).
 
+Both imports detect scripts (ADR 0020), with nothing to switch on. In a script section a speech is one
+paragraph: its label leaves the text and is stored as `scriptLabel` on each spoken item, and
+quotes don't split it. An opening direction that is only about delivery (`[Languidly.]`) is the first spoken
+item's `voiceInstructions`, with `cueProtected`; a sound inside the speech (`[Coughs.]`) stays in its `text`; any
+other direction is a narrator item of its own. A label that is a name sets `characterId`,
+creating the Character if no name or alias matches, and `speakerProtected`; `Q.`, `A.` and pronouns leave
+the item unattributed. The mutation receipt carries `Characters` when it created any. A text file is
+searched as a whole and an EPUB chapter by chapter, for a manual reread the chapters its rules made.
+The rules are never checked against a speech.
+
 Every read of an EPUB (import, reread and manual reread) has three limits: 250 MB total unzipped size,
 10,000 files, and 10,000,000 characters of HTML in one chapter file. One over a limit is a 422 whose
 `detail` names the limit and its setting, and the existing content stays as it was. Creating the project

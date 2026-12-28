@@ -37,8 +37,11 @@ internal sealed record ImportDump(IReadOnlyList<ImportDump.Section> Sections)
 
     public List<string> Digests(bool withTitles) => [.. Sections.Select(s => s.Digest(withTitles))];
 
-    /// <summary>Imports a copy of the file through the real import, in a workspace of its own.</summary>
-    public static async Task<ImportDump> OfFileAsync(string file)
+    /// <summary>
+    /// Imports a copy of the file through the real import, in a workspace of its own. With
+    /// <paramref name="splitRules"/> it is the reread with split rules instead.
+    /// </summary>
+    public static async Task<ImportDump> OfFileAsync(string file, ManualReadOptions? splitRules = null)
     {
         const string folderName = "book";
         var workspace = Path.Combine(Path.GetTempPath(), "Read2MeTests_" + Guid.NewGuid().ToString("N"));
@@ -78,8 +81,10 @@ internal sealed record ImportDump(IReadOnlyList<ImportDump.Section> Sections)
             await using (var root = services.BuildServiceProvider())
             await using (var scope = root.CreateAsyncScope())
             {
-                var outcome = await scope.ServiceProvider.GetRequiredService<BookUseCases>()
-                    .ImportAsync(new ProjectFolderId(folderName));
+                var useCases = scope.ServiceProvider.GetRequiredService<BookUseCases>();
+                var outcome = splitRules is null
+                    ? await useCases.ImportAsync(new ProjectFolderId(folderName))
+                    : await useCases.ImportManuallyAsync(new ProjectFolderId(folderName), splitRules);
                 if (outcome is not BookImportOutcome.Replaced)
                     throw new InvalidOperationException($"The import did not commit: {outcome}");
             }
@@ -97,6 +102,8 @@ internal sealed record ImportDump(IReadOnlyList<ImportDump.Section> Sections)
     /// <summary>Reads a Book back. Give it a fresh context: it tracks what it loads, for the shadow columns.</summary>
     public static async Task<ImportDump> OfBookAsync(ProjectDbContext db)
     {
+        // Nothing is written here, and Entry() would otherwise scan every loaded row for changes, once per row.
+        db.ChangeTracker.AutoDetectChangesEnabled = false;
         var characters = await db.Characters.ToDictionaryAsync(c => c.Id);
         var projects = await db.Projects.ToListAsync();
         var volumes = InOrder(await db.Volumes.ToListAsync(), v => v.Order);
