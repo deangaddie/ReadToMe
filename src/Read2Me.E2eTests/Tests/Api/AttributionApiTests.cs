@@ -207,6 +207,8 @@ public class AttributionApiTests(E2eAppFixture app) : IClassFixture<E2eAppFixtur
 
         (await Http.PostAsync($"{app.BaseUrl}/api/attribution/cancel", null)).EnsureSuccessStatusCode();
         await app.WaitForQueueDrainAsync("/api/attribution/queue");
+        // The host is shared: a hold left on would stop the next test.
+        app.FakeAi.ReleaseLlm();
 
         var items = await ItemsAsync(folder, book.ChapterId("ch1"));
         Assert.Equal(("sharp", true, false), Line(items["Mind the rope."]));
