@@ -136,6 +136,18 @@ public sealed partial class ScriptImportScoreTests
         Assert.Equal(["(the book itself)", chapter], now.Except(before).Select(l => l.Split('\t')[3]));
     }
 
+    /// <summary>An EPUB keeps its contents list, and a novel's script section has no acts (#698).</summary>
+    [Theory]
+    [InlineData("pg844.txt", "<null>|FIRST ACT|SECOND ACT|THIRD ACT")]
+    [InlineData("pg3825.txt", "<null>|ACT I|ACT II|ACT III|ACT IV|ACT V")]
+    [InlineData("pg805.txt", "source")]
+    public async Task ActHeadings_StartTheChaptersOfATextFile(string file, string chapters)
+    {
+        var dump = await ImportDump.OfFileAsync(Path.Combine(Folder, "texts", file));
+
+        Assert.Equal(chapters.Split('|'), dump.Sections.Skip(1).Select(s => s.Title));
+    }
+
     // ── scoring ──────────────────────────────────────────────────────────
 
     /// <summary>Only a direction about delivery may be a cue. Which of those are is ScriptDirectionTests'.</summary>

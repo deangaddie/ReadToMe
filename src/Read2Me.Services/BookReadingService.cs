@@ -37,7 +37,14 @@ namespace Read2Me.Services
             };
 
             logger.LogInformation("Book read complete for project '{Folder}'", folderName);
-            return detectScripts ?? detects ? read with { Content = ScriptDetector.Detect(read.Content) } : read;
+            if (!(detectScripts ?? detects)) return read;
+            return read with
+            {
+                // An EPUB has a contents list. A text file has only its act headings to go by.
+                Content = type is BookFileType.Text
+                    ? ScriptDetector.DetectInTextFile(read.Content)
+                    : ScriptDetector.Detect(read.Content),
+            };
         }
 
         /// <summary>
