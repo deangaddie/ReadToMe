@@ -6,7 +6,13 @@ import { Preflight } from '@app/shared/preflight';
 import { ConfirmService, confirmPermanent } from '@app/ui/dialogs';
 import type { PipelineActionEvent, PipelineCheckpointEvent } from '@app/ui/pipeline';
 import { ToastService } from '@app/ui/toast';
-import { addPausesAction, rereadAction } from '../book/book-actions';
+import {
+  addPausesAction,
+  ordinaryRereadAction,
+  type RereadAction,
+  rereadAction,
+  scriptRereadAction,
+} from '../book/book-actions';
 import { type BookAddress, bookLink } from '../book/book-address';
 import type { StepActionId, StepId } from './pipeline-steps';
 import type { ProjectStore } from './project-store';
@@ -56,21 +62,16 @@ export class StepRunner {
     }
     switch (action as StepActionId) {
       case 'readBook':
-        return this.run(step, action, async () => {
+        return this.runImport(step, action, async () => {
           await this.projects.import(folder);
           this.toast.success('Book read in');
         });
       case 'reread':
-        if (
-          !(await this.confirm.confirm(
-            rereadAction.confirm(this.store.status()?.checkpoints ?? {}),
-          ))
-        )
-          return;
-        return this.run(step, action, async () => {
-          await rereadAction.command(this.projects, folder);
-          this.toast.success('Book reread');
-        });
+        return this.reread(folder, step, action, rereadAction);
+      case 'rereadOrdinary':
+        return this.reread(folder, step, action, ordinaryRereadAction);
+      case 'rereadForScripts':
+        return this.reread(folder, step, action, scriptRereadAction);
       case 'addPauses':
         return this.addPauses(folder, step, action);
       case 'openCast':
@@ -100,6 +101,20 @@ export class StepRunner {
           );
         });
     }
+  }
+
+  private async reread(
+    folder: string,
+    step: string,
+    action: string,
+    reread: RereadAction,
+  ): Promise<void> {
+    const checkpoints = this.store.status()?.checkpoints ?? {};
+    if (!(await this.confirm.confirm(reread.confirm(checkpoints)))) return;
+    return this.runImport(step, action, async () => {
+      await reread.command(this.projects, folder);
+      this.toast.success('Book reread');
+    });
   }
 
   /** A pill PUTs its state; the receipt refreshes the row (and `run` refetches for a silent hub). */
@@ -154,13 +169,23 @@ export class StepRunner {
     );
   }
 
+  /** An import: what it found is on the detail, so that is read again beside the status. */
+  private runImport(step: string, action: string, command: () => Promise<void>): Promise<void> {
+    return this.run(step, action, command, () => this.store.reload());
+  }
+
   /** Runs one command with every surface busy; failures become a ProblemDetails toast. */
-  private async run(step: string, action: string, command: () => Promise<void>): Promise<void> {
+  private async run(
+    step: string,
+    action: string,
+    command: () => Promise<void>,
+    refresh: () => Promise<void> = () => this.store.refreshStatus(),
+  ): Promise<void> {
     this._busy.set(`${step}:${action}`);
     try {
       await command();
       // The receipt refetches too; this keeps the stepper right when the hub is disconnected.
-      await this.store.refreshStatus();
+      await refresh();
     } catch (error) {
       this.toast.problem(toApiError(error).toProblem());
     } finally {

@@ -20,7 +20,12 @@ import { ProjectStore } from '../project/project-store';
 import { addTitlesCommand, addedTitlesMessage } from './add-titles';
 import { openAddTitlesDialog } from './add-titles-dialog';
 import { AudioGenerator } from './audio-generator';
-import { addPausesAction, rereadAction } from './book-actions';
+import {
+  addPausesAction,
+  ordinaryRereadAction,
+  type RereadAction,
+  rereadAction,
+} from './book-actions';
 import { BookEditor } from './book-editor';
 import { BookStore } from './book-store';
 import { type HeadingRef, type TreeNode, placeholderTitleClass } from './book-tree';
@@ -723,7 +728,16 @@ export class BookPage extends R2mElement {
       glyph: IconName,
       run: () => void,
       hint: string | null = null,
-    ) => menuItem({ action, label, icon: glyph, run, ...(hint === null ? {} : { hint }) });
+      destructive = false,
+    ) =>
+      menuItem({
+        action,
+        label,
+        icon: glyph,
+        run,
+        destructive,
+        ...(hint === null ? {} : { hint }),
+      });
     const block = withLocal(this.editor.block(), !this.store.overview());
     return html`${gated(
         block,
@@ -752,6 +766,18 @@ export class BookPage extends R2mElement {
         ${menuHeading('Structure')}
         ${entry('reread', 'Reread… (auto splits)', 'restart_alt', () => void this.reread())}
         ${entry('manual-reread', 'Reread with split rules…', 'tune', () => void this.rereadManually())}
+        ${
+          this.project.detail()?.scriptFound
+            ? entry(
+                'reread-ordinary',
+                'Reread as an ordinary book…',
+                'restart_alt',
+                () => void this.reread(ordinaryRereadAction),
+                null,
+                true,
+              )
+            : nothing
+        }
         <hr class="r2m-menu__divider" />
         ${menuHeading('Text')}
         ${entry('edit-with-ai', 'Edit with AI…', 'auto_fix_high', () => void this.editWithAi())}
@@ -987,11 +1013,9 @@ export class BookPage extends R2mElement {
     await this.editor.run(addPausesAction.command);
   }
 
-  private async reread(): Promise<void> {
-    const ok = await this.confirm.confirm(
-      rereadAction.confirm(this.project.status()?.checkpoints ?? {}),
-    );
-    if (ok) await this.editor.reread();
+  private async reread(action: RereadAction = rereadAction): Promise<void> {
+    const ok = await this.confirm.confirm(action.confirm(this.project.status()?.checkpoints ?? {}));
+    if (ok) await this.editor.reread(action);
   }
 
   private async rereadManually(): Promise<void> {

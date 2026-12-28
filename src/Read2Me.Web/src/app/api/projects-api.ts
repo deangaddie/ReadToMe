@@ -51,9 +51,15 @@ export class ProjectsApi {
     return this.api.delete('/api/projects/{folder}', { path: { folder } });
   }
 
-  /** Reads the stored book file into structure; `reread` clears existing content first. 422 on reader failure. */
-  import(folder: string, reread = false): Promise<void> {
-    return this.api.post('/api/projects/{folder}/import', { path: { folder }, body: { reread } });
+  /**
+   * Reads the stored book file into structure; `reread` clears existing content first. `detectScripts`
+   * is remembered for later imports; left out, the book's own setting holds. 422 on reader failure.
+   */
+  import(folder: string, reread = false, detectScripts?: boolean): Promise<void> {
+    return this.api.post('/api/projects/{folder}/import', {
+      path: { folder },
+      body: { reread, ...(detectScripts === undefined ? {} : { detectScripts }) },
+    });
   }
 
   /** Re-splits the stored file by hand-chosen rules, replacing existing content. 400 on a bad form, 422 on reader failure. */

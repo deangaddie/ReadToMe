@@ -3227,7 +3227,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Read the stored book file into volumes/chapters/paragraphs. reread=true clears existing content first. 204 on success. An X-Origin-Id header (GUID) is echoed as originId on the mutation receipt the live hub publishes. */
+        /** Read the stored book file into volumes/chapters/paragraphs. reread=true clears existing content first. detectScripts says whether to look for scripts and is remembered; left out, the book's own setting holds. 204 on success. An X-Origin-Id header (GUID) is echoed as originId on the mutation receipt the live hub publishes. */
         post: {
             parameters: {
                 query?: never;
@@ -9966,7 +9966,12 @@ export interface components {
          */
         HistoryStepKind: "Request" | "BackgroundRun" | "Restore" | "Started" | "Import";
         ImportRequest: {
-            /** @default false */
+            /** @description Whether to look for scripts, remembered for later imports. Null or left out: the book's own setting. */
+            detectScripts?: null | boolean;
+            /**
+             * @description Clears existing content first.
+             * @default false
+             */
             reread: boolean;
         };
         /**
@@ -10669,11 +10674,14 @@ export interface components {
             author: string;
             bookTitle: string;
             coverImage: null | string;
+            /** @description Whether imports of this book look for scripts. */
+            detectScripts: boolean;
             fileType: components["schemas"]["BookFileType"];
             filename: string;
             folderName: string;
             narrator: components["schemas"]["NarratorDto"];
             narratorOnlyMode: boolean;
+            scriptFound: null | components["schemas"]["ScriptFound"];
             series: null | components["schemas"]["ProjectSeries"];
             title: string;
         };
@@ -11071,6 +11079,58 @@ export interface components {
         };
         /** @enum {unknown} */
         RuleMoveDirection: "Up" | "Down";
+        /** @description What an import found in one chapter. */
+        ScriptChapter: {
+            /**
+             * Format: int32
+             * @description Directions that became delivery cues.
+             */
+            cues: number;
+            /**
+             * Format: uuid
+             * @description The chapter's id when the book was read in. The chapter may be gone since.
+             */
+            id: string;
+            /** @description The labels, the most used first. */
+            labels: components["schemas"]["ScriptLabelCount"][];
+            /**
+             * Format: int32
+             * @description Directions of a speech that the narrator reads.
+             */
+            narratedDirections: number;
+            /** @description The title of the chapter's part, or null when it has none. */
+            partTitle: null | string;
+            /**
+             * Format: int32
+             * @description Paragraphs printed under a label.
+             */
+            speeches: number;
+            title: null | string;
+            /**
+             * Format: int32
+             * @description Those of them whose words were left for attribution, as their label is not a name.
+             */
+            unattributed: number;
+        };
+        /**
+         * @description What an import found when it read a script (ADR 0020): fixed when the book was read in, so it does not
+         *     follow later edits. Stored as JSON on ScriptFound? Project.ScriptFound.
+         */
+        ScriptFound: {
+            /** @description The chapters that hold a script, in book order. Never empty. */
+            chapters: components["schemas"]["ScriptChapter"][];
+        };
+        ScriptLabelCount: {
+            /**
+             * Format: int32
+             * @description Speeches under it.
+             */
+            count: number;
+            /** @description The label as printed: `ALGERNON.` */
+            label: string;
+            /** @description The name of the Character it gave them, or null when it is not a name (`Q.`). */
+            speaker: null | string;
+        };
         SemanticSimilarityServiceConfig: {
             /** Format: int32 */
             id: number;
@@ -12399,6 +12459,9 @@ export type RestoreEventKind = components['schemas']['RestoreEventKind'];
 export type RestorePreviewDto = components['schemas']['RestorePreviewDto'];
 export type RestoreResultDto = components['schemas']['RestoreResultDto'];
 export type RuleMoveDirection = components['schemas']['RuleMoveDirection'];
+export type ScriptChapter = components['schemas']['ScriptChapter'];
+export type ScriptFound = components['schemas']['ScriptFound'];
+export type ScriptLabelCount = components['schemas']['ScriptLabelCount'];
 export type SemanticSimilarityServiceConfig = components['schemas']['SemanticSimilarityServiceConfig'];
 export type SemanticSimilarityServiceType = components['schemas']['SemanticSimilarityServiceType'];
 export type SemanticSimilaritySettingsSchema = components['schemas']['SemanticSimilaritySettingsSchema'];

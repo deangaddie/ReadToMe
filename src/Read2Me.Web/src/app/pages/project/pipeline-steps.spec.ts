@@ -78,6 +78,8 @@ function input(s: ProjectStatusDto, overrides: Partial<PipelineInput> = {}): Pip
     voiceBatchRunning: false,
     assemblyRunning: false,
     lastBuild: null,
+    scriptFound: false,
+    detectScripts: true,
     ...overrides,
   };
 }
@@ -477,10 +479,32 @@ describe('derivePipeline', () => {
         );
     });
 
+    it.each<[string, boolean, boolean, StepActionId[], string]>([
+      ['an ordinary book', false, true, ['reread'], 'Book read in · 10 items'],
+      ['a script', true, true, ['reread', 'rereadOrdinary'], 'Book read in · 10 items'],
+      [
+        'detection off',
+        false,
+        false,
+        ['reread', 'rereadForScripts'],
+        'Book read in · 10 items · read without looking for scripts',
+      ],
+    ])('offer the reread that fits %s (#699)', (_, scriptFound, detectScripts, ids, detail) => {
+      const row = step(input(status(), { scriptFound, detectScripts }), 'Import');
+      expect(row.actions.map((a) => a.id)).toEqual(ids);
+      expect(row.actions.every((a) => a.destructive)).toBe(true);
+      expect(row.detail).toBe(detail);
+    });
+
     it('label the rereads and the Book-bound actions as the spec words them', () => {
       const i = input(status());
       expect(action(i, 'Import', 'reread').label).toBe('Reread… (auto splits)');
       expect(action(i, 'Import', 'reread').destructive).toBe(true);
+      const scripts = input(status(), { scriptFound: true, detectScripts: false });
+      expect(action(scripts, 'Import', 'rereadOrdinary').label).toBe('Reread as an ordinary book…');
+      expect(action(scripts, 'Import', 'rereadForScripts').label).toBe(
+        'Reread and look for scripts…',
+      );
       expect(action(i, 'Structure', 'checkStructure').label).toBe('Check structure');
       expect(action(i, 'Structure', 'manualReread').label).toBe('Reread with split rules…');
       expect(action(i, 'Structure', 'manualReread').destructive).toBe(true);
@@ -554,10 +578,15 @@ describe('derivePipeline', () => {
 });
 
 describe('readOnlyPipeline (ticket 32)', () => {
-  const steps = () => readOnlyPipeline(derivePipeline(settled()), { reason: 'Viewing' });
+  const steps = () =>
+    readOnlyPipeline(derivePipeline(settled({ scriptFound: true, detectScripts: false })), {
+      reason: 'Viewing',
+    });
 
   it.each<[StepActionId, string | null]>([
     ['reread', 'Viewing'],
+    ['rereadOrdinary', 'Viewing'],
+    ['rereadForScripts', 'Viewing'],
     ['manualReread', 'Viewing'],
     ['attribute', 'Viewing'],
     ['editWithAi', 'Viewing'],
