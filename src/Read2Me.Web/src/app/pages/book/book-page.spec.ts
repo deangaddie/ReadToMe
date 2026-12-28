@@ -29,6 +29,7 @@ import { SelectionWorkflow } from './selection-workflow';
 import { SpeakerAssigner } from './speaker-assigner';
 import '../project/project-shell';
 import './book-page';
+import { ownText } from '../../../testing/own-text';
 import { blockedWith, isOff } from '../../../testing/description';
 
 const BASE = '/api/projects/dracula';
@@ -1119,6 +1120,80 @@ describe('r2m-book-page', () => {
         .click();
       await page.rendered();
       expect(page.querySelector('[role="menu"] [data-entry=release-narration]')).toBeNull();
+    });
+  });
+
+  describe('Script labels (#701)', () => {
+    beforeEach(() => {
+      localStorage.clear();
+      const scripted = DIALOG('p1');
+      scripted.items[0]!.scriptLabel = 'Q.';
+      api
+        .on('GET', BASE, {
+          folderName: 'dracula',
+          title: 'Dracula',
+          narrator: null,
+          narratorOnlyMode: false,
+          scriptFound: { chapters: [] },
+          detectScripts: true,
+        })
+        .on('GET', `${BASE}/nodes/Chapter/c1/children`, { paragraphs: [scripted, DIALOG('p2')] });
+    });
+    afterEach(() => localStorage.clear());
+
+    const toggle = (page: BookPage) =>
+      page.querySelector<HTMLButtonElement>('[data-action=toggle-script-labels]');
+    const labels = (page: BookPage) =>
+      Array.from(page.querySelectorAll('.r2m-item__script-label'), ownText);
+
+    it('the button sits beside Pronunciations, pressed, in Speakers mode only', async () => {
+      const { page } = await start('projects/dracula/book?mode=speakers');
+      expect(text(toggle(page))).toContain('Script labels');
+      expect(toggle(page)!.getAttribute('aria-pressed')).toBe('true');
+      expect(
+        toggle(page)!
+          .closest('.book__script-labels')!
+          .previousElementSibling!.getAttribute('data-action'),
+      ).toBe('toggle-pronunciations');
+      expect(labels(page)).toEqual(['Q.']);
+
+      for (const mode of ['read', 'audio']) {
+        page
+          .querySelector(`input[name=reader-mode][value=${mode}]`)!
+          .dispatchEvent(new Event('change'));
+        await settle();
+        expect(toggle(page)).toBeNull();
+        expect(labels(page)).toEqual([]);
+      }
+    });
+
+    it('a book where import found no script has no button', async () => {
+      api.on('GET', BASE, {
+        folderName: 'dracula',
+        title: 'Dracula',
+        narrator: null,
+        narratorOnlyMode: false,
+        scriptFound: null,
+        detectScripts: true,
+      });
+      const { page } = await start('projects/dracula/book?mode=speakers');
+      expect(toggle(page)).toBeNull();
+      expect(labels(page)).toEqual([]);
+    });
+
+    it('hides and shows the labels, and the next visit keeps the choice', async () => {
+      const first = await start('projects/dracula/book?mode=speakers');
+      toggle(first.page)!.click();
+      await settle();
+      expect(toggle(first.page)!.getAttribute('aria-pressed')).toBe('false');
+      expect(labels(first.page)).toEqual([]);
+
+      document.body.replaceChildren();
+      const { page } = await start('projects/dracula/book?mode=speakers');
+      expect(labels(page)).toEqual([]);
+      toggle(page)!.click();
+      await settle();
+      expect(labels(page)).toEqual(['Q.']);
     });
   });
 

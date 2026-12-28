@@ -74,6 +74,7 @@ function ctx(overrides: Partial<RowContext> = {}): RowContext {
     generating: false,
     marks: {},
     litMarks: new Set(),
+    scriptLabels: false,
     roster: ROSTER,
     ...overrides,
   };

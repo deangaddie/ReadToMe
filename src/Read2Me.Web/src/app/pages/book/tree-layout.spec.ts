@@ -1,32 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it } from 'bun:test';
+import { withBrokenStorage } from '../../../testing/broken-storage';
 import { TreeLayout } from './tree-layout';
 
 beforeEach(() => localStorage.clear());
 afterEach(() => localStorage.clear());
-
-/**
- * Runs `body` with `localStorage` broken as a browser that blocks storage breaks it: reading the
- * global throws, or (`'write'`) every write does. happy-dom's Storage ignores method spies.
- */
-function withBrokenStorage(broken: 'read' | 'write', body: () => void): void {
-  const real = localStorage;
-  const descriptor = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
-  const fail = () => {
-    throw new DOMException('storage blocked', 'SecurityError');
-  };
-  Object.defineProperty(globalThis, 'localStorage', {
-    configurable: true,
-    get:
-      broken === 'read'
-        ? fail
-        : () => ({ getItem: (key: string) => real.getItem(key), setItem: fail }),
-  });
-  try {
-    body();
-  } finally {
-    if (descriptor) Object.defineProperty(globalThis, 'localStorage', descriptor);
-  }
-}
 
 describe('TreeLayout', () => {
   it('starts at 280px and shown', () => {
