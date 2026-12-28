@@ -253,6 +253,33 @@ namespace Read2Me.Tests.Services
             Assert.Equal([new ContextItem(b.ItemId("d1"), "“Me.”", "dialog", "Alice")], chapter[1].Items);
         }
 
+        [Fact]
+        public async Task GetChapterParagraphsForAttribution_CarriesTheScriptLabelAndTheProtection()
+        {
+            var b = new BookHierarchyBuilder(OpenDbAsync)
+                .WithCharacter("court", new Character { Id = Guid.NewGuid(), Name = "The Court" });
+            await b.AddVolume("vol", v => v.AddChapter("ch", c => c
+                .AddParagraph("p0", p => p.AddCharacterLine("d0", "Proceed.", speaker: "court"))
+                .AddParagraph("p1", p => p.AddRawItem("d1", ParagraphItemType.Speech, "Your name?"))))
+                .BuildAsync();
+            await using (var db = await OpenDbAsync())
+            {
+                var named = (await db.ParagraphItems.FindAsync([b.ItemId("d0")], TestContext.Current.CancellationToken))!;
+                (named.ScriptLabel, named.SpeakerProtected) = ("THE COURT.", true);
+                (await db.ParagraphItems.FindAsync([b.ItemId("d1")], TestContext.Current.CancellationToken))!.ScriptLabel = "Q.";
+                await db.SaveChangesAsync(TestContext.Current.CancellationToken);
+            }
+
+            var chapter = await _reader.GetChapterParagraphsForAttributionAsync(_folder, b.ChapterId("ch"));
+
+            Assert.Equal(
+                [
+                    new ContextItem(b.ItemId("d0"), "Proceed.", "dialog", "The Court", "THE COURT.", SpeakerProtected: true),
+                    new ContextItem(b.ItemId("d1"), "Your name?", "dialog", "unknown", "Q."),
+                ],
+                chapter.SelectMany(p => p.Items));
+        }
+
         // ── GetParagraphBatchContextAsync ─────────────────────────────────────
 
         [Fact]

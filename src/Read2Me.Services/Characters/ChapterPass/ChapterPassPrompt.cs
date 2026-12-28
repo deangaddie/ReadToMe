@@ -140,7 +140,7 @@ namespace Read2Me.Services.Characters.ChapterPass
                         sb.Append('{').Append(name).Append("} ");
                     sb.Append('⟦').Append(k).Append('.').Append(ii).Append('⟧');
                 }
-                sb.Append(items[ii].Text);
+                sb.Append(items[ii].PromptText);
             }
             return sb.ToString();
         }

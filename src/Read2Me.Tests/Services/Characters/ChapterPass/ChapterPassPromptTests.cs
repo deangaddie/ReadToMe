@@ -111,6 +111,18 @@ namespace Read2Me.Tests.Services.Characters.ChapterPass
         }
 
         [Fact]
+        public void A_printed_label_that_is_not_a_name_is_shown_in_front_of_the_text()
+        {
+            var p0 = Para(Dialog("Your name?", "Watson") with { ScriptLabel = "Q." });
+            var p1 = Para(Dialog("Proceed.", "Holmes") with { ScriptLabel = "HOLMES." });
+            var p2 = Para(Dialog("“No.”"));
+
+            Assert.StartsWith(
+                "Passage:\n[0] {Watson} ⟦0.0⟧Q. Your name?\n[1] {Holmes} ⟦1.0⟧Proceed.\n",
+                Build([p0, p1, p2], [p2]).UserMessage(2, 0));
+        }
+
+        [Fact]
         public void Stamps_on_queued_paragraphs_are_hidden()
         {
             var p0 = Para(Dialog("“Hi.”", "Holmes"));

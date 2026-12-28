@@ -739,13 +739,13 @@ namespace Read2Me.Services.Llm
     /// either: the index is the whole handle the model gets, and the caller holds the index→id map.
     /// </summary>
     private static QueryItemDto[] ToQueryItemDtos(IReadOnlyList<ContextItem> items) =>
-        [.. items.Select((i, index) => new QueryItemDto(index, i.Type, i.Text))];
+        [.. items.Select((i, index) => new QueryItemDto(index, i.Type, i.PromptText))];
 
     private static SegmentedEntryDto ToSegmentedEntry(ContextParagraph p) =>
         new(ToSegmentDtos(p.Items));
 
     private static ContextSegmentDto[] ToSegmentDtos(IReadOnlyList<ContextItem> items) =>
-        [.. items.Select(i => new ContextSegmentDto(i.Text, i.Type, i.Speaker))];
+        [.. items.Select(i => new ContextSegmentDto(i.PromptText, i.Type, i.Speaker))];
 
     /// <summary>
     /// Replaces each "{{key}}" literal with values[key]. Unknown tokens are left intact.

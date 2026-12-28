@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using Microsoft.Extensions.DependencyInjection;
+using Read2Me.Data;
 using Read2Me.E2eTests.Infrastructure;
 using Read2Me.E2eTests.Infrastructure.FakeAi;
 
@@ -51,6 +52,96 @@ public class AttributionApiTests(E2eAppFixture app) : IClassFixture<E2eAppFixtur
         Assert.NotEmpty(characterItems);
         Assert.All(characterItems, i =>
             Assert.NotEqual(JsonValueKind.Null, i.GetProperty("characterId").ValueKind));
+    }
+
+    /// <summary>
+    /// A transcript's <c>Q.</c> and <c>A.</c> lines in each prompt style: one request for the whole
+    /// exchange, a Character for a new name, no cue written, and an unknown answer filled in from one
+    /// line assigned by hand.
+    /// </summary>
+    [Theory]
+    [InlineData("Full")]
+    [InlineData("Simple")]
+    [InlineData("Chapter")]
+    public async Task An_exchange_is_one_request_and_one_hand_assigned_line_fills_the_rest(string style)
+    {
+        var folder = $"api-exchange-{Guid.NewGuid():N}";
+        var builder = await app.SeedNarrationBookAsync(folder, "Trial",
+            ["TOBY FINCH, sworn. Examined by Ada Crane:", "Your name?", "Toby, sir.", "Where were you?", "Under the jetty."]);
+        await using (var scope = app.Services.CreateAsyncScope())
+        await using (var db = await scope.ServiceProvider.GetRequiredService<IProjectDbContextFactory>()
+            .CreateAsync(Path.Combine(app.WorkspaceDir, folder)))
+        {
+            foreach (var item in db.ParagraphItems.Where(i => i.Text != null && !i.Text.StartsWith("TOBY FINCH")))
+                (item.CharacterId, item.ScriptLabel, item.VoiceInstructions) =
+                    (null, item.Text!.EndsWith('?') ? "Q." : "A.", "softly");
+            await db.SaveChangesAsync(TestContext.Current.CancellationToken);
+        }
+
+        var active = JsonElement.Parse(await Http.GetStringAsync($"{app.BaseUrl}/api/settings/llm/active"));
+        await SetChainAsync([new { configId = active.GetProperty("id").GetInt32(), thinking = false, promptStyle = style }]);
+        try
+        {
+            app.FakeAi.LlmReply = _ => "Q = Ada Crane\nA = Unknown";
+            var before = PromptCount();
+            await AttributeAsync();
+
+            Assert.Equal(before + 1, PromptCount());
+            var lines = await LinesAsync();
+            Assert.Equal(["Q.", "A.", "Q.", "A."], lines.Select(l => l.GetProperty("scriptLabel").GetString()));
+            Assert.Equal(["Ada Crane", null, "Ada Crane", null], await SpeakersAsync(lines));
+
+            var assigned = await Http.PostAsJsonAsync($"{app.BaseUrl}/api/projects/{folder}/commands", new
+            {
+                type = "CreateCharacterAndAssign", name = "Toby Finch", itemId = lines[1].GetProperty("id").GetGuid(),
+            });
+            assigned.EnsureSuccessStatusCode();
+            await AttributeAsync();
+
+            Assert.Equal(before + 1, PromptCount());
+            lines = await LinesAsync();
+            Assert.Equal(["Ada Crane", "Toby Finch", "Ada Crane", "Toby Finch"], await SpeakersAsync(lines));
+            Assert.All(lines, l =>
+            {
+                Assert.Equal("softly", l.GetProperty("voiceInstructions").GetString());
+                Assert.False(l.GetProperty("cueAsked").GetBoolean());
+                Assert.False(l.GetProperty("speakerProtected").GetBoolean());
+            });
+        }
+        finally
+        {
+            await SetChainAsync([]);
+        }
+
+        async Task SetChainAsync(object[] steps) =>
+            (await Http.PutAsJsonAsync($"{app.BaseUrl}/api/settings/llm/attribution-chain",
+                new { steps, selfConsistency = false })).EnsureSuccessStatusCode();
+
+        int PromptCount()
+        {
+            lock (app.FakeAi.LlmPromptsSeen) return app.FakeAi.LlmPromptsSeen.Count;
+        }
+
+        async Task AttributeAsync()
+        {
+            (await Http.PostAsJsonAsync($"{app.BaseUrl}/api/projects/{folder}/attribution/enqueue",
+                new { level = "Chapter", nodeId = builder.ChapterId("ch1"), unprocessedOnly = true })).EnsureSuccessStatusCode();
+            await app.WaitForQueueDrainAsync("/api/attribution/queue");
+        }
+
+        async Task<List<JsonElement>> LinesAsync() =>
+            [.. JsonElement.Parse(await Http.GetStringAsync(
+                    $"{app.BaseUrl}/api/projects/{folder}/nodes/Chapter/{builder.ChapterId("ch1")}/children"))
+                .GetProperty("paragraphs").EnumerateArray()
+                .SelectMany(p => p.GetProperty("items").EnumerateArray())
+                .Where(i => i.GetProperty("scriptLabel").ValueKind == JsonValueKind.String)];
+
+        async Task<List<string?>> SpeakersAsync(List<JsonElement> lines)
+        {
+            var cast = JsonElement.Parse(await Http.GetStringAsync($"{app.BaseUrl}/api/projects/{folder}/characters"))
+                .EnumerateArray().ToDictionary(c => c.GetProperty("id").GetGuid(), c => c.GetProperty("name").GetString());
+            return [.. lines.Select(l => l.GetProperty("characterId") is { ValueKind: JsonValueKind.String } id ? cast[id.GetGuid()] : null)];
+        }
     }
 
     [Fact]

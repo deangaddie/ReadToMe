@@ -19,6 +19,12 @@ namespace Read2Me.Services.Characters.ChapterPass
         public static bool NeedsTrim(int systemChars, int passageChars, int questionChars) =>
             systemChars + passageChars + questionChars > MaxPromptChars;
 
+        /// <summary>llama's 400 for a prompt longer than the context: "…exceeds the available context size…".</summary>
+        public static bool IsContextOverflow(string? error) =>
+            error is not null
+            && error.Contains("exceed", StringComparison.OrdinalIgnoreCase)
+            && error.Contains("context", StringComparison.OrdinalIgnoreCase);
+
         /// <summary>
         /// The next trim start: the midpoint of [<paramref name="trimStart"/>, <paramref name="currentK"/>),
         /// rounded up so a trim with any line to drop drops at least one. Never past the current paragraph.

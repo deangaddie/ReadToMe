@@ -41,6 +41,12 @@ curl -s http://localhost:5000/api/projects/{folder}/characters/{characterId}/lin
 curl -s 'http://localhost:5000/api/projects/{folder}/paragraphs/{paragraphId}/context?chapterId={chapterId}&before=3&after=2'
 ```
 
+Script lines whose `scriptLabel` is not a name (`Q.`, `A.`, `HE:`) are worked out once per
+**exchange** (`context/attribution.md`), before the rest of the chapter: only the speaker is written,
+never the cue. To fix one that came back unknown, assign one line and enqueue with
+`unprocessedOnly` again: the exchange's other unattributed lines with that label take the same
+speaker without an LLM request.
+
 Manual fixes go through the generic commands endpoint ([book-commands.md](book-commands.md)), e.g.
 `SetParagraphCharacter`, or `SetParagraphsCharacter` for a whole selection — preview what it
 would write first:

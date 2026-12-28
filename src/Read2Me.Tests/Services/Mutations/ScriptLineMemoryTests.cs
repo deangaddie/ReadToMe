@@ -68,6 +68,22 @@ public class ScriptLineMemoryTests : ProjectDbTestBase
     }
 
     [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task A_speakers_only_answer_leaves_the_cue_and_cue_asked_alone(bool cueAsked)
+    {
+        await SeedAsync(i => { i.VoiceInstructions = "softly"; i.CueAsked = cueAsked; });
+
+        await CommitAsync(new AttributeParagraphItemsMutation(
+            _folder, _book.ParagraphId("p"), [new ItemAttribution(_book.ItemId("line"), BobId, null)],
+            SpeakersOnly: true));
+
+        var line = await LineAsync();
+        Assert.Equal((BobId, "softly", cueAsked, false),
+            (line.CharacterId, line.VoiceInstructions, line.CueAsked, line.SpeakerProtected));
+    }
+
+    [Theory]
     [InlineData("softly")]
     [InlineData(null)] // "plain"
     public async Task An_answer_for_a_line_with_a_speaker_turns_cue_asked_on(string? cue)
