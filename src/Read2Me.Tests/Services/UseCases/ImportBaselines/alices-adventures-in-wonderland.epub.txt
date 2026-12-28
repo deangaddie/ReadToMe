@@ -1,0 +1,17 @@
+a7b82b46878e5e11	0	0	(the book itself)
+212969bdb95100ae	2	2	Alice’s Adventures in Wonderland
+a27ea442e96da9cc	1	1	THE MILLENNIUM FULCRUM EDITION 3.0
+404ad62c2218eaa1	13	13	Contents
+13c445f4e9d18943	27	97	CHAPTER I. Down the Rabbit-Hole
+d9012ab5d3ce8b13	26	102	CHAPTER II. The Pool of Tears
+c90713f71048917b	49	138	CHAPTER III. A Caucus-Race and a Long Tale
+31bcb4bab677f3c0	43	129	CHAPTER IV. The Rabbit Sends in a Little Bill
+ed8dc640f5961439	70	187	CHAPTER V. Advice from a Caterpillar
+cba119f6d78abb0b	81	210	CHAPTER VI. Pig and Pepper
+a086b13363006ed7	106	277	CHAPTER VII. A Mad Tea-Party
+42d1664a26234524	72	182	CHAPTER VIII. The Queen’s Croquet-Ground
+146c608e46040845	93	244	CHAPTER IX. The Mock Turtle’s Story
+4d1e72a9a6b8d30f	77	210	CHAPTER X. The Lobster Quadrille
+173f0b6a81df029c	75	194	CHAPTER XI. Who Stole the Tarts?
+f31d0737fb1a50f4	68	170	CHAPTER XII. Alice’s Evidence
+9d9eafd33ed313de	47	70	THE FULL PROJECT GUTENBERG™ LICENSE
