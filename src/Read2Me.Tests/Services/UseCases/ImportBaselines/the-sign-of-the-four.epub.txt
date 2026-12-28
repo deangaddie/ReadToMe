@@ -1,0 +1,16 @@
+e1e99f77dd7ecf47	847	1512	(the book itself)
+2dfe678ff4012d2f	2	2	The Sign of the Four
+dc53b858456cc3b4	13	13	Contents
+e17f59d5495be868	56	125	Chapter I The Science of Deduction
+b1167f936c643830	41	89	Chapter II The Statement of the Case
+ee9f23beb2af4588	29	52	Chapter III In Quest of a Solution
+835497749b1594da	41	96	Chapter IV The Story of the Bald-Headed Man
+045d6fef732882fe	59	116	Chapter V The Tragedy of Pondicherry Lodge
+bd5f8cb381febd05	77	163	Chapter VI Sherlock Holmes Gives a Demonstration
+830f64506d3ff18a	80	121	Chapter VII The Episode of the Barrel
+b87a15acd830547a	83	139	Chapter VIII The Baker Street Irregulars
+efecbb1bc0d2d0f4	99	164	Chapter IX A Break in the Chain
+fc451b428c01976d	49	88	Chapter X The End of the Islander
+bcd8b89bb1c576c4	42	92	Chapter XI The Great Agra Treasure
+179766aa61b4f362	129	182	Chapter XII The Strange Story of Jonathan Small
+9d9eafd33ed313de	47	70	THE FULL PROJECT GUTENBERG™ LICENSE
