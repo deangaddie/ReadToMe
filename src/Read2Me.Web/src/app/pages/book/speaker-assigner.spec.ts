@@ -39,6 +39,10 @@ describe('SpeakerAssigner', () => {
     characterId,
     audioFileName,
     voiceInstructions: null,
+    scriptLabel: null,
+    speakerProtected: false,
+    cueProtected: false,
+    cueAsked: false,
     orderKey: id,
     isPause: false,
   });

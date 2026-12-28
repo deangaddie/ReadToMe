@@ -10469,17 +10469,24 @@ export interface components {
         /**
          * @description string ParagraphItemDto.OrderKey is the item's fractional position key within its paragraph (items
          *     arrive already in that order). ApiItemType ParagraphItemDto.ItemType stays for older clients; new ones read
-         *     bool ParagraphItemDto.IsPause and the speaker.
+         *     bool ParagraphItemDto.IsPause and the speaker. The last four are what a script line remembers (ADR 0020),
+         *     read-only: string? ParagraphItemDto.ScriptLabel is the label as printed, bool ParagraphItemDto.SpeakerProtected and
+         *     bool ParagraphItemDto.CueProtected mean no run changes that value, and bool ParagraphItemDto.CueAsked tells an
+         *     empty cue a run answered "plain" from one never asked.
          */
         ParagraphItemDto: {
             audioFileName: null | string;
             /** Format: uuid */
             characterId: null | string;
+            cueAsked: boolean;
+            cueProtected: boolean;
             /** Format: uuid */
             id: string;
             isPause: boolean;
             itemType: components["schemas"]["ApiItemType"];
             orderKey: string;
+            scriptLabel: null | string;
+            speakerProtected: boolean;
             text: null | string;
             voiceInstructions: null | string;
         };

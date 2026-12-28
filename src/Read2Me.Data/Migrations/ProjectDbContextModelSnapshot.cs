@@ -179,6 +179,12 @@ namespace Read2Me.Data.Migrations
                     b.Property<Guid?>("CharacterId")
                         .HasColumnType("TEXT");
 
+                    b.Property<bool>("CueAsked")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("CueProtected")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("ItemType")
                         .IsRequired()
                         .HasColumnType("TEXT");
@@ -191,6 +197,12 @@ namespace Read2Me.Data.Migrations
 
                     b.Property<Guid>("ParagraphId")
                         .HasColumnType("TEXT");
+
+                    b.Property<string>("ScriptLabel")
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("SpeakerProtected")
+                        .HasColumnType("INTEGER");
 
                     b.Property<string>("Text")
                         .HasColumnType("TEXT");

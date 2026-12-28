@@ -81,3 +81,6 @@ The filter, measured with `corpus/filter.mjs --roster --min 5`:
   conservative.
 - Releasing reads the scope's narration-only paragraphs into memory, because the text rules don't translate to SQL.
   A Part is a few thousand paragraphs at most.
+- **Amended 2026-12-28**: "The import split stays the quote scan. Speech markers are not detected at import" is replaced
+  by [ADR 0020](0020-scripts-are-detected-at-import.md): import now detects speaker labels, by its own rules. Release
+  narration itself is unchanged.

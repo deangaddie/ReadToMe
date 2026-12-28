@@ -199,6 +199,45 @@ public class RestoreTests : ProjectDbTestBase
         Assert.Equal(_book.ItemId("i1"), (await db.AudioReviews.SingleAsync(TestContext.Current.CancellationToken)).ParagraphItemId);
     }
 
+    // ── what a line remembers (ADR 0020) ────────────────────────────────────
+
+    [Fact]
+    public async Task Restore_BringsBackAllFourRememberedValues()
+    {
+        await SeedAsync();
+        await SetRememberedAsync("i1", "ALICE.", on: true);
+        await CommitAsync(new CreateCharacterMutation(_folder, "Alice"));
+        var target = await TipAsync();
+        await SetRememberedAsync("i1", null, on: false);
+        await SetRememberedAsync("i2", "Q.", on: true);
+
+        Assert.IsType<RestoreOutcome.Restored>(await RestoreAsync(target));
+
+        Assert.Equal(("ALICE.", true, true, true), await RememberedAsync("i1"));
+        Assert.Equal((null, false, false, false), await RememberedAsync("i2"));
+    }
+
+    [Theory]
+    [InlineData("Q.", false)] // the label alone
+    [InlineData(null, true)] // the protections and Cue asked alone
+    public async Task ADifferenceInTheRememberedValuesAlone_KeepsTheAudio(string? label, bool on)
+    {
+        await SeedAsync();
+        await CommitAsync(new CreateCharacterMutation(_folder, "Alice"));
+        await RecordTakeAsync("i1", "i1.wav");
+        var target = await TipAsync();
+        await SetRememberedAsync("i1", label, on);
+
+        Assert.Equal(0, await PreviewAsync(target));
+        var restored = Assert.IsType<RestoreOutcome.Restored>(await RestoreAsync(target));
+
+        Assert.Equal(0, restored.AudioDiscardCount);
+        Assert.Equal((null, false, false, false), await RememberedAsync("i1"));
+        await using var db = await OpenDbAsync();
+        Assert.Equal("i1.wav", (await db.ParagraphItems.SingleAsync(i => i.Id == _book.ItemId("i1"), TestContext.Current.CancellationToken)).AudioFileName);
+        Assert.Single(await db.AudioReviews.ToListAsync(TestContext.Current.CancellationToken));
+    }
+
     // ── a Restore across a Pronunciation change discards by Spoken text ─────
 
     [Fact]
@@ -545,6 +584,25 @@ public class RestoreTests : ProjectDbTestBase
         await WriteAsync("cover.png", "second cover");
         await CommitAsync(new SetCoverImageMutation(_folder, "cover.png"));
         return (path, target);
+    }
+
+    /// <summary>
+    /// Written straight to the project: no mutation sets a Script label or a Protected speaker until
+    /// script import does, and a Restore works from the live rows as they stand.
+    /// </summary>
+    private async Task SetRememberedAsync(string item, string? label, bool on)
+    {
+        await using var db = await OpenDbAsync();
+        var row = await db.ParagraphItems.SingleAsync(i => i.Id == _book.ItemId(item));
+        (row.ScriptLabel, row.SpeakerProtected, row.CueProtected, row.CueAsked) = (label, on, on, on);
+        await db.SaveChangesAsync();
+    }
+
+    private async Task<(string?, bool, bool, bool)> RememberedAsync(string item)
+    {
+        await using var db = await OpenDbAsync();
+        var row = await db.ParagraphItems.SingleAsync(i => i.Id == _book.ItemId(item));
+        return (row.ScriptLabel, row.SpeakerProtected, row.CueProtected, row.CueAsked);
     }
 
     private async Task<string?> CoverAsync()

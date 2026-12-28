@@ -42,6 +42,39 @@ public class ReaderApiTests(E2eAppFixture app) : IClassFixture<E2eAppFixture>
         Assert.False(item.GetProperty("isPause").GetBoolean());
         Assert.Equal(JsonValueKind.Null, item.GetProperty("voiceInstructions").ValueKind);
         Assert.Equal("Narration", item.GetProperty("itemType").GetString());
+        Assert.Equal(JsonValueKind.Null, item.GetProperty("scriptLabel").ValueKind);
+        foreach (var flag in new[] { "speakerProtected", "cueProtected", "cueAsked" })
+            Assert.False(item.GetProperty(flag).GetBoolean());
+    }
+
+    /// <summary>What a line remembers (ADR 0020), each field told apart from the others.</summary>
+    [Theory]
+    [InlineData("speakerProtected")]
+    [InlineData("cueProtected")]
+    [InlineData("cueAsked")]
+    public async Task An_item_read_carries_its_script_label_and_each_remembered_flag(string set)
+    {
+        var folder = $"api-reader-remembered-{Guid.NewGuid():N}";
+        var book = await app.SeedProjectAsync(folder, "Script Book", "Author");
+        using (var scope = app.Services.CreateScope())
+        await using (var db = await scope.ServiceProvider.GetRequiredService<IProjectDbContextFactory>().CreateAsync(Path.Combine(app.WorkspaceDir, folder)))
+        {
+            var line = (await db.ParagraphItems.FindAsync(book.ItemId("line1")))!;
+            line.ScriptLabel = "ALGERNON.";
+            line.SpeakerProtected = set == "speakerProtected";
+            line.CueProtected = set == "cueProtected";
+            line.CueAsked = set == "cueAsked";
+            await db.SaveChangesAsync();
+        }
+
+        var paragraphs = (await GetJsonAsync(
+            $"/api/projects/{folder}/nodes/Chapter/{book.ChapterId("ch1")}/children")).GetProperty("paragraphs");
+
+        var item = paragraphs.EnumerateArray().SelectMany(p => p.GetProperty("items").EnumerateArray())
+            .Single(i => i.GetProperty("id").GetGuid() == book.ItemId("line1"));
+        Assert.Equal("ALGERNON.", item.GetProperty("scriptLabel").GetString());
+        foreach (var flag in new[] { "speakerProtected", "cueProtected", "cueAsked" })
+            Assert.Equal(flag == set, item.GetProperty(flag).GetBoolean());
     }
 
     [Fact]

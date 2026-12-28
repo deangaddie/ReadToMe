@@ -285,7 +285,8 @@ public sealed class MergeCharactersMutationImplementation : IBookMutationImpleme
 
 /// <summary>
 /// Removes a Character. Its lines survive as unattributed dialog for the attribution queue to answer
-/// again — the text was still spoken, only by nobody the roster now knows — while its aliases,
+/// again — the text was still spoken, only by nobody the roster now knows — so a Protected speaker
+/// loses its protection, as when a speaker is cleared by hand (ADR 0020). Its aliases,
 /// Voices and Voice Rules go with it.
 /// <para>
 /// A narrator link to it is cleared inside the same transaction, so the delete and the unlink cannot
@@ -306,7 +307,9 @@ public sealed class DeleteCharacterMutationImplementation : IBookMutationImpleme
 
         var lines = await db.ParagraphItems
             .Where(i => i.CharacterId == mutation.CharacterId)
-            .ExecuteUpdateAsync(s => s.SetProperty(i => i.CharacterId, (Guid?)null), ct);
+            .ExecuteUpdateAsync(s => s
+                .SetProperty(i => i.CharacterId, (Guid?)null)
+                .SetProperty(i => i.SpeakerProtected, false), ct);
 
         await db.CharacterAliases
             .Where(a => a.CharacterId == mutation.CharacterId)

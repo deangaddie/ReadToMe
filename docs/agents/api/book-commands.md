@@ -107,10 +107,19 @@ curl -s -X POST http://localhost:5000/api/projects/{folder}/commands \
 ```
 
 The cue is trimmed; blank means none. A real change discards the item's audio and any
-audio review, as a text edit does, so it is Generatable again; re-sending the stored
-cue writes nothing and keeps the audio. Like `SetNarratorCharacter` it rejects rather
+audio review, as a text edit does, so it is Generatable again; sending the stored cue
+again keeps the audio. Like `SetNarratorCharacter` it rejects rather
 than no-ops: an unknown item, a Pause item, or a cue over 200 characters is **422**.
-Attribution still overwrites a hand-written cue (and keeps the audio when it does).
+
+A cue set here is a **Protected cue** (`cueProtected` on the item): attribution never overwrites
+it, though it may still change the speaker. That includes sending the text a run already wrote.
+Removing the cue removes the protection and turns `cueAsked` off, so a later run may fill it.
+`SetParagraphCharacter` with `voiceInstructions` follows the same rules for each item it assigns;
+blank removes the cue, and leaving it out leaves cues alone.
+
+Changing a **Protected speaker** (`speakerProtected`) keeps its protection, and clearing it, or
+deleting its Character, removes it. No command sets `scriptLabel` or a protection directly
+(ADR 0020).
 
 `AddTitles` runs several title levels in one request — the web's Add titles dialog sends this:
 

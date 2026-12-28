@@ -49,7 +49,10 @@ its `structureRules` are the **Structure rules** described under `InsertNode` in
 chapter children carry the paragraphs with their items). A paragraph's `isPauseParagraph`
 means no items, or a single pause item. An item's `itemType` is `Narration` or `Character` for
 speech, derived from its speaker (ADR 0006), or a pause kind. `voiceInstructions` is the item's
-delivery cue; items arrive in `orderKey` (fractional position key) order.
+delivery cue; items arrive in `orderKey` (fractional position key) order. Four read-only fields say
+what the line remembers (ADR 0020): `scriptLabel` (the speaker label a script printed, or null),
+`speakerProtected` and `cueProtected` (no run changes that value), and `cueAsked` (a run has answered
+for the cue, so an empty one means "plain", not "never asked").
 
 `GET /api/projects/{folder}` returns the project metadata, including
 `narrator: { characterId, displayName, isLinked }` — who narrates the book.

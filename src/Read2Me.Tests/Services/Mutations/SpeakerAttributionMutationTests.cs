@@ -355,6 +355,8 @@ namespace Read2Me.Tests.Services.Mutations
             var b = Builder();
             await b.AddVolume("v", v => v.AddChapter(configure: c => c.AddParagraph("p", p => p
                 .AddCharacterLine("i1", "\"Hello.\"", "alice")))).BuildAsync();
+            await CommitAsync(new AttributeParagraphItemsMutation(_folder, b.ParagraphId("p"),
+                [new ItemAttribution(b.ItemId("i1"), AliceId, null)])); // the first answer sets Cue asked
 
             Assert.IsType<BookMutationOutcome.NoChange>(
                 await CommitAsync(new AttributeParagraphItemsMutation(_folder, b.ParagraphId("p"),

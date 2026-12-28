@@ -28,7 +28,7 @@ namespace Read2Me.TestUtils
         /// their rows: the latest migration may add a column to one. A test that starts writing to one
         /// must take it off this list.
         /// </summary>
-        private static readonly string[] UnwrittenTables = ["Projects"];
+        private static readonly string[] UnwrittenTables = ["Projects", "ParagraphItems"];
 
         private static readonly Lazy<string> Prior = new(() => PriorOf(ProjectMigrations.Value, NotStateTables, UnwrittenTables));
 
