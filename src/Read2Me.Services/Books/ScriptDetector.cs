@@ -62,13 +62,13 @@ public static partial class ScriptDetector
     private readonly record struct Section(int From, int To);
 
     /// <summary>The Book with the script sections of each chapter found.</summary>
-    public static BookContent Detect(BookContent book) => new([.. book.Volumes.Select(v => v with
-    {
-        Parts = [.. v.Parts.Select(p => p with
+    public static BookContent Detect(BookContent book) => InChapters(book, c => [c with { Paragraphs = Detect(c.Paragraphs) }]);
+
+    private static BookContent InChapters(BookContent book, Func<ChapterContent, List<ChapterContent>> read) =>
+        new([.. book.Volumes.Select(v => v with
         {
-            Chapters = [.. p.Chapters.Select(c => c with { Paragraphs = Detect(c.Paragraphs) })],
-        })],
-    })]);
+            Parts = [.. v.Parts.Select(p => p with { Chapters = [.. p.Chapters.SelectMany(read)] })],
+        })]);
 
     /// <summary>
     /// One chapter's paragraphs, or a whole text file's. In a section, each speech becomes one paragraph with a
@@ -79,7 +79,11 @@ public static partial class ScriptDetector
     {
         var (blocks, sections) = Find(paragraphs);
         if (sections.Count == 0) return paragraphs;
+        return Convert(blocks, sections);
+    }
 
+    private static List<ParagraphContent> Convert(List<Block> blocks, List<Section> sections)
+    {
         var result = new List<ParagraphContent>();
         var next = 0;
         foreach (var (from, to) in sections)
@@ -104,9 +108,11 @@ public static partial class ScriptDetector
             .ToHashSet<ParagraphContent>(ReferenceEqualityComparer.Instance);
     }
 
-    private static (List<Block> Blocks, List<Section> Sections) Find(List<ParagraphContent> paragraphs)
+    private static (List<Block> Blocks, List<Section> Sections) Find(
+        List<ParagraphContent> paragraphs, HeadingLevel? headings = null)
     {
         var blocks = ToBlocks(paragraphs);
+        if (headings is { } level) blocks = SeparateHeadings(blocks, level);
         foreach (var block in blocks) block.Label = LabelOf(block.Lines);
         return (blocks, FindSections(blocks));
     }
@@ -167,8 +173,8 @@ public static partial class ScriptDetector
     [GeneratedRegex(@"^(?<dir>" + Direction + @")[.,]?\s*(?<speech>.*)$")]
     private static partial Regex OpeningDirection();
 
-    // Words that head a part of a book or a letter, a title with no name, and numbers.
-    [GeneratedRegex(@"^(?:(?:CHAPTER|BOOK|PART|VOLUME|VOL|ACT|SCENE|SECTION|CANTO|LETTER|STAVE|NOTE|FIG|FIGURE|PLATE|TABLE|APPENDIX)\b|(?:MY\s+)?DEAR\b|(?:.*\s)?(?:MRS?|MS|DR|ST|REV|HON|CAPT|SGT)$|MISS$|BY\b|INT$|EXT$|[\p{N}\W]+$|[IVXLC]+$)", RegexOptions.IgnoreCase)]
+    // Words that head a part of a book or a letter (also last: FIRST ACT), a title with no name, and numbers.
+    [GeneratedRegex(@"^(?:(?:CHAPTER|BOOK|PART|VOLUME|VOL|ACT|SCENE|SECTION|CANTO|LETTER|STAVE|NOTE|FIG|FIGURE|PLATE|TABLE|APPENDIX)\b|(?:MY\s+)?DEAR\b|(?:.*\s)?(?:MRS?|MS|DR|ST|REV|HON|CAPT|SGT|ACT|SCENE)$|MISS$|BY\b|INT$|EXT$|[\p{N}\W]+$|[IVXLC]+$)", RegexOptions.IgnoreCase)]
     private static partial Regex NeverALabel();
 
     [GeneratedRegex(@"\s\p{Lu}$")]
