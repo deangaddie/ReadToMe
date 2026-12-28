@@ -39,14 +39,17 @@ const pick = (key: string): V => { const v = saved(key, 'A'); return v === 'B' |
 export const found = signal<V>(pick('found'));
 export const cues = signal<V>(pick('cues'));
 /** Show the printed label beside each script line in Speakers mode. */
-export const labelsOn = signal(saved('labels', '1') === '1');
+export const labelsOn = signal(true);
+const labelsKey = () => `proto-labels:${folder()}`;
+/** Remembered per book, in this browser. */
+export function toggleLabels() { labelsOn.set(!labelsOn()); localStorage.setItem(labelsKey(), labelsOn() ? '1' : '0'); }
 /** Pretend every tenth line has audio, to see the confirm. */
 export const pretendAudio = signal(saved('audio', '0') === '1');
 /** Rows are drawn in lit's repeat, outside the effect: read what they use inside it. */
 export function track() { found(); cues(); labelsOn(); report(); asked(); }
 export function save(key: string, value: string) { sessionStorage.setItem(`proto-${key}`, value); }
 
-save('found', found()); save('cues', cues()); save('labels', labelsOn() ? '1' : '0'); save('audio', pretendAudio() ? '1' : '0');
+save('found', found()); save('cues', cues()); save('audio', pretendAudio() ? '1' : '0');
 
 export const folder = signal<string | null>(null);
 export const report = signal<Report | null>(null);
@@ -68,6 +71,7 @@ export const totals = () => {
 export async function follow(f: string | null) {
   if (f === folder()) return;
   folder.set(f); report.set(null); lines.set([]); asked.set(new Set());
+  labelsOn.set(localStorage.getItem(labelsKey()) !== '0');
   if (f) await reload();
 }
 export async function reload() {

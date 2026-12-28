@@ -24,10 +24,10 @@ class ProtoSwitcher extends R2mElement {
       <button type="button" aria-label="Previous ${title}" @click=${() => set(next(v, -1))}>◀</button>
       <span class="ps-switch__label">${title}<br /><strong>${v}</strong> ${names[v]}</span>
       <button type="button" aria-label="Next ${title}" @click=${() => set(next(v, 1))}>▶</button></span>`;
-    const box = (label: string, s: typeof S.labelsOn, key: string) => html`<label><input type="checkbox" .checked=${s()} @change=${(e: Event) => { const on = (e.target as HTMLInputElement).checked; s.set(on); S.save(key, on ? '1' : '0'); }} /> ${label}</label>`;
+    const box = (label: string, s: typeof S.pretendAudio, key: string) => html`<label><input type="checkbox" .checked=${s()} @change=${(e: Event) => { const on = (e.target as HTMLInputElement).checked; s.set(on); S.save(key, on ? '1' : '0'); }} /> ${label}</label>`;
     return html`<div class="ps-switch">
       ${group('Import message', S.found(), S.FOUND, setFound)} ${group('Delivery cues', S.cues(), S.CUES, setCues)}
-      <span class="ps-switch__boxes">${box('Labels on lines', S.labelsOn, 'labels')} ${box('Some lines have audio', S.pretendAudio, 'audio')}</span>
+      <span class="ps-switch__boxes">${box('Some lines have audio', S.pretendAudio, 'audio')}</span>
       <button type="button" @click=${() => afterImport()}>Replay import</button>
     </div>`;
   }

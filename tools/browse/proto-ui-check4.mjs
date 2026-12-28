@@ -1,0 +1,22 @@
+import { launch, openWeb, sleep, api } from './browse.mjs';
+const out = process.argv[2];
+const { page, close } = await launch({ watchdogMs: 60000 }); page.setDefaultTimeout(4000);
+const btn = page.locator('[data-action=toggle-script-labels]'), n = () => page.locator('.ps-printed').count();
+const open = async (f, w = 2000) => { const c = (await api(`/api/projects/${f}/proto-script`)).chapters[0]?.id; await openWeb(page, `/projects/${f}/book?mode=speakers${c ? `&chapter=${c}` : ''}&found=A&cues=B`); await sleep(w); };
+await open('proto-earnest'); console.log('start', await n(), await btn.getAttribute('aria-pressed'));
+await page.screenshot({ path: `${out}/toggle-on.png` });
+await btn.click(); await sleep(300); console.log('off', await n());
+await open('proto-ferry'); console.log('other book', await n());
+await open('proto-earnest'); console.log('back, remembered', await n()); await btn.click(); await sleep(300); console.log('on', await n());
+for (const i of [1, 2]) await page.locator('input.r2m-paragraph__select').nth(i).check();
+await sleep(300); await page.screenshot({ path: `${out}/toggle-sel.png` });
+await open('proto-ordinary-book'); console.log('ordinary book buttons', await btn.count());
+// remembering "off": plain and split-rule rereads must both stay off
+const f = 'proto-ferry', P = `/api/projects/${f}`, H = { method: 'POST', headers: { 'content-type': 'application/json' } };
+const state = async (l) => { const r = await api(`${P}/proto-script`); console.log(l, 'off', r.off, 'chapters', r.chapters.length); };
+await api(`${P}/proto-script/off`, { method: 'POST' });
+await api(`${P}/import`, { ...H, body: '{"reread":true}' }); await state('plain reread');
+const title = { mode: 'Prefix', prefix: 'Chapter' };
+await api(`${P}/import/manual`, { ...H, body: JSON.stringify({ hasVolumes: false, hasParts: false, volume: null, part: null, chapter: title }) }).catch((e) => console.log(e.message)); await state('split-rule reread');
+await api(`${P}/proto-script/on`, { method: 'POST' }); await api(`${P}/import`, { ...H, body: '{"reread":true}' }); await state('on again');
+console.log(page.errors); await close();

@@ -431,6 +431,7 @@ export class BookPage extends R2mElement {
             )}
           </fieldset>
           ${noContent ? nothing : this.pronunciationsToggle(narrow)}
+          ${noContent ? nothing : Proto.labelsToggle(store.mode(), narrow)}
           ${Proto.cueCounter(store.mode(), store.currentChapterId(), this.selection.ids())}
           ${narrow ? nothing : this.activeSelectionBar()}
           <span class="book__spacer"></span>

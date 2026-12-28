@@ -259,6 +259,12 @@ export function lineLabel(item: ParagraphItemDto) {
   const named = item.characterId !== null;
   return html`<span class="ps-printed" data-tooltip=${named ? 'Printed in the script. Attribution keeps this speaker.' : 'Printed in the script. Attribution works out who this is.'}>${label}</span>`;
 }
+/** The reader's toolbar, Speakers mode, a book with a script only. */
+export function labelsToggle(mode: string, narrow: boolean) {
+  if (mode !== 'speakers' || !S.isScript()) return nothing;
+  const on = S.labelsOn();
+  return html`<button type="button" class="${narrow ? 'r2m-icon-button' : 'r2m-button'} book__pron-toggle ${on ? 'book__pron-toggle--on' : ''}" aria-label=${narrow ? 'Script labels' : nothing} aria-pressed=${on ? 'true' : 'false'} data-action="toggle-script-labels" data-tooltip="Show the speaker labels printed in the script" @click=${() => S.toggleLabels()}>${icon('subtitles')} ${narrow ? nothing : 'Script labels'}</button>`;
+}
 /** C only: says "not asked yet" apart from "asked, plain". */
 export function missingCue(item: ParagraphItemDto) {
   if (S.cues() !== 'C' || item.voiceInstructions || item.characterId === null || item.itemType !== 'Character') return nothing;
