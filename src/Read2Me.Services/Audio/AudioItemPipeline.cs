@@ -10,6 +10,7 @@ using Read2Me.Services.Audio.Transcription;
 using Read2Me.Services.Events;
 using Read2Me.Services.Health;
 using Read2Me.Services.Queueing;
+using Read2Me.Services.Text;
 
 namespace Read2Me.Services.Audio
 {
@@ -294,8 +295,9 @@ namespace Read2Me.Services.Audio
             if (wer > werThreshold)
             {
                 logger.LogDebug("Item {Id} attempt {A}: semantic rescue check start", id, attempt);
+                var (checkedText, checkedTranscript) = SoundNote.StripForComparison(sourceText, transcript);
                 var (semanticPass, semanticScore, semanticThreshold) =
-                    await semanticVerifier.PassesAsync(sourceText, transcript, ct);
+                    await semanticVerifier.PassesAsync(checkedText, checkedTranscript, ct);
                 logger.LogDebug(
                     "Item {Id} attempt {A}: semantic rescue {Verdict} — score {Score}, threshold {Threshold}",
                     id, attempt, semanticPass ? "passed" : "failed", semanticScore, semanticThreshold);
@@ -325,14 +327,20 @@ namespace Read2Me.Services.Audio
         /// no Pronunciation in the item the two are one text, scored once.
         private double LowerWer(Guid id, int attempt, string sourceText, string spokenText, string transcript)
         {
-            var wer = werComparer.Compute(sourceText, transcript);
+            var wer = WerWithoutSounds(sourceText, transcript);
             if (string.Equals(spokenText, sourceText, StringComparison.Ordinal))
                 return wer;
 
-            var spokenWer = werComparer.Compute(spokenText, transcript);
+            var spokenWer = WerWithoutSounds(spokenText, transcript);
             logger.LogDebug("Item {Id} attempt {A}: WER {Source:0.000} against source text, {Spoken:0.000} against spoken text",
                 id, attempt, wer, spokenWer);
             return Math.Min(wer, spokenWer);
+        }
+
+        private double WerWithoutSounds(string text, string transcript)
+        {
+            var (checkedText, checkedTranscript) = SoundNote.StripForComparison(text, transcript);
+            return werComparer.Compute(checkedText, checkedTranscript);
         }
 
         internal static string ReplaceTrailingComma(string text)
