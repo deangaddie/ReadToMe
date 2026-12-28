@@ -30,3 +30,6 @@
 *.db binary
 *.gguf binary
 *.bin binary
+
+# Gutenberg's script texts keep their own line endings and stay byte for byte as downloaded.
+src/Read2Me.Tests/ScriptTestSet/texts/* -text

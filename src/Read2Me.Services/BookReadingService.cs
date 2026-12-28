@@ -35,37 +35,35 @@ namespace Read2Me.Services
             };
 
             logger.LogInformation("Book read complete for project '{Folder}'", folderName);
-            return read;
+            return read with { Content = ScriptDetector.Detect(read.Content) };
         }
 
-        public async Task<List<string>> FlattenFromFileAsync(string folderName, CancellationToken cancellationToken = default)
+        /// <summary>
+        /// Splits the source file by hand-chosen rules instead of its own structure. A rule is never checked
+        /// against a speech: with the prefix "Part", <c>PARTRIDGE.</c> starts nothing.
+        /// </summary>
+        public async Task<BookContent> ReadBookManuallyAsync(
+            string folderName, ManualReadOptions options, CancellationToken cancellationToken = default)
         {
-            logger.LogInformation("Flattening book content from source file for '{Folder}'", folderName);
+            logger.LogInformation("Splitting the book of '{Folder}' by rules", folderName);
 
-            var (bookFilePath, type) = await ResolveBookFileAsync(folderName, cancellationToken);
+            var (path, type) = await ResolveBookFileAsync(folderName, cancellationToken);
 
-            List<string> texts;
-            if (type == BookFileType.Epub)
+            // Over the whole file: a rule could leave a short scene with too few speeches to be found.
+            if (type != BookFileType.Epub)
             {
-                texts = await epubReader.ReadLinesAsync(bookFilePath);
-            }
-            else
-            {
-                var raw = await File.ReadAllTextAsync(bookFilePath, cancellationToken);
-                texts = raw.Split('\n', StringSplitOptions.TrimEntries)
-                    .Where(l => !string.IsNullOrWhiteSpace(l))
-                    .ToList();
+                var found = ScriptDetector.Detect(await textReader.ReadParagraphsAsync(path, cancellationToken));
+                return ManualBookReader.Read(ManualBookReader.SeparateHeadings(found, options), options);
             }
 
-            logger.LogInformation("Flattened {Count} line(s) from source file for '{Folder}'", texts.Count, folderName);
-            return texts;
+            var files = await epubReader.ReadFilesAsync(path);
+            var speeches = files.SelectMany(ScriptDetector.SpeechParagraphs)
+                .ToHashSet<ParagraphContent>(ReferenceEqualityComparer.Instance);
+            var split = ManualBookReader.Read([.. files.SelectMany(f => f)], options, speeches.Contains);
+            return ScriptDetector.Detect(split);
         }
 
         private static BookReadResult ToResult(EpubReadResult epub) => new(epub.Content, epub.CoverImage);
-
-        /// <summary>Re-splits already-flattened lines under hand-chosen options. Reads nothing and writes nothing.</summary>
-        public BookContent ReadManually(List<string> lines, ManualReadOptions options) =>
-            ManualBookReader.Read(lines, options);
 
         /// <summary>
         /// The project's source file, or the expected failure that says why there is not one.

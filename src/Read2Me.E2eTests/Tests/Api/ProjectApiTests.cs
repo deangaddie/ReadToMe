@@ -82,6 +82,60 @@ public class ProjectApiTests(E2eAppFixture app) : IClassFixture<E2eAppFixture>
         }
     }
 
+    /// <summary>Script labels and speakers through the whole import (#696). Which lines are speeches is ScriptDetectorTests'.</summary>
+    [Fact]
+    public async Task Importing_a_script_gives_its_lines_their_labels_and_speakers()
+    {
+        // The Importance of Being Earnest, then two lines of a trial's kind.
+        var create = await Http.PostAsync($"{app.BaseUrl}/api/projects", CreateForm($"api-script-{Guid.NewGuid():N}", text: """
+            Morning-room in Algernon’s flat.
+
+            ALGERNON. Did you hear what I was playing, Lane?
+
+            LANE. I didn’t think it polite to listen, sir.
+
+            ALGERNON. [Languidly.] I don’t know that I am much interested
+            in your family life, Lane.
+
+            LANE. No, sir; it is not a very interesting subject.
+
+            Q. Who came in?
+
+            A. Mr. Ernest Worthing.
+            """));
+        Assert.Equal(HttpStatusCode.Created, create.StatusCode);
+        var folder = JsonElement.Parse(await create.Content.ReadAsStringAsync()).GetProperty("folderName").GetString()!;
+
+        var import = await Http.PostAsJsonAsync($"{app.BaseUrl}/api/projects/{folder}/import", new { reread = false });
+
+        Assert.Equal(HttpStatusCode.NoContent, import.StatusCode);
+        var characters = (await GetJsonAsync($"/api/projects/{folder}/characters")).EnumerateArray()
+            .ToDictionary(c => c.GetProperty("id").GetString()!, c => c.GetProperty("name").GetString());
+        Assert.Equal(["Algernon", "Lane", "Narrator"], characters.Values.Order());
+        var volume = (await BookAsync(folder)).GetProperty("volumes")[0].GetProperty("id").GetString();
+        var part = (await GetJsonAsync($"/api/projects/{folder}/nodes/Volume/{volume}/children")).GetProperty("parts")[0].GetProperty("id").GetString();
+        var chapter = (await GetJsonAsync($"/api/projects/{folder}/nodes/Part/{part}/children")).GetProperty("chapters")[0].GetProperty("id").GetString();
+        var items = (await GetJsonAsync($"/api/projects/{folder}/nodes/Chapter/{chapter}/children")).GetProperty("paragraphs").EnumerateArray()
+            .SelectMany(p => p.GetProperty("items").EnumerateArray())
+            .Select(i => (
+                Speaker: i.GetProperty("characterId").GetString() is { } id ? characters[id] : null,
+                Text: i.GetProperty("text").GetString(),
+                Label: i.GetProperty("scriptLabel").GetString(),
+                Protected: i.GetProperty("speakerProtected").GetBoolean()));
+        Assert.Equal(
+            [
+                ("Narrator", "Morning-room in Algernon’s flat.", null, false),
+                ("Algernon", "Did you hear what I was playing, Lane?", "ALGERNON.", true),
+                ("Lane", "I didn’t think it polite to listen, sir.", "LANE.", true),
+                ("Narrator", "[Languidly.]", null, false),
+                ("Algernon", "I don’t know that I am much interested in your family life, Lane.", "ALGERNON.", true),
+                ("Lane", "No, sir; it is not a very interesting subject.", "LANE.", true),
+                (null, "Who came in?", "Q.", false),
+                (null, "Mr. Ernest Worthing.", "A.", false),
+            ],
+            items);
+    }
+
     /// <summary>
     /// The manual reread binds its form and answers 204. How the rules split the book is
     /// ManualBookReaderTests'; the form's parsing is ManualImportRequestTests'.

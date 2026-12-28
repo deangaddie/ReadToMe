@@ -1,0 +1,15 @@
+af1a97fe870173b6	0	0	(the book itself)
+5ee76a49e19d0f22	19	19	THIS SIDE OF PARADISE
+afe10319f289c95b	305	535	CHAPTER 1. Amory, Son of Beatrice
+6d60ecb753c42502	444	760	CHAPTER 2. Spires and Gargoyles
+3ead137392bab5db	276	447	CHAPTER 3. The Egotist Considers
+6cdcb70fcd66806f	376	581	CHAPTER 4. Narcissus Off Duty
+8222bf9b09cd5607	31	41	May, 1917-February, 1919
+dc452a6d8dcf06c1	1	1	BOOK TWO—The Education of a Personage
+058c3bf0dca5b665	499	534	CHAPTER 1. The Debutante
+53cd67b4319c7516	269	396	CHAPTER 2. Experiments in Convalescence
+812cde3afb68760c	166	294	CHAPTER 3. Young Irony
+9cce7511c44739a9	147	224	CHAPTER 4. The Supercilious Sacrifice
+cc71b7cd16d9ca0c	261	375	CHAPTER 5. The Egotist Becomes a Personage
+1844d3751396d0d3	10	22	Appendix: Production notes for eBook edition 11
+9d9eafd33ed313de	47	70	THE FULL PROJECT GUTENBERG™ LICENSE

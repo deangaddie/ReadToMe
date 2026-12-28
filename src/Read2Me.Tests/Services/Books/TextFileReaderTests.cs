@@ -52,6 +52,17 @@ namespace Read2Me.Tests.Services.Books
         }
 
         [Fact]
+        public async Task ReadAsync_RemembersWhereBlankLinesStood()
+        {
+            var path = WriteTempFile("One\r\nTwo\r\n  \r\n\r\nThree\r\nFour");
+            var result = await CreateReader().ReadAsync(path);
+
+            Assert.Equal(
+                [("One", false), ("Two", true), ("Three", false), ("Four", true)],
+                result.Volumes[0].Parts[0].Chapters[0].Paragraphs.Select(p => (p.Text, p.ContinuesPrevious)));
+        }
+
+        [Fact]
         public async Task ReadAsync_EmptyFile_ReturnsZeroParagraphs()
         {
             var path = WriteTempFile(string.Empty);

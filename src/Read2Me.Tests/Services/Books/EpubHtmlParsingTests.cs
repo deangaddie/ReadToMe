@@ -54,6 +54,16 @@ public class EpubHtmlParsingTests
             "I. One", "First", "Second", "last");
 
     [Fact]
+    public void LineBreaks_AreSpacesInTheTextAndKeptAsLines()
+    {
+        var paragraphs = ChapterHtml.Parse("<p>JACK<br/>Good\n morning<br/><br/><i>Sir</i></p><p>No break<br/></p>").Paragraphs;
+
+        Assert.Equal(["JACK Good morning Sir", "No break"], paragraphs.Select(p => p.Text));
+        Assert.Equal(["JACK", "Good morning", "Sir"], paragraphs[0].Lines!);
+        Assert.Null(paragraphs[1].Lines);
+    }
+
+    [Fact]
     public void Comments_NeverBecomeText() =>
         AssertParagraphs("<p>One<!-- a > b <p>hidden</p> --> two</p>", "One two");
 
