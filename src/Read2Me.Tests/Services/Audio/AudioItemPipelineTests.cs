@@ -150,12 +150,14 @@ namespace Read2Me.Tests.Services.Audio
             public double? Threshold { get; set; }
             public bool WasCalled { get; private set; }
             public string? LastSource { get; private set; }
+            public string? LastTranscript { get; private set; }
 
             public Task<(bool Passes, double? Score, double? Threshold)> PassesAsync(
                 string source, string transcript, CancellationToken ct = default)
             {
                 WasCalled = true;
                 LastSource = source;
+                LastTranscript = transcript;
                 return Task.FromResult((Passes, Score, Threshold));
             }
         }
@@ -195,19 +197,21 @@ namespace Read2Me.Tests.Services.Audio
             _previewSources = new PreviewSourceCache(_fs);
             _transcriptionSettings = new FakeTranscriptionSettings(TranscriptionConfig);
             _broadcaster.Event += e => _events.Add(e);
-            _sut = new AudioItemPipeline(
-                new FakeTtsClientResolver(_tts),
-                _normalizer,
-                _postProcess,
-                _previewSources,
-                _wer,
-                new FakeTranscriptionResolver(_transcriber),
-                _transcriptionSettings,
-                _semantic,
-                _broadcaster,
-                _fs,
-                NullLogger<AudioItemPipeline>.Instance);
+            _sut = MakePipeline(_wer);
         }
+
+        private AudioItemPipeline MakePipeline(IWerComparer wer) => new(
+            new FakeTtsClientResolver(_tts),
+            _normalizer,
+            _postProcess,
+            _previewSources,
+            wer,
+            new FakeTranscriptionResolver(_transcriber),
+            _transcriptionSettings,
+            _semantic,
+            _broadcaster,
+            _fs,
+            NullLogger<AudioItemPipeline>.Instance);
 
         private PipelineRequest MakeRequest(
             string sourceText = "Hello world",
@@ -507,6 +511,46 @@ namespace Read2Me.Tests.Services.Audio
             await _sut.RunAsync(req, CancellationToken.None);
 
             Assert.Equal("Watson said.", _semantic.LastSource);
+        }
+
+        [Fact]
+        public async Task PerformedSound_MissingFromTheTranscript_Passes_AndTtsStillGetsIt()
+        {
+            _transcriber.Transcript = "I went down twice.";
+            var req = MakeRequest(sourceText: "[Coughs.] I went down twice.");
+
+            var result = await MakePipeline(new WerComparer()).RunAsync(req, CancellationToken.None);
+
+            Assert.True(result.Verify.Ok);
+            Assert.Equal(0.0, result.Verify.Wer);
+            Assert.False(_semantic.WasCalled);
+            Assert.Equal("[Coughs.] I went down twice.", _tts.LastText);
+        }
+
+        [Fact]
+        public async Task PerformedSound_IsSkippedInTheSpokenTextToo_AndTheTranscriptIsKeptAsHeard()
+        {
+            _transcriber.Transcript = "Watsun [laughs] left.";
+            var req = MakeRequest(
+                sourceText: "Watson (He laughs.) left.", spokenText: "Watsun (He laughs.) left.");
+
+            var result = await MakePipeline(new WerComparer()).RunAsync(req, CancellationToken.None);
+
+            Assert.Equal(0.0, result.Verify.Wer);
+            Assert.Equal("Watsun [laughs] left.", result.Verify.Transcript);
+        }
+
+        [Fact]
+        public async Task SemanticRescue_IsAskedWithoutThePerformedSounds()
+        {
+            _wer.Result = 0.9;
+            _transcriber.Transcript = "I went down *cough* two times.";
+            var req = MakeRequest(sourceText: "I went down [Coughs.] twice.");
+
+            await _sut.RunAsync(req, CancellationToken.None);
+
+            Assert.Equal("I went down twice.", _semantic.LastSource);
+            Assert.Equal("I went down two times.", _semantic.LastTranscript);
         }
 
         [Fact]
