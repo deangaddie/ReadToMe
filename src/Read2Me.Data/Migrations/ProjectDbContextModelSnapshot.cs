@@ -280,6 +280,12 @@ namespace Read2Me.Data.Migrations
                         .HasMaxLength(526)
                         .HasColumnType("TEXT");
 
+                    b.Property<bool>("ScriptDetectionOff")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("ScriptFound")
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("Title")
                         .IsRequired()
                         .HasMaxLength(250)

@@ -172,7 +172,7 @@ namespace Read2Me.Tests.Services.UseCases
             using var cancelled = new CancellationTokenSource();
             await cancelled.CancelAsync();
 
-            var outcome = await Sut.ImportAsync(_folder, reread: false, cancelled.Token);
+            var outcome = await Sut.ImportAsync(_folder, reread: false, cancellationToken: cancelled.Token);
 
             var failed = Assert.IsType<BookImportOutcome.Failed>(outcome);
             Assert.Equal(BookImportFailure.Cancelled, failed.Reason);

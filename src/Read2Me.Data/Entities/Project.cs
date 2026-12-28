@@ -34,5 +34,11 @@ namespace Read2Me.Data.Entities
         /// Read it only through <see cref="NarratorIdentity.LoadAsync"/> (ADR-0004).
         /// </summary>
         public Guid? NarratorCharacterId { get; set; }
+
+        /// <summary>What the last import found when it read a script, or null for an ordinary book.</summary>
+        public ScriptFound? ScriptFound { get; set; }
+
+        /// <summary>Import reads this book without looking for scripts, because the user said it isn't one.</summary>
+        public bool ScriptDetectionOff { get; set; }
     }
 }

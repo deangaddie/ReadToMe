@@ -41,7 +41,8 @@ namespace Read2Me.App.Api
                 .WithSummary("Delete a project folder and everything in it. 409 while the project is busy or restoring; nothing is cancelled.");
             endpoints.MapPost("/api/projects/{folder}/import", ImportAsync)
                 .RecordsOwnStep()
-                .WithSummary("Read the stored book file into volumes/chapters/paragraphs. reread=true clears existing content first. 204 on success. " +
+                .WithSummary("Read the stored book file into volumes/chapters/paragraphs. reread=true clears existing content first. " +
+                             "detectScripts says whether to look for scripts and is remembered; left out, the book's own setting holds. 204 on success. " +
                              "An X-Origin-Id header (GUID) is echoed as originId on the mutation receipt the live hub publishes.");
             endpoints.MapPost("/api/projects/{folder}/import/manual", ImportManuallyAsync)
                 .RecordsStep("Re-split book", StepAction.Split)
@@ -199,7 +200,7 @@ namespace Read2Me.App.Api
             OriginHeader.Apply(request, origin);
             var reread = body?.Reread ?? false;
             await using (steps.OpenImport(folderId, reread ? "Reread book" : "Import book"))
-                return ImportResult(await useCases.ImportAsync(folderId, reread, ct));
+                return ImportResult(await useCases.ImportAsync(folderId, reread, body?.DetectScripts, ct));
         }
 
         private static async Task<Results<NoContent, NotFound, ProblemHttpResult>> ImportManuallyAsync(

@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Read2Me.Data.Entities;
 
@@ -37,6 +38,9 @@ namespace Read2Me.Data
                 e.Property(p => p.Filename).HasMaxLength(526).IsRequired();
                 e.Property(p => p.OriginalFilename).HasMaxLength(526);
                 e.Property(p => p.Type).HasConversion<string>().IsRequired();
+                e.Property(p => p.ScriptFound).HasConversion(
+                    found => JsonSerializer.Serialize(found, JsonSerializerOptions.Web),
+                    json => JsonSerializer.Deserialize<ScriptFound>(json, JsonSerializerOptions.Web));
             });
 
             modelBuilder.Entity<Character>(e =>
