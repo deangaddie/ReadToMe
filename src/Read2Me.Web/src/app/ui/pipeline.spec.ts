@@ -44,7 +44,7 @@ const STEPS: PipelineStepView[] = [
     actions: [
       {
         id: 'attribute',
-        label: 'Attribute unprocessed',
+        label: 'Attribute…',
         icon: 'auto_awesome',
         primary: true,
         blockedReason: 'Every paragraph has a speaker',
@@ -76,6 +76,21 @@ function mount(busyAction: string | null = null, helpOpen: string | null = null)
   );
   return { el: host, events, checkpoints, helps };
 }
+
+it('puts a step’s note under its detail line, and nothing where there is none', () => {
+  const host = document.createElement('div');
+  render(
+    pipeline({
+      steps: STEPS,
+      onAct: () => {},
+      renderNote: (step) => (step.id === 'import' ? html`<p class="fake-note">Note</p>` : null),
+    }),
+    host,
+  );
+  const notes = host.querySelectorAll('.fake-note');
+  expect(notes.length).toBe(1);
+  expect(notes[0]!.previousElementSibling?.className).toBe('r2m-pipeline__detail');
+});
 
 describe('pipeline()', () => {
   it('renders each step with its chip, marks done and next, and numbers the rest', () => {

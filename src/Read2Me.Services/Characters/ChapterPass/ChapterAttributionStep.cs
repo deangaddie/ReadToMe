@@ -17,7 +17,8 @@ namespace Read2Me.Services.Characters.ChapterPass
     /// <para>
     /// First, rules-discover creates a Character for each name a speech tag uses that the roster
     /// lacks, so the roster read for the chapter (and its grammar) can offer it. This is the only
-    /// way the pass adds to the cast: the model's answer is held to the roster.
+    /// way the pass adds to the cast: the model's answer is held to the roster. (An exchange may also
+    /// add to it, before the pass runs: <see cref="Exchanges.ExchangeStep"/>.)
     /// </para>
     /// <para>
     /// Before the ask loop, <see cref="SpeechTagRules"/> tags the items whose speaker an explicit
@@ -112,7 +113,7 @@ namespace Read2Me.Services.Characters.ChapterPass
                 StepOutcome? failed = null;
                 for (var ii = 0; ii < paragraphItems.Count && failed is null; ii++)
                 {
-                    if (!paragraphItems[ii].IsDialog)
+                    if (!paragraphItems[ii].IsDialog || paragraphItems[ii].IsSettled)
                         continue;
 
                     stats.Items++;
@@ -123,17 +124,11 @@ namespace Read2Me.Services.Characters.ChapterPass
                         ask = VoiceOnly(tag);
                     }
 
-                    while (prompt.NeedsTrim(k, ii) && prompt.Trim(k))
-                        Trimmed(stats, first.ChapterId, prompt, k, ii, "over budget");
-
-                    var run = await AskAsync(prompt, k, ii, item, opts, ask, stats, ct);
-                    if (run.Outcome == LlmRunOutcome.Failed && IsContextOverflow(run.Error) && prompt.Trim(k))
-                    {
-                        // The character budget is an estimate of tokens; llama's 400 is the truth.
-                        // One more trim and one retry; a second overflow falls through to the fan-out.
-                        Trimmed(stats, first.ChapterId, prompt, k, ii, "context overflow");
-                        run = await AskAsync(prompt, k, ii, item, opts, ask, stats, ct);
-                    }
+                    var at = ii;
+                    var run = await ChapterPassBudget.AskAsync(
+                        () => prompt.NeedsTrim(k, at), () => prompt.Trim(k),
+                        () => AskAsync(prompt, k, at, item, opts, ask, stats, ct),
+                        reason => Trimmed(stats, first.ChapterId, prompt, k, at, reason));
 
                     switch (run.Outcome)
                     {
@@ -202,10 +197,7 @@ namespace Read2Me.Services.Characters.ChapterPass
             ChapterPassPrompt prompt, int k, int ii, QueuedParagraph item, ChainStepOptions opts,
             Ask ask, ChapterStats stats, CancellationToken ct)
         {
-            var request = new LlmRunRequest(
-                opts.Config, prompt.UserMessage(k, ii), $"[{k}.{ii}] {item.Preview}",
-                Shape: CompletionShape.None, DisableThinking: true, Overrides: Greedy,
-                SystemPrompt: prompt.SystemText, Grammar: ask.Grammar, DisplayPrompt: prompt.DisplayTail(k, ii));
+            var request = Request(prompt, k, ii, item, opts.Config, ask.Grammar, Greedy);
             var run = await runner.RunAsync<ChapterAnswer>(request, ask.Parser, ct);
             stats.Called(run.Timings?.PromptN);
             if (ask.VoiceOnly)
@@ -213,6 +205,22 @@ namespace Read2Me.Services.Characters.ChapterPass
             LogTimings(item.ChapterId, k, ii, ask.Kind, run.Timings);
             return run;
         }
+
+        private static LlmRunRequest Request(
+            ChapterPassPrompt prompt, int k, int ii, QueuedParagraph item, LlmServerConfig config,
+            string grammar, LlmRunOverrides overrides) =>
+            new(config, prompt.UserMessage(k, ii), $"[{k}.{ii}] {item.Preview}",
+                Shape: CompletionShape.None, DisableThinking: true, Overrides: overrides,
+                SystemPrompt: prompt.SystemText, Grammar: grammar, DisplayPrompt: prompt.DisplayTail(k, ii));
+
+        /// <summary>
+        /// The voice-only call for a line whose speaker is known without a rule tag: the same request,
+        /// the grammar fixing the name (<see cref="Cues.CueStep"/>).
+        /// </summary>
+        public static LlmRunRequest VoiceOnlyRequest(
+            ChapterPassPrompt prompt, int k, int ii, string speaker, QueuedParagraph item,
+            LlmServerConfig config, double temperature) =>
+            Request(prompt, k, ii, item, config, RosterGrammar.ForName(speaker), Greedy with { Temperature = temperature });
 
         /// <summary>
         /// One kind of request: the roster call (<c>full</c>), or the voice-only call for a rule tag
@@ -232,12 +240,6 @@ namespace Read2Me.Services.Characters.ChapterPass
             .. RosterGrammar.Answerable(characters)
                 .Select(c => new RosterEntry(c.Name, [.. c.Aliases.Select(a => a.Name)])),
         ];
-
-        /// <summary>llama's 400 for a prompt longer than the context: "…exceeds the available context size…".</summary>
-        private static bool IsContextOverflow(string? error) =>
-            error is not null
-            && error.Contains("exceed", StringComparison.OrdinalIgnoreCase)
-            && error.Contains("context", StringComparison.OrdinalIgnoreCase);
 
         private void Trimmed(ChapterStats stats, Guid chapterId, ChapterPassPrompt prompt, int k, int ii, string reason)
         {
@@ -372,20 +374,13 @@ namespace Read2Me.Services.Characters.ChapterPass
             {
                 logger.LogInformation(
                     "{Count} paragraph(s): model still loading — deferring to queue backoff", count);
-                return new StepOutcome(
-                    new AttributionOutcome(AttributionStatus.ModelLoading, null, error), EscalationTrigger.None);
+                return StepOutcome.Infra(outcome, error);
             }
 
             logger.LogError(
                 "Error attributing {Count} paragraph(s) by chapter pass on config {ConfigName}: {Reason}",
                 count, configName, error);
-            return new StepOutcome(
-                new AttributionOutcome(
-                    outcome == LlmRunOutcome.ServiceUnavailable
-                        ? AttributionStatus.ServiceUnavailable
-                        : AttributionStatus.Failed,
-                    null, error),
-                EscalationTrigger.None);
+            return StepOutcome.Infra(outcome, error);
         }
 
         /// <summary>The cache check: how much of each prompt llama had to prefill (cache_n is what it reused).</summary>

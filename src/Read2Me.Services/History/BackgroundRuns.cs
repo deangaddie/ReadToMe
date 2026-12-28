@@ -2,8 +2,11 @@ using Read2Me.Core.Models;
 
 namespace Read2Me.Services.History;
 
-/// <summary>The work a <b>Background run</b> is made of: the Character Queue (attribution) or the voice batch.</summary>
-public enum BackgroundRunKind { Attribution, VoiceBatch }
+/// <summary>
+/// The work a <b>Background run</b> is made of: the Character Queue (attribution, or a Delivery cue
+/// run) or the voice batch.
+/// </summary>
+public enum BackgroundRunKind { Attribution, DeliveryCues, VoiceBatch }
 
 /// <summary>
 /// Each project's open <b>Background run</b> (context/history.md) as a step scope: from the moment
@@ -72,15 +75,29 @@ public sealed class BackgroundRuns(ProjectHistory history)
             return _runs.GetValueOrDefault(folder)?.Scope;
     }
 
-    /// <summary>"Attribution", "Voice batch", or "Attribution and voice batch" when work of both is in the step.</summary>
-    internal static string LabelOf(IReadOnlySet<BackgroundRunKind> kinds) =>
-        kinds.Contains(BackgroundRunKind.Attribution) && kinds.Contains(BackgroundRunKind.VoiceBatch)
-            ? "Attribution and voice batch"
-            : kinds.Contains(BackgroundRunKind.Attribution) ? "Attribution" : "Voice batch";
+    /// <summary>
+    /// "Attribution", "Write delivery cues" or "Voice batch"; a step with work of several in it names
+    /// each: "Attribution and voice batch", "Attribution, delivery cues and voice batch".
+    /// </summary>
+    internal static string LabelOf(IReadOnlySet<BackgroundRunKind> kinds)
+    {
+        if (kinds.Count == 1 && kinds.Contains(BackgroundRunKind.DeliveryCues))
+            return "Write delivery cues";
+        var names = kinds.Order().Select(k => k switch
+        {
+            BackgroundRunKind.Attribution => "attribution",
+            BackgroundRunKind.DeliveryCues => "delivery cues",
+            _ => "voice batch",
+        }).ToList();
+        var label = names.Count == 1 ? names[0] : $"{string.Join(", ", names.SkipLast(1))} and {names[^1]}";
+        return char.ToUpperInvariant(label[0]) + label[1..];
+    }
 
-    /// <summary>Attribution for a step with attribution in it, else Voice: the voice batch alone.</summary>
+    /// <summary>Attribution for a step with work of the Character Queue in it, else Voice: the voice batch alone.</summary>
     internal static StepAction ActionOf(IReadOnlySet<BackgroundRunKind> kinds) =>
-        kinds.Contains(BackgroundRunKind.Attribution) ? StepAction.Attribution : StepAction.Voice;
+        kinds.Contains(BackgroundRunKind.Attribution) || kinds.Contains(BackgroundRunKind.DeliveryCues)
+            ? StepAction.Attribution
+            : StepAction.Voice;
 
     private sealed class Run(HistoryStepScope.OpenScope scope)
     {

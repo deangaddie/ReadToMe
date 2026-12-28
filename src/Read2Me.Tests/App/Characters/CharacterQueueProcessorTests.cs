@@ -29,11 +29,12 @@ namespace Read2Me.Tests.App.Characters
     public class CharacterQueueProcessorTests : ProjectDbTestBase
     {
         private readonly RecordingQueue _queue;
-        private readonly FakeEscalationChain _attribution;
+        private readonly FakeAttributionRun _attribution;
         private readonly FakeResolver _resolver;
         private readonly FakeCharacterReader _reader;
         private readonly FakeNarratorCatalog _catalog;
         private readonly RecordingAttribution _commits;
+        private readonly RecordingCues _cues = new();
         private readonly ServiceProvider _root;
         private readonly CharacterQueueProcessor _sut;
         private readonly QueuedParagraph _item;
@@ -41,7 +42,7 @@ namespace Read2Me.Tests.App.Characters
         public CharacterQueueProcessorTests()
         {
             _queue = new RecordingQueue();
-            _attribution = new FakeEscalationChain();
+            _attribution = new FakeAttributionRun();
             _resolver = new FakeResolver();
             _reader = new FakeCharacterReader();
             _catalog = new FakeNarratorCatalog();
@@ -55,6 +56,7 @@ namespace Read2Me.Tests.App.Characters
             services.Configure<WorkspaceOptions>(o => o.FolderPath = TempDir);
             services.AddSingleton<IProjectDbContextFactory, ProjectDbContextProvider>();
             services.AddSingleton<IBookMutationImplementation<AttributeParagraphItemsMutation>>(_commits);
+            services.AddSingleton<IBookMutationImplementation<WriteDeliveryCuesMutation>>(_cues);
             _root = services.BuildServiceProvider();
 
             _sut = new CharacterQueueProcessor(
@@ -178,9 +180,97 @@ namespace Read2Me.Tests.App.Characters
         }
 
         /// <summary>
+        /// A partial outcome is saved without settling the paragraph; what follows settles it. So a
+        /// cue that fails leaves the paragraph Failed with the speaker written.
+        /// </summary>
+        [Fact]
+        public async Task PartialOutcome_IsApplied_AndTheNextOneSettlesTheParagraph()
+        {
+            var ids = DialogIds();
+            _resolver.ResolvedId = Guid.NewGuid();
+            _attribution.StreamResults.Enqueue((_item, new AttributionOutcome(AttributionStatus.Resolved,
+                new AttributionAnswer([Says(0, "Jim")], ids, SpeakersOnly: true), null, IsPartial: true)));
+            _attribution.StreamResults.Enqueue((_item, new AttributionOutcome(AttributionStatus.Failed, null, "no cue")));
+
+            await _sut.ProcessItemAsync(_item, CancellationToken.None);
+
+            Assert.Equal(_resolver.ResolvedId, SingleAttribution().CharacterId);
+            Assert.Equal("no cue", DispositionFor<Disposition.Failed>(_item).Reason);
+        }
+
+        /// <summary>
+        /// Once the speakers are saved, whatever goes wrong leaves only the cues to ask for: the
+        /// paragraph goes back as its saved outcome carried it.
+        /// </summary>
+        [Fact]
+        public async Task OnceTheSpeakersAreSaved_OnlyTheCuesRunAgain()
+        {
+            var saved = _item with { CuesLeft = new CuesLeft(new HashSet<Guid> { Guid.NewGuid() }, null, false) };
+            _attribution.StreamThenThrow((saved, Resolved() with { IsPartial = true }), new ProjectRestoringException("restoring"));
+
+            await _sut.ProcessItemAsync(_item, CancellationToken.None);
+
+            DispositionFor<Disposition.RetryAfterRestore>(saved);
+            Assert.Single(_queue.Applied);
+        }
+
+        /// <summary>A partial outcome refused by a Restore leaves the whole paragraph to run again after it.</summary>
+        [Fact]
+        public async Task PartialOutcomeRefusedWhileRestoring_RunsAgainAfterTheRestore()
+        {
+            _attribution.StreamResults.Enqueue((_item, Resolved() with { IsPartial = true }));
+            _attribution.StreamResults.Enqueue((_item, Resolved()));
+            Assert.Null(_root.GetRequiredService<ProjectActivity>().TryBeginRestore(_item.Folder));
+
+            await _sut.ProcessItemAsync(_item, CancellationToken.None);
+
+            DispositionFor<Disposition.RetryAfterRestore>(_item);
+        }
+
+        /// <summary>
         /// An index the ask never recorded an id for — the model invented it, or the paragraph has
         /// fewer items than it thinks — stamps nothing rather than landing on a neighbouring item.
         /// </summary>
+        // ── a Delivery cue run ────────────────────────────────────────────────
+
+        private static AttributionOutcome CueOutcome(ContextItem line, string? cue) =>
+            new(AttributionStatus.Resolved,
+                AttributionAnswer.ForCues(new Dictionary<int, string?> { [1] = cue },
+                    [new ContextItem(Guid.NewGuid(), "She rose.", AttributionWire.Narration, AttributionWire.Narrator), line]),
+                null);
+
+        [Fact]
+        public async Task CueRun_WritesTheCueWithTheLineAsAsked_AndCompletes_WhateverHasNoSpeaker()
+        {
+            var item = _item with { Ask = ParagraphAsk.WaitingCues };
+            var jim = Guid.NewGuid();
+            var line = new ContextItem(Guid.NewGuid(), "“Aye.”", AttributionWire.Dialog, "Jim", Cue: "dry", SpeakerId: jim);
+            _attribution.Outcome = CueOutcome(line, "softly");
+            _reader.Unattributed = 1;
+
+            await _sut.ProcessItemAsync(item, CancellationToken.None);
+
+            var written = Assert.Single(_cues.Applied);
+            Assert.Equal(item.ParagraphId, written.ParagraphId);
+            Assert.Equal(new CueAnswer(line.ItemId, "softly", "“Aye.”", jim, "dry"), Assert.Single(written.Answers));
+            Assert.Empty(_commits.Applied);
+            DispositionFor<Disposition.Complete>(item);
+        }
+
+        [Fact]
+        public async Task CueRun_AnswerForAParagraphAttributionTookOver_IsNotSavedNorSettled()
+        {
+            var item = _item with { Ask = ParagraphAsk.WaitingCues };
+            _attribution.Outcome = CueOutcome(
+                new ContextItem(Guid.NewGuid(), "“Aye.”", AttributionWire.Dialog, "Jim", SpeakerId: Guid.NewGuid()), "softly");
+            _queue.Superseded.Add(item.ParagraphId);
+
+            await _sut.ProcessItemAsync(item, CancellationToken.None);
+
+            Assert.Empty(_cues.Applied);
+            Assert.Empty(_queue.Applied);
+        }
+
         [Fact]
         public async Task IndexWithNoItemBehindIt_IsDropped()
         {
@@ -582,6 +672,10 @@ namespace Read2Me.Tests.App.Characters
                 return all;
             }
 
+            public HashSet<Guid> Superseded { get; } = [];
+
+            public bool IsSuperseded(QueuedParagraph item) => Superseded.Contains(item.ParagraphId);
+
             public void MarkProcessing(QueuedParagraph item) => Processing.Add(item);
 
             public void MarkDeferred(QueuedParagraph item) => Deferred.Add(item);
@@ -589,7 +683,7 @@ namespace Read2Me.Tests.App.Characters
             public void Apply(QueuedParagraph item, Disposition disposition) => Applied.Add((item, disposition));
         }
 
-        private class FakeEscalationChain() : AttributionEscalationChain(null!, null!, null!, NullLogger<AttributionEscalationChain>.Instance)
+        private class FakeAttributionRun() : AttributionRun(null!, null!, null!, null!)
         {
             public AttributionOutcome? Outcome { get; set; }
             public Exception? ThrowException { get; set; }
@@ -617,7 +711,7 @@ namespace Read2Me.Tests.App.Characters
             public List<QueuedParagraph> DeferItems { get; } = new();
 
             public override async IAsyncEnumerable<(QueuedParagraph Item, AttributionOutcome Outcome)>
-                AttributeQueueAsync(IReadOnlyList<QueuedParagraph> queued,
+                RunAsync(IReadOnlyList<QueuedParagraph> queued,
                     AttributionQueueCallbacks? callbacks,
                     [System.Runtime.CompilerServices.EnumeratorCancellation] CancellationToken ct)
             {
@@ -710,6 +804,24 @@ namespace Read2Me.Tests.App.Characters
 
             public Task<int> CountUnattributedCharacterItemsAsync(ProjectFolderId folderId, Guid paragraphId)
                 => Task.FromResult(Unattributed);
+        }
+
+        /// <summary>As <see cref="RecordingAttribution"/>, for a cue run's answers (<c>ScriptLineMemoryTests</c>).</summary>
+        private sealed class RecordingCues : IBookMutationImplementation<WriteDeliveryCuesMutation>
+        {
+            public List<WriteDeliveryCuesMutation> Applied { get; } = [];
+
+            public Task<BookMutationEffects> ApplyAsync(
+                WriteDeliveryCuesMutation mutation, ProjectDbContext db, CancellationToken ct)
+            {
+                Applied.Add(mutation);
+                return Task.FromResult(new BookMutationEffects
+                {
+                    Scope = BookMutationScope.Exact,
+                    Facets = BookFacets.Attribution,
+                    ParagraphIds = [mutation.ParagraphId],
+                });
+            }
         }
 
         /// <summary>

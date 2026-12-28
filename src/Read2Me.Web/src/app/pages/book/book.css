@@ -38,6 +38,14 @@
     & .r2m-segmented label {
       padding-inline: var(--r2m-space-2);
     }
+    /* One more button, still on one row of a phone. */
+    &:has(.book__script-labels) {
+      column-gap: 0;
+
+      & .r2m-segmented label {
+        padding-inline: var(--r2m-space-1);
+      }
+    }
     & .book__saving {
       position: absolute;
       inset: 100% 0 auto auto;
@@ -130,13 +138,54 @@
     width: min(320px, 100%);
     box-shadow: var(--r2m-shadow-3);
   }
-  .book__pron-toggle {
+  .book__toggle {
     display: inline-flex;
     align-items: center;
     gap: var(--r2m-space-1);
   }
-  .book__pron-toggle--on {
+  .book__toggle--on {
     background: var(--r2m-accent-container);
+  }
+  /* A toggle that may lose its words: the container rules below make it an icon. */
+  .book__toggle.r2m-button {
+    justify-content: center;
+    width: var(--toggle-width, auto);
+    padding: 0 var(--toggle-padding, var(--r2m-space-4));
+
+    & .book__toggle-text {
+      display: var(--toggle-text, inline);
+    }
+  }
+  /* The Script labels toggle (#701) holds its tip's description, so it is a positioned box. */
+  .book__script-labels {
+    position: relative;
+    flex: 0 0 auto;
+  }
+  /*
+   * Short of room, a toggle is an icon named by its tooltip: Script labels first, then, beside a
+   * selection bar in a book that has both, Pronunciations. The widths leave room for Saving… and a
+   * three-digit count.
+   */
+  @container page (width < 56em) {
+    .book__script-labels {
+      --toggle-width: 2.5rem;
+      --toggle-padding: 0;
+      --toggle-text: none;
+    }
+  }
+  @container page (width < 96em) {
+    .book__toolbar:has(.book__selection) .book__script-labels {
+      --toggle-width: 2.5rem;
+      --toggle-padding: 0;
+      --toggle-text: none;
+    }
+  }
+  @container page (width < 88em) {
+    .book__toolbar:has(.book__selection):has(.book__script-labels) {
+      --toggle-width: 2.5rem;
+      --toggle-padding: 0;
+      --toggle-text: none;
+    }
   }
   .book__tree {
     overflow: auto;
@@ -470,6 +519,19 @@
   }
   .r2m-item__speaker {
     flex: 0 0 auto;
+  }
+  /*
+   * The Script label as printed (#701), on the first line's baseline with the chip and the text. A
+   * long one wraps rather than squeezing the text out. Positioned, as it holds its tip's description.
+   */
+  .r2m-item__script-label {
+    position: relative;
+    flex: 0 0 auto;
+    max-width: 30%;
+    overflow-wrap: anywhere;
+    font-family: var(--r2m-font-mono);
+    font-size: var(--r2m-text-xs);
+    color: var(--r2m-text-muted);
   }
   .r2m-item__text {
     flex: 1 1 auto;

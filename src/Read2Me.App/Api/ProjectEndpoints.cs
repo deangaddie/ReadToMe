@@ -25,14 +25,17 @@ namespace Read2Me.App.Api
         /// <summary>The largest book upload accepted: 100 MB, as the web app offers (<c>BOOK_MAX_BYTES</c>).</summary>
         private const long MaxBookBytes = 100L * 1024 * 1024;
 
-        private static readonly HashSet<string> BookExtensions = [".epub", ".txt"];
+        private static readonly Dictionary<string, BookFileType> BookTypes = new()
+        {
+            [".epub"] = BookFileType.Epub, [".txt"] = BookFileType.Text, [".fountain"] = BookFileType.Fountain,
+        };
 
         public static void MapProjectEndpoints(this IEndpointRouteBuilder endpoints)
         {
             endpoints.MapGet("/api/projects", ListAsync)
                 .WithSummary("List all projects with audio progress counters.");
             endpoints.MapPost("/api/projects", CreateAsync)
-                .WithSummary("Create a project from an uploaded book file (multipart: title, bookTitle, author, file: epub/txt, at most 100 MB). 400 for another file type or size, or a title with no folder name in it; 409 when a project of that name exists; 422 when the write fails.");
+                .WithSummary("Create a project from an uploaded book file (multipart: title, bookTitle, author, file: epub/txt/fountain, at most 100 MB). 400 for another file type or size, or a title with no folder name in it; 409 when a project of that name exists; 422 when the write fails.");
             endpoints.MapGet("/api/projects/{folder}", GetAsync)
                 .ReadsAt()
                 .WithSummary("Project metadata for one folder.");
@@ -41,7 +44,8 @@ namespace Read2Me.App.Api
                 .WithSummary("Delete a project folder and everything in it. 409 while the project is busy or restoring; nothing is cancelled.");
             endpoints.MapPost("/api/projects/{folder}/import", ImportAsync)
                 .RecordsOwnStep()
-                .WithSummary("Read the stored book file into volumes/chapters/paragraphs. reread=true clears existing content first. 204 on success. " +
+                .WithSummary("Read the stored book file into volumes/chapters/paragraphs. reread=true clears existing content first. " +
+                             "detectScripts says whether to look for scripts and is remembered; left out, the book's own setting holds. 204 on success; 422 for detectScripts=false on a Fountain file, which is always read as a script. " +
                              "An X-Origin-Id header (GUID) is echoed as originId on the mutation receipt the live hub publishes.");
             endpoints.MapPost("/api/projects/{folder}/import/manual", ImportManuallyAsync)
                 .RecordsStep("Re-split book", StepAction.Split)
@@ -78,7 +82,7 @@ namespace Read2Me.App.Api
         private static async Task<Results<Created<CreateProjectResponse>, ProblemHttpResult>> CreateAsync(HttpRequest request, ProjectUseCases useCases)
         {
             var (upload, refusal) = await UploadedFile.ReadAsync(
-                request, BookExtensions, MaxBookBytes, "Book file must be 100 MB or smaller.");
+                request, BookTypes.Keys.ToHashSet(), MaxBookBytes, "Book file must be 100 MB or smaller.");
             if (upload is null)
                 return refusal!;
 
@@ -86,7 +90,7 @@ namespace Read2Me.App.Api
             var title = form["title"].ToString();
             var bookTitle = form["bookTitle"].ToString();
             var author = form["author"].ToString();
-            var fileType = upload.Extension == ".epub" ? BookFileType.Epub : BookFileType.Text;
+            var fileType = BookTypes[upload.Extension];
 
             await using var stream = upload.File.OpenReadStream();
             return await useCases.CreateAsync(title, bookTitle, author, upload.FileName, stream, fileType) switch
@@ -199,7 +203,7 @@ namespace Read2Me.App.Api
             OriginHeader.Apply(request, origin);
             var reread = body?.Reread ?? false;
             await using (steps.OpenImport(folderId, reread ? "Reread book" : "Import book"))
-                return ImportResult(await useCases.ImportAsync(folderId, reread, ct));
+                return ImportResult(await useCases.ImportAsync(folderId, reread, body?.DetectScripts, ct));
         }
 
         private static async Task<Results<NoContent, NotFound, ProblemHttpResult>> ImportManuallyAsync(

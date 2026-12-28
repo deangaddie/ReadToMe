@@ -15,9 +15,11 @@ namespace Read2Me.Tests.Services.Queueing
     {
         private static readonly ProjectFolderId Folder = new("test-book");
 
-        private readonly record struct Work(WorkItemKey Key, AttemptState Attempts = default) : IQueuedWork<Work>
+        private readonly record struct Work(WorkItemKey Key, AttemptState Attempts = default, int Rank = 0) : IQueuedWork<Work>
         {
             public Work WithAttempts(AttemptState attempts) => this with { Attempts = attempts };
+
+            public bool Supersedes(Work queued) => Rank > queued.Rank;
         }
 
         private static Work MakeItem(Guid? id = null, ProjectFolderId? folder = null) =>
@@ -396,6 +398,88 @@ namespace Read2Me.Tests.Services.Queueing
 
             Assert.Null(sut.StatusOf(item.Key));
             Assert.Null(sut.BusyFor(Folder));
+        }
+
+        // ── Superseding ───────────────────────────────────────────────────────
+
+        [Fact]
+        public void AnItemThatSupersedesTheOneWaiting_TakesItsPlace()
+        {
+            var sut = Sut();
+            var item = MakeItem();
+            var better = item with { Rank = 1 };
+            sut.Enqueue([item]);
+
+            var queued = new List<Work>();
+            sut.Enqueue([better], queued.Add);
+
+            Assert.Equal([better], queued);
+            Assert.Equal([better], sut.TrackedItems());
+            Assert.True(sut.IsSuperseded(item));
+            Assert.False(sut.IsSuperseded(better));
+            // The one it replaced gets no turn, and is not drained with others either.
+            Assert.True(sut.Reader.TryRead(out var stale));
+            Assert.Null(sut.BeginTurn(stale));
+            Assert.Equal([better], sut.DrainAll(stale));
+        }
+
+        [Fact]
+        public void AnItemThatDoesNotSupersedeTheOneQueued_IsNotQueued()
+        {
+            var sut = Sut();
+            var item = MakeItem() with { Rank = 1 };
+            sut.Enqueue([item]);
+
+            var queued = new List<Work>();
+            foreach (var again in new[] { item, item with { Rank = 0 } })
+            {
+                Assert.False(sut.WouldQueue(again));
+                sut.Enqueue([again], queued.Add);
+            }
+
+            Assert.Empty(queued);
+            Assert.Equal([item], sut.TrackedItems());
+            Assert.True(sut.WouldQueue(item with { Rank = 2 }));
+            Assert.True(sut.WouldQueue(MakeItem()));
+        }
+
+        /// <summary>The worker holds everything it drained, so a waiting item can be superseded after it was taken.</summary>
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public void WhatTheWorkerDoesWithASupersededItem_LeavesItsReplacementAlone(bool inFlight)
+        {
+            var sut = Sut();
+            var item = MakeItem();
+            sut.Enqueue([item]);
+            using var turn = TakeTurn(sut);
+            if (inFlight) sut.MarkProcessing(item);
+            var better = item with { Rank = 1 };
+            sut.Enqueue([better]);
+
+            sut.MarkProcessing(item);
+            sut.Defer(item);
+            foreach (var disposition in EveryDisposition())
+                sut.Apply(item, disposition.Data);
+
+            Assert.Equal(QueueItemStatus.Queued, sut.StatusOf(item.Key));
+            Assert.Null(sut.OutcomeOf(item.Key));
+            Assert.Equal(0, sut.Counts().Completed);
+            Assert.True(sut.Reader.TryRead(out var next));
+            Assert.Equal(better, next);
+            Assert.False(sut.Reader.TryRead(out _));
+        }
+
+        [Fact]
+        public void ASettledItem_IsNoLongerSuperseded_ByAnything()
+        {
+            var sut = Sut();
+            var item = MakeItem() with { Rank = 1 };
+            EnqueueAndProcess(sut, item);
+            sut.Apply(item, new Disposition.Complete(1.0));
+
+            Assert.Empty(sut.TrackedItems());
+            Assert.True(sut.WouldQueue(item with { Rank = 0 }));
         }
 
         // ── Worker turn ───────────────────────────────────────────────────────

@@ -258,10 +258,28 @@ public sealed record ReleaseNarrationMutation(
 /// The Character Queue's answer applied to one Paragraph's existing items. Unlike a hand-flip this
 /// keeps generated audio: see ADR-0006 for why that asymmetry stands.
 /// </summary>
+/// <param name="FolderId">The project.</param>
+/// <param name="ParagraphId">The Paragraph the answer is about.</param>
+/// <param name="Items">Who speaks each item, and how.</param>
+/// <param name="SpeakersOnly">
+/// The answer says nothing about delivery, so each item keeps its cue and Cue asked as they are.
+/// </param>
 public sealed record AttributeParagraphItemsMutation(
     ProjectFolderId FolderId,
     Guid ParagraphId,
-    IReadOnlyList<ItemAttribution> Items) : ProjectStateMutation(FolderId);
+    IReadOnlyList<ItemAttribution> Items,
+    bool SpeakersOnly = false) : ProjectStateMutation(FolderId);
+
+/// <summary>
+/// A <b>Delivery cue run</b>'s answers for one Paragraph's lines. A changed cue discards the line's
+/// audio and the verdict on it, as a cue typed by hand does; the same cue keeps both. Either way the
+/// line's cue has been asked. An answer whose line is no longer as it was asked about is dropped.
+/// </summary>
+public sealed record WriteDeliveryCuesMutation(
+    ProjectFolderId FolderId, Guid ParagraphId, IReadOnlyList<CueAnswer> Answers) : ProjectStateMutation(FolderId);
+
+/// <summary>One line's answered cue (null for "plain") and the line as the question showed it.</summary>
+public sealed record CueAnswer(Guid ItemId, string? Cue, string AskedText, Guid? AskedSpeakerId, string? AskedCue);
 
 // ── audio assignment and reviews ─────────────────────────────────────────────
 // The Audio Queue's half of the high-frequency traffic, and the same shape as speaker attribution:
@@ -479,7 +497,8 @@ public sealed record UpdateParagraphItemTextMutation(
 /// Sets one speech item's delivery cue by hand: trimmed, blank meaning none, at most
 /// <see cref="Implementations.SetItemDeliveryCueMutationImplementation.MaxLength"/> characters. A
 /// changed cue discards the audio spoken in the old delivery and the verdict on it, as a text edit
-/// does; a cue that comes back unchanged keeps both. Attribution's own cue writes go through
+/// does; a cue that comes back unchanged keeps both. A typed cue is a Protected cue, which no run
+/// overwrites (ADR 0020). Attribution's own cue writes go through
 /// <see cref="AttributeParagraphItemsMutation"/> and keep the audio.
 /// </summary>
 public sealed record SetItemDeliveryCueMutation(
@@ -670,12 +689,17 @@ public sealed record MoveVoiceRuleMutation(
 /// it again if this mutation does not commit. It is honoured only while the project has no cover:
 /// an import never overwrites a cover the reader chose.
 /// </para>
+/// <para>
+/// <c>DetectScripts</c> is whether later imports look for scripts, or null to leave the Book's setting
+/// as it is. <c>Content</c> was already read by it.
+/// </para>
 /// </summary>
 public sealed record ImportBookContentMutation(
     ProjectFolderId FolderId,
     BookContent Content,
     bool ReplaceExisting,
-    string? CoverImageFileName = null) : ProjectStateMutation(FolderId);
+    string? CoverImageFileName = null,
+    bool? DetectScripts = null) : ProjectStateMutation(FolderId);
 
 // ── series links ─────────────────────────────────────────────────────────────
 // A Series character's Voices are replicated into every linked book under the same Voice Ids

@@ -27,11 +27,15 @@ namespace Read2Me.App.Api
     /// <summary>
     /// <see cref="OrderKey"/> is the item's fractional position key within its paragraph (items
     /// arrive already in that order). <see cref="ItemType"/> stays for older clients; new ones read
-    /// <see cref="IsPause"/> and the speaker.
+    /// <see cref="IsPause"/> and the speaker. The last four are what a script line remembers (ADR 0020),
+    /// read-only: <see cref="ScriptLabel"/> is the label as printed, <see cref="SpeakerProtected"/> and
+    /// <see cref="CueProtected"/> mean no run changes that value, and <see cref="CueAsked"/> tells an
+    /// empty cue a run answered "plain" from one never asked.
     /// </summary>
     public sealed record ParagraphItemDto(
         Guid Id, ApiItemType ItemType, string? Text, Guid? CharacterId, string? AudioFileName,
-        string? VoiceInstructions, string OrderKey, bool IsPause);
+        string? VoiceInstructions, string OrderKey, bool IsPause,
+        string? ScriptLabel, bool SpeakerProtected, bool CueProtected, bool CueAsked);
 
     /// <summary><see cref="IsPauseParagraph"/>: no items, or a single pause item.</summary>
     public sealed record ParagraphDto(Guid Id, IReadOnlyList<ParagraphItemDto> Items, bool IsPauseParagraph);
@@ -289,7 +293,8 @@ namespace Read2Me.App.Api
             p.Id,
             p.Items.Select(i => new ParagraphItemDto(
                 i.Id, ApiItemTypeOf(i), i.Text, i.CharacterId, i.AudioFileName,
-                i.VoiceInstructions, i.Order, ParagraphItemKinds.IsPause(i.ItemType))).ToList(),
+                i.VoiceInstructions, i.Order, ParagraphItemKinds.IsPause(i.ItemType),
+                i.ScriptLabel, i.SpeakerProtected, i.CueProtected, i.CueAsked)).ToList(),
             PauseParagraph.Is(p));
 
         /// <summary>

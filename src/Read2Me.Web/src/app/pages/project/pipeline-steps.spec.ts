@@ -40,6 +40,7 @@ function status(overrides: Partial<ProjectStatusDto> = {}): ProjectStatusDto {
     readyVoices: 2,
     items: { total: 10, withAudio: 10, unattributed: 0 },
     attribution: { remaining: 0, processing: false, queued: 0 },
+    waitingCues: { lines: 0, scriptLines: 0 },
     audio: { remaining: 0 },
     review: 0,
     volumeIds: [VOL],
@@ -78,6 +79,9 @@ function input(s: ProjectStatusDto, overrides: Partial<PipelineInput> = {}): Pip
     voiceBatchRunning: false,
     assemblyRunning: false,
     lastBuild: null,
+    scriptFound: false,
+    detectScripts: true,
+    fileType: 'Text',
     ...overrides,
   };
 }
@@ -296,6 +300,61 @@ describe('derivePipeline', () => {
     });
   });
 
+  describe('Attribute…', () => {
+    const blocked = (overrides: Partial<ProjectStatusDto>) =>
+      step(input(status(overrides)), 'Speakers').actions.find((a) => a.id === 'attribute')
+        ?.blockedReason;
+
+    it('is blocked only when no line lacks a speaker and none waits for a cue, script or not', () => {
+      expect(blocked({ nodes: { [VOL]: node({ attributionRemaining: 1 }) } })).toBeNull();
+      expect(blocked({ waitingCues: { lines: 3, scriptLines: 0 } })).toBeNull();
+      expect(blocked({ waitingCues: { lines: 3, scriptLines: 3 } })).toBeNull();
+      expect(blocked({})).toBe('Every line has a speaker and has been asked for a delivery cue');
+    });
+
+    it('the detail counts lines without a cue apart from the unassigned paragraphs', () => {
+      const detail = (unassigned: number, lines: number) =>
+        step(
+          input(
+            status({
+              nodes: { [VOL]: node({ attributionRemaining: unassigned }) },
+              waitingCues: { lines, scriptLines: 0 },
+            }),
+          ),
+          'Speakers',
+        ).detail;
+      expect(detail(2, 5)).toBe(
+        '2 paragraphs with unassigned speakers · 5 lines without a delivery cue yet',
+      );
+      expect(detail(0, 1)).toBe(
+        '0 paragraphs with unassigned speakers · 1 line without a delivery cue yet',
+      );
+      expect(detail(2, 0)).toBe('2 paragraphs with unassigned speakers');
+    });
+
+    it('a cue run shows its progress on a book with every speaker assigned', () => {
+      const i = input(
+        status({
+          nodes: { [VOL]: node({ attributionQueued: 4, attributionProcessing: true }) },
+          waitingCues: { lines: 5, scriptLines: 0 },
+          checkpoints: { Speakers: confirmed },
+        }),
+      );
+      expect(chip(i, 'Speakers')).toBe('running busy:4 queued · processing');
+      expect(step(i, 'Speakers').detail).toContain('5 lines without a delivery cue yet');
+    });
+
+    it('does not count waiting lines as unassigned, so the review can be confirmed', () => {
+      const i = input(
+        status({
+          waitingCues: { lines: 3, scriptLines: 3 },
+          checkpoints: { Speakers: confirmed },
+        }),
+      );
+      expect(chip(i, 'Speakers')).toBe('confirmed ok:Review confirmed');
+    });
+  });
+
   describe('detail lines', () => {
     it('keep the texts of the six-step stepper, renamed for the new steps', () => {
       const i = input(
@@ -477,10 +536,43 @@ describe('derivePipeline', () => {
         );
     });
 
+    it.each<[string, boolean, boolean, StepActionId[], string]>([
+      ['an ordinary book', false, true, ['reread'], 'Book read in · 10 items'],
+      ['a script', true, true, ['reread', 'rereadOrdinary'], 'Book read in · 10 items'],
+      [
+        'detection off',
+        false,
+        false,
+        ['reread', 'rereadForScripts'],
+        'Book read in · 10 items · read without looking for scripts',
+      ],
+    ])('offer the reread that fits %s (#699)', (_, scriptFound, detectScripts, ids, detail) => {
+      const row = step(input(status(), { scriptFound, detectScripts }), 'Import');
+      expect(row.actions.map((a) => a.id)).toEqual(ids);
+      expect(row.actions.every((a) => a.destructive)).toBe(true);
+      expect(row.detail).toBe(detail);
+    });
+
+    it('offer a Fountain book no reread that turns scripts off or on (#702)', () => {
+      for (const detectScripts of [true, false]) {
+        const row = step(
+          input(status(), { scriptFound: true, detectScripts, fileType: 'Fountain' }),
+          'Import',
+        );
+        expect(row.actions.map((a) => a.id)).toEqual(['reread']);
+        expect(row.detail).toBe('Book read in · 10 items');
+      }
+    });
+
     it('label the rereads and the Book-bound actions as the spec words them', () => {
       const i = input(status());
       expect(action(i, 'Import', 'reread').label).toBe('Reread… (auto splits)');
       expect(action(i, 'Import', 'reread').destructive).toBe(true);
+      const scripts = input(status(), { scriptFound: true, detectScripts: false });
+      expect(action(scripts, 'Import', 'rereadOrdinary').label).toBe('Reread as an ordinary book…');
+      expect(action(scripts, 'Import', 'rereadForScripts').label).toBe(
+        'Reread and look for scripts…',
+      );
       expect(action(i, 'Structure', 'checkStructure').label).toBe('Check structure');
       expect(action(i, 'Structure', 'manualReread').label).toBe('Reread with split rules…');
       expect(action(i, 'Structure', 'manualReread').destructive).toBe(true);
@@ -517,7 +609,7 @@ describe('derivePipeline', () => {
     it('name why nothing is left to queue, and that assembly is running', () => {
       const done = input(status());
       expect(action(done, 'Speakers', 'attribute').blockedReason).toBe(
-        'Every paragraph has a speaker',
+        'Every line has a speaker and has been asked for a delivery cue',
       );
       expect(action(done, 'Audio', 'generateAudio').blockedReason).toBe('Every item has audio');
       expect(action(done, 'Export', 'assemble').blockedReason).toBeNull();
@@ -554,10 +646,15 @@ describe('derivePipeline', () => {
 });
 
 describe('readOnlyPipeline (ticket 32)', () => {
-  const steps = () => readOnlyPipeline(derivePipeline(settled()), { reason: 'Viewing' });
+  const steps = () =>
+    readOnlyPipeline(derivePipeline(settled({ scriptFound: true, detectScripts: false })), {
+      reason: 'Viewing',
+    });
 
   it.each<[StepActionId, string | null]>([
     ['reread', 'Viewing'],
+    ['rereadOrdinary', 'Viewing'],
+    ['rereadForScripts', 'Viewing'],
     ['manualReread', 'Viewing'],
     ['attribute', 'Viewing'],
     ['editWithAi', 'Viewing'],

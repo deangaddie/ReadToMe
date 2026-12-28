@@ -63,4 +63,35 @@ public class DeliveryCueApiTests(E2eAppFixture app) : IClassFixture<E2eAppFixtur
 
         Assert.Equal(remainingBefore + 1, (await GetJsonAsync(statusPath)).GetProperty("audioRemaining").GetInt32());
     }
+
+    /// <summary>A typed cue is a Protected cue (ADR 0020): the answer that follows writes only the speaker.</summary>
+    [Fact]
+    public async Task An_attribution_answer_keeps_the_typed_cue_and_the_item_read_says_so()
+    {
+        var folder = $"api-cue-protected-{Guid.NewGuid():N}";
+        var book = await app.SeedProjectAsync(folder, "Protected Cue Book", "Author");
+        var line = book.ItemId("line1");
+        var alice = await CharacterIdAsync(folder, "Alice");
+        var children = $"/api/projects/{folder}/nodes/Chapter/{book.ChapterId("ch1")}/children";
+        JsonElement Paragraph(JsonElement chapter) => chapter.GetProperty("paragraphs").EnumerateArray()
+            .Single(p => p.GetProperty("items").EnumerateArray().Any(i => i.GetProperty("id").GetGuid() == line));
+        var paragraphId = Paragraph(await GetJsonAsync(children)).GetProperty("id").GetGuid();
+        Assert.Equal(HttpStatusCode.OK, (await SetCueAsync(folder, line, "breathless")).StatusCode);
+
+        var answer = await Http.PostAsJsonAsync($"{app.BaseUrl}/api/projects/{folder}/commands", new
+        {
+            type = "AttributeItems",
+            paragraphId,
+            items = new[] { new { itemId = line, characterId = alice, voiceInstructions = "loudly" } },
+        });
+
+        Assert.Equal(HttpStatusCode.OK, answer.StatusCode);
+        var item = Paragraph(await GetJsonAsync(children)).GetProperty("items").EnumerateArray()
+            .Single(i => i.GetProperty("id").GetGuid() == line);
+        Assert.Equal(alice, item.GetProperty("characterId").GetGuid());
+        Assert.Equal("breathless", item.GetProperty("voiceInstructions").GetString());
+        Assert.True(item.GetProperty("cueProtected").GetBoolean());
+        Assert.True(item.GetProperty("cueAsked").GetBoolean());
+        Assert.False(item.GetProperty("speakerProtected").GetBoolean());
+    }
 }

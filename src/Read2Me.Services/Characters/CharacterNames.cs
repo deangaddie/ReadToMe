@@ -46,6 +46,28 @@ namespace Read2Me.Services.Characters
             return FindOwner(trimmed, characters)?.Name.Trim() ?? trimmed;
         }
 
+        /// <summary>
+        /// A name printed all in capitals in normal case, with a capital after a hyphen, a full stop
+        /// or an apostrophe too (<c>O'BRIEN</c> → "O'Brien", but <c>BOATMAN'S</c> → "Boatman's"). Any
+        /// other name keeps the case it was printed in (<c>McKay</c>).
+        /// </summary>
+        public static string NormalCase(string name)
+        {
+            if (!name.Any(char.IsUpper) || name.Any(char.IsLower))
+                return name;
+
+            var chars = name.ToCharArray();
+            for (var i = 1; i < chars.Length; i++)
+            {
+                var before = name[i - 1];
+                var startsWord = !char.IsLetterOrDigit(before)
+                    && (before is not ('\'' or '’') || (i + 1 < name.Length && char.IsLetter(name[i + 1])));
+                if (!startsWord)
+                    chars[i] = char.ToLowerInvariant(chars[i]);
+            }
+            return new string(chars);
+        }
+
         /// <summary>The character whose name or alias matches (trimmed, OrdinalIgnoreCase), or null.</summary>
         private static Data.Entities.Character? FindOwner(
             string trimmed, IReadOnlyList<Data.Entities.Character> characters)

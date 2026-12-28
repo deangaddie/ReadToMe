@@ -56,6 +56,7 @@ namespace Read2Me.Services.Books
                 "search", "section", "summary", "table", "tbody", "tfoot", "thead", "tr", "ul",
             ];
 
+            private const char LineBreak = '\u0001'; // a control character no book prints
             private readonly StringBuilder _text = new();
             private readonly Dictionary<string, int> _anchors = new(StringComparer.OrdinalIgnoreCase);
 
@@ -71,7 +72,8 @@ namespace Read2Me.Services.Books
                 var isCell = element.LocalName is "td" or "th";
 
                 if (isBlock) EndParagraph();
-                if (isCell || element.LocalName is "br") _text.Append(' ');
+                if (isCell) _text.Append(' ');
+                if (element.LocalName is "br") _text.Append(LineBreak);
 
                 RecordAnchor(element.Id);
                 RecordAnchor(element.GetAttribute("name"));
@@ -88,9 +90,10 @@ namespace Read2Me.Services.Books
 
             internal void EndParagraph()
             {
-                var text = Normalise(_text.ToString());
+                var printed = _text.ToString();
                 _text.Clear();
-                if (text.Length > 0) Paragraphs.Add(new ParagraphContent(text));
+                var lines = printed.Split(LineBreak).Select(Normalise).Where(l => l.Length > 0).ToList();
+                if (lines.Count > 0) Paragraphs.Add(ParagraphContent.FromLines(lines));
             }
 
             private void RecordAnchor(string? id)

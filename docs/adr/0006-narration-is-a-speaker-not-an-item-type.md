@@ -118,3 +118,8 @@ general "manually set" bit.
 - **Not changed, deliberately**: how the splitter decides narration from dialog at import — only
   where that decision is recorded; frozen item boundaries beyond ADR 0005's retype clause; and
   `NarratorOnlyMode`, which stays a resolve-time override that stamps nothing.
+- **Amended 2026-12-28**: "these are the only per-item protections" gains two: the **protected speaker**, which the script
+  gave, and the **protected cue**, which a script direction gave or the user typed, in any book ([ADR 0020](0020-scripts-are-detected-at-import.md)).
+  There is still no general "manually set" bit: assigning a speaker by hand doesn't protect it. The speaker alone still
+  decides what is narration. A **delivery cue run** discards the audio of a line whose cue it changes, as a hand edit
+  does; an attribution run still keeps it, so the gap above stays open.

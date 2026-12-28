@@ -89,3 +89,7 @@ attribution, discovery, book edits and voice design.
 - **Request shape.** `LlmRunRequest` carries an optional system prompt, a GBNF grammar (exclusive with a JSON schema)
   and a short display prompt for the hub. `LlmRunResult` carries the last `timings`, which the pass logs per request
   as `prompt_n` / `cache_n`.
+- **Amended 2026-12-28**: rules-discover is no longer the only creator on this path. The Chapter style may create a
+  Character for the answer to an **exchange** (a stretch of script lines whose labels are not names, such as `Q.` and
+  `A.`), but only when the text shown to the model contains the name ([ADR 0020](0020-scripts-are-detected-at-import.md)).
+  The per-item question is unchanged: its grammar still admits only the roster and `Unknown`.

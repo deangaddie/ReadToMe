@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Read2Me.Data;
+using Read2Me.Data.Entities;
 
 namespace Read2Me.Services.Mutations.Implementations;
 
@@ -35,25 +36,43 @@ public sealed class ImportBookContentMutationImplementation(IBookContentPersiste
 
         var removed = mutation.ReplaceExisting ? await BookContentRemoval.ClearAsync(db, ct) : default;
 
-        var added = await persister.PersistAsync(db, mutation.Content, ct);
+        var (added, script) = await persister.PersistAsync(db, mutation.Content, ct);
+        var projectChanged = SetScriptFound(project, script, mutation.ReplaceExisting);
+        if (mutation.DetectScripts is { } detect && project.ScriptDetectionOff == detect)
+        {
+            project.ScriptDetectionOff = !detect;
+            projectChanged = true;
+        }
 
         // Only while the project has none: an import must not overwrite a cover the reader chose,
         // and the producer checked the same thing before staging the file. Checking again here is
         // what makes the answer the transaction's rather than a read taken moments earlier.
         var coverNamed = mutation.CoverImageFileName is { Length: > 0 } cover && project.CoverImage is null;
         if (coverNamed) project.CoverImage = mutation.CoverImageFileName;
+        projectChanged |= coverNamed;
 
         var facets = BookFacets.None;
         if (removed.Rows > 0 || added > 0) facets |= ReplacedFacets;
         facets |= removed.CheckpointFacet;
-        // The cover is not Book content, but it is on the project row a Book View reads, so a commit
-        // that only renamed it still has to reach open readers.
-        if (coverNamed) facets |= BookFacets.ProjectPolicy;
+        // A script's labels name its speakers, and those the roster lacked came with it.
+        if (db.ChangeTracker.Entries<Character>().Any(c => c.State is EntityState.Added)) facets |= BookFacets.Characters;
+        // Not Book content, but on the project row a Book View reads, so a commit that only changed
+        // that still has to reach open readers.
+        if (projectChanged) facets |= BookFacets.ProjectPolicy;
 
         return facets == BookFacets.None
             ? BookMutationEffects.Nothing
             // Nothing here is named: a replacement creates every node in the Book, so enumerating
             // them would be an inventory rather than a hint, and every reader rebuilds regardless.
             : new BookMutationEffects { Scope = BookMutationScope.WholeProject, Facets = facets };
+    }
+
+    /// <summary>An import that adds to the Book keeps what an earlier one found. Says whether anything changed.</summary>
+    private static bool SetScriptFound(Project project, ScriptFound? found, bool replaceExisting)
+    {
+        var before = project.ScriptFound;
+        if (replaceExisting) project.ScriptFound = found;
+        else if (found is not null) project.ScriptFound = new([.. before?.Chapters ?? [], .. found.Chapters]);
+        return !ReferenceEquals(before, project.ScriptFound);
     }
 }

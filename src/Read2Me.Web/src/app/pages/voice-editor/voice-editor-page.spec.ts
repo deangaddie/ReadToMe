@@ -36,6 +36,8 @@ const DETAIL: ProjectDetailDto = {
   fileType: 'Epub',
   coverImage: null,
   narratorOnlyMode: false,
+  scriptFound: null,
+  detectScripts: true,
   series: null,
   narrator: { characterId: 'n', displayName: 'Narrator', isLinked: false },
 };
@@ -47,6 +49,7 @@ const STATUS: ProjectStatusDto = {
   readyVoices: 1,
   items: { total: 1, withAudio: 0, unattributed: 0 },
   attribution: { remaining: 0, processing: false, queued: 0 },
+  waitingCues: { lines: 0, scriptLines: 0 },
   audio: { remaining: 1 },
   review: 0,
   volumeIds: [],

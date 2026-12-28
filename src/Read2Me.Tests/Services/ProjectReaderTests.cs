@@ -246,11 +246,150 @@ namespace Read2Me.Tests.Services
             Assert.Equal([b.ParagraphId("p0"), b.ParagraphId("p1")], chapter.Select(p => p.ParagraphId));
             Assert.Equal(
                 [
-                    new ContextItem(b.ItemId("n0"), "Night fell.", "narration", "narrator"),
+                    new ContextItem(b.ItemId("n0"), "Night fell.", "narration", "narrator", SpeakerId: ProjectDbContext.NarratorId),
                     new ContextItem(b.ItemId("d0"), "“Who?”", "dialog", "unknown"),
                 ],
                 chapter[0].Items);
-            Assert.Equal([new ContextItem(b.ItemId("d1"), "“Me.”", "dialog", "Alice")], chapter[1].Items);
+            Assert.Equal([new ContextItem(b.ItemId("d1"), "“Me.”", "dialog", "Alice", SpeakerId: alice.Id)], chapter[1].Items);
+        }
+
+        [Fact]
+        public async Task GetChapterParagraphsForAttribution_CarriesTheScriptLabelAndTheProtection()
+        {
+            var court = new Character { Id = Guid.NewGuid(), Name = "The Court" };
+            var b = new BookHierarchyBuilder(OpenDbAsync).WithCharacter("court", court);
+            await b.AddVolume("vol", v => v.AddChapter("ch", c => c
+                .AddParagraph("p0", p => p.AddCharacterLine("d0", "Proceed.", speaker: "court"))
+                .AddParagraph("p1", p => p.AddRawItem("d1", ParagraphItemType.Speech, "Your name?"))))
+                .BuildAsync();
+            await using (var db = await OpenDbAsync())
+            {
+                var named = (await db.ParagraphItems.FindAsync([b.ItemId("d0")], TestContext.Current.CancellationToken))!;
+                (named.ScriptLabel, named.SpeakerProtected, named.VoiceInstructions, named.CueProtected) = ("THE COURT.", true, "gravely", true);
+                var asked = (await db.ParagraphItems.FindAsync([b.ItemId("d1")], TestContext.Current.CancellationToken))!;
+                (asked.ScriptLabel, asked.CueAsked) = ("Q.", true);
+                await db.SaveChangesAsync(TestContext.Current.CancellationToken);
+            }
+
+            var chapter = await _reader.GetChapterParagraphsForAttributionAsync(_folder, b.ChapterId("ch"));
+
+            Assert.Equal(
+                [
+                    new ContextItem(b.ItemId("d0"), "Proceed.", "dialog", "The Court", "THE COURT.", SpeakerProtected: true, Cue: "gravely", CueProtected: true, SpeakerId: court.Id),
+                    new ContextItem(b.ItemId("d1"), "Your name?", "dialog", "unknown", "Q.", CueAsked: true),
+                ],
+                chapter.SelectMany(p => p.Items));
+        }
+
+        /// <summary>
+        /// An attribution run over a node takes unattributed lines, plus script lines never asked for a cue; and
+        /// the status counts tell the two kinds of waiting line apart.
+        /// </summary>
+        [Fact]
+        public async Task UnprocessedParagraphs_TakeWaitingScriptLines_AndTheCountsSplitThem()
+        {
+            var b = new BookHierarchyBuilder(OpenDbAsync)
+                .WithCharacter("ada", new Character { Id = Guid.NewGuid(), Name = "Ada" });
+            await b.AddVolume("vol", v => v.AddChapter("ch", c => c
+                .AddParagraph("waiting", p => p.AddNarration("n", "[Rising.]").AddCharacterLine("i-waiting", "Yes.", speaker: "ada"))
+                .AddParagraph("plain", p => p.AddCharacterLine("i-plain", "No.", speaker: "ada"))
+                .AddParagraph("cued", p => p.AddCharacterLine("i-cued", "Never.", speaker: "ada"))
+                .AddParagraph("unlabelled", p => p.AddCharacterLine("i-unlabelled", "“Oh.”", speaker: "ada"))
+                .AddParagraph("nobody", p => p.AddRawItem("i-nobody", ParagraphItemType.Speech, "Who?"))
+                .AddParagraph("both", p => p.AddCharacterLine("i-both", "Me.", speaker: "ada").AddRawItem("i-both2", ParagraphItemType.Speech, "Who?"))
+                .AddParagraph("narrator", p => p.AddNarration("i-narrator", "Hm."))))
+                .BuildAsync();
+            await using (var db = await OpenDbAsync())
+            {
+                foreach (var name in new[] { "i-waiting", "i-plain", "i-cued", "i-both", "i-narrator" })
+                    (await db.ParagraphItems.FindAsync([b.ItemId(name)], TestContext.Current.CancellationToken))!.ScriptLabel = "ADA.";
+                (await db.ParagraphItems.FindAsync([b.ItemId("i-plain")], TestContext.Current.CancellationToken))!.CueAsked = true;
+                (await db.ParagraphItems.FindAsync([b.ItemId("i-cued")], TestContext.Current.CancellationToken))!.VoiceInstructions = "dry";
+                await db.SaveChangesAsync(TestContext.Current.CancellationToken);
+            }
+
+            foreach (var (level, id) in new[] { (BookNodeLevel.Chapter, b.ChapterId("ch")), (BookNodeLevel.Volume, b.VolumeId("vol")) })
+            {
+                var taken = await _reader.GetUnprocessedParagraphsAsync(_folder, level, id);
+                Assert.Equal(
+                    new HashSet<(Guid, bool)> { (b.ParagraphId("waiting"), true), (b.ParagraphId("nobody"), false), (b.ParagraphId("both"), false) },
+                    taken.Select(r => (r.ParagraphId, r.CuesOnly)).ToHashSet());
+                Assert.Equal(3, taken.Count);
+            }
+
+            Assert.Equal(new WaitingCueCounts(Lines: 3, ScriptLines: 2), await _reader.GetWaitingCueCountsAsync(_folder, TestContext.Current.CancellationToken));
+
+            // In a book with no Script labels it takes what it always took.
+            await using (var db = await OpenDbAsync())
+            {
+                foreach (var item in db.ParagraphItems) item.ScriptLabel = null;
+                await db.SaveChangesAsync(TestContext.Current.CancellationToken);
+            }
+            Assert.Equal(
+                (await _reader.GetCharacterParagraphsAsync(_folder, BookNodeLevel.Chapter, b.ChapterId("ch"), unprocessedOnly: true)).ToHashSet(),
+                (await _reader.GetUnprocessedParagraphsAsync(_folder, BookNodeLevel.Chapter, b.ChapterId("ch"))).ToHashSet());
+        }
+
+        /// <summary>
+        /// A Delivery cue run (#694): from a node, the lines with a speaker, no cue and never asked;
+        /// from a selection, every line with a speaker. Neither takes a protected cue, a narrator's
+        /// line (a linked character's narration included) or a line with no speaker.
+        /// </summary>
+        [Fact]
+        public async Task CueParagraphs_TakeWaitingLinesFromANode_AndEveryLineWithASpeakerFromASelection()
+        {
+            var ada = new Character { Id = Guid.NewGuid(), Name = "Ada" };
+            // Ada narrates the book: its narration is hers, and still the narrator's.
+            var b = new BookHierarchyBuilder(OpenDbAsync).WithCharacter("ada", ada).WithNarratorLink(ada.Id);
+            await b.AddVolume("vol", v => v
+                .AddChapter("ch", c => c
+                    .AddParagraph("waiting", p => p.AddNarration("n", "She rose.").AddCharacterLine("i-waiting", "“Yes.”", speaker: "ada"))
+                    .AddParagraph("plain", p => p.AddCharacterLine("i-plain", "“No.”", speaker: "ada"))
+                    .AddParagraph("cued", p => p.AddCharacterLine("i-cued", "“Never.”", speaker: "ada"))
+                    .AddParagraph("protected", p => p.AddCharacterLine("i-protected", "“Oh.”", speaker: "ada"))
+                    .AddParagraph("nobody", p => p.AddRawItem("i-nobody", ParagraphItemType.Speech, "“Who?”"))
+                    .AddParagraph("both", p => p.AddCharacterLine("i-both", "“Me.”", speaker: "ada").AddRawItem("i-both2", ParagraphItemType.Speech, "“Who?”"))
+                    .AddParagraph("narrator", p => p.AddNarration("i-narrator", "Hm."))
+                    .AddParagraph("pause", p => p.AddPause("x", ParagraphItemType.ParagraphPause)))
+                .AddChapter("next", c => c
+                    .AddParagraph("later", p => p.AddCharacterLine("i-later", "“Later.”", speaker: "ada"))))
+                .BuildAsync();
+            await using (var db = await OpenDbAsync())
+            {
+                async Task SetAsync(string name, Action<ParagraphItem> set) =>
+                    set((await db.ParagraphItems.FindAsync([b.ItemId(name)], TestContext.Current.CancellationToken))!);
+                await SetAsync("i-plain", i => i.CueAsked = true);
+                await SetAsync("i-cued", i => (i.VoiceInstructions, i.AudioFileName) = ("dry", "cued.wav"));
+                await SetAsync("i-protected", i => (i.VoiceInstructions, i.CueProtected) = ("dry", true));
+                await SetAsync("i-waiting", i => i.AudioFileName = "waiting.wav");
+                await SetAsync("n", i => i.AudioFileName = "n.wav");
+                await db.SaveChangesAsync(TestContext.Current.CancellationToken);
+            }
+
+            // paragraph: lines taken, how many have audio, lines with no speaker
+            Dictionary<Guid, (int, int, int)> chapter = new()
+            {
+                [b.ParagraphId("waiting")] = (1, 1, 0),
+                [b.ParagraphId("nobody")] = (0, 0, 1),
+                [b.ParagraphId("both")] = (1, 0, 1),
+            };
+            Dictionary<Guid, (int, int, int)> book = new(chapter) { [b.ParagraphId("later")] = (1, 0, 0) };
+            Assert.Equal(chapter, await TakenAsync(new CueRunScope.Node(BookNodeLevel.Chapter, b.ChapterId("ch"))));
+            Assert.Equal(book, await TakenAsync(new CueRunScope.Node(BookNodeLevel.Volume, b.VolumeId("vol"))));
+            Assert.Equal(book, await TakenAsync(new CueRunScope.WholeBook()));
+
+            var names = new[] { "waiting", "plain", "cued", "protected", "nobody", "both", "narrator", "pause" };
+            Assert.Equal(
+                new Dictionary<Guid, (int, int, int)>(chapter)
+                {
+                    [b.ParagraphId("plain")] = (1, 0, 0),
+                    [b.ParagraphId("cued")] = (1, 1, 0),
+                },
+                await TakenAsync(new CueRunScope.Paragraphs([.. names.Select(b.ParagraphId), Guid.NewGuid()])));
+
+            async Task<Dictionary<Guid, (int, int, int)>> TakenAsync(CueRunScope scope) =>
+                (await _reader.GetCueParagraphsAsync(_folder, scope, TestContext.Current.CancellationToken))
+                    .ToDictionary(p => p.ParagraphId, p => (p.Lines, p.LinesWithAudio, p.NoSpeaker));
         }
 
         // ── GetParagraphBatchContextAsync ─────────────────────────────────────
@@ -302,7 +441,7 @@ namespace Read2Me.Tests.Services
             Assert.Equal(["Q1", "Known line", "Q2"], ctx.Entries.Select(e => e.Text).ToArray());
             Assert.Equal([0, null, 1], ctx.Entries.Select(e => e.TargetIndex).ToArray());
             var item = Assert.Single(ctx.Entries[1].Items);
-            Assert.Equal(new ContextItem(b.ItemId("i1"), "Known line", "dialog", "Alice"), item);
+            Assert.Equal(new ContextItem(b.ItemId("i1"), "Known line", "dialog", "Alice", SpeakerId: alice.Id), item);
         }
 
         [Fact]
@@ -322,7 +461,7 @@ namespace Read2Me.Tests.Services
             Assert.Equal([b.ParagraphId("p0"), b.ParagraphId("p2")], ctx.IncludedIds);
             Assert.Equal([0, null, 1], ctx.Entries.Select(e => e.TargetIndex).ToArray());
             var item = Assert.Single(ctx.Entries[1].Items);
-            Assert.Equal(new ContextItem(b.ItemId("i1"), "Narration", "narration", "narrator"), item);
+            Assert.Equal(new ContextItem(b.ItemId("i1"), "Narration", "narration", "narrator", SpeakerId: ProjectDbContext.NarratorId), item);
         }
 
         [Fact]
@@ -349,9 +488,9 @@ namespace Read2Me.Tests.Services
             Assert.NotNull(ctx);
             Assert.Equal(
             [
-                new ContextItem(b.ItemId("split-narration"), "She waited.", "narration", "narrator"),
-                new ContextItem(b.ItemId("user-narration"), "\"Quietly.\"", "narration", "narrator"),
-                new ContextItem(b.ItemId("attributed"), "\"Hi,\"", "dialog", "Alice"),
+                new ContextItem(b.ItemId("split-narration"), "She waited.", "narration", "narrator", SpeakerId: ProjectDbContext.NarratorId),
+                new ContextItem(b.ItemId("user-narration"), "\"Quietly.\"", "narration", "narrator", SpeakerId: ProjectDbContext.NarratorId),
+                new ContextItem(b.ItemId("attributed"), "\"Hi,\"", "dialog", "Alice", SpeakerId: alice.Id),
                 new ContextItem(b.ItemId("unattributed"), "\"Who's there?\"", "dialog", "unknown"),
             ], ctx.Entries[0].Items);
         }
@@ -403,8 +542,8 @@ namespace Read2Me.Tests.Services
             // Items carry their own ids, in Order sequence — the handles the apply stamps by.
             Assert.Equal(
                 [
-                    new ContextItem(b.ItemId("i0a"), "\"Hello,\"", "dialog", "Alice"),
-                    new ContextItem(b.ItemId("i0b"), "she said,", "narration", "narrator"),
+                    new ContextItem(b.ItemId("i0a"), "\"Hello,\"", "dialog", "Alice", SpeakerId: alice.Id),
+                    new ContextItem(b.ItemId("i0b"), "she said,", "narration", "narrator", SpeakerId: ProjectDbContext.NarratorId),
                     new ContextItem(b.ItemId("i0c"), "\"and goodbye.\"", "dialog", "unknown"),
                 ],
                 preceding.Items);

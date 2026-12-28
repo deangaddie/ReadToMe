@@ -74,7 +74,7 @@ public enum StepAction
     Character,
     /// <summary>Voices, their audio and voice rules; a Background run of the voice batch alone.</summary>
     Voice,
-    /// <summary>A Background run with attribution in it.</summary>
+    /// <summary>A Background run with attribution, or a Delivery cue run, in it.</summary>
     Attribution,
     /// <summary>Adding or editing a Pronunciation; deleting one is a <see cref="Delete"/>.</summary>
     Pronunciation,

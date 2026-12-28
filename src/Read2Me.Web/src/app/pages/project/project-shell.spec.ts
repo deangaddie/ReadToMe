@@ -36,6 +36,7 @@ const EMPTY_STATUS: ProjectStatusDto = {
   readyVoices: 0,
   items: { total: 0, withAudio: 0, unattributed: 0 },
   attribution: { remaining: 0, processing: false, queued: 0 },
+  waitingCues: { lines: 0, scriptLines: 0 },
   audio: { remaining: 0 },
   review: 0,
   volumeIds: [],

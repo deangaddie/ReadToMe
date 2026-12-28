@@ -7,6 +7,41 @@ using Read2Me.Services.Queueing;
 
 namespace Read2Me.Services.Characters
 {
+    /// <summary>What a queued paragraph's lines are asked, and by which kind of run.</summary>
+    public enum ParagraphAsk
+    {
+        /// <summary>Attribution of selected lines: who speaks and how, or only how where the speaker is settled.</summary>
+        Speakers,
+
+        /// <summary>
+        /// Attribution from a node, taken because a line has no speaker. As <see cref="Speakers"/>, but a
+        /// line of an <b>Exchange</b> that has a speaker keeps it, and tells who its label is.
+        /// </summary>
+        MissingSpeakers,
+
+        /// <summary>
+        /// Attribution, taken only because a script line waits for its delivery cue: every speaker is
+        /// known, and none is asked about, even where it isn't protected.
+        /// </summary>
+        ScriptCues,
+
+        /// <summary>A <b>Delivery cue run</b> from a node: the lines that wait for a cue (<see cref="Data.WaitingCue"/>).</summary>
+        WaitingCues,
+
+        /// <summary>A <b>Delivery cue run</b> from a selection: every line with a speaker, one with a cue included.</summary>
+        EveryCue,
+    }
+
+    /// <summary>
+    /// What is left of a paragraph whose speakers are saved: the lines still to ask how they are
+    /// spoken, and why its speakers fell short, when they did.
+    /// </summary>
+    public sealed record CuesLeft(IReadOnlySet<Guid> Lines, string? Reason, bool SpeakersFellShort);
+
+    /// <param name="CuesLeft">
+    /// Set once a run has saved the speakers, so a retry asks only for these cues whatever
+    /// <paramref name="Ask"/> says: the speakers may have been corrected by hand since.
+    /// </param>
     public readonly record struct QueuedParagraph(
         ProjectFolderId Folder,
         Guid ParagraphId,
@@ -14,9 +49,24 @@ namespace Read2Me.Services.Characters
         Guid ChapterId,
         Guid PartId,
         Guid VolumeId,
-        AttemptState Attempts = default) : IQueuedWork<QueuedParagraph>
+        AttemptState Attempts = default,
+        ParagraphAsk Ask = ParagraphAsk.Speakers,
+        CuesLeft? CuesLeft = null) : IQueuedWork<QueuedParagraph>
     {
         public WorkItemKey Key => new(Folder, ParagraphId);
+
+        /// <summary>Taken by a <b>Delivery cue run</b>, not by attribution.</summary>
+        public bool IsCueRun => Ask is ParagraphAsk.WaitingCues or ParagraphAsk.EveryCue;
+
+        /// <summary>The Background run its commits belong to.</summary>
+        public BackgroundRunKind RunKind => IsCueRun ? BackgroundRunKind.DeliveryCues : BackgroundRunKind.Attribution;
+
+        /// <summary>
+        /// Attribution takes the place of a cue run's request, and a selection's cue request that of a
+        /// node's, which asks about fewer lines.
+        /// </summary>
+        public bool Supersedes(QueuedParagraph queued) =>
+            queued.IsCueRun && (!IsCueRun || (Ask, queued.Ask) == (ParagraphAsk.EveryCue, ParagraphAsk.WaitingCues));
 
         public QueuedParagraph WithAttempts(AttemptState attempts) => this with { Attempts = attempts };
     }
@@ -78,6 +128,15 @@ namespace Read2Me.Services.Characters
 
         public ActivityRefusal? Enqueue(IEnumerable<QueuedParagraph> paragraphs) => _queue.Enqueue(paragraphs);
 
+        /// <inheritdoc cref="WorkQueue{TItem}.Enqueue"/>
+        public ActivityRefusal? Enqueue(IEnumerable<QueuedParagraph> paragraphs, Action<QueuedParagraph> onQueued) =>
+            _queue.Enqueue(paragraphs, onQueued);
+
+        /// <inheritdoc cref="WorkQueue{TItem}.WouldQueue"/>
+        public bool WouldQueue(QueuedParagraph item) => _queue.WouldQueue(item);
+
+        public bool IsSuperseded(QueuedParagraph item) => _queue.IsSuperseded(item);
+
         /// <summary>
         /// Returns <paramref name="first"/> plus every remaining queued paragraph, across all
         /// chapters and folders. The queue is enqueued in book order, so the result is in book order.
@@ -119,9 +178,12 @@ namespace Read2Me.Services.Characters
         public bool IsBusy(ProjectFolderId folder, Guid paragraphId) =>
             StatusOf(folder, paragraphId) is not null;
 
-        /// <summary>The paragraphs still queued or processing, by folder; a folder with none is absent.</summary>
-        public ILookup<ProjectFolderId, Guid> PendingParagraphs() =>
-            _queue.TrackedKeys().ToLookup(k => k.Folder, k => k.Id);
+        /// <summary>
+        /// The paragraphs still queued or processing, by folder and the kind of run they are in; one
+        /// with none is absent.
+        /// </summary>
+        public ILookup<(ProjectFolderId Folder, BackgroundRunKind Kind), Guid> PendingParagraphs() =>
+            _queue.TrackedItems().ToLookup(p => (p.Folder, p.RunKind), p => p.ParagraphId);
 
         /// <inheritdoc cref="WorkQueue{TItem}.BusyFor"/>
         public BusySource? BusyFor(ProjectFolderId folder) => _queue.BusyFor(folder);

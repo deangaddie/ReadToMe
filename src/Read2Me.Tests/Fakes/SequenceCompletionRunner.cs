@@ -33,6 +33,16 @@ namespace Read2Me.Tests.Fakes
         /// </summary>
         public Func<LlmRunRequest, int, LlmTimings?>? Timings { get; set; }
 
+        /// <summary>Called as each request comes in, with its 1-based number: what happens while it is out.</summary>
+        public Action<int>? OnRequest { get; set; }
+
+        /// <summary>Drops what this config was still scripted to answer.</summary>
+        public SequenceCompletionRunner Forget(string configName)
+        {
+            GetQueue(configName).Clear();
+            return this;
+        }
+
         /// <summary>Script one or more raw completions for calls made with the config of this name.</summary>
         public SequenceCompletionRunner ForConfig(string configName, params string[] responses)
         {
@@ -99,6 +109,7 @@ namespace Read2Me.Tests.Fakes
             Overrides.Add(request.Overrides);
             Calls.Add((request.Config, request.Prompt));
             Requests.Add(request);
+            OnRequest?.Invoke(Requests.Count);
             return Next(request.Config.Name);
         }
     }

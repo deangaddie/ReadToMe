@@ -10,14 +10,16 @@ import { Router, type RouteDef } from '@app/core/router';
 import { override, resetServices, use } from '@app/core/services';
 import { Preflight } from '@app/shared/preflight';
 import { type ConfirmOptions, ConfirmService } from '@app/ui/dialogs';
+import { ProjectGuide } from '@app/shell/project-guide';
 import { ToastService } from '@app/ui/toast';
+import { answerAttribute, attributeDialogTitle } from '../../../testing/attribute-dialog';
 import { FakeApi, problem } from '../../../testing/fake-api';
 import { FakeLive } from '../../../testing/fake-live';
 import { type FakeNavigation, installNavigation, settle } from '../../../testing/fake-navigation';
-import { rereadAction } from '../book/book-actions';
+import { ordinaryRereadAction, rereadAction, scriptRereadAction } from '../book/book-actions';
 import type { OverviewPage } from './overview-page';
 import './project-shell';
-import { formatBuildDate } from './project-store';
+import { ProjectStore, formatBuildDate } from './project-store';
 import './overview-page';
 import { blockedWith, isOff } from '../../../testing/description';
 
@@ -34,6 +36,26 @@ const DETAIL: ProjectDetailDto = {
   narratorOnlyMode: true,
   series: null,
   narrator: { characterId: 'w', displayName: 'Watson', isLinked: true },
+  scriptFound: null,
+  detectScripts: true,
+};
+
+const SCRIPT: ProjectDetailDto = {
+  ...DETAIL,
+  scriptFound: {
+    chapters: [
+      {
+        id: 'c1',
+        title: 'SCENE',
+        partTitle: null,
+        speeches: 5,
+        unattributed: 0,
+        cues: 0,
+        narratedDirections: 0,
+        labels: [{ label: 'LANE.', count: 5, speaker: 'Lane' }],
+      },
+    ],
+  },
 };
 
 function status(overrides: Partial<ProjectStatusDto> = {}): ProjectStatusDto {
@@ -44,6 +66,7 @@ function status(overrides: Partial<ProjectStatusDto> = {}): ProjectStatusDto {
     readyVoices: 1,
     items: { total: 8, withAudio: 2, unattributed: 3 },
     attribution: { remaining: 3, processing: false, queued: 0 },
+    waitingCues: { lines: 0, scriptLines: 0 },
     audio: { remaining: 4 },
     review: 0,
     volumeIds: ['v1', 'v2'],
@@ -244,12 +267,18 @@ describe('r2m-overview-page', () => {
     expect(toasts).toEqual(['Book read in']);
   });
 
-  it('Attribute unprocessed enqueues every volume with unprocessedOnly, in book order', async () => {
+  const PREVIEW = `${BASE}/attribution/cues/preview`;
+  const COUNTS = { unattributed: 3, lines: 5, skippedNoSpeaker: 3, linesWithAudio: 0 };
+
+  it('Attribute… for speakers enqueues every volume with unprocessedOnly, in book order', async () => {
     const page = await render();
-    api.on('POST', `${BASE}/attribution/enqueue`, { enqueued: 2 });
+    api.on('POST', PREVIEW, COUNTS).on('POST', `${BASE}/attribution/enqueue`, { enqueued: 2 });
 
     button(page, 'attribute').click();
     await settle();
+    expect(attributeDialogTitle()).toBe('Attribute the whole book');
+    expect(ensureReady).not.toHaveBeenCalled();
+    await answerAttribute('speakers');
 
     expect(ensureReady).toHaveBeenCalledWith('attribution');
     expect(api.calls('POST', `${BASE}/attribution/enqueue`).map((r) => r.body)).toEqual([
@@ -258,6 +287,57 @@ describe('r2m-overview-page', () => {
     ]);
     expect(api.calls('GET', `${BASE}/status`)).toHaveLength(2);
     expect(toasts).toEqual(['Queued 4 paragraphs']);
+  });
+
+  it('Attribute… for cues enqueues a cue run on every volume, and counts lines', async () => {
+    const page = await render();
+    api
+      .on('POST', PREVIEW, COUNTS)
+      .on('POST', `${BASE}/attribution/cues/enqueue`, { lines: 2, skippedNoSpeaker: 1 });
+
+    button(page, 'attribute').click();
+    await answerAttribute('cues');
+
+    expect(ensureReady).toHaveBeenCalledWith('attribution');
+    expect(api.calls('POST', `${BASE}/attribution/cues/enqueue`).map((r) => r.body)).toEqual([
+      { level: 'Volume', nodeId: 'v1' },
+      { level: 'Volume', nodeId: 'v2' },
+    ]);
+    expect(api.calls('POST', `${BASE}/attribution/enqueue`)).toHaveLength(0);
+    expect(toasts).toEqual(['Queued 4 lines']);
+  });
+
+  it('the next-step pill opens the same dialog, and Cancel sends nothing', async () => {
+    await render(
+      status({
+        checkpoints: {
+          Structure: { state: 'Confirmed', stale: false, at: '2026-10-17T09:00:00Z' },
+        },
+      }),
+    );
+    api.on('POST', PREVIEW, COUNTS);
+    const { next, runner } = use(ProjectGuide).current()!;
+    if (next.kind !== 'act') throw new Error(`the pill is ${next.kind}`);
+    expect(next.label).toBe('Next: Speakers · Attribute…');
+
+    void runner.act({ step: next.step, action: next.action });
+    await settle();
+    expect(attributeDialogTitle()).toBe('Attribute the whole book');
+    await answerAttribute(null);
+    expect(api.calls('POST', `${BASE}/attribution/enqueue`)).toHaveLength(0);
+    expect(runner.busy()).toBeNull();
+  });
+
+  it('a failed preview is a toast: no dialog, nothing queued, the button on again', async () => {
+    const page = await render();
+    api.on('POST', PREVIEW, () => problem(500, 'the book is locked'));
+    button(page, 'attribute').click();
+    await settle();
+    await page.rendered();
+    expect(attributeDialogTitle()).toBeNull();
+    expect(toasts).toEqual(['problem: the book is locked']);
+    expect(ensureReady).not.toHaveBeenCalled();
+    expect(isOff(button(page, 'attribute'))).toBe(false);
   });
 
   it('a nodeStatus delta taking attribution to 0 unassigned leaves Speakers waiting for its review', async () => {
@@ -284,17 +364,19 @@ describe('r2m-overview-page', () => {
     await page.rendered();
 
     expect(chip('Speakers')).toContain('Review not confirmed');
-    expect(blockedWith(button(page, 'attribute'))).toBe('Every paragraph has a speaker');
+    expect(blockedWith(button(page, 'attribute'))).toBe(
+      'Every line has a speaker and has been asked for a delivery cue',
+    );
     expect(step('Structure').getAttribute('aria-current')).toBe('step');
   });
 
   it('a cancelled preflight queues nothing', async () => {
     const page = await render();
     ensureReady.mockImplementation(async () => false);
-    api.on('POST', `${BASE}/attribution/enqueue`, { enqueued: 2 });
+    api.on('POST', PREVIEW, COUNTS).on('POST', `${BASE}/attribution/enqueue`, { enqueued: 2 });
 
     button(page, 'attribute').click();
-    await settle();
+    await answerAttribute('speakers');
 
     expect(api.calls('POST', `${BASE}/attribution/enqueue`)).toHaveLength(0);
     expect(toasts).toEqual([]);
@@ -305,7 +387,7 @@ describe('r2m-overview-page', () => {
     api.on('POST', `${BASE}/audio/enqueue`, { enqueued: 1 });
 
     button(page, 'generateAudio').click();
-    await settle();
+    for (let i = 0; i < 4; i++) await settle();
 
     expect(ensureReady).toHaveBeenCalledWith('audio');
     expect(api.calls('POST', `${BASE}/audio/enqueue`).map((r) => r.body)).toEqual([
@@ -347,6 +429,64 @@ describe('r2m-overview-page', () => {
     button(page, 'reread').click();
     for (let i = 0; i < 4; i++) await settle();
     expect(confirms[0]?.message).toContain('Clears your confirmed and skipped steps.');
+  });
+
+  it('an ordinary book shows no note about scripts (#699)', async () => {
+    const page = await render();
+    expect(page.querySelector('.script-note')).toBeNull();
+    expect(button(page, 'rereadOrdinary')).toBeNull();
+    expect(button(page, 'rereadForScripts')).toBeNull();
+  });
+
+  it('the Import row says what import found, and links a chapter while the book has it (#699)', async () => {
+    const nodes = { ...status().nodes, c1: status().nodes['v1']! };
+    const page = await render(status({ nodes }), [], SCRIPT);
+    const note = () => page.querySelector('[data-step="Import"] .script-note');
+    expect(text(note())).toContain('Found a script in 1 chapter: 5 lines, 1 speaker named');
+    note()!.querySelector<HTMLButtonElement>('.script-note__toggle')!.click();
+    await page.rendered();
+    expect(note()!.querySelector('h4 a')).not.toBeNull();
+
+    api.on('GET', `${BASE}/status`, status({ revision: 2 }));
+    await use(ProjectStore, page).refreshStatus();
+    await page.rendered();
+    expect(note()!.querySelector('h4 a')).toBeNull();
+    expect(text(note()!.querySelector('h4'))).toBe('SCENE');
+  });
+
+  it.each([
+    ['rereadOrdinary', SCRIPT, ordinaryRereadAction, false],
+    ['rereadForScripts', { ...DETAIL, detectScripts: false }, scriptRereadAction, true],
+  ] as const)(
+    '%s confirms, rereads with the setting and reads the detail again (#699)',
+    async (action, detail, built, detectScripts) => {
+      const page = await render(status(), [], detail);
+      api.on('POST', `${BASE}/import`, undefined);
+
+      confirmAnswer = false;
+      button(page, action).click();
+      for (let i = 0; i < 4; i++) await settle();
+      expect(confirms).toEqual([built.confirm({})]);
+      expect(api.calls('POST', `${BASE}/import`)).toHaveLength(0);
+
+      confirmAnswer = true;
+      api.on('GET', BASE, DETAIL);
+      button(page, action).click();
+      for (let i = 0; i < 6; i++) await settle();
+      await page.rendered();
+      expect(api.calls('POST', `${BASE}/import`).map((r) => r.body)).toEqual([
+        { reread: true, detectScripts },
+      ]);
+      expect(button(page, action)).toBeNull();
+      expect(toasts).toEqual(['Book reread']);
+    },
+  );
+
+  it('viewing a History step blocks the script reread like the others (#699)', async () => {
+    use(StepView).view('dracula', 's8');
+    const page = await render(status(), [], SCRIPT);
+    expect(blockedWith(button(page, 'rereadOrdinary'))).toBe(VIEWING_READ_ONLY);
+    expect(isOff(page.querySelector<HTMLButtonElement>('.script-note__toggle')!)).toBe(false);
   });
 
   it('navigation actions route to cast, the Book page (modes and ?action= deep links) and export', async () => {

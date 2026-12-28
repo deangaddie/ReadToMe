@@ -1,5 +1,4 @@
 import {
-  AttributionApi,
   BookApi,
   type Guid,
   type NarrationReleaseScope,
@@ -8,15 +7,16 @@ import {
 } from '@app/api';
 import { use } from '@app/core/services';
 import { computed, effect, signal, untracked } from '@app/core/signals';
-import { enqueueWithPreflight } from '@app/shared/enqueue';
 import { confirmPermanent } from '@app/ui/dialogs';
 import { ToastService } from '@app/ui/toast';
 import type { ProjectStore } from '../project/project-store';
+import type { AttributeScope } from './attribute';
+import { runAttribute } from './attribute-run';
 import type { AudioGenerator } from './audio-generator';
 import type { BookStore } from './book-store';
 import type { TreeNode } from './book-tree';
 import type { ActionEntryId, SelectionKind } from './node-menu-entries';
-import { attributeSelectionChange, generateAudioChange } from './permanent-changes';
+import { generateAudioChange } from './permanent-changes';
 import { type TriState, chapterDialogTotals, chapterVoicedTotals } from './selection';
 import type { AudioSelectionStore, SelectionStore } from './selection-store';
 import type { SpeakerAssigner } from './speaker-assigner';
@@ -35,7 +35,6 @@ export type ActionNode = Pick<TreeNode, 'level' | 'id' | 'title'>;
  */
 export class SelectionWorkflow {
   private readonly api = use(BookApi);
-  private readonly attribution = use(AttributionApi);
   private readonly toast = use(ToastService);
 
   /** Which selection the mode is in: items in Audio, paragraphs otherwise. */
@@ -123,19 +122,14 @@ export class SelectionWorkflow {
           this.selection.add(await this.api.paragraphIds(folder, node.level, node.id, true));
         });
         return;
-      case 'attribute-node': {
-        // The node-scoped enqueue the overview also uses.
-        const folder = this.book.folder();
-        if (!folder) return;
-        await this.enqueueAttribution(() =>
-          this.attribution.enqueue(folder, {
-            level: node.level,
-            nodeId: node.id,
-            unprocessedOnly: true,
-          }),
-        );
+      case 'attribute-node':
+        await this.runAttribute({
+          kind: 'node',
+          level: node.level,
+          id: node.id,
+          title: node.title,
+        });
         return;
-      }
       case 'select-needs-audio':
         // The node's Generatable items (voiced, still missing a WAV), without loading chapters.
         await this.withRead(async (folder) => {
@@ -163,20 +157,13 @@ export class SelectionWorkflow {
   }
 
   /**
-   * The paragraph bar's Attribute: asks first when a selected paragraph already has a speaker or
-   * audio (permanent-change confirm), then queues the selection and clears it: the queue owns it
-   * now.
+   * The paragraph bar's **Attribute…**: once a run has queued the selection, it is cleared, since
+   * the queue owns it now.
    */
   async attribute(): Promise<void> {
     const ids = this.selection.ids();
-    const folder = this.book.folder();
-    if (ids.length === 0 || !folder) return;
-    const paragraphs = await this.selectedParagraphs(this.selection);
-    if (!paragraphs || !(await confirmPermanent(attributeSelectionChange(paragraphs)))) return;
-    const queued = await this.enqueueAttribution(() =>
-      this.attribution.enqueueParagraphs(folder, ids),
-    );
-    if (queued) this.selection.clear();
+    if (ids.length === 0) return;
+    if (await this.runAttribute({ kind: 'selection', paragraphIds: ids })) this.selection.clear();
   }
 
   /**
@@ -216,13 +203,12 @@ export class SelectionWorkflow {
     this.audioSelection.learnTotals(chapterVoicedTotals(chapters, this.narratorOnlyMode()));
   }
 
-  private enqueueAttribution(request: () => Promise<{ enqueued: number }>): Promise<boolean> {
-    return enqueueWithPreflight({
-      busy: this._working,
-      task: 'attribution',
-      unit: 'paragraph',
-      request,
-    });
+  /** **Attribute…** over a scope; true when something was queued. */
+  private async runAttribute(scope: AttributeScope): Promise<boolean> {
+    const folder = this.book.folder();
+    if (!folder) return false;
+    const script = !!this.store.detail()?.scriptFound;
+    return runAttribute({ folder, scope, script, busy: this._working });
   }
 
   /**

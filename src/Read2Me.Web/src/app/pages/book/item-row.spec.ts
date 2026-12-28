@@ -18,6 +18,7 @@ import type { RowContext } from './reader-rows';
 import { AudioSelectionStore } from './selection-store';
 import { SpeakerAssigner } from './speaker-assigner';
 import { itemEntry } from '../../../testing/live-messages';
+import { ownText } from '../../../testing/own-text';
 import { blockedWith, isOff } from '../../../testing/description';
 
 const NARRATOR_ID = '00000000-0000-0000-0000-000000000001';
@@ -30,6 +31,10 @@ function item(id: string, overrides: Partial<ParagraphItemDto> = {}): ParagraphI
     characterId: null,
     audioFileName: null,
     voiceInstructions: null,
+    scriptLabel: null,
+    speakerProtected: false,
+    cueProtected: false,
+    cueAsked: false,
     orderKey: id,
     isPause: false,
     ...overrides,
@@ -68,6 +73,7 @@ function ctx(overrides: Partial<RowContext> = {}): RowContext {
     generating: false,
     marks: {},
     litMarks: new Set(),
+    scriptLabels: false,
     roster: [],
     ...overrides,
   };
@@ -134,6 +140,38 @@ async function openChipMenu(el: Element) {
 }
 
 describe('itemRow (speakers)', () => {
+  describe('Script labels (#701)', () => {
+    const labelled = (overrides: Partial<ParagraphItemDto>) =>
+      mount(ctx({ mode: 'speakers', scriptLabels: true }), { ...DIALOG, ...overrides });
+    const label = (el: Element) => el.querySelector<HTMLElement>('.r2m-item__script-label');
+
+    it('shows the label as printed between the speaker and the text', async () => {
+      const el = await labelled({ scriptLabel: 'ELIZABETH.', speakerProtected: true });
+      expect(ownText(label(el)!)).toBe('ELIZABETH.');
+      expect(label(el)!.previousElementSibling!.localName).toBe('r2m-speaker-chip');
+      expect(label(el)!.nextElementSibling!.classList.contains('r2m-item__text')).toBe(true);
+    });
+
+    it.each([
+      [true, 'Printed in the script. Attribution keeps this speaker.'],
+      [false, 'Printed in the script. Attribution works out the speaker.'],
+    ])('protected speaker %p: the tooltip says "%s"', async (speakerProtected, tip) => {
+      const el = await labelled({ scriptLabel: 'Q.', speakerProtected });
+      expect(label(el)!.dataset['tooltip']).toBe(tip);
+      const description = label(el)!.getAttribute('aria-describedby')!;
+      expect(text(el.querySelector(`#${description}`))).toBe(tip);
+    });
+
+    it('an item without a label shows none', async () => {
+      expect(label(await labelled({ scriptLabel: null }))).toBeNull();
+    });
+
+    it('shows no label while they are off', async () => {
+      const el = await mount(ctx({ mode: 'speakers' }), { ...DIALOG, scriptLabel: 'Q.' });
+      expect(label(el)).toBeNull();
+    });
+  });
+
   it('marks the words a Pronunciation respells, in Speakers and Audio modes alike, the text unchanged', async () => {
     const marks = {
       [NARRATION.id]: [{ start: 0, length: 4, pronunciationId: 'h', sentenceStart: 0 }],

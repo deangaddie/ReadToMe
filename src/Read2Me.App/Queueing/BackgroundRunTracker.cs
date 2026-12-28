@@ -17,7 +17,8 @@ namespace Read2Me.App.Queueing;
 
 /// <summary>
 /// Tracks each project's <b>Background run</b> for History: tells <see cref="BackgroundRuns"/> when
-/// the Character Queue or the voice batch makes a project busy, and when each stops — drained, or
+/// attribution or a Delivery cue run on the Character Queue, or the voice batch, makes a project busy,
+/// and when each stops — drained, or
 /// ended early with how far it got ("212 of 340 paragraphs, cancelled", "3 of 7 voices, stopped on an error"),
 /// and how many of its items failed on their own ("3 paragraphs failed").
 /// <para>
@@ -36,7 +37,7 @@ public sealed class BackgroundRunTracker(
     ILogger<BackgroundRunTracker> logger) : IHostedService
 {
     private readonly object _lock = new();
-    private readonly Dictionary<ProjectFolderId, Attribution> _attribution = [];
+    private readonly Dictionary<(ProjectFolderId Folder, BackgroundRunKind Kind), QueueRun> _queueRuns = [];
     private readonly List<Task> _closing = [];
     private ProjectFolderId? _batchFolder;
 
@@ -91,9 +92,11 @@ public sealed class BackgroundRunTracker(
     }
 
     /// <summary>
-    /// A folder with paragraphs pending starts a run; one whose last paragraph has settled ends it.
-    /// Every paragraph seen pending counts toward the run, and one no longer pending is done. The
-    /// paragraphs that failed are counted as the folder drains, before anything clears their outcomes.
+    /// A folder with paragraphs pending for attribution, or for a Delivery cue run, starts a run of
+    /// that kind; one whose last paragraph has settled ends it. Every paragraph seen pending counts
+    /// toward the run, and one no longer pending is done — unless attribution took it over from a cue
+    /// run, which then never counted it. The paragraphs that failed are counted as the run drains,
+    /// before anything clears their outcomes.
     /// </summary>
     private void OnQueueChanged()
     {
@@ -103,30 +106,41 @@ public sealed class BackgroundRunTracker(
             var pending = characterQueue.PendingParagraphs();
             foreach (var paragraphs in pending)
             {
-                if (!_attribution.TryGetValue(paragraphs.Key, out var run))
+                if (!_queueRuns.TryGetValue(paragraphs.Key, out var run))
                 {
-                    _attribution[paragraphs.Key] = run = new Attribution();
-                    runs.Started(paragraphs.Key, BackgroundRunKind.Attribution);
+                    _queueRuns[paragraphs.Key] = run = new QueueRun();
+                    runs.Started(paragraphs.Key.Folder, paragraphs.Key.Kind);
                 }
                 if (run.Cancelled)
                     continue; // how far it got was fixed when the cancel began
                 run.Seen.UnionWith(paragraphs);
-                run.Done = run.Seen.Count - paragraphs.Count();
+            }
+
+            foreach (var (key, run) in _queueRuns.Where(r => !r.Value.Cancelled))
+            {
+                var left = pending[key].ToHashSet();
+                if (key.Kind == BackgroundRunKind.DeliveryCues)
+                {
+                    var attributed = pending[(key.Folder, BackgroundRunKind.Attribution)].ToHashSet();
+                    run.Seen.ExceptWith(run.Pending.Where(p => !left.Contains(p) && attributed.Contains(p)));
+                }
+                run.Pending = left;
+                run.Done = run.Seen.Count - left.Count;
             }
 
             // A cancelled run stays open until the Worker turn unwinding its work has ended — the
             // queue reads busy for the folder until then — so what that work still commits lands in it.
-            bool StillUnwinding(ProjectFolderId folder, Attribution run) =>
+            bool StillUnwinding(ProjectFolderId folder, QueueRun run) =>
                 run.Cancelled && characterQueue.BusyFor(folder) is not null;
 
-            foreach (var (folder, run) in _attribution
-                         .Where(r => !pending.Contains(r.Key) && !StillUnwinding(r.Key, r.Value))
+            foreach (var (key, run) in _queueRuns
+                         .Where(r => !pending.Contains(r.Key) && !StillUnwinding(r.Key.Folder, r.Value))
                          .ToList())
             {
-                _attribution.Remove(folder);
+                _queueRuns.Remove(key);
                 if (!run.Cancelled)
-                    run.Failed = FailedIn(folder, run);
-                Close(runs.EndedAsync(folder, BackgroundRunKind.Attribution, StepNotes.Ending(
+                    run.Failed = FailedIn(key.Folder, run);
+                Close(runs.EndedAsync(key.Folder, key.Kind, StepNotes.Ending(
                     run.Done, run.Seen.Count, "paragraph", run.Cancelled ? StepNotes.Cancelled : null, run.Failed)));
             }
         }
@@ -142,15 +156,15 @@ public sealed class BackgroundRunTracker(
     {
         lock (_lock)
         {
-            foreach (var (folder, run) in _attribution)
+            foreach (var (key, run) in _queueRuns)
             {
                 run.Cancelled = true;
-                run.Failed = FailedIn(folder, run);
+                run.Failed = FailedIn(key.Folder, run);
             }
         }
     }
 
-    private int FailedIn(ProjectFolderId folder, Attribution run) =>
+    private int FailedIn(ProjectFolderId folder, QueueRun run) =>
         run.Seen.Count(p => characterQueue.OutcomeOf(folder, p)?.Kind == QueueOutcomeKind.Failed);
 
     /// <summary>
@@ -207,9 +221,11 @@ public sealed class BackgroundRunTracker(
         }
     }
 
-    private sealed class Attribution
+    /// <summary>One folder's attribution or Delivery cue run on the Character Queue.</summary>
+    private sealed class QueueRun
     {
         public HashSet<Guid> Seen { get; } = [];
+        public HashSet<Guid> Pending { get; set; } = [];
         public int Done { get; set; }
         public bool Cancelled { get; set; }
         public int Failed { get; set; }

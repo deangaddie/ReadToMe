@@ -261,7 +261,7 @@ namespace Read2Me.Services.Books
 
         // The new item of the Item insertion rules, written once for both item routes; the anchor
         // and the text are already checked. It stays within paragraphId, between prev and next, and
-        // is born unattributed — no CharacterId, no VoiceInstructions, no AudioFileName — because
+        // is born unattributed — no speaker, cue, audio, or remembered value (ADR 0020) — because
         // the anchor held two speakers by construction, and an inherited speaker would be a
         // confident wrong answer that never reaches the attribution queue.
         private static HierarchyPlan PlanItem(Guid paragraphId, string? prev, string? next, string text)

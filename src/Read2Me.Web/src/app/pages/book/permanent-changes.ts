@@ -1,5 +1,6 @@
 import type { Guid, MergeDirection, ParagraphDto, ParagraphItemDto } from '@app/api';
 import type { PermanentChange } from '@app/ui/dialogs';
+import { counted } from '@app/ui/wording';
 import { type NodeMenuTarget, WORD, displayName } from './node-menu-entries';
 
 /**
@@ -8,10 +9,6 @@ import { type NodeMenuTarget, WORD, displayName } from './node-menu-entries';
  * (`destructive`) when the scope deletes, discards or replaces something the user made or waited
  * for. The counts come from the rows the action will touch; the page gathers them.
  */
-
-export function plural(n: number, word: string): string {
-  return `${n} ${word}${n === 1 ? '' : 's'}`;
-}
 
 /**
  * Merge with previous/next at every level. The host keeps the earlier sibling: Previous folds this
@@ -40,32 +37,6 @@ function quote(name: string): string {
   return name.startsWith('this ') ? name : `“${name}”`;
 }
 
-/**
- * The selection bar's Attribute: asks only when a selected paragraph already holds an assigned
- * dialog speaker, since attribution writes the speakers afresh. The queue's write leaves audio
- * alone and never touches narration (ADR-0006), so neither counts: the spec table's audio clause
- * was wrong against the host (ticket 13).
- */
-export function attributeSelectionChange(
-  paragraphs: readonly ParagraphDto[],
-): PermanentChange | null {
-  let speakers = 0;
-  for (const paragraph of paragraphs) {
-    for (const item of paragraph.items) {
-      if (isDialog(item) && item.characterId !== null) speakers++;
-    }
-  }
-  if (speakers === 0) return null;
-  return {
-    action: 'Attribute',
-    scope:
-      `Re-attributes ${plural(paragraphs.length, 'paragraph')}: ` +
-      `${plural(speakers, 'assigned speaker')} ${speakers === 1 ? 'is' : 'are'} replaced.`,
-    cost: 'Getting a replaced speaker back means assigning it again by hand.',
-    destructive: true,
-  };
-}
-
 /** A dialog item: spoken, and not narration. Reads the host's `itemType` word (ADR-0006). */
 function isDialog(item: ParagraphItemDto): boolean {
   return !item.isPause && item.itemType === 'Character';
@@ -77,7 +48,7 @@ export function generateAudioChange(items: readonly ParagraphItemDto[]): Permane
   if (withAudio === 0) return null;
   return {
     action: 'Generate audio',
-    scope: `Replaces existing audio on ${plural(withAudio, 'item')}.`,
+    scope: `Replaces existing audio on ${counted(withAudio, 'item')}.`,
     cost: 'The current takes cannot be brought back.',
     destructive: true,
   };
@@ -99,7 +70,7 @@ export function speakerChange(
   const clearing = characterId === null;
   return {
     action: clearing ? 'Clear' : 'Assign',
-    scope: `Discards audio on ${plural(discarded, 'item')}.`,
+    scope: `Discards audio on ${counted(discarded, 'item')}.`,
     cost: clearing
       ? 'It must be generated again once the line has a speaker.'
       : 'It must be generated again for the new speaker.',

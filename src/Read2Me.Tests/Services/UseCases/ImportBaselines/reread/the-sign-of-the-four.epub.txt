@@ -1,0 +1,26 @@
+ee0e68ff7a9a6b94	0	0	(the book itself)
+da39335772759d10	11	11	<null>
+0669045109f3aaee	0	0	Chapter I. The Science of Deduction
+22085cd9e711aa54	0	0	Chapter II. The Statement of the Case
+60e4feca458f8b52	0	0	Chapter III. In Quest of a Solution
+9904b1543b27ef28	0	0	Chapter IV. The Story of the Bald-Headed Man
+0d841c1cc5110d52	0	0	Chapter V. The Tragedy of Pondicherry Lodge
+12cf496bf0a059c0	0	0	Chapter VI. Sherlock Holmes Gives a Demonstration
+eab255ae1fdf0120	0	0	Chapter VII. The Episode of the Barrel
+87f30c7d812ad4aa	0	0	Chapter VIII. The Baker Street Irregulars
+a257ac5ef3223a88	0	0	Chapter IX. A Break in the Chain
+741845e94917f746	0	0	Chapter X. The End of the Islander
+674a747202366463	0	0	Chapter XI. The Great Agra Treasure
+f2e49c4c470c722d	0	0	Chapter XII. The Strange Story of Jonathan Small
+63d4b2c54360d858	55	124	Chapter I The Science of Deduction
+d129c87b65e4bf86	40	88	Chapter II The Statement of the Case
+f32ee49834519692	28	51	Chapter III In Quest of a Solution
+26d07770a7f7f9e7	40	95	Chapter IV The Story of the Bald-Headed Man
+e5de4d53564b3bdd	58	115	Chapter V The Tragedy of Pondicherry Lodge
+40217027f37c5b12	76	162	Chapter VI Sherlock Holmes Gives a Demonstration
+89be32a8e4997970	79	120	Chapter VII The Episode of the Barrel
+f63e69258c32f90c	82	138	Chapter VIII The Baker Street Irregulars
+93b7e1cbe919ffad	98	163	Chapter IX A Break in the Chain
+1279433638c00f6c	48	87	Chapter X The End of the Islander
+245af6d9ffb313a1	41	91	Chapter XI The Great Agra Treasure
+94b87aa84484102d	179	255	Chapter XII The Strange Story of Jonathan Small

@@ -48,6 +48,15 @@ describe('enqueueWithPreflight', () => {
     expect(toasts).toEqual([{ kind: 'success', message: 'Queued 3 paragraphs' }]);
   });
 
+  it('runs what follows while still busy, also when nothing was queued', async () => {
+    request.mockResolvedValue({ enqueued: 0 });
+    const seen: unknown[] = [];
+    const after = async () => void seen.push([toasts.length, busy()]);
+    await enqueueWithPreflight({ busy, task: 'attribution', unit: 'paragraph', request, after });
+    expect(seen).toEqual([[1, true]]);
+    expect(busy()).toBe(false);
+  });
+
   it('one queued takes the singular unit', async () => {
     request.mockResolvedValue({ enqueued: 1 });
     expect(await run()).toBe(true);

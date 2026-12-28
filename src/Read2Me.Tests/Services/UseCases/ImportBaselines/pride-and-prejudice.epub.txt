@@ -1,0 +1,64 @@
+005a15e912d97563	0	0	(the book itself)
+b34b82477161c7d8	126	242	PRIDE. and PREJUDICE
+191ed59824fbc6dc	9	14	Chapter I.
+764e82da78a50327	29	52	I hope Mr. Bingley will like it. CHAPTER II.
+b8b950d381c81cef	26	43	He rode a black horse. CHAPTER III.
+f32f9b750cb8aede	17	21	CHAPTER IV.
+d29a6868e4c8a544	26	48	CHAPTER V.
+c402d6222fa35930	17	25	CHAPTER VI.
+a1361e0a7a1351af	52	78	A note for Miss Bennet. CHAPTER VII.
+e4835950c25ddbc2	60	103	Covering a screen. CHAPTER VIII.
+35c6ceb49de29db1	40	73	Mrs Bennet and her two youngest girls. CHAPTER IX.
+54856ac7fc03e39a	56	80	CHAPTER X.
+6f1f9e1d466b0e97	35	66	Piling up the fire. CHAPTER XI.
+291978323ec13107	8	8	CHAPTER XII.
+11ead78eb0b98185	31	53	CHAPTER XIII
+110b6cab449fb0f1	20	29	CHAPTER XIV
+26d72ca26c94074b	14	17	CHAPTER XV.
+7f46ddd389528980	4	4	CHAPTER XVI.
+bdd49446151d7364	16	22	delighted to see their dear friend again. CHAPTER XVII.
+c5ca71e3e27e549b	80	127	CHAPTER XVIII.
+38b5ff867bb4c48c	23	39	“to assure you in the most animated language.” CHAPTER XIX.
+09bea9280b1c7754	37	59	CHAPTER XX.
+f5afe5373d836aed	31	48	CHAPTER XXI.
+b1143ac49d5806fd	23	34	CHAPTER XXII.
+5eeb49d642e6f657	16	16	“Protested he must be entirely mistaken.” CHAPTER XXIII.
+4a76fe3f485e2e99	32	50	CHAPTER XXIV.
+ed8116c04c47f039	23	32	CHAPTER XXV.
+f9108c2af585eae8	31	43	“Will you come and see me.” CHAPTER XXVI.
+1bc803baa5972b07	24	33	“On the Stairs.” CHAPTERXXVII.
+bd247a0db2437e1d	12	14	“At the door.” CHAPTERXXVIII.
+0bd2e5db4572ca33	43	53	“Lady Catherine, said she, you have given me a treasure.” CHAPTER XXIX.
+5bc121c4add0fa6a	17	17	CHAPTER XXX.
+b371d18390d305ea	31	53	CHAPTER XXXI.
+f39a26e2ce018f39	27	33	CHAPTER XXXII.
+6a4d447b6e3f3b91	42	67	“On looking up.” CHAPTER XXXIII.
+ec56f294c056ed23	32	47	CHAPTER XXXIV.
+f123c37513ebcfa8	7	9	“Hearing herself called.” CHAPTER XXXV.
+c80fe9a856ed7a8c	5	7	CHAPTER XXXVI.
+652341df74d139c4	23	31	“His parting obeisance.” CHAPTER XXXVII.
+2294f1dbd5b5c7de	19	27	“The elevation of his feelings.” CHAPTER XXXVIII.
+2c9d05701c3ff52d	27	46	“How nicely we are crammed in.” CHAPTER XXXIX.
+ab406b0bc883e5db	28	42	CHAPTER XL.
+674b12a5f21d7197	43	65	“When Colonel Miller’s regiment went away.” CHAPTER XLI.
+ba7e67ab6df64e34	19	29	“The arrival of the Gardiners.” CHAPTER XLII.
+48ebb31973764f3a	80	138	“Conjecturing as to the date.” CHAPTER XLIII.
+c1dfc32cc8d8a722	8	8	CHAPTER XLIV.
+2b4ee64c67ca1a8d	21	27	“Engaged by the river.” CHAPTER XLV.
+601861147b181892	34	51	Chapter XLVI.
+18e84abadeeccf44	62	89	“The first pleasing earnest of their welcome.” CHAPTER XLVII.
+39dc79bce7a752f8	38	56	“The Post.” CHAPTER XLVIII.
+c5d21900c85b82e1	58	105	CHAPTER XLIX.
+8e7f766bcf6ee6fa	24	31	“The spiteful old ladies.” CHAPTER L.
+16fe58930c70c92e	41	63	“With an affectionate smile.” CHAPTER LI.
+326bdbf9a1881f17	39	45	“I am sure she did not listen.” CHAPTER LII.
+8f873c6a266d9e40	61	100	“Mr. Darcy with him.” CHAPTER LIII.
+6dd5193821c892b9	29	39	“Jane happened to look round.” CHAPTER LIV.
+9671eb095fe64aad	57	87	“Lizzy, my dear, I want to speak to you.” CHAPTER LV.
+d20ebb00b5dc1745	79	101	CHAPTER LVI.
+15f9ba51aae8ff26	22	28	“But now it comes out.” CHAPTER LVII.
+b8f823974d0965c5	47	73	“The efforts of his aunt.” CHAPTER LVIII.
+1b0220b0a10d2a97	49	80	“Unable to utter a syllable.” CHAPTER LIX.
+7b7e33f4eec48f9e	30	35	“The obsequious civility.” CHAPTER LX.
+cadaa4f0b8ca24e2	20	21	CHAPTER LXI.
+9d9eafd33ed313de	47	70	THE FULL PROJECT GUTENBERG™ LICENSE

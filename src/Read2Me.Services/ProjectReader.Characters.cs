@@ -239,16 +239,7 @@ namespace Read2Me.Services
         {
             var db = await _session.OpenAsync(folderId);
 
-            IQueryable<Data.Entities.ParagraphItem> q = db.ParagraphItems
-                .Where(NarrationRule.IsDialogExpression);
-
-            q = level switch
-            {
-                BookNodeLevel.Volume  => q.Where(i => i.Paragraph.Chapter.Part.VolumeId == nodeId),
-                BookNodeLevel.Part    => q.Where(i => i.Paragraph.Chapter.PartId == nodeId),
-                _                     => q.Where(i => i.Paragraph.ChapterId == nodeId),
-            };
-
+            var q = DialogUnder(db, level, nodeId);
             if (unprocessedOnly)
                 q = q.Where(i => i.CharacterId == null);
 
@@ -260,6 +251,90 @@ namespace Read2Me.Services
                     i.Paragraph.Chapter.Part.VolumeId))
                 .Distinct()
                 .ToListAsync();
+        }
+
+        private static IQueryable<Data.Entities.ParagraphItem> DialogUnder(
+            ProjectDbContext db, BookNodeLevel level, Guid nodeId)
+        {
+            var q = db.ParagraphItems.Where(NarrationRule.IsDialogExpression);
+            return level switch
+            {
+                BookNodeLevel.Volume  => q.Where(i => i.Paragraph.Chapter.Part.VolumeId == nodeId),
+                BookNodeLevel.Part    => q.Where(i => i.Paragraph.Chapter.PartId == nodeId),
+                _                     => q.Where(i => i.Paragraph.ChapterId == nodeId),
+            };
+        }
+
+        public async Task<List<CharacterParagraphRef>> GetUnprocessedParagraphsAsync(
+            ProjectFolderId folderId, BookNodeLevel level, Guid nodeId)
+        {
+            var db = await _session.OpenAsync(folderId);
+
+            var waiting = await DialogUnder(db, level, nodeId)
+                .Where(WaitingCue.IsLineExpression)
+                .Where(WaitingCue.HasScriptLabelExpression)
+                .Select(i => new CharacterParagraphRef(
+                    i.ParagraphId,
+                    i.Paragraph.ChapterId,
+                    i.Paragraph.Chapter.PartId,
+                    i.Paragraph.Chapter.Part.VolumeId,
+                    true))
+                .Distinct()
+                .ToListAsync();
+
+            // An unattributed line decides for its paragraph: it is asked who speaks, as ever.
+            var unattributed = await GetCharacterParagraphsAsync(folderId, level, nodeId, unprocessedOnly: true);
+            var taken = unattributed.Select(r => r.ParagraphId).ToHashSet();
+            return [.. unattributed, .. waiting.Where(r => !taken.Contains(r.ParagraphId))];
+        }
+
+        public async Task<List<CueParagraphRef>> GetCueParagraphsAsync(
+            ProjectFolderId folderId, CueRunScope scope, CancellationToken ct = default)
+        {
+            var db = await _session.OpenAsync(folderId);
+            var dialog = scope switch
+            {
+                CueRunScope.Node node => DialogUnder(db, node.Level, node.NodeId),
+                // One parameter at any length, as in GetCharacterParagraphRefsAsync.
+                CueRunScope.Paragraphs selection => db.ParagraphItems
+                    .Where(NarrationRule.IsDialogExpression)
+                    .Where(i => selection.Ids.Contains(i.ParagraphId)),
+                _ => db.ParagraphItems.Where(NarrationRule.IsDialogExpression),
+            };
+            var taken = scope is CueRunScope.Paragraphs
+                ? dialog.Where(i => i.CharacterId != null)
+                : dialog.Where(WaitingCue.IsLineExpression);
+
+            var lines = await taken
+                .Where(i => !i.CueProtected)
+                .Select(i => new CueLineRow(i.ParagraphId, i.Paragraph.ChapterId, i.Paragraph.Chapter.PartId,
+                    i.Paragraph.Chapter.Part.VolumeId, true, i.AudioFileName != null))
+                .ToListAsync(ct);
+            var noSpeaker = await dialog
+                .Where(i => i.CharacterId == null)
+                .Select(i => new CueLineRow(i.ParagraphId, i.Paragraph.ChapterId, i.Paragraph.Chapter.PartId,
+                    i.Paragraph.Chapter.Part.VolumeId, false, false))
+                .ToListAsync(ct);
+
+            return [.. lines.Concat(noSpeaker)
+                .GroupBy(l => (l.ParagraphId, l.ChapterId, l.PartId, l.VolumeId))
+                .Select(g => new CueParagraphRef(
+                    g.Key.ParagraphId, g.Key.ChapterId, g.Key.PartId, g.Key.VolumeId,
+                    Lines: g.Count(l => l.HasSpeaker),
+                    LinesWithAudio: g.Count(l => l.HasAudio),
+                    NoSpeaker: g.Count(l => !l.HasSpeaker)))];
+        }
+
+        private sealed record CueLineRow(
+            Guid ParagraphId, Guid ChapterId, Guid PartId, Guid VolumeId, bool HasSpeaker, bool HasAudio);
+
+        public async Task<WaitingCueCounts> GetWaitingCueCountsAsync(ProjectFolderId folderId, CancellationToken ct = default)
+        {
+            var db = await _session.OpenAsync(folderId);
+            var waiting = db.ParagraphItems.Where(NarrationRule.IsDialogExpression).Where(WaitingCue.IsLineExpression);
+            return new WaitingCueCounts(
+                await waiting.CountAsync(ct),
+                await waiting.CountAsync(WaitingCue.HasScriptLabelExpression, ct));
         }
 
         public async Task<List<CharacterParagraphRef>> GetCharacterParagraphRefsAsync(

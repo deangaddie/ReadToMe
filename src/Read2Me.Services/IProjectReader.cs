@@ -27,9 +27,40 @@ namespace Read2Me.Services
     /// <see cref="ItemId"/> is the item's own id — the query paragraph's items are numbered for the
     /// answer, and the id behind each index is what the apply stamps by (never a re-resolved
     /// position).
+    /// <see cref="ScriptLabel"/> is the speaker label a script prints before the item, and
+    /// <see cref="SpeakerProtected"/> whether the script gave the speaker (ADR 0020).
+    /// <see cref="Cue"/>, <see cref="CueAsked"/> and <see cref="CueProtected"/> are what is stored
+    /// about its delivery cue, and <see cref="SpeakerId"/> is the Character behind <see cref="Speaker"/>.
     /// </summary>
-    public sealed record ContextItem(Guid ItemId, string Text, string Type, string Speaker)
+    public sealed record ContextItem(
+        Guid ItemId, string Text, string Type, string Speaker,
+        string? ScriptLabel = null, bool SpeakerProtected = false,
+        string? Cue = null, bool CueAsked = false, bool CueProtected = false, Guid? SpeakerId = null)
     {
+        public bool HasCue => !string.IsNullOrEmpty(Cue);
+
+        /// <summary>A spoken item somebody is stored as speaking.</summary>
+        public bool HasSpeaker => IsDialog && !Llm.AttributionWire.IsUnknownSpeaker(Speaker);
+
+        /// <summary>
+        /// A spoken item whose speaker the script gave: nobody is asked who speaks it, only how
+        /// (<see cref="Characters.Cues.CueStep"/>).
+        /// </summary>
+        public bool IsSettled => SpeakerProtected && HasSpeaker;
+
+        /// <summary>The in-memory form of <see cref="WaitingCue.IsLineExpression"/>.</summary>
+        public bool WaitsForCue => HasSpeaker && !HasCue && !CueAsked;
+
+        /// <summary><see cref="WaitsForCue"/>, narrowed by <see cref="WaitingCue.HasScriptLabelExpression"/>.</summary>
+        public bool WaitsForScriptCue => WaitsForCue && ScriptLabel is not null;
+
+        /// <summary>
+        /// The text as a prompt shows it: a printed label that is not a name (<c>Q.</c>) stands in
+        /// front, because without it a question can't be told from an answer.
+        /// </summary>
+        public string PromptText =>
+            Characters.Exchanges.ScriptLabels.IsNotAName(ScriptLabel) ? $"{ScriptLabel} {Text}" : Text;
+
         /// <summary>
         /// A spoken item — the only kind an attribution answer may stamp, and so the only kind whose
         /// missing speaker is worth escalating. Narration is never attributable: its speaker is
@@ -238,6 +269,25 @@ namespace Read2Me.Services
             ProjectFolderId folderId, BookNodeLevel level, Guid nodeId, bool unprocessedOnly = false);
 
         /// <summary>
+        /// What an attribution run takes under a node: the Character paragraphs still holding
+        /// an unattributed line, plus those holding a script line that waits for a cue
+        /// (<see cref="WaitingCue"/>). The latter come back with <c>CuesOnly</c> set when none of their
+        /// lines is unattributed.
+        /// </summary>
+        Task<List<CharacterParagraphRef>> GetUnprocessedParagraphsAsync(
+            ProjectFolderId folderId, BookNodeLevel level, Guid nodeId);
+
+        /// <summary>
+        /// The paragraphs a <b>Delivery cue run</b> from <paramref name="scope"/> looks at, with their
+        /// lines counted. One with neither a line it takes nor a line with no speaker is left out.
+        /// </summary>
+        Task<List<CueParagraphRef>> GetCueParagraphsAsync(
+            ProjectFolderId folderId, CueRunScope scope, CancellationToken ct = default);
+
+        /// <summary>How many of the book's lines wait for a delivery cue, for the status roll-up.</summary>
+        Task<WaitingCueCounts> GetWaitingCueCountsAsync(ProjectFolderId folderId, CancellationToken ct = default);
+
+        /// <summary>
         /// The Character paragraphs among <paramref name="paragraphIds"/>, with their ancestry. Ids
         /// that name no paragraph, or a paragraph with no dialog (all narration, a lone pause), are
         /// left out: a selection made by id is enqueued exactly like one made by node.
@@ -277,6 +327,35 @@ namespace Read2Me.Services
     /// is how many of those speakers have at least one voice with audio.
     /// </summary>
     public sealed record CastCounts(int Characters, int CharactersWithLines, int ReadyVoices);
+
+    /// <summary>
+    /// The book's lines with a speaker other than the narrator, no delivery cue and never asked for
+    /// one, and how many of those have a Script label.
+    /// </summary>
+    public sealed record WaitingCueCounts(int Lines, int ScriptLines);
+
+    /// <summary>
+    /// Where a <b>Delivery cue run</b> starts from. From a node or the whole book it takes the lines
+    /// that wait for a cue (<see cref="WaitingCue"/>); from selected paragraphs, every line with a
+    /// speaker. A protected cue and a narrator's line are never taken.
+    /// </summary>
+    public abstract record CueRunScope
+    {
+        private CueRunScope() { }
+
+        public sealed record WholeBook : CueRunScope;
+
+        public sealed record Node(BookNodeLevel Level, Guid NodeId) : CueRunScope;
+
+        public sealed record Paragraphs(IReadOnlyList<Guid> Ids) : CueRunScope;
+    }
+
+    /// <summary>
+    /// One paragraph as a Delivery cue run sees it: the <paramref name="Lines"/> it takes, how many of
+    /// those have audio, and the lines with no speaker.
+    /// </summary>
+    public sealed record CueParagraphRef(
+        Guid ParagraphId, Guid ChapterId, Guid PartId, Guid VolumeId, int Lines, int LinesWithAudio, int NoSpeaker);
 
     /// <summary>
     /// The two figures behind the bulk-assign confirm. The third the dialog wants — selected

@@ -17,10 +17,11 @@ import { Preflight } from '@app/shared/preflight';
 import { type ConfirmOptions, ConfirmService, PromptService } from '@app/ui/dialogs';
 import { ToastService } from '@app/ui/toast';
 import { STRUCTURE_RULES } from '../../../testing/structure-rules';
+import { answerAttribute, attributeDialogTitle } from '../../../testing/attribute-dialog';
 import { FakeApi, problem } from '../../../testing/fake-api';
 import { FakeLive } from '../../../testing/fake-live';
 import { type FakeNavigation, installNavigation, settle } from '../../../testing/fake-navigation';
-import { rereadAction } from './book-actions';
+import { ordinaryRereadAction, rereadAction } from './book-actions';
 import { BookEditor } from './book-editor';
 import { BookStore } from './book-store';
 import { type BookPage, UNKNOWN_CHAPTER_MESSAGE } from './book-page';
@@ -29,6 +30,7 @@ import { SelectionWorkflow } from './selection-workflow';
 import { SpeakerAssigner } from './speaker-assigner';
 import '../project/project-shell';
 import './book-page';
+import { ownText } from '../../../testing/own-text';
 import { blockedWith, isOff } from '../../../testing/description';
 
 const BASE = '/api/projects/dracula';
@@ -51,6 +53,7 @@ const STATUS: ProjectStatusDto = {
   readyVoices: 1,
   items: { total: 3, withAudio: 0, unattributed: 0 },
   attribution: { remaining: 0, processing: false, queued: 0 },
+  waitingCues: { lines: 0, scriptLines: 0 },
   audio: { remaining: 0 },
   review: 0,
   volumeIds: ['v1'],
@@ -59,6 +62,9 @@ const STATUS: ProjectStatusDto = {
   checkpoints: {},
   revision: 1,
 };
+
+/** What the Attribute… dialog reads before it opens. */
+const CUE_PREVIEW = { unattributed: 3, lines: 0, skippedNoSpeaker: 3, linesWithAudio: 0 };
 
 const DIALOG = (id: string): ParagraphDto => ({
   id,
@@ -71,6 +77,10 @@ const DIALOG = (id: string): ParagraphDto => ({
       characterId: null,
       audioFileName: null,
       voiceInstructions: null,
+      scriptLabel: null,
+      speakerProtected: false,
+      cueProtected: false,
+      cueAsked: false,
       orderKey: 'a',
       isPause: false,
     },
@@ -523,6 +533,10 @@ describe('r2m-book-page', () => {
               characterId: null,
               audioFileName: null,
               voiceInstructions: null,
+              scriptLabel: null,
+              speakerProtected: false,
+              cueProtected: false,
+              cueAsked: false,
               orderKey: 'a',
               isPause: true,
             },
@@ -792,6 +806,7 @@ describe('r2m-book-page', () => {
             ? [{ id: 'p2', chapterId: 'c1', partId: 'pa', volumeId: 'v1' }]
             : [],
         )
+        .on('POST', `${BASE}/attribution/cues/preview`, CUE_PREVIEW)
         .on('POST', `${BASE}/attribution/enqueue`, { enqueued: 1 });
       const { page } = await startNested('projects/dracula/book?mode=speakers');
       const selection = use(SelectionStore, page);
@@ -802,6 +817,8 @@ describe('r2m-book-page', () => {
       expect(selection.ids()).toEqual(['p2']);
 
       await choose(page, 'v1', 'attribute-node');
+      expect(attributeDialogTitle()).toBe('Attribute “Book One”');
+      await answerAttribute('speakers');
       expect(api.calls('POST', `${BASE}/attribution/enqueue`).map((r) => r.body)).toEqual([
         { level: 'Volume', nodeId: 'v1', unprocessedOnly: true },
       ]);
@@ -1053,6 +1070,7 @@ describe('r2m-book-page', () => {
             ? [{ id: 'p2', chapterId: 'c1', partId: 'p1', volumeId: 'v1' }]
             : [],
         )
+        .on('POST', `${BASE}/attribution/cues/preview`, CUE_PREVIEW)
         .on('POST', `${BASE}/attribution/enqueue`, { enqueued: 1 });
       const { page } = await start('projects/dracula/book?mode=speakers');
       const selection = use(SelectionStore, page);
@@ -1073,6 +1091,8 @@ describe('r2m-book-page', () => {
       expect(selection.ids()).toEqual(['p2']);
 
       await choose('c1', 'attribute-node');
+      expect(attributeDialogTitle()).toBe('Attribute “Jonathan Harker’s Journal”');
+      await answerAttribute('speakers');
       expect(api.calls('POST', `${BASE}/attribution/enqueue`).map((r) => r.body)).toEqual([
         { level: 'Chapter', nodeId: 'c1', unprocessedOnly: true },
       ]);
@@ -1111,6 +1131,80 @@ describe('r2m-book-page', () => {
         .click();
       await page.rendered();
       expect(page.querySelector('[role="menu"] [data-entry=release-narration]')).toBeNull();
+    });
+  });
+
+  describe('Script labels (#701)', () => {
+    beforeEach(() => {
+      localStorage.clear();
+      const scripted = DIALOG('p1');
+      scripted.items[0]!.scriptLabel = 'Q.';
+      api
+        .on('GET', BASE, {
+          folderName: 'dracula',
+          title: 'Dracula',
+          narrator: null,
+          narratorOnlyMode: false,
+          scriptFound: { chapters: [] },
+          detectScripts: true,
+        })
+        .on('GET', `${BASE}/nodes/Chapter/c1/children`, { paragraphs: [scripted, DIALOG('p2')] });
+    });
+    afterEach(() => localStorage.clear());
+
+    const toggle = (page: BookPage) =>
+      page.querySelector<HTMLButtonElement>('[data-action=toggle-script-labels]');
+    const labels = (page: BookPage) =>
+      Array.from(page.querySelectorAll('.r2m-item__script-label'), ownText);
+
+    it('the button sits beside Pronunciations, pressed, in Speakers mode only', async () => {
+      const { page } = await start('projects/dracula/book?mode=speakers');
+      expect(text(toggle(page))).toContain('Script labels');
+      expect(toggle(page)!.getAttribute('aria-pressed')).toBe('true');
+      expect(
+        toggle(page)!
+          .closest('.book__script-labels')!
+          .previousElementSibling!.getAttribute('data-action'),
+      ).toBe('toggle-pronunciations');
+      expect(labels(page)).toEqual(['Q.']);
+
+      for (const mode of ['read', 'audio']) {
+        page
+          .querySelector(`input[name=reader-mode][value=${mode}]`)!
+          .dispatchEvent(new Event('change'));
+        await settle();
+        expect(toggle(page)).toBeNull();
+        expect(labels(page)).toEqual([]);
+      }
+    });
+
+    it('a book where import found no script has no button', async () => {
+      api.on('GET', BASE, {
+        folderName: 'dracula',
+        title: 'Dracula',
+        narrator: null,
+        narratorOnlyMode: false,
+        scriptFound: null,
+        detectScripts: true,
+      });
+      const { page } = await start('projects/dracula/book?mode=speakers');
+      expect(toggle(page)).toBeNull();
+      expect(labels(page)).toEqual([]);
+    });
+
+    it('hides and shows the labels, and the next visit keeps the choice', async () => {
+      const first = await start('projects/dracula/book?mode=speakers');
+      toggle(first.page)!.click();
+      await settle();
+      expect(toggle(first.page)!.getAttribute('aria-pressed')).toBe('false');
+      expect(labels(first.page)).toEqual([]);
+
+      document.body.replaceChildren();
+      const { page } = await start('projects/dracula/book?mode=speakers');
+      expect(labels(page)).toEqual([]);
+      toggle(page)!.click();
+      await settle();
+      expect(labels(page)).toEqual(['Q.']);
     });
   });
 
@@ -1236,12 +1330,38 @@ describe('r2m-book-page', () => {
         '# Structure',
         'reread: Reread… (auto splits)',
         'manual-reread: Reread with split rules…',
+        '# Speakers',
+        'attribute: Attribute…',
         '# Text',
         'edit-with-ai: Edit with AI…',
         '# Titles and pauses',
         'add-titles: Add titles…',
         'add-pauses: Add pauses',
       ]);
+    });
+
+    it('Attribute… opens the dialog for the whole book', async () => {
+      api
+        .on('GET', `${BASE}/status`, { ...STATUS, waitingCues: { lines: 2, scriptLines: 0 } })
+        .on('POST', `${BASE}/attribution/cues/preview`, CUE_PREVIEW)
+        .on('POST', `${BASE}/attribution/cues/enqueue`, { lines: 2, skippedNoSpeaker: 0 });
+      const { page } = await open1();
+      page.querySelector<HTMLButtonElement>('[data-action=attribute]')!.click();
+      await settle();
+      expect(attributeDialogTitle()).toBe('Attribute the whole book');
+      await answerAttribute('cues');
+      expect(api.calls('POST', `${BASE}/attribution/cues/enqueue`).map((r) => r.body)).toEqual([
+        { level: 'Volume', nodeId: 'v1' },
+      ]);
+      expect(toasts).toEqual(['Queued 2 lines']);
+    });
+
+    it('Attribute… is off with the reason once no line is left for it', async () => {
+      const { page } = await open1();
+      const entry = page.querySelector<HTMLButtonElement>('[data-action=attribute]')!;
+      const reason = 'Every line has a speaker and has been asked for a delivery cue';
+      expect(blockedWith(entry)).toBe(reason);
+      expect(text(entry.querySelector('.r2m-menu__hint'))).toBe(reason);
     });
 
     it('Add titles and Add pauses show their advice as a muted second line while Structure is unsettled', async () => {
@@ -1437,6 +1557,48 @@ describe('r2m-book-page', () => {
       page.querySelector<HTMLButtonElement>('[data-action=reread]')!.click();
       for (let i = 0; i < 4; i++) await settle();
       expect(confirms[0]?.message).toContain('Clears your confirmed and skipped steps.');
+    });
+
+    it('offers Reread as an ordinary book only where import found a script (#699)', async () => {
+      const ordinary = await open1();
+      const entry = (page: BookPage) =>
+        page.querySelector<HTMLButtonElement>('[data-action=reread-ordinary]');
+      expect(entry(ordinary.page)).toBeNull();
+
+      document.body.replaceChildren();
+      api.on('GET', BASE, {
+        folderName: 'dracula',
+        title: 'Dracula',
+        narrator: null,
+        narratorOnlyMode: false,
+        scriptFound: { chapters: [] },
+        detectScripts: true,
+      });
+      api.on('POST', `${BASE}/import`, undefined);
+      const { page } = await open1();
+      expect(text(entry(page)!)).toContain('Reread as an ordinary book…');
+      expect(entry(page)!.classList.contains('r2m-menu__item--destructive')).toBe(true);
+      entry(page)!.click();
+      for (let i = 0; i < 6; i++) await settle();
+      expect(confirms).toEqual([ordinaryRereadAction.confirm({})]);
+      expect(api.calls('POST', `${BASE}/import`).map((r) => r.body)).toEqual([
+        { reread: true, detectScripts: false },
+      ]);
+    });
+
+    it('hides Reread as an ordinary book for a Fountain file (#702)', async () => {
+      api.on('GET', BASE, {
+        folderName: 'dracula',
+        title: 'Dracula',
+        narrator: null,
+        narratorOnlyMode: false,
+        fileType: 'Fountain',
+        scriptFound: { chapters: [] },
+        detectScripts: true,
+      });
+      const { page } = await open1();
+      expect(page.querySelector('[data-action=reread]')).not.toBeNull();
+      expect(page.querySelector('[data-action=reread-ordinary]')).toBeNull();
     });
 
     it('Manual reread opens the dialog and sends its request', async () => {

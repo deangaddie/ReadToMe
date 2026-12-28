@@ -33,20 +33,24 @@ namespace Read2Me.Services.UseCases
         ILogger<BookUseCases> logger)
     {
         /// <summary>Imports through <see cref="BookMutations"/> itself — for callers with no Book View.</summary>
+        /// <param name="detectScripts">Whether to look for scripts, remembered for later imports, the manual one
+        /// included. Null follows the project's setting.</param>
         public virtual Task<BookImportOutcome> ImportAsync(
-            ProjectFolderId folderId, bool reread = false, CancellationToken cancellationToken = default) =>
-            ImportAsync(folderId, reread, mutations.CommitAsync, cancellationToken);
+            ProjectFolderId folderId, bool reread = false, bool? detectScripts = null,
+            CancellationToken cancellationToken = default) =>
+            ImportAsync(folderId, reread, mutations.CommitAsync, detectScripts, cancellationToken);
 
         public virtual Task<BookImportOutcome> ImportAsync(
-            ProjectFolderId folderId, bool reread, CommitBookMutation commit,
+            ProjectFolderId folderId, bool reread, CommitBookMutation commit, bool? detectScripts = null,
             CancellationToken cancellationToken = default) =>
             ReplaceContentAsync(
                 folderId,
                 async ct =>
                 {
-                    var read = await bookReadingService.ReadBookAsync(folderId, ct);
+                    var read = await bookReadingService.ReadBookAsync(folderId, detectScripts, ct);
                     return (read.Content, read.CoverImage, reread);
                 },
+                detectScripts,
                 commit,
                 cancellationToken);
 
@@ -62,11 +66,12 @@ namespace Read2Me.Services.UseCases
                 folderId,
                 async ct =>
                 {
-                    // Flattened from the source file rather than from the Book, so a manual reread
+                    // From the source file rather than from the Book, so a manual reread
                     // re-splits the original text and not the last split of it.
-                    var lines = await bookReadingService.FlattenFromFileAsync(folderId, ct);
-                    return (bookReadingService.ReadManually(lines, options), (byte[]?)null, true);
+                    var content = await bookReadingService.ReadBookManuallyAsync(folderId, options, ct);
+                    return (content, (byte[]?)null, true);
                 },
+                detectScripts: null,
                 commit,
                 cancellationToken);
 
@@ -77,6 +82,7 @@ namespace Read2Me.Services.UseCases
         private async Task<BookImportOutcome> ReplaceContentAsync(
             ProjectFolderId folderId,
             Func<CancellationToken, Task<(BookContent Content, byte[]? CoverImage, bool ReplaceExisting)>> read,
+            bool? detectScripts,
             CommitBookMutation commit,
             CancellationToken cancellationToken)
         {
@@ -117,7 +123,7 @@ namespace Read2Me.Services.UseCases
             try
             {
                 outcome = await commit(
-                    new ImportBookContentMutation(folderId, content, replaceExisting, stagedCover),
+                    new ImportBookContentMutation(folderId, content, replaceExisting, stagedCover, detectScripts),
                     cancellationToken);
             }
             catch (Exception ex)
@@ -130,13 +136,11 @@ namespace Read2Me.Services.UseCases
                 return ex is OperationCanceledException ? Cancelled() : Unexpected();
             }
 
-            if (outcome is BookMutationOutcome.Committed committed)
+            if (outcome is BookMutationOutcome.Committed)
             {
                 // The transaction rechecks the cover for itself, and can decline one this read saw
-                // room for. It says so on the receipt — the cover is the only thing this mutation
-                // reports ProjectPolicy for — so the file it declined is still this adapter's to
-                // clear away.
-                if (!committed.Receipt.Effects.Facets.HasFlag(BookFacets.ProjectPolicy))
+                // room for: the file it declined is still this adapter's to clear away.
+                if (stagedCover is not null && !await NamesCoverAsync(folderId, stagedCover))
                     DiscardStagedCover(folderId, stagedCover);
 
                 return new BookImportOutcome.Replaced();
@@ -197,6 +201,21 @@ namespace Read2Me.Services.UseCases
             {
                 logger.LogWarning(ex, "Staging the cover image of '{Folder}' failed.", folderId.Value);
                 return null;
+            }
+        }
+
+        /// <summary>Whether the Book names the file as its cover. Yes when it can't be read: an orphan is the cheaper mistake.</summary>
+        private async Task<bool> NamesCoverAsync(ProjectFolderId folderId, string filename)
+        {
+            try
+            {
+                var db = await session.OpenAsync(folderId);
+                return await db.Projects.AnyAsync(p => p.CoverImage == filename);
+            }
+            catch (Exception ex)
+            {
+                logger.LogWarning(ex, "Checking the cover image of '{Folder}' failed.", folderId.Value);
+                return true;
             }
         }
 

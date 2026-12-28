@@ -28,6 +28,8 @@ using Read2Me.Services.Audio.VoiceDesign;
 using Read2Me.Services.Books;
 using Read2Me.Services.Characters;
 using Read2Me.Services.Characters.ChapterPass;
+using Read2Me.Services.Characters.Cues;
+using Read2Me.Services.Characters.Exchanges;
 using Read2Me.Services.Events;
 using Read2Me.Services.Health;
 using Read2Me.Services.History;
@@ -230,11 +232,15 @@ public static class ServiceRegistrationExtensions
         services.AddScoped<CharacterAttributionService>();
         services.AddScoped<ChapterAttributionStep>();
         // The walk sees one step: the router sends a Chapter-style rung to the chapter pass and
-        // every other style, untouched, to the existing step.
-        services.AddScoped<IChainStep>(sp => new StyleRoutedChainStep(
-            sp.GetRequiredService<CharacterAttributionService>(),
-            sp.GetRequiredService<ChapterAttributionStep>()));
+        // every other style, untouched, to the existing step. In front of it, whatever the style,
+        // the exchange step takes the script lines whose labels are not names.
+        services.AddScoped<IChainStep>(sp => ActivatorUtilities.CreateInstance<ExchangeStep>(sp,
+            new StyleRoutedChainStep(
+                sp.GetRequiredService<CharacterAttributionService>(),
+                sp.GetRequiredService<ChapterAttributionStep>())));
         services.AddScoped<AttributionEscalationChain>();
+        services.AddScoped<CueStep>();
+        services.AddScoped<AttributionRun>();
         services.AddScoped<Read2Me.App.Services.VoiceOrchestrator>();
         services.AddSingleton<EventBroadcaster<VoiceBatchEvent>>();
         services.AddSingleton<VoiceBatchRunner>();

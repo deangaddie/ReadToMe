@@ -49,7 +49,12 @@ namespace Read2Me.Services
             try
             {
                 // The client's file name is only ever shown, so it can't reach a path.
-                var sourceFile = fileType == BookFileType.Epub ? "source.epub" : "source.txt";
+                var sourceFile = fileType switch
+                {
+                    BookFileType.Epub => "source.epub",
+                    BookFileType.Fountain => "source.fountain",
+                    _ => "source.txt",
+                };
                 var destFile = _fs.ProjectFilePath(folderId, sourceFile);
                 await _fs.WriteFileAsync(destFile, fileStream);
                 _logger.LogDebug("Saved book file: {File}", destFile);

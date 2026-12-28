@@ -3,6 +3,7 @@ import type { DirectiveResult } from 'lit-html/directive.js';
 import { type Block, type ParagraphItemDto, withLocal, workspaceUrl } from '@app/api';
 import { use } from '@app/core/services';
 import { gated, icon, statusChip } from '@app/ui/partials';
+import { withTip } from '@app/ui/tooltip';
 import { nodeMenuTrigger, runMenuEntry } from './node-menu';
 import type { NodeMenuTarget } from './node-menu-entries';
 import {
@@ -37,6 +38,7 @@ export interface ItemHome {
  * `<r2m-measured-list>` from one effect, so there is no element per row (spec §7, risk 1).
  * Speakers: speaker chip and text, an unknown speaker highlighted, and the delivery cue under
  * the text when there is one; the chip opens the speaker menu and assigns this item (ticket 12).
+ * A script's line has its Script label between the chip and the text while they are shown (#701).
  * Audio: a selection checkbox (off for a line nobody can read yet, ticket 13), the resolved
  * voice, the delivery cue, the review chip (a dismissed review is a faded icon) and the queue
  * chip; a queued item shows a lock. Every item carries its node-menu trigger (ticket 11), off
@@ -126,6 +128,7 @@ export function itemRow(
             @create=${chip.create}
           ></r2m-speaker-chip>`,
       )}
+      ${ctx.scriptLabels && item.scriptLabel ? scriptLabel(item.scriptLabel, item.speakerProtected) : nothing}
       <span class="r2m-item__text" data-item-text=${item.id}
         >${markedText(item.id, item.text ?? '', ctx.marks[item.id], { lit: ctx.litMarks })}</span
       >
@@ -141,6 +144,22 @@ export function itemRow(
     }
   </div>`;
 }
+
+/** A line's Script label as printed; its tooltip says whether attribution keeps the speaker. */
+const scriptLabel = (label: string, speakerProtected: boolean) =>
+  withTip(
+    speakerProtected
+      ? 'Printed in the script. Attribution keeps this speaker.'
+      : 'Printed in the script. Attribution works out the speaker.',
+    label,
+    (tip) =>
+      html`<span
+        class="r2m-item__script-label"
+        data-tooltip=${tip.tooltip}
+        aria-describedby=${tip.describedBy}
+        >${label}${tip.description}</span
+      >`,
+  );
 
 /**
  * The speaker chip's menu events for one assign target, each resolving the {@link SpeakerAssigner}

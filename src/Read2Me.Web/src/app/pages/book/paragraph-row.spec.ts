@@ -21,6 +21,10 @@ function item(id: string, overrides: Partial<ParagraphItemDto> = {}): ParagraphI
     characterId: null,
     audioFileName: null,
     voiceInstructions: null,
+    scriptLabel: null,
+    speakerProtected: false,
+    cueProtected: false,
+    cueAsked: false,
     orderKey: id,
     isPause: false,
     ...overrides,
@@ -70,6 +74,7 @@ function ctx(overrides: Partial<RowContext> = {}): RowContext {
     generating: false,
     marks: {},
     litMarks: new Set(),
+    scriptLabels: false,
     roster: ROSTER,
     ...overrides,
   };

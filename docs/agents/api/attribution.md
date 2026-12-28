@@ -41,6 +41,58 @@ curl -s http://localhost:5000/api/projects/{folder}/characters/{characterId}/lin
 curl -s 'http://localhost:5000/api/projects/{folder}/paragraphs/{paragraphId}/context?chapterId={chapterId}&before=3&after=2'
 ```
 
+Script lines whose `scriptLabel` is not a name (`Q.`, `A.`, `HE:`) are worked out once per
+**exchange** (`context/attribution.md`), before the rest of the chapter. That answer gives only the
+speakers; each line's cue is asked for afterwards. To fix one that came back unknown, assign one line
+and enqueue with `unprocessedOnly` again: the exchange's other unattributed lines with that label
+take the same speaker without an LLM request.
+
+A line is asked **only for its delivery cue** when its speaker is protected, or when its exchange has
+just been worked out. A line with a protected cue isn't asked for one. These questions come last in a
+run, one LLM request per line, and use the attribution chain's first step only. An answer that can't be used
+is asked for once more; then the paragraph shows **Failed**, the line keeps its speaker, and
+`cueAsked` stays false, so a later run takes it again.
+
+`attribution/enqueue` with `unprocessedOnly: true` takes the paragraphs with an unattributed line and
+those with a script line waiting for its cue: a `scriptLabel`, a speaker other than the narrator, no
+cue, never asked. `paragraph-ids?unprocessedOnly=true` keeps only the unattributed ones. `/status`
+counts the waiting lines as `waitingCues` ([projects.md](projects.md)).
+
+## Delivery cue run
+
+A **delivery cue run** (`context/attribution.md`) writes delivery cues for lines that already have a
+speaker, in any book, and never changes a speaker. It asks the cue-only question above and uses the
+Character Queue, so progress, cancel and per-paragraph outcomes are the attribution ones.
+
+```bash
+# what a run would do: a node, a selection ({ "paragraphIds": [...] }) or the whole book ({}):
+curl -s -X POST http://localhost:5000/api/projects/{folder}/attribution/cues/preview \
+  -H 'content-type: application/json' -d '{ "level": "Chapter", "nodeId": "<chapterId>" }'
+# → { "unattributed": 3, "lines": 40, "skippedNoSpeaker": 3, "linesWithAudio": 12 }
+curl -s -X POST http://localhost:5000/api/projects/{folder}/attribution/cues/enqueue \
+  -H 'content-type: application/json' -d '{ "level": "Chapter", "nodeId": "<chapterId>" }'
+# → 202 { "lines": 40, "skippedNoSpeaker": 3 }
+curl -s -X POST http://localhost:5000/api/projects/{folder}/attribution/cues/enqueue-paragraphs \
+  -H 'content-type: application/json' -d '{ "paragraphIds": ["<paragraphId>"] }'
+```
+
+- **From a node** it takes the lines with a speaker, no cue, and never asked (`cueAsked` false). For the
+  whole book, enqueue every volume. **From a selection** it takes every line with a speaker, even one
+  with a cue or already answered "plain". Never taken: a protected cue, a narrator's line, a line with
+  no speaker.
+- All counts are **lines**, not paragraphs. `unattributed` is every line of the scope with no speaker.
+- A paragraph already queued for attribution, or for the same cues, is left alone: its lines are in
+  neither `lines` nor `skippedNoSpeaker`, in the preview too. An attribution enqueue replaces a cue
+  request for the same paragraph, even one being asked about, and a selection's cue request replaces a node's.
+- A changed cue discards the line's audio and its review, as a cue typed by hand does; the same cue
+  keeps them. "Plain" clears the cue. Every answered line gets `cueAsked: true`.
+- An answer is dropped when its line's text, speaker or cue changed, or its cue became protected,
+  while the question was out. That line stays never asked, unless it had been asked before.
+- The enqueues are refused as the attribution ones are: 409 with `activity` `restoring` or `deleting`.
+  With no line to queue they answer 202 with `lines` 0.
+
+## Fixing speakers by hand
+
 Manual fixes go through the generic commands endpoint ([book-commands.md](book-commands.md)), e.g.
 `SetParagraphCharacter`, or `SetParagraphsCharacter` for a whole selection — preview what it
 would write first:

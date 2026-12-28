@@ -1,12 +1,19 @@
-import { AttributionApi, AudioApi, BookApi, ProjectsApi, toApiError } from '@app/api';
+import { AudioApi, BookApi, ProjectsApi, toApiError } from '@app/api';
 import { Router } from '@app/core/router';
 import { use } from '@app/core/services';
 import { signal } from '@app/core/signals';
-import { Preflight } from '@app/shared/preflight';
+import { type BusyFlag, enqueueInOrder, enqueueWithPreflight } from '@app/shared/enqueue';
 import { ConfirmService, confirmPermanent } from '@app/ui/dialogs';
 import type { PipelineActionEvent, PipelineCheckpointEvent } from '@app/ui/pipeline';
 import { ToastService } from '@app/ui/toast';
-import { addPausesAction, rereadAction } from '../book/book-actions';
+import { runAttribute } from '../book/attribute-run';
+import {
+  addPausesAction,
+  ordinaryRereadAction,
+  type RereadAction,
+  rereadAction,
+  scriptRereadAction,
+} from '../book/book-actions';
 import { type BookAddress, bookLink } from '../book/book-address';
 import type { StepActionId, StepId } from './pipeline-steps';
 import type { ProjectStore } from './project-store';
@@ -32,9 +39,7 @@ export const STEP_BOOK_ADDRESSES = {
 export class StepRunner {
   private readonly projects = use(ProjectsApi);
   private readonly book = use(BookApi);
-  private readonly attribution = use(AttributionApi);
   private readonly audio = use(AudioApi);
-  private readonly preflight = use(Preflight);
   private readonly confirm = use(ConfirmService);
   private readonly toast = use(ToastService);
   private readonly router = use(Router);
@@ -56,21 +61,16 @@ export class StepRunner {
     }
     switch (action as StepActionId) {
       case 'readBook':
-        return this.run(step, action, async () => {
+        return this.runImport(step, action, async () => {
           await this.projects.import(folder);
           this.toast.success('Book read in');
         });
       case 'reread':
-        if (
-          !(await this.confirm.confirm(
-            rereadAction.confirm(this.store.status()?.checkpoints ?? {}),
-          ))
-        )
-          return;
-        return this.run(step, action, async () => {
-          await rereadAction.command(this.projects, folder);
-          this.toast.success('Book reread');
-        });
+        return this.reread(folder, step, action, rereadAction);
+      case 'rereadOrdinary':
+        return this.reread(folder, step, action, ordinaryRereadAction);
+      case 'rereadForScripts':
+        return this.reread(folder, step, action, scriptRereadAction);
       case 'addPauses':
         return this.addPauses(folder, step, action);
       case 'openCast':
@@ -80,26 +80,62 @@ export class StepRunner {
         this.router.navigate(`${base}/export`);
         return;
       case 'attribute':
-        return this.run(step, action, async () => {
-          if (!(await this.preflight.ensureReady('attribution'))) return;
-          await this.enqueueEveryVolume('paragraph', (nodeId) =>
-            this.attribution.enqueue(folder, { level: 'Volume', nodeId, unprocessedOnly: true }),
-          );
+        await runAttribute({
+          folder,
+          scope: { kind: 'book', volumeIds: this.volumeIds() },
+          script: !!this.store.detail()?.scriptFound,
+          busy: this.busyWith(step, action),
+          after: () => this.store.refreshStatus(),
         });
+        return;
       case 'generateAudio':
-        return this.run(step, action, async () => {
-          if (!(await this.preflight.ensureReady('audio'))) return;
-          const narratorOnlyMode = this.store.detail()?.narratorOnlyMode ?? false;
-          await this.enqueueEveryVolume('item', (nodeId) =>
-            this.audio.enqueue(folder, {
-              level: 'Volume',
-              nodeId,
-              needsAudioOnly: true,
-              narratorOnlyMode,
-            }),
-          );
+        await enqueueWithPreflight({
+          busy: this.busyWith(step, action),
+          task: 'audio',
+          unit: 'item',
+          request: () => {
+            const narratorOnlyMode = this.store.detail()?.narratorOnlyMode ?? false;
+            return enqueueInOrder(
+              this.volumeIds(),
+              async (nodeId) =>
+                (
+                  await this.audio.enqueue(folder, {
+                    level: 'Volume',
+                    nodeId,
+                    needsAudioOnly: true,
+                    narratorOnlyMode,
+                  })
+                ).enqueued,
+            );
+          },
+          after: () => this.store.refreshStatus(),
         });
     }
+  }
+
+  private volumeIds(): readonly string[] {
+    return this.store.status()?.volumeIds ?? [];
+  }
+
+  /** {@link busy} as the flag of one queue button. */
+  private busyWith(step: string, action: string): BusyFlag {
+    return Object.assign(() => this._busy() !== null, {
+      set: (on: boolean) => this._busy.set(on ? `${step}:${action}` : null),
+    });
+  }
+
+  private async reread(
+    folder: string,
+    step: string,
+    action: string,
+    reread: RereadAction,
+  ): Promise<void> {
+    const checkpoints = this.store.status()?.checkpoints ?? {};
+    if (!(await this.confirm.confirm(reread.confirm(checkpoints)))) return;
+    return this.runImport(step, action, async () => {
+      await reread.command(this.projects, folder);
+      this.toast.success('Book reread');
+    });
   }
 
   /** A pill PUTs its state; the receipt refreshes the row (and `run` refetches for a silent hub). */
@@ -138,29 +174,23 @@ export class StepRunner {
     });
   }
 
-  /**
-   * One enqueue per volume, awaited in book order: the queue works in arrival order, so parallel
-   * requests could start volume 3 before volume 1.
-   */
-  private async enqueueEveryVolume(
-    unit: string,
-    enqueue: (volumeId: string) => Promise<{ enqueued: number }>,
-  ): Promise<void> {
-    let total = 0;
-    for (const volumeId of this.store.status()?.volumeIds ?? [])
-      total += (await enqueue(volumeId)).enqueued;
-    this.toast.success(
-      total === 0 ? 'Nothing to queue' : `Queued ${total} ${unit}${total === 1 ? '' : 's'}`,
-    );
+  /** An import: what it found is on the detail, so that is read again beside the status. */
+  private runImport(step: string, action: string, command: () => Promise<void>): Promise<void> {
+    return this.run(step, action, command, () => this.store.reload());
   }
 
   /** Runs one command with every surface busy; failures become a ProblemDetails toast. */
-  private async run(step: string, action: string, command: () => Promise<void>): Promise<void> {
+  private async run(
+    step: string,
+    action: string,
+    command: () => Promise<void>,
+    refresh: () => Promise<void> = () => this.store.refreshStatus(),
+  ): Promise<void> {
     this._busy.set(`${step}:${action}`);
     try {
       await command();
       // The receipt refetches too; this keeps the stepper right when the hub is disconnected.
-      await this.store.refreshStatus();
+      await refresh();
     } catch (error) {
       this.toast.problem(toApiError(error).toProblem());
     } finally {

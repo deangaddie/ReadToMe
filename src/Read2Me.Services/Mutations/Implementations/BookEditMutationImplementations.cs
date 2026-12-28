@@ -204,8 +204,31 @@ public sealed class UpdateParagraphItemTextMutationImplementation
 }
 
 /// <summary>
-/// Sets one speech item's delivery cue by hand. A cue is how the item is spoken, so a changed one
-/// makes the WAV as wrong as changed words would, and it goes the same way —
+/// A delivery cue typed by hand, whichever command carried it: it becomes a Protected cue, which no
+/// run may change, and removing it takes the protection away and turns Cue asked off, so a later run
+/// may fill it (ADR 0020).
+/// </summary>
+internal static class HandCue
+{
+    /// <summary>
+    /// Writes a <see cref="DeliveryCue.Normalise"/>d cue, and answers whether the item changed. Typing the cue a
+    /// run already wrote changes only its protection. Removing a cue that isn't there changes
+    /// nothing, so an item a run answered "plain" stays answered.
+    /// </summary>
+    public static bool Write(ParagraphItem item, string? cue)
+    {
+        if (item.VoiceInstructions == cue && item.CueProtected == (cue is not null)) return false;
+
+        item.VoiceInstructions = cue;
+        item.CueProtected = cue is not null;
+        if (cue is null) item.CueAsked = false;
+        return true;
+    }
+}
+
+/// <summary>
+/// Sets one speech item's delivery cue by hand, under <see cref="HandCue"/>'s rules. A cue is
+/// how the item is spoken, so a changed one makes the WAV as wrong as changed words would, and it goes the same way —
 /// <see cref="BookEditEffects.DiscardAudioAsync"/>. Attribution writes cues through
 /// <see cref="AttributeParagraphItemsMutationImplementation"/> instead and keeps the audio — the
 /// queue-path gap ADR-0006 records and leaves open, which this deliberately does not touch.
@@ -226,7 +249,7 @@ public sealed class SetItemDeliveryCueMutationImplementation
     public async Task<BookMutationEffects> ApplyAsync(
         SetItemDeliveryCueMutation mutation, ProjectDbContext db, CancellationToken ct)
     {
-        var cue = string.IsNullOrWhiteSpace(mutation.Cue) ? null : mutation.Cue.Trim();
+        var cue = DeliveryCue.Normalise(mutation.Cue);
         if (cue?.Length > MaxLength)
             throw new BookMutationRejectedException(BookMutationRejection.Validation,
                 $"A delivery cue is at most {MaxLength} characters; this one has {cue.Length}.");
@@ -237,10 +260,12 @@ public sealed class SetItemDeliveryCueMutationImplementation
             throw new BookMutationRejectedException(BookMutationRejection.Validation,
                 $"Item {item.Id} is a pause; only a speech item has a delivery cue.");
 
-        if (item.VoiceInstructions == cue) return BookMutationEffects.Nothing;
+        var respoken = item.VoiceInstructions != cue;
+        if (!HandCue.Write(item, cue)) return BookMutationEffects.Nothing;
 
-        item.VoiceInstructions = cue;
-        var facets = BookFacets.Attribution | await BookEditEffects.DiscardAudioAsync(db, item, ct);
+        // A cue that only became protected is spoken as it was, so its audio stands.
+        var facets = BookFacets.Attribution;
+        if (respoken) facets |= await BookEditEffects.DiscardAudioAsync(db, item, ct);
 
         return new BookMutationEffects
         {

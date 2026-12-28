@@ -22,7 +22,23 @@ namespace Read2Me.Services.Characters
     internal enum EscalationTrigger { None, Unknown, UnlistedName, ParseFailure, Inconsistent }
 
     /// <summary>An <see cref="AttributionOutcome"/> plus the quality trigger that classifies it.</summary>
-    internal sealed record StepOutcome(AttributionOutcome Outcome, EscalationTrigger Trigger);
+    internal sealed record StepOutcome(AttributionOutcome Outcome, EscalationTrigger Trigger)
+    {
+        /// <summary>
+        /// A run that produced no answer: still loading, unavailable or failed. The trigger is None,
+        /// because none of them says the model is too weak for the paragraph.
+        /// </summary>
+        public static StepOutcome Infra(LlmRunOutcome outcome, string? error) =>
+            new(new AttributionOutcome(
+                    outcome switch
+                    {
+                        LlmRunOutcome.ModelLoading => AttributionStatus.ModelLoading,
+                        LlmRunOutcome.ServiceUnavailable => AttributionStatus.ServiceUnavailable,
+                        _ => AttributionStatus.Failed,
+                    },
+                    null, error),
+                EscalationTrigger.None);
+    }
 
     /// <summary>
     /// Per-step config + flags for a chain step. <see cref="IsFinal"/> gates final-step behaviour
@@ -85,18 +101,38 @@ namespace Read2Me.Services.Characters
     /// </summary>
     /// <param name="ItemIds">
     /// The item behind each prompt index, recorded when the prompt was built — <c>null</c> where the
-    /// index names a narration item, which nothing may stamp (spec §2). Recorded rather than
+    /// index names a narration item, which nothing may stamp (spec §2), or one whose speaker the
+    /// script gave, which is asked only for its cue (<see cref="ForCues"/>). Recorded rather than
     /// re-resolved, because the apply happens after the answer leaves the chain and the user may have
     /// edited the paragraph meanwhile.
     /// </param>
+    /// <param name="SpeakersOnly">
+    /// The model was asked who speaks and not how: the items keep their delivery cue and Cue asked.
+    /// </param>
+    /// <param name="Asked">
+    /// The items as they stood when a cue-only question was put, by index: what a Delivery cue run
+    /// checks its answer still fits. Null for an answer that names speakers.
+    /// </param>
     public sealed record AttributionAnswer(
         IReadOnlyList<AttributedItem> Items,
-        IReadOnlyList<Guid?> ItemIds)
+        IReadOnlyList<Guid?> ItemIds,
+        bool SpeakersOnly = false,
+        IReadOnlyList<ContextItem>? Asked = null)
     {
         /// <summary>The model's <paramref name="answered"/> indices against the items it was asked about.</summary>
         public static AttributionAnswer For(
             IReadOnlyList<AttributedItem> answered, IReadOnlyList<ContextItem> items) =>
-            new(answered, [.. items.Select(i => i.IsDialog ? i.ItemId : (Guid?)null)]);
+            new(answered, [.. items.Select(i => i.IsDialog && !i.IsSettled ? i.ItemId : (Guid?)null)]);
+
+        /// <summary>
+        /// Delivery cues alone, by item index; a null cue is "plain". The speaker of each is the unknown
+        /// sentinel, which stamps nobody, so whoever is stored stays.
+        /// </summary>
+        public static AttributionAnswer ForCues(
+            IReadOnlyDictionary<int, string?> cues, IReadOnlyList<ContextItem> items) =>
+            new([.. cues.Select(c => new AttributedItem(c.Key, AttributionWire.Unknown, c.Value))],
+                [.. items.Select((i, index) => cues.ContainsKey(index) ? i.ItemId : (Guid?)null)],
+                Asked: items);
     }
 
     /// <summary>
@@ -106,10 +142,15 @@ namespace Read2Me.Services.Characters
     /// failure). <see cref="AttributionStatus.Unknown"/> means the answer left ≥1 dialog item
     /// unstamped; whether the paragraph ends up unattributed is decided on apply, per item.
     /// </summary>
+    /// <param name="IsPartial">
+    /// The answer is to be saved now, and another outcome for the same paragraph follows: its speakers
+    /// are written before its delivery cues are asked for (<see cref="AttributionRun"/>).
+    /// </param>
     public sealed record AttributionOutcome(
         AttributionStatus Status,
         AttributionAnswer? Answer,
-        string? FailureReason)
+        string? FailureReason,
+        bool IsPartial = false)
     {
         /// <summary>
         /// This answer reduced to provider behaviour — what the queue decides retries and settles
@@ -143,10 +184,13 @@ namespace Read2Me.Services.Characters
     /// LLM call.
     /// <see cref="ItemDeferred"/> fires for an item whose chunk answered it but left it suspect —
     /// it is no longer in flight and waits, un-decided, for the next escalation step.
+    /// <see cref="IsSuperseded"/> is asked back: whether another request has taken the item's place,
+    /// so it needs no more questions and no outcome.
     /// </summary>
     public sealed record AttributionQueueCallbacks(
         Action<IReadOnlyList<QueuedParagraph>>? ChunkStarted = null,
-        Action<QueuedParagraph>? ItemDeferred = null);
+        Action<QueuedParagraph>? ItemDeferred = null,
+        Func<QueuedParagraph, bool>? IsSuperseded = null);
 
     /// <summary>
     /// One config's run over a set of paragraphs — the "step" half of the escalation chain. Owns

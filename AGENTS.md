@@ -42,6 +42,7 @@ bun run icons                           # rebuild the subset icon font from the 
 bun run help                            # render docs/guide/<step>.md into src/app/help/help.generated.ts (committed); help:check gates in check
 
 # dotnet test runs on Microsoft Testing Platform (global.json; SDK floor: docs/agents/dotnet-sdk.md): filter with xunit's --filter-class/--filter-namespace/--filter-method, not VSTest --filter
+# Ordinary books must import unchanged: OrdinaryBookImportTests (its comment: local books, and when a baseline may be rewritten)
 # E2E tests: src/Read2Me.E2eTests — xUnit + Playwright over an in-proc host with fake AI.
 dotnet test src/Read2Me.E2eTests         # browser tests (Tests/Web) skip unless wwwroot/app holds a built bundle
 R2M_E2E_BROWSER=firefox dotnet test src/Read2Me.E2eTests   # whole suite in Firefox (default chromium); the gate runs only Tests.Web there

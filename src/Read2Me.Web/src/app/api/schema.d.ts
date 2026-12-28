@@ -950,7 +950,7 @@ export interface paths {
             };
         };
         put?: never;
-        /** Create a project from an uploaded book file (multipart: title, bookTitle, author, file: epub/txt, at most 100 MB). 400 for another file type or size, or a title with no folder name in it; 409 when a project of that name exists; 422 when the write fails. */
+        /** Create a project from an uploaded book file (multipart: title, bookTitle, author, file: epub/txt/fountain, at most 100 MB). 400 for another file type or size, or a title with no folder name in it; 409 when a project of that name exists; 422 when the write fails. */
         post: {
             parameters: {
                 query?: never;
@@ -1325,6 +1325,180 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/projects/{folder}/attribution/cues/enqueue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Queue a delivery cue run for a node (level: Volume|Part|Chapter): the lines with a speaker other than the narrator, no cue, and never asked for one. It never changes a speaker. A changed cue discards the line's audio. Answers how many lines were queued and how many skipped for having no speaker. Poll /api/attribution/queue. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    folder: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["NodeCueEnqueueRequest"];
+                };
+            };
+            responses: {
+                /** @description Accepted */
+                202: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CueEnqueueResponse"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description A problem: any non-2xx answer. */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{folder}/attribution/cues/enqueue-paragraphs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Queue a delivery cue run for an explicit list of paragraph ids (a selection): every line with a speaker other than the narrator, even one with a cue or already asked, except a protected cue. Otherwise as cues/enqueue. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    folder: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ParagraphsEnqueueRequest"];
+                };
+            };
+            responses: {
+                /** @description Accepted */
+                202: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CueEnqueueResponse"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description A problem: any non-2xx answer. */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{folder}/attribution/cues/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** What a delivery cue run would do now for a node (level + nodeId), a selection (paragraphIds) or the whole book (an empty object): the lines it would queue, how many of them have audio, the lines it would skip for having no speaker, and every line with no speaker. 400 for half a node, or a node and a selection together. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    folder: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CuePreviewRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CuePreviewDto"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description A problem: any non-2xx answer. */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/projects/{folder}/attribution/enqueue": {
         parameters: {
             query?: never;
@@ -1334,7 +1508,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Queue LLM character attribution for the paragraphs under a node (level: Volume|Part|Chapter). Poll /api/attribution/queue. */
+        /** Queue LLM character attribution for the paragraphs under a node (level: Volume|Part|Chapter). unprocessedOnly (the default) takes those holding an unattributed line, or a script line with a speaker that was never asked for its delivery cue. Poll /api/attribution/queue. */
         post: {
             parameters: {
                 query?: never;
@@ -3227,7 +3401,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Read the stored book file into volumes/chapters/paragraphs. reread=true clears existing content first. 204 on success. An X-Origin-Id header (GUID) is echoed as originId on the mutation receipt the live hub publishes. */
+        /** Read the stored book file into volumes/chapters/paragraphs. reread=true clears existing content first. detectScripts says whether to look for scripts and is remembered; left out, the book's own setting holds. 204 on success; 422 for detectScripts=false on a Fountain file, which is always read as a script. An X-Origin-Id header (GUID) is echoed as originId on the mutation receipt the live hub publishes. */
         post: {
             parameters: {
                 query?: never;
@@ -4182,7 +4356,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Whole-project roll-up: content, cast and voice counts, item/attribution/audio/review remaining, per-node summaries, pause paragraphs, the confirmed or skipped Pipeline step checkpoints (step id → state, stale, at; only steps with a row) and the book revision they were read at. */
+        /** Whole-project roll-up: content, cast and voice counts, item/attribution/audio/review remaining, lines waiting for a delivery cue, per-node summaries, pause paragraphs, the confirmed or skipped Pipeline step checkpoints (step id → state, stale, at; only steps with a row) and the book revision they were read at. */
         get: {
             parameters: {
                 query?: {
@@ -9430,7 +9604,7 @@ export interface components {
          */
         BookFacets: "Structure" | "ItemText" | "Attribution" | "Audio" | "Reviews" | "Characters" | "Narrator" | "Voices" | "VoiceRules" | "ProjectPolicy" | "NodeTitle" | "Checkpoints" | "Pronunciations";
         /** @enum {unknown} */
-        BookFileType: "Text" | "Epub";
+        BookFileType: "Text" | "Epub" | "Fountain";
         /**
          * @description Whether the affected identifiers on BookMutationEffects are exhaustive.
          *                 BookMutationScope.Exact means they name everything the mutation touched; BookMutationScope.WholeProject
@@ -9701,6 +9875,42 @@ export interface components {
             /** Format: uuid */
             voiceId: string;
         };
+        /**
+         * @description The answer of both cue enqueues, in lines: Lines were queued, and
+         *     SkippedNoSpeaker skipped for having no speaker. A paragraph already queued counts in neither.
+         */
+        CueEnqueueResponse: {
+            /** Format: int32 */
+            lines: number;
+            /** Format: int32 */
+            skippedNoSpeaker: number;
+        };
+        /**
+         * @description What a delivery cue run would do now, in lines. Unattributed is every line with no
+         *     speaker; Lines are those the run would queue, LinesWithAudio of them
+         *     with audio it discards where the cue changes; SkippedNoSpeaker are those it would skip
+         *     for having no speaker (lower than unattributed only while some are in paragraphs already queued).
+         */
+        CuePreviewDto: {
+            /** Format: int32 */
+            lines: number;
+            /** Format: int32 */
+            linesWithAudio: number;
+            /** Format: int32 */
+            skippedNoSpeaker: number;
+            /** Format: int32 */
+            unattributed: number;
+        };
+        /**
+         * @description The body of `POST …/attribution/cues/preview`: a node (Level and
+         *     NodeId), a selection (ParagraphIds), or neither for the whole book.
+         */
+        CuePreviewRequest: {
+            level?: null | components["schemas"]["BookNodeLevel"];
+            /** Format: uuid */
+            nodeId?: null | string;
+            paragraphIds?: null | string[];
+        };
         /** @description Wire type: DeleteChapter (the record name minus Command). The folder comes from the route, never the body. */
         DeleteChapterCommand: {
             /** Format: uuid */
@@ -9966,7 +10176,12 @@ export interface components {
          */
         HistoryStepKind: "Request" | "BackgroundRun" | "Restore" | "Started" | "Import";
         ImportRequest: {
-            /** @default false */
+            /** @description Whether to look for scripts, remembered for later imports. Null or left out: the book's own setting. */
+            detectScripts?: null | boolean;
+            /**
+             * @description Clears existing content first.
+             * @default false
+             */
             reread: boolean;
         };
         /**
@@ -10391,6 +10606,12 @@ export interface components {
             paragraphs: null | components["schemas"]["ParagraphDto"][];
             parts: null | components["schemas"]["NodeDto"][];
         };
+        /** @description The body of `POST …/attribution/cues/enqueue`. */
+        NodeCueEnqueueRequest: {
+            level: components["schemas"]["BookNodeLevel"];
+            /** Format: uuid */
+            nodeId: string;
+        };
         NodeDto: {
             /** Format: uuid */
             id: string;
@@ -10469,17 +10690,24 @@ export interface components {
         /**
          * @description string ParagraphItemDto.OrderKey is the item's fractional position key within its paragraph (items
          *     arrive already in that order). ApiItemType ParagraphItemDto.ItemType stays for older clients; new ones read
-         *     bool ParagraphItemDto.IsPause and the speaker.
+         *     bool ParagraphItemDto.IsPause and the speaker. The last four are what a script line remembers (ADR 0020),
+         *     read-only: string? ParagraphItemDto.ScriptLabel is the label as printed, bool ParagraphItemDto.SpeakerProtected and
+         *     bool ParagraphItemDto.CueProtected mean no run changes that value, and bool ParagraphItemDto.CueAsked tells an
+         *     empty cue a run answered "plain" from one never asked.
          */
         ParagraphItemDto: {
             audioFileName: null | string;
             /** Format: uuid */
             characterId: null | string;
+            cueAsked: boolean;
+            cueProtected: boolean;
             /** Format: uuid */
             id: string;
             isPause: boolean;
             itemType: components["schemas"]["ApiItemType"];
             orderKey: string;
+            scriptLabel: null | string;
+            speakerProtected: boolean;
             text: null | string;
             voiceInstructions: null | string;
         };
@@ -10662,11 +10890,14 @@ export interface components {
             author: string;
             bookTitle: string;
             coverImage: null | string;
+            /** @description Whether imports of this book look for scripts. */
+            detectScripts: boolean;
             fileType: components["schemas"]["BookFileType"];
             filename: string;
             folderName: string;
             narrator: components["schemas"]["NarratorDto"];
             narratorOnlyMode: boolean;
+            scriptFound: null | components["schemas"]["ScriptFound"];
             series: null | components["schemas"]["ProjectSeries"];
             title: string;
         };
@@ -10703,7 +10934,7 @@ export interface components {
          *     IReadOnlyDictionary&lt;string, NodeStatusSummaryDto&gt; ProjectStatusDto.Nodes is keyed by Volume/Part/Chapter id and is the same map the live hub's
          *     `nodeStatus` deltas patch; IReadOnlyList&lt;Guid&gt; ProjectStatusDto.VolumeIds are in book order. IReadOnlyDictionary&lt;PipelineStep, StepCheckpointDto&gt; ProjectStatusDto.Checkpoints
          *     holds only the steps the user confirmed or skipped, keyed by step id. Served by
-         *     `GET /api/projects/{folder}/status`. Item counts are items; Attribution,
+         *     `GET /api/projects/{folder}/status`. Item counts and WaitingCues are items; Attribution,
          *     Audio and Review count paragraphs, like the node summaries.
          *     Revision is the book revision the reads started at.
          */
@@ -10731,6 +10962,7 @@ export interface components {
             /** Format: int64 */
             revision: number;
             volumeIds: string[];
+            waitingCues: components["schemas"]["WaitingCueCountsDto"];
         };
         /**
          * @description One row of the project list (`GET /api/projects`). BookFileType? ProjectSummary.FileType is null for a folder
@@ -11064,6 +11296,58 @@ export interface components {
         };
         /** @enum {unknown} */
         RuleMoveDirection: "Up" | "Down";
+        /** @description What an import found in one chapter. */
+        ScriptChapter: {
+            /**
+             * Format: int32
+             * @description Directions that became delivery cues.
+             */
+            cues: number;
+            /**
+             * Format: uuid
+             * @description The chapter's id when the book was read in. The chapter may be gone since.
+             */
+            id: string;
+            /** @description The labels, the most used first. */
+            labels: components["schemas"]["ScriptLabelCount"][];
+            /**
+             * Format: int32
+             * @description Directions of a speech that the narrator reads.
+             */
+            narratedDirections: number;
+            /** @description The title of the chapter's part, or null when it has none. */
+            partTitle: null | string;
+            /**
+             * Format: int32
+             * @description Paragraphs printed under a label.
+             */
+            speeches: number;
+            title: null | string;
+            /**
+             * Format: int32
+             * @description Those of them whose words were left for attribution, as their label is not a name.
+             */
+            unattributed: number;
+        };
+        /**
+         * @description What an import found when it read a script (ADR 0020): fixed when the book was read in, so it does not
+         *     follow later edits. Stored as JSON on ScriptFound? Project.ScriptFound.
+         */
+        ScriptFound: {
+            /** @description The chapters that hold a script, in book order. Never empty. */
+            chapters: components["schemas"]["ScriptChapter"][];
+        };
+        ScriptLabelCount: {
+            /**
+             * Format: int32
+             * @description Speeches under it.
+             */
+            count: number;
+            /** @description The label as printed: `ALGERNON.` */
+            label: string;
+            /** @description The name of the Character it gave them, or null when it is not a name (`Q.`). */
+            speaker: null | string;
+        };
         SemanticSimilarityServiceConfig: {
             /** Format: int32 */
             id: number;
@@ -12147,6 +12431,16 @@ export interface components {
         /** @enum {unknown} */
         VoiceSource: "Uploaded" | "Generated";
         /**
+         * @description Lines with a speaker other than the narrator, no delivery cue and never asked for one, and how
+         *     many of them (ScriptLines) have a Script label. They are not unattributed.
+         */
+        WaitingCueCountsDto: {
+            /** Format: int32 */
+            lines: number;
+            /** Format: int32 */
+            scriptLines: number;
+        };
+        /**
          * @description A watchdog transition; the snapshot keeps the last one per service.
          * @enum {unknown}
          */
@@ -12248,6 +12542,9 @@ export type CreateSeriesRequest = components['schemas']['CreateSeriesRequest'];
 export type CreateSeriesResponse = components['schemas']['CreateSeriesResponse'];
 export type CreateVoiceCommand = components['schemas']['CreateVoiceCommand'];
 export type CreateVoiceRuleCommand = components['schemas']['CreateVoiceRuleCommand'];
+export type CueEnqueueResponse = components['schemas']['CueEnqueueResponse'];
+export type CuePreviewDto = components['schemas']['CuePreviewDto'];
+export type CuePreviewRequest = components['schemas']['CuePreviewRequest'];
 export type DeleteChapterCommand = components['schemas']['DeleteChapterCommand'];
 export type DeleteCharacterCommand = components['schemas']['DeleteCharacterCommand'];
 export type DeleteParagraphCommand = components['schemas']['DeleteParagraphCommand'];
@@ -12318,6 +12615,7 @@ export type NarrationReleaseScope = components['schemas']['NarrationReleaseScope
 export type NarratorDto = components['schemas']['NarratorDto'];
 export type NarratorOnlyModeRequest = components['schemas']['NarratorOnlyModeRequest'];
 export type NodeChildrenDto = components['schemas']['NodeChildrenDto'];
+export type NodeCueEnqueueRequest = components['schemas']['NodeCueEnqueueRequest'];
 export type NodeDto = components['schemas']['NodeDto'];
 export type NodeEnqueueRequest = components['schemas']['NodeEnqueueRequest'];
 export type NodeKind = components['schemas']['NodeKind'];
@@ -12392,6 +12690,9 @@ export type RestoreEventKind = components['schemas']['RestoreEventKind'];
 export type RestorePreviewDto = components['schemas']['RestorePreviewDto'];
 export type RestoreResultDto = components['schemas']['RestoreResultDto'];
 export type RuleMoveDirection = components['schemas']['RuleMoveDirection'];
+export type ScriptChapter = components['schemas']['ScriptChapter'];
+export type ScriptFound = components['schemas']['ScriptFound'];
+export type ScriptLabelCount = components['schemas']['ScriptLabelCount'];
 export type SemanticSimilarityServiceConfig = components['schemas']['SemanticSimilarityServiceConfig'];
 export type SemanticSimilarityServiceType = components['schemas']['SemanticSimilarityServiceType'];
 export type SemanticSimilaritySettingsSchema = components['schemas']['SemanticSimilaritySettingsSchema'];
@@ -12514,6 +12815,7 @@ export type VoiceDesignTestResponse = components['schemas']['VoiceDesignTestResp
 export type VoiceDto = components['schemas']['VoiceDto'];
 export type VoiceRuleDto = components['schemas']['VoiceRuleDto'];
 export type VoiceSource = components['schemas']['VoiceSource'];
+export type WaitingCueCountsDto = components['schemas']['WaitingCueCountsDto'];
 export type WatchdogKind = components['schemas']['WatchdogKind'];
 export type WatchdogMessage = components['schemas']['WatchdogMessage'];
 export type $defs = Record<string, never>;

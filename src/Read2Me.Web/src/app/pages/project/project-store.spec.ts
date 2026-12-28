@@ -57,6 +57,8 @@ const DETAIL: ProjectDetailDto = {
   fileType: 'Epub',
   coverImage: null,
   narratorOnlyMode: false,
+  scriptFound: null,
+  detectScripts: true,
   series: null,
   narrator: { characterId: 'n', displayName: 'Narrator', isLinked: false },
 };
@@ -69,6 +71,7 @@ function statusDto(overrides: Partial<ProjectStatusDto> = {}): ProjectStatusDto 
     readyVoices: 0,
     items: { total: 4, withAudio: 0, unattributed: 2 },
     attribution: { remaining: 2, processing: false, queued: 0 },
+    waitingCues: { lines: 0, scriptLines: 0 },
     audio: { remaining: 2 },
     review: 0,
     volumeIds: ['v1'],

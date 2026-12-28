@@ -1,0 +1,16 @@
+294b4a57979e34aa	0	0	(the book itself)
+059277df513650bf	12	12	<null>
+895053db8fcc41a6	0	0	Chapter I. Into the Primitive
+a7714dc537c489b8	0	0	Chapter II. The Law of Club and Fang
+64c7d0e117cecc0e	0	0	Chapter III. The Dominant Primordial Beast
+8d18932183592cb3	0	0	Chapter IV. Who Has Won to Mastership
+9cd88972db03748a	0	0	Chapter V. The Toil of Trace and Trail
+d91da8f4273129a9	0	0	Chapter VI. For the Love of a Man
+bbab2b4e77aa986e	0	0	Chapter VII. The Sounding of the Call
+314581759c82ddd6	50	82	Chapter I. Into the Primitive
+612f293b1e441d29	26	39	Chapter II. The Law of Club and Fang
+8992e90e10ea3a29	42	51	Chapter III. The Dominant Primordial Beast
+871f8fe03e4a0ef9	35	49	Chapter IV. Who Has Won to Mastership
+a7b85b18a20dac15	66	123	Chapter V. The Toil of Trace and Trail
+1ed654f3029b3b0a	62	112	Chapter VI. For the Love of a Man
+0a66a39a0fd0663d	101	129	Chapter VII. The Sounding of the Call

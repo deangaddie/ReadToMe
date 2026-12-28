@@ -1,3 +1,5 @@
+using Read2Me.Services.Llm;
+
 namespace Read2Me.Services.Characters.ChapterPass
 {
     /// <summary>
@@ -18,6 +20,35 @@ namespace Read2Me.Services.Characters.ChapterPass
         /// <summary>Whether a prompt of these parts is over <see cref="MaxPromptChars"/>.</summary>
         public static bool NeedsTrim(int systemChars, int passageChars, int questionChars) =>
             systemChars + passageChars + questionChars > MaxPromptChars;
+
+        /// <summary>llama's 400 for a prompt longer than the context: "…exceeds the available context size…".</summary>
+        public static bool IsContextOverflow(string? error) =>
+            error is not null
+            && error.Contains("exceed", StringComparison.OrdinalIgnoreCase)
+            && error.Contains("context", StringComparison.OrdinalIgnoreCase);
+
+        /// <summary>
+        /// Asks one question within the budget: trimmed until it fits, then asked, and trimmed and asked
+        /// once more when llama still finds it too long. The character budget is an estimate of tokens;
+        /// llama's 400 is the truth. A second overflow is the caller's failure.
+        /// </summary>
+        /// <param name="needsTrim">Whether the question is over the budget as it stands.</param>
+        /// <param name="trim">Drops some context, or answers false when none is left to drop.</param>
+        /// <param name="ask">Asks the question as it then stands.</param>
+        /// <param name="trimmed">Told the reason after each trim.</param>
+        public static async Task<LlmRunResult<T>> AskAsync<T>(
+            Func<bool> needsTrim, Func<bool> trim, Func<Task<LlmRunResult<T>>> ask, Action<string>? trimmed = null)
+            where T : class
+        {
+            while (needsTrim() && trim())
+                trimmed?.Invoke("over budget");
+
+            var run = await ask();
+            if (run.Outcome != LlmRunOutcome.Failed || !IsContextOverflow(run.Error) || !trim())
+                return run;
+            trimmed?.Invoke("context overflow");
+            return await ask();
+        }
 
         /// <summary>
         /// The next trim start: the midpoint of [<paramref name="trimStart"/>, <paramref name="currentK"/>),

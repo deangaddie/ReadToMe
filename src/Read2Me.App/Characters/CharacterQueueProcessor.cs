@@ -17,7 +17,7 @@ namespace Read2Me.App.Characters
 {
     internal sealed class CharacterQueueProcessor(
         ICharacterQueue queue,
-        AttributionEscalationChain chain,
+        AttributionRun run,
         CharacterResolver resolver,
         IUnattributedItemCounter reader,
         IProjectCatalogReader catalog,
@@ -28,7 +28,8 @@ namespace Read2Me.App.Characters
         public async Task ProcessItemAsync(QueuedParagraph item, CancellationToken hostCt)
         {
             // What attribution commits — the stamps, and the characters and aliases it creates for
-            // itself — is its project's Background run step in History.
+            // itself — is its project's Background run step in History. A Delivery cue run commits
+            // nothing but its cues, which the loop below marks as that run's.
             stepScope.JoinBackgroundRuns(BackgroundRunKind.Attribution);
 
             // One narrator read per drained batch, per folder — never per item. A drain spans
@@ -41,7 +42,9 @@ namespace Read2Me.App.Characters
 
             // Drained items that have not received an outcome yet — failed wholesale if processing
             // throws, so no drained item is silently dropped. Whittled down as the stream decides each.
-            var pending = new List<QueuedParagraph> { item };
+            // One whose speakers are saved is held as its outcome carried it, so it runs again only for
+            // its cues.
+            var pending = new Dictionary<WorkItemKey, QueuedParagraph> { [item.Key] = item };
 
             try
             {
@@ -53,7 +56,7 @@ namespace Read2Me.App.Characters
                 // drops back to Queued (ItemDeferred) — it is waiting on a later escalation step,
                 // not being worked, so it must not linger on the Processing chip.
                 IReadOnlyList<QueuedParagraph> queued = queue.DrainAll(item);
-                pending = new List<QueuedParagraph>(queued);
+                pending = queued.ToDictionary(q => q.Key);
 
                 logger.LogInformation("Processing {Count} paragraph(s) starting at {ParagraphId} in {Folder}",
                     queued.Count, item.ParagraphId, item.Folder);
@@ -66,16 +69,37 @@ namespace Read2Me.App.Characters
 
                 var callbacks = new AttributionQueueCallbacks(
                     ChunkStarted: MarkChunkProcessing,
-                    ItemDeferred: queue.MarkDeferred);
+                    ItemDeferred: queue.MarkDeferred,
+                    IsSuperseded: queue.IsSuperseded);
 
                 var sw = Stopwatch.StartNew();
                 await foreach (var (streamItem, outcome) in
-                    chain.AttributeQueueAsync(queued, callbacks, ct))
+                    run.RunAsync(queued, callbacks, ct))
                 {
-                    var elapsed = sw.Elapsed.TotalSeconds;
-                    sw.Restart();
-                    await ApplyOutcomeAsync(streamItem, outcome, elapsed, narrators, ct);
-                    pending.Remove(streamItem);
+                    // Attribution took its place while its question was out: that run decides it.
+                    if (queue.IsSuperseded(streamItem))
+                    {
+                        pending.Remove(streamItem.Key);
+                        continue;
+                    }
+
+                    stepScope.JoinBackgroundRuns(streamItem.RunKind);
+
+                    // Its speakers are saved now; the paragraph stays pending until its cues are in.
+                    if (outcome.IsPartial)
+                    {
+                        await ApplyAnswerAsync(streamItem, outcome.Answer!, narrators, ct);
+                        pending[streamItem.Key] = streamItem;
+                    }
+                    else
+                    {
+                        var elapsed = sw.Elapsed.TotalSeconds;
+                        sw.Restart();
+                        await ApplyOutcomeAsync(streamItem, outcome, elapsed, narrators, ct);
+                        pending.Remove(streamItem.Key);
+                    }
+
+                    stepScope.JoinBackgroundRuns(BackgroundRunKind.Attribution);
                 }
             }
             catch (OperationCanceledException) when (hostCt.IsCancellationRequested)
@@ -87,11 +111,11 @@ namespace Read2Me.App.Characters
                 // item-level cancel (CancelAll) — items already removed from _status by CancelAll
                 logger.LogInformation("Cancelled paragraph {ParagraphId}", item.ParagraphId);
             }
-            // A write inside the chain (the Chapter style's character discovery) was refused because
-            // the project began a Restore: the undecided paragraphs run again after it.
+            // A write inside the run (the Chapter style's character discovery, or a partial outcome)
+            // was refused because the project began a Restore: the undecided paragraphs run again after it.
             catch (ProjectRestoringException)
             {
-                foreach (var p in pending)
+                foreach (var p in pending.Values)
                 {
                     Log(p, new Disposition.RetryAfterRestore());
                     queue.Apply(p, new Disposition.RetryAfterRestore());
@@ -100,7 +124,7 @@ namespace Read2Me.App.Characters
             catch (Exception ex)
             {
                 logger.LogError(ex, "Failed processing paragraph {ParagraphId}", item.ParagraphId);
-                foreach (var p in pending)
+                foreach (var p in pending.Values)
                     queue.Apply(p, new Disposition.Failed(ex.Message));
             }
         }
@@ -149,7 +173,11 @@ namespace Read2Me.App.Characters
             // Restore has finished.
             return await ApplyFirstStep.RunAsync(async () =>
             {
-                await ApplyAttributionsAsync(item, outcome.Answer!, narrators, ct);
+                await ApplyAnswerAsync(item, outcome.Answer!, narrators, ct);
+
+                // A cue run leaves a line with no speaker as it found it: that isn't its work.
+                if (item.IsCueRun)
+                    return CharacterDisposition.DecideApplied(0, elapsedSeconds, outcome.Work.Reason);
 
                 var unattributed = await reader.CountUnattributedCharacterItemsAsync(item.Folder, item.ParagraphId);
                 if (unattributed > 0)
@@ -209,6 +237,22 @@ namespace Read2Me.App.Characters
             return unfinished with { Elapsed = elapsedSeconds };
         }
 
+        private Task ApplyAnswerAsync(
+            QueuedParagraph item, AttributionAnswer answer, NarratorCache narrators, CancellationToken ct) =>
+            item.IsCueRun ? ApplyCuesAsync(item, answer, ct) : ApplyAttributionsAsync(item, answer, narrators, ct);
+
+        /// <summary>
+        /// A <b>Delivery cue run</b>'s answer: only cues, each with the line as the question showed it,
+        /// so the write can drop one whose line has changed since.
+        /// </summary>
+        private Task ApplyCuesAsync(QueuedParagraph item, AttributionAnswer answer, CancellationToken ct) =>
+            CommitAsync(item, new WriteDeliveryCuesMutation(item.Folder, item.ParagraphId,
+                [.. answer.Items.Select(a =>
+                {
+                    var asked = answer.Asked![a.Index];
+                    return new CueAnswer(asked.ItemId, a.VoiceInstructions, asked.Text, asked.SpeakerId, asked.Cue);
+                })]), ct);
+
         /// <summary>
         /// Turns the answer into one stamping command: each answered index becomes the item id it
         /// was recorded against at ask time, with its speaker resolved to a character id. Resolution
@@ -242,11 +286,18 @@ namespace Read2Me.App.Characters
                         : attributed.VoiceInstructions));
             }
 
-            // Straight to the write side (ADR 0007): the receipt this commit publishes is how every
-            // open Book View — in this tab or any other — converges on the stamps, so the
-            // queue neither patches a view nor publishes an event of its own.
-            var outcome = await mutations.CommitAsync(
-                new AttributeParagraphItemsMutation(item.Folder, item.ParagraphId, attributions), ct);
+            await CommitAsync(item, new AttributeParagraphItemsMutation(
+                item.Folder, item.ParagraphId, attributions, answer.SpeakersOnly), ct);
+        }
+
+        /// <summary>
+        /// Straight to the write side (ADR 0007): the receipt this commit publishes is how every
+        /// open Book View — in this tab or any other — converges on the stamps, so the
+        /// queue neither patches a view nor publishes an event of its own.
+        /// </summary>
+        private async Task CommitAsync(QueuedParagraph item, BookMutation mutation, CancellationToken ct)
+        {
+            var outcome = await mutations.CommitAsync(mutation, ct);
 
             // A cancelled apply is a cancelled item, not a settled one — the legacy command path
             // threw here, and the drain's own handler is what turns that into "cancelled paragraph".
@@ -260,7 +311,7 @@ namespace Read2Me.App.Characters
             // the answer names can have been deleted while the ask was in flight, and an answer that
             // agreed with what is already stamped changes nothing.
             if (outcome is BookMutationOutcome.Rejected rejected)
-                logger.LogInformation("Attribution for paragraph {ParagraphId} was not applied: {Reason} — {Message}",
+                logger.LogInformation("The answer for paragraph {ParagraphId} was not applied: {Reason} — {Message}",
                     item.ParagraphId, rejected.Reason, rejected.Message);
         }
 

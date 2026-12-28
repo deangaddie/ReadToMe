@@ -82,6 +82,174 @@ public class ProjectApiTests(E2eAppFixture app) : IClassFixture<E2eAppFixture>
         }
     }
 
+    /// <summary>Script labels and speakers through the whole import (#696). Which lines are speeches is ScriptDetectorTests'.</summary>
+    [Fact]
+    public async Task Importing_a_script_gives_its_lines_their_labels_and_speakers()
+    {
+        // The Importance of Being Earnest, with a sound added, then two lines of a trial's kind.
+        var create = await Http.PostAsync($"{app.BaseUrl}/api/projects", CreateForm($"api-script-{Guid.NewGuid():N}", text: """
+            Morning-room in Algernon’s flat.
+
+            ALGERNON. Did you hear what I was playing, Lane?
+
+            LANE. I didn’t think it polite to listen, sir.
+
+            ALGERNON. [Languidly.] I don’t know [Coughs.] that I am much interested
+            in your family life, Lane.
+
+            LANE. [To Algernon.] No, sir; it is not a very interesting subject.
+
+            Q. Who came in?
+
+            A. Mr. Ernest Worthing.
+            """));
+        Assert.Equal(HttpStatusCode.Created, create.StatusCode);
+        var folder = JsonElement.Parse(await create.Content.ReadAsStringAsync()).GetProperty("folderName").GetString()!;
+
+        var import = await Http.PostAsJsonAsync($"{app.BaseUrl}/api/projects/{folder}/import", new { reread = false });
+
+        Assert.Equal(HttpStatusCode.NoContent, import.StatusCode);
+        var characters = (await GetJsonAsync($"/api/projects/{folder}/characters")).EnumerateArray()
+            .ToDictionary(c => c.GetProperty("id").GetString()!, c => c.GetProperty("name").GetString());
+        Assert.Equal(["Algernon", "Lane", "Narrator"], characters.Values.Order());
+        var items = (await FirstChapterItemsAsync(folder)).Select(i => (
+                Speaker: i.GetProperty("characterId").GetString() is { } id ? characters[id] : null,
+                Text: i.GetProperty("text").GetString(),
+                Label: i.GetProperty("scriptLabel").GetString(),
+                Protected: i.GetProperty("speakerProtected").GetBoolean(),
+                Cue: i.GetProperty("voiceInstructions").GetString(),
+                CueProtected: i.GetProperty("cueProtected").GetBoolean()));
+        Assert.Equal(
+            [
+                ("Narrator", "Morning-room in Algernon’s flat.", null, false, null, false),
+                ("Algernon", "Did you hear what I was playing, Lane?", "ALGERNON.", true, null, false),
+                ("Lane", "I didn’t think it polite to listen, sir.", "LANE.", true, null, false),
+                ("Algernon", "I don’t know [Coughs.] that I am much interested in your family life, Lane.", "ALGERNON.", true, "Languidly", true),
+                ("Narrator", "[To Algernon.]", null, false, null, false),
+                ("Lane", "No, sir; it is not a very interesting subject.", "LANE.", true, null, false),
+                (null, "Who came in?", "Q.", false, null, false),
+                (null, "Mr. Ernest Worthing.", "A.", false, null, false),
+            ],
+            items);
+    }
+
+    /// <summary>What is counted is ScriptImportMutationTests'; this is the wire, and the setting's way through both imports (#699).</summary>
+    [Fact]
+    public async Task Detect_scripts_is_remembered_and_what_import_found_is_read_back()
+    {
+        var create = await Http.PostAsync($"{app.BaseUrl}/api/projects", CreateForm($"api-detect-{Guid.NewGuid():N}", text: """
+            ALGERNON. Did you hear what I was playing, Lane?
+
+            LANE. I didn’t think it polite to listen, sir.
+
+            ALGERNON. [Languidly.] I don’t know that I am much interested in your family life, Lane.
+
+            LANE. [To Algernon.] No, sir; it is not a very interesting subject.
+
+            Q. Who came in?
+
+            A. Mr. Ernest Worthing.
+            """));
+        var folder = JsonElement.Parse(await create.Content.ReadAsStringAsync()).GetProperty("folderName").GetString()!;
+        Assert.Equal((JsonValueKind.Null, true), await StateAsync());
+
+        await ImportAsync("import", new { reread = false });
+        var found = (await DetailAsync(folder)).GetProperty("scriptFound").GetProperty("chapters");
+        var chapter = Assert.Single(found.EnumerateArray());
+        Assert.Equal((6, 2, 1, 1), (Count("speeches"), Count("unattributed"), Count("cues"), Count("narratedDirections")));
+        Assert.True(chapter.TryGetProperty("id", out _) && chapter.TryGetProperty("title", out _) && chapter.TryGetProperty("partTitle", out _));
+        Assert.Equal(
+            [("ALGERNON.", 2, "Algernon"), ("LANE.", 2, "Lane"), ("Q.", 1, null), ("A.", 1, null)],
+            chapter.GetProperty("labels").EnumerateArray().Select(l =>
+                (l.GetProperty("label").GetString()!, l.GetProperty("count").GetInt32(), l.GetProperty("speaker").GetString())));
+
+        // Off puts the labels back, and holds for both rereads that don't say.
+        var manual = new { hasMultipleVolumes = false, hasMultipleParts = false, chapter = new { mode = "Roman" } };
+        foreach (var (route, body) in new (string, object)[]
+            { ("import", new { reread = true, detectScripts = false }), ("import", new { reread = true }), ("import/manual", manual) })
+        {
+            await ImportAsync(route, body);
+            Assert.Equal((JsonValueKind.Null, false), await StateAsync());
+            Assert.Contains("LANE. I didn’t think it polite to listen, sir.", await FirstChapterTextsAsync(folder));
+        }
+
+        // A failed import changes neither value.
+        var source = Path.Combine(app.WorkspaceDir, folder, "source.txt");
+        File.Move(source, source + ".away");
+        var failed = await Http.PostAsJsonAsync($"{app.BaseUrl}/api/projects/{folder}/import", new { reread = true, detectScripts = true });
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, failed.StatusCode);
+        Assert.Equal((JsonValueKind.Null, false), await StateAsync());
+        File.Move(source + ".away", source);
+
+        await ImportAsync("import", new { reread = true, detectScripts = true });
+        Assert.Equal((JsonValueKind.Object, true), await StateAsync());
+        Assert.Contains("I didn’t think it polite to listen, sir.", await FirstChapterTextsAsync(folder));
+        await ImportAsync("import/manual", manual);
+        Assert.Equal((JsonValueKind.Object, true), await StateAsync());
+
+        int Count(string name) => chapter.GetProperty(name).GetInt32();
+
+        async Task ImportAsync(string route, object body) =>
+            Assert.Equal(HttpStatusCode.NoContent, (await Http.PostAsJsonAsync($"{app.BaseUrl}/api/projects/{folder}/{route}", body)).StatusCode);
+
+        async Task<(JsonValueKind Found, bool Detects)> StateAsync()
+        {
+            var detail = await DetailAsync(folder);
+            return (detail.GetProperty("scriptFound").ValueKind, detail.GetProperty("detectScripts").GetBoolean());
+        }
+    }
+
+    /// <summary>A Fountain file from upload to both rereads (#702). What each element becomes is FountainReaderTests'.</summary>
+    [Fact]
+    public async Task A_fountain_file_is_always_read_as_a_script()
+    {
+        var create = await Http.PostAsync($"{app.BaseUrl}/api/projects", CreateForm($"api-fountain-{Guid.NewGuid():N}", "Loaf.Fountain", text: """
+            # Before dawn
+
+            INT. BAKERY - DAY #1#
+
+            The sign says "OPEN".
+
+            BRAM (CONT'D)
+            Are you open?
+
+            # Later
+
+            INT. STREET - DAY
+
+            NELL
+            No.
+            """));
+        Assert.Equal(HttpStatusCode.Created, create.StatusCode);
+        var folder = JsonElement.Parse(await create.Content.ReadAsStringAsync()).GetProperty("folderName").GetString()!;
+        Assert.True(File.Exists(Path.Combine(app.WorkspaceDir, folder, "source.fountain")));
+        var created = await DetailAsync(folder);
+        Assert.Equal(("Fountain", "Loaf.Fountain"), (created.GetProperty("fileType").GetString(), created.GetProperty("filename").GetString()));
+
+        string?[] whole = ["INT. BAKERY - DAY", "The sign says \"OPEN\".", "Are you open?"];
+        Assert.Equal(HttpStatusCode.NoContent, (await PostAsync("import", new { reread = false })).StatusCode);
+        Assert.Equal(whole, await FirstChapterTextsAsync(folder));
+        Assert.Equal("BRAM (CONT'D)", (await FirstChapterItemsAsync(folder)).Last().GetProperty("scriptLabel").GetString());
+        var chapters = (await DetailAsync(folder)).GetProperty("scriptFound").GetProperty("chapters").EnumerateArray();
+        Assert.Equal(["Before dawn", "Later"], chapters.Select(c => c.GetProperty("title").GetString()));
+
+        var ordinary = await PostAsync("import", new { reread = true, detectScripts = false });
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, ordinary.StatusCode);
+        Assert.Contains(".txt", JsonElement.Parse(await ordinary.Content.ReadAsStringAsync()).GetProperty("detail").GetString());
+        Assert.Equal(whole, await FirstChapterTextsAsync(folder));
+        Assert.True((await DetailAsync(folder)).GetProperty("detectScripts").GetBoolean());
+
+        var rules = new { hasMultipleVolumes = false, hasMultipleParts = false, chapter = new { mode = "Prefix", prefix = "INT." } };
+        Assert.Equal(HttpStatusCode.NoContent, (await PostAsync("import/manual", rules)).StatusCode);
+        Assert.Equal(whole[1..], await FirstChapterTextsAsync(folder));
+
+        Assert.Equal(HttpStatusCode.NoContent, (await PostAsync("import", new { reread = true })).StatusCode);
+        Assert.Equal(whole, await FirstChapterTextsAsync(folder));
+
+        Task<HttpResponseMessage> PostAsync(string route, object body) =>
+            Http.PostAsJsonAsync($"{app.BaseUrl}/api/projects/{folder}/{route}", body);
+    }
+
     /// <summary>
     /// The manual reread binds its form and answers 204. How the rules split the book is
     /// ManualBookReaderTests'; the form's parsing is ManualImportRequestTests'.
@@ -127,6 +295,18 @@ public class ProjectApiTests(E2eAppFixture app) : IClassFixture<E2eAppFixture>
             new { hasMultipleVolumes = false, hasMultipleParts = false, chapter = new { mode = "Roman" } });
         Assert.Equal(HttpStatusCode.NotFound, missing.StatusCode);
     }
+
+    private async Task<IEnumerable<JsonElement>> FirstChapterItemsAsync(string folder)
+    {
+        var volume = (await BookAsync(folder)).GetProperty("volumes")[0].GetProperty("id").GetString();
+        var part = (await GetJsonAsync($"/api/projects/{folder}/nodes/Volume/{volume}/children")).GetProperty("parts")[0].GetProperty("id").GetString();
+        var chapter = (await GetJsonAsync($"/api/projects/{folder}/nodes/Part/{part}/children")).GetProperty("chapters")[0].GetProperty("id").GetString();
+        return (await GetJsonAsync($"/api/projects/{folder}/nodes/Chapter/{chapter}/children")).GetProperty("paragraphs").EnumerateArray()
+            .SelectMany(p => p.GetProperty("items").EnumerateArray());
+    }
+
+    private async Task<IEnumerable<string?>> FirstChapterTextsAsync(string folder) =>
+        (await FirstChapterItemsAsync(folder)).Select(i => i.GetProperty("text").GetString());
 
     private Task<JsonElement> BookAsync(string folder) => GetJsonAsync($"/api/projects/{folder}/book");
 

@@ -81,12 +81,12 @@ namespace Read2Me.Tests.Services.Characters
         }
 
         [Fact]
-        public void PendingParagraphs_GroupsTheQueuedAndProcessingParagraphsByFolder()
+        public void PendingParagraphs_GroupsTheQueuedAndProcessingParagraphsByFolderAndRun()
         {
             var svc = new CharacterQueueService(new ProjectActivity());
             var other = new ProjectFolderId("another-book");
             var a = MakeItem();
-            var b = MakeItem(folder: other);
+            var b = MakeItem(folder: other) with { Ask = ParagraphAsk.WaitingCues };
             var done = MakeItem();
             EnqueueAndProcess(svc, done);
             svc.Apply(done, new Disposition.Complete(1.0));
@@ -94,8 +94,38 @@ namespace Read2Me.Tests.Services.Characters
 
             var pending = svc.PendingParagraphs();
 
-            Assert.Equal([a.ParagraphId], pending[Folder]);
-            Assert.Equal([b.ParagraphId], pending[other]);
+            Assert.Equal([a.ParagraphId], pending[(Folder, BackgroundRunKind.Attribution)]);
+            Assert.Equal([b.ParagraphId], pending[(other, BackgroundRunKind.DeliveryCues)]);
+        }
+
+        /// <summary>Attribution over a cue run, whatever each was taken for, and a selection's cue run over a node's.</summary>
+        [Theory]
+        [InlineData(ParagraphAsk.Speakers, ParagraphAsk.WaitingCues, true)]
+        [InlineData(ParagraphAsk.Speakers, ParagraphAsk.EveryCue, true)]
+        [InlineData(ParagraphAsk.ScriptCues, ParagraphAsk.WaitingCues, true)]
+        [InlineData(ParagraphAsk.EveryCue, ParagraphAsk.WaitingCues, true)]
+        [InlineData(ParagraphAsk.WaitingCues, ParagraphAsk.EveryCue, false)]
+        [InlineData(ParagraphAsk.WaitingCues, ParagraphAsk.WaitingCues, false)]
+        [InlineData(ParagraphAsk.WaitingCues, ParagraphAsk.Speakers, false)]
+        [InlineData(ParagraphAsk.EveryCue, ParagraphAsk.Speakers, false)]
+        [InlineData(ParagraphAsk.EveryCue, ParagraphAsk.ScriptCues, false)]
+        [InlineData(ParagraphAsk.Speakers, ParagraphAsk.ScriptCues, false)]
+        [InlineData(ParagraphAsk.Speakers, ParagraphAsk.Speakers, false)]
+        public void ARequestForAParagraphAlreadyQueued_ReplacesItOnlyWhereItAsksMore(
+            ParagraphAsk enqueued, ParagraphAsk waiting, bool replaces)
+        {
+            var svc = new CharacterQueueService(new ProjectActivity());
+            var first = MakeItem() with { Ask = waiting };
+            svc.Enqueue([first]);
+
+            svc.Enqueue([first with { Ask = enqueued }]);
+
+            Assert.Equal(replaces, svc.IsSuperseded(first));
+            var kind = (replaces ? enqueued : waiting) is ParagraphAsk.Speakers or ParagraphAsk.ScriptCues
+                ? BackgroundRunKind.Attribution
+                : BackgroundRunKind.DeliveryCues;
+            Assert.Equal((Folder, kind), Assert.Single(svc.PendingParagraphs()).Key);
+            Assert.Equal(1, svc.Snapshot().QueuedCount);
         }
 
         [Fact]

@@ -1713,7 +1713,8 @@
       "BookFileType": {
         "enum": [
           "Text",
-          "Epub"
+          "Epub",
+          "Fountain"
         ]
       },
       "BookMutationScope": {
@@ -2386,6 +2387,85 @@
           "toLevel",
           "toNodeId"
         ],
+        "type": "object"
+      },
+      "CueEnqueueResponse": {
+        "description": "The answer of both cue enqueues, in lines: Lines were queued, and\r\nSkippedNoSpeaker skipped for having no speaker. A paragraph already queued counts in neither.",
+        "properties": {
+          "lines": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "skippedNoSpeaker": {
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "lines",
+          "skippedNoSpeaker"
+        ],
+        "type": "object"
+      },
+      "CuePreviewDto": {
+        "description": "What a delivery cue run would do now, in lines. Unattributed is every line with no\r\nspeaker; Lines are those the run would queue, LinesWithAudio of them\r\nwith audio it discards where the cue changes; SkippedNoSpeaker are those it would skip\r\nfor having no speaker (lower than unattributed only while some are in paragraphs already queued).",
+        "properties": {
+          "lines": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "linesWithAudio": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "skippedNoSpeaker": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "unattributed": {
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "unattributed",
+          "lines",
+          "skippedNoSpeaker",
+          "linesWithAudio"
+        ],
+        "type": "object"
+      },
+      "CuePreviewRequest": {
+        "description": "The body of `POST …/attribution/cues/preview`: a node (Level and\r\nNodeId), a selection (ParagraphIds), or neither for the whole book.",
+        "properties": {
+          "level": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/BookNodeLevel"
+              }
+            ]
+          },
+          "nodeId": {
+            "format": "uuid",
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "paragraphIds": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "type": [
+              "null",
+              "array"
+            ]
+          }
+        },
         "type": "object"
       },
       "DeleteChapterCommand": {
@@ -3077,8 +3157,16 @@
       },
       "ImportRequest": {
         "properties": {
+          "detectScripts": {
+            "description": "Whether to look for scripts, remembered for later imports. Null or left out: the book's own setting.",
+            "type": [
+              "null",
+              "boolean"
+            ]
+          },
           "reread": {
             "default": false,
+            "description": "Clears existing content first.",
             "type": "boolean"
           }
         },
@@ -4274,6 +4362,23 @@
         ],
         "type": "object"
       },
+      "NodeCueEnqueueRequest": {
+        "description": "The body of `POST …/attribution/cues/enqueue`.",
+        "properties": {
+          "level": {
+            "$ref": "#/components/schemas/BookNodeLevel"
+          },
+          "nodeId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "level",
+          "nodeId"
+        ],
+        "type": "object"
+      },
       "NodeDto": {
         "properties": {
           "id": {
@@ -4506,7 +4611,7 @@
         "type": "object"
       },
       "ParagraphItemDto": {
-        "description": "string ParagraphItemDto.OrderKey is the item's fractional position key within its paragraph (items\r\narrive already in that order). ApiItemType ParagraphItemDto.ItemType stays for older clients; new ones read\r\nbool ParagraphItemDto.IsPause and the speaker.",
+        "description": "string ParagraphItemDto.OrderKey is the item's fractional position key within its paragraph (items\r\narrive already in that order). ApiItemType ParagraphItemDto.ItemType stays for older clients; new ones read\r\nbool ParagraphItemDto.IsPause and the speaker. The last four are what a script line remembers (ADR 0020),\r\nread-only: string? ParagraphItemDto.ScriptLabel is the label as printed, bool ParagraphItemDto.SpeakerProtected and\r\nbool ParagraphItemDto.CueProtected mean no run changes that value, and bool ParagraphItemDto.CueAsked tells an\r\nempty cue a run answered \"plain\" from one never asked.",
         "properties": {
           "audioFileName": {
             "type": [
@@ -4521,6 +4626,12 @@
               "string"
             ]
           },
+          "cueAsked": {
+            "type": "boolean"
+          },
+          "cueProtected": {
+            "type": "boolean"
+          },
           "id": {
             "format": "uuid",
             "type": "string"
@@ -4533,6 +4644,15 @@
           },
           "orderKey": {
             "type": "string"
+          },
+          "scriptLabel": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "speakerProtected": {
+            "type": "boolean"
           },
           "text": {
             "type": [
@@ -4555,7 +4675,11 @@
           "audioFileName",
           "voiceInstructions",
           "orderKey",
-          "isPause"
+          "isPause",
+          "scriptLabel",
+          "speakerProtected",
+          "cueProtected",
+          "cueAsked"
         ],
         "type": "object"
       },
@@ -5158,6 +5282,10 @@
               "string"
             ]
           },
+          "detectScripts": {
+            "description": "Whether imports of this book look for scripts.",
+            "type": "boolean"
+          },
           "fileType": {
             "$ref": "#/components/schemas/BookFileType"
           },
@@ -5172,6 +5300,17 @@
           },
           "narratorOnlyMode": {
             "type": "boolean"
+          },
+          "scriptFound": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ScriptFound",
+                "description": "What the last import found when it read a script; null for an ordinary book."
+              }
+            ]
           },
           "series": {
             "oneOf": [
@@ -5197,7 +5336,9 @@
           "coverImage",
           "narratorOnlyMode",
           "narrator",
-          "series"
+          "series",
+          "scriptFound",
+          "detectScripts"
         ],
         "type": "object"
       },
@@ -5288,7 +5429,7 @@
         "type": "object"
       },
       "ProjectStatusDto": {
-        "description": "The whole-project roll-up behind the pipeline stepper and the reader tree badges.\r\nIReadOnlyDictionary&lt;string, NodeStatusSummaryDto&gt; ProjectStatusDto.Nodes is keyed by Volume/Part/Chapter id and is the same map the live hub's\r\n`nodeStatus` deltas patch; IReadOnlyList&lt;Guid&gt; ProjectStatusDto.VolumeIds are in book order. IReadOnlyDictionary&lt;PipelineStep, StepCheckpointDto&gt; ProjectStatusDto.Checkpoints\r\nholds only the steps the user confirmed or skipped, keyed by step id. Served by\r\n`GET /api/projects/{folder}/status`. Item counts are items; Attribution,\r\nAudio and Review count paragraphs, like the node summaries.\r\nRevision is the book revision the reads started at.",
+        "description": "The whole-project roll-up behind the pipeline stepper and the reader tree badges.\r\nIReadOnlyDictionary&lt;string, NodeStatusSummaryDto&gt; ProjectStatusDto.Nodes is keyed by Volume/Part/Chapter id and is the same map the live hub's\r\n`nodeStatus` deltas patch; IReadOnlyList&lt;Guid&gt; ProjectStatusDto.VolumeIds are in book order. IReadOnlyDictionary&lt;PipelineStep, StepCheckpointDto&gt; ProjectStatusDto.Checkpoints\r\nholds only the steps the user confirmed or skipped, keyed by step id. Served by\r\n`GET /api/projects/{folder}/status`. Item counts and WaitingCues are items; Attribution,\r\nAudio and Review count paragraphs, like the node summaries.\r\nRevision is the book revision the reads started at.",
         "properties": {
           "attribution": {
             "$ref": "#/components/schemas/AttributionCountsDto"
@@ -5344,6 +5485,9 @@
               "type": "string"
             },
             "type": "array"
+          },
+          "waitingCues": {
+            "$ref": "#/components/schemas/WaitingCueCountsDto"
           }
         },
         "required": [
@@ -5353,6 +5497,7 @@
           "readyVoices",
           "items",
           "attribution",
+          "waitingCues",
           "audio",
           "review",
           "volumeIds",
@@ -6284,6 +6429,109 @@
           "Up",
           "Down"
         ]
+      },
+      "ScriptChapter": {
+        "description": "What an import found in one chapter.",
+        "properties": {
+          "cues": {
+            "description": "Directions that became delivery cues.",
+            "format": "int32",
+            "type": "integer"
+          },
+          "id": {
+            "description": "The chapter's id when the book was read in. The chapter may be gone since.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "labels": {
+            "description": "The labels, the most used first.",
+            "items": {
+              "$ref": "#/components/schemas/ScriptLabelCount"
+            },
+            "type": "array"
+          },
+          "narratedDirections": {
+            "description": "Directions of a speech that the narrator reads.",
+            "format": "int32",
+            "type": "integer"
+          },
+          "partTitle": {
+            "description": "The title of the chapter's part, or null when it has none.",
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "speeches": {
+            "description": "Paragraphs printed under a label.",
+            "format": "int32",
+            "type": "integer"
+          },
+          "title": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "unattributed": {
+            "description": "Those of them whose words were left for attribution, as their label is not a name.",
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "partTitle",
+          "speeches",
+          "unattributed",
+          "cues",
+          "narratedDirections",
+          "labels"
+        ],
+        "type": "object"
+      },
+      "ScriptFound": {
+        "description": "What an import found when it read a script (ADR 0020): fixed when the book was read in, so it does not\r\nfollow later edits. Stored as JSON on ScriptFound? Project.ScriptFound.",
+        "properties": {
+          "chapters": {
+            "description": "The chapters that hold a script, in book order. Never empty.",
+            "items": {
+              "$ref": "#/components/schemas/ScriptChapter"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "chapters"
+        ],
+        "type": "object"
+      },
+      "ScriptLabelCount": {
+        "properties": {
+          "count": {
+            "description": "Speeches under it.",
+            "format": "int32",
+            "type": "integer"
+          },
+          "label": {
+            "description": "The label as printed: `ALGERNON.`",
+            "type": "string"
+          },
+          "speaker": {
+            "description": "The name of the Character it gave them, or null when it is not a name (`Q.`).",
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "required": [
+          "label",
+          "count",
+          "speaker"
+        ],
+        "type": "object"
       },
       "SemanticSimilarityServiceConfig": {
         "properties": {
@@ -9262,6 +9510,24 @@
           "Generated"
         ]
       },
+      "WaitingCueCountsDto": {
+        "description": "Lines with a speaker other than the narrator, no delivery cue and never asked for one, and how\r\nmany of them (ScriptLines) have a Script label. They are not unattributed.",
+        "properties": {
+          "lines": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "scriptLines": {
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "lines",
+          "scriptLines"
+        ],
+        "type": "object"
+      },
       "WatchdogKind": {
         "description": "A watchdog transition; the snapshot keeps the last one per service.",
         "enum": [
@@ -10029,7 +10295,7 @@
             "description": "A problem: any non-2xx answer."
           }
         },
-        "summary": "Create a project from an uploaded book file (multipart: title, bookTitle, author, file: epub/txt, at most 100 MB). 400 for another file type or size, or a title with no folder name in it; 409 when a project of that name exists; 422 when the write fails.",
+        "summary": "Create a project from an uploaded book file (multipart: title, bookTitle, author, file: epub/txt/fountain, at most 100 MB). 400 for another file type or size, or a title with no folder name in it; 409 when a project of that name exists; 422 when the write fails.",
         "tags": [
           "ProjectEndpoints"
         ]
@@ -10376,6 +10642,165 @@
         ]
       }
     },
+    "/api/projects/{folder}/attribution/cues/enqueue": {
+      "post": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "folder",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NodeCueEnqueueRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CueEnqueueResponse"
+                }
+              }
+            },
+            "description": "Accepted"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "A problem: any non-2xx answer."
+          }
+        },
+        "summary": "Queue a delivery cue run for a node (level: Volume|Part|Chapter): the lines with a speaker other than the narrator, no cue, and never asked for one. It never changes a speaker. A changed cue discards the line's audio. Answers how many lines were queued and how many skipped for having no speaker. Poll /api/attribution/queue.",
+        "tags": [
+          "AttributionEndpoints"
+        ]
+      }
+    },
+    "/api/projects/{folder}/attribution/cues/enqueue-paragraphs": {
+      "post": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "folder",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ParagraphsEnqueueRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CueEnqueueResponse"
+                }
+              }
+            },
+            "description": "Accepted"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "A problem: any non-2xx answer."
+          }
+        },
+        "summary": "Queue a delivery cue run for an explicit list of paragraph ids (a selection): every line with a speaker other than the narrator, even one with a cue or already asked, except a protected cue. Otherwise as cues/enqueue.",
+        "tags": [
+          "AttributionEndpoints"
+        ]
+      }
+    },
+    "/api/projects/{folder}/attribution/cues/preview": {
+      "post": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "folder",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CuePreviewRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CuePreviewDto"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "A problem: any non-2xx answer."
+          }
+        },
+        "summary": "What a delivery cue run would do now for a node (level + nodeId), a selection (paragraphIds) or the whole book (an empty object): the lines it would queue, how many of them have audio, the lines it would skip for having no speaker, and every line with no speaker. 400 for half a node, or a node and a selection together.",
+        "tags": [
+          "AttributionEndpoints"
+        ]
+      }
+    },
     "/api/projects/{folder}/attribution/enqueue": {
       "post": {
         "parameters": [
@@ -10423,7 +10848,7 @@
             "description": "A problem: any non-2xx answer."
           }
         },
-        "summary": "Queue LLM character attribution for the paragraphs under a node (level: Volume|Part|Chapter). Poll /api/attribution/queue.",
+        "summary": "Queue LLM character attribution for the paragraphs under a node (level: Volume|Part|Chapter). unprocessedOnly (the default) takes those holding an unattributed line, or a script line with a speaker that was never asked for its delivery cue. Poll /api/attribution/queue.",
         "tags": [
           "AttributionEndpoints"
         ]
@@ -12269,7 +12694,7 @@
             "description": "A problem: any non-2xx answer."
           }
         },
-        "summary": "Read the stored book file into volumes/chapters/paragraphs. reread=true clears existing content first. 204 on success. An X-Origin-Id header (GUID) is echoed as originId on the mutation receipt the live hub publishes.",
+        "summary": "Read the stored book file into volumes/chapters/paragraphs. reread=true clears existing content first. detectScripts says whether to look for scripts and is remembered; left out, the book's own setting holds. 204 on success; 422 for detectScripts=false on a Fountain file, which is always read as a script. An X-Origin-Id header (GUID) is echoed as originId on the mutation receipt the live hub publishes.",
         "tags": [
           "ProjectEndpoints"
         ]
@@ -13347,7 +13772,7 @@
             "description": "A problem: any non-2xx answer."
           }
         },
-        "summary": "Whole-project roll-up: content, cast and voice counts, item/attribution/audio/review remaining, per-node summaries, pause paragraphs, the confirmed or skipped Pipeline step checkpoints (step id → state, stale, at; only steps with a row) and the book revision they were read at.",
+        "summary": "Whole-project roll-up: content, cast and voice counts, item/attribution/audio/review remaining, lines waiting for a delivery cue, per-node summaries, pause paragraphs, the confirmed or skipped Pipeline step checkpoints (step id → state, stale, at; only steps with a row) and the book revision they were read at.",
         "tags": [
           "ProjectStatusEndpoints"
         ]

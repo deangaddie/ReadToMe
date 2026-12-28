@@ -16,12 +16,14 @@ Every book keeps at least one Volume. Parts and Chapters may be absent: a new Vo
 | `Title`               | string | no       | max 250 — project label                                            |
 | `BookTitle`           | string | no       | max 250                                                            |
 | `Author`              | string | no       | max 250                                                            |
-| `Filename`            | string | no       | max 526 — the source book in the project folder: `source.epub` or `source.txt` (older projects: the uploaded name) |
+| `Filename`            | string | no       | max 526 — the source book in the project folder: `source.epub`, `source.txt` or `source.fountain` (older projects: the uploaded name) |
 | `OriginalFilename`    | string | yes      | max 526 — the name it was uploaded under, for display only; null when `Filename` is that name |
-| `Type`                | enum   | no       | `BookFileType` (Epub / Text)                                       |
+| `Type`                | enum   | no       | `BookFileType` (Epub / Text / Fountain); Fountain is always read as a script |
 | `CoverImage`          | string | yes      | file name of the uploaded cover (jpg, jpeg, png or webp) in the project folder                                                  |
 | `NarratorOnlyMode`    | bool   | no       | suppress character voices                                          |
 | `NarratorCharacterId` | Guid   | yes      | narrator link — no FK; read only via `NarratorIdentity` (ADR-0004) |
+| `ScriptFound`         | JSON   | yes      | what the last import found when it read a script (`ScriptFound`: labels, counts and speakers per chapter), fixed at import; null for an ordinary book (ADR 0020) |
+| `ScriptDetectionOff`  | bool   | no       | imports don't look for scripts in this book; set only by an import that says so, never for a Fountain file |
 
 ### Volume
 
@@ -64,7 +66,7 @@ each carry a different Character.
 
 Items within a paragraph. A paragraph with no mixed content is one item. Mixing narration and dialog splits the paragraph into multiple items.
 
-The split is made once, at import, by `ParagraphSplitter`, and only a user may change it afterwards: attribution stamps `CharacterId` / `VoiceInstructions` on existing rows and never inserts, deletes or rewrites one ([ADR 0005](../../docs/adr/0005-frozen-paragraph-item-boundaries.md)).
+The split is made once, at import, by `ParagraphSplitter` (in a script section by `ScriptDetector`, in a Fountain file by `FountainReader`), and only a user may change it afterwards: attribution stamps `CharacterId` / `VoiceInstructions` / `CueAsked` on existing rows and never inserts, deletes or rewrites one ([ADR 0005](../../docs/adr/0005-frozen-paragraph-item-boundaries.md)).
 
 | Column              | Type   | Nullable | Notes                                                                                                      |
 | ------------------- | ------ | -------- | ---------------------------------------------------------------------------------------------------------- |
@@ -76,6 +78,10 @@ The split is made once, at import, by `ParagraphSplitter`, and only a user may c
 | `CharacterId`       | Guid   | yes      | FK → Character — what the item is: null = unattributed dialog, Narrator sentinel = narration, else that character's line |
 | `VoiceInstructions` | string | yes      | max 3000, free-text delivery cue                                                                           |
 | `AudioFileName`     | string | yes      | relative path to generated WAV, max 512                                                                    |
+| `ScriptLabel`       | string | yes      | speaker label as printed in a script, left out of `Text` ([ADR 0020](../../docs/adr/0020-scripts-are-detected-at-import.md)) |
+| `SpeakerProtected`  | bool   | no       | default false; the script gave `CharacterId`, so attribution may not change it. False when it is null       |
+| `CueProtected`      | bool   | no       | default false; a direction or the user gave `VoiceInstructions`, so no run may change it. False when it is null |
+| `CueAsked`          | bool   | no       | default false; a run has answered for the cue, "plain" (null) included                                     |
 
 ### Character
 

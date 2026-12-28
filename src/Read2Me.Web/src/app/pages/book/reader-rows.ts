@@ -181,6 +181,8 @@ export interface RowContext {
   marks: MarkIndex;
   /** Entries whose marks light (pronunciation ticket 16): the panel row hovered, the entry it edits. */
   litMarks: ReadonlySet<string>;
+  /** Show each line's Script label (#701): Speakers mode, a book with a script, the toggle on. */
+  scriptLabels: boolean;
 }
 
 /** A settled outcome, the same shape on a paragraph and an item. */

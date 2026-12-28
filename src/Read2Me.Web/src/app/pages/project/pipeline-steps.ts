@@ -4,9 +4,11 @@ import type {
   ProjectStatusDto,
   StepCheckpointDto,
 } from '@app/api';
-import type { Block, NodeStatusSummaryDto } from '@app/api';
+import type { Block, BookFileType, NodeStatusSummaryDto } from '@app/api';
 import type { StatusKind } from '@app/ui/partials';
 import type { PipelineAction, PipelineCheckpointPill, PipelineStepView } from '@app/ui/pipeline';
+import { counted } from '@app/ui/wording';
+import { canRereadAsOrdinary } from '../book/book-actions';
 
 /**
  * The nine Pipeline steps on the project overview (guidance-primitives spec §2), derived from the
@@ -29,6 +31,8 @@ export type StepState =
 export type StepActionId =
   | 'readBook'
   | 'reread'
+  | 'rereadOrdinary'
+  | 'rereadForScripts'
   | 'checkStructure'
   | 'manualReread'
   | 'attribute'
@@ -79,6 +83,12 @@ export interface PipelineInput {
   assemblyRunning: boolean;
   /** The newest assembled audiobook, its date already formatted for display; null when there is none. */
   lastBuild: { date: string; isPartial: boolean } | null;
+  /** The last import found a script. */
+  scriptFound: boolean;
+  /** Imports of this book look for scripts. */
+  detectScripts: boolean;
+  /** The kind of source file, or null while it isn't known. */
+  fileType: BookFileType | null;
 }
 
 const STATUS_OF: Record<StepState, StatusKind> = {
@@ -128,8 +138,16 @@ function rowPills(row: StepCheckpointDto | undefined, confirmable: boolean): Che
     : [{ id: 'reconfirmSkip', label: 'Reconfirm skip', state: 'Skipped' }, REOPEN];
 }
 
-function plural(n: number, one: string, many = `${one}s`): string {
-  return `${n} ${n === 1 ? one : many}`;
+/** One of the Import row's rereads: quiet, and red for what it deletes. */
+function rereadStep(id: StepActionId, label: string): StepAction {
+  return {
+    id,
+    label,
+    icon: 'restart_alt',
+    primary: false,
+    destructive: true,
+    blockedReason: null,
+  };
 }
 
 /** Book-wide attribution from the volume roll-ups, which partition the book. */
@@ -206,7 +224,7 @@ export function derivePipeline(input: PipelineInput): PipelineStep[] {
         holds: attribution.unassigned === 0,
         unmet: {
           state: 'remaining',
-          label: `${plural(attribution.unassigned, 'paragraph')} unassigned`,
+          label: `${counted(attribution.unassigned, 'paragraph')} unassigned`,
         },
       },
       { holds: !!speakersRow, unmet: { state: 'unconfirmed', label: 'Review not confirmed' } },
@@ -228,6 +246,9 @@ export function derivePipeline(input: PipelineInput): PipelineStep[] {
     hasPauses || !pausesRow ? done : rowOutcome(pausesRow),
   );
 
+  // A Fountain file is always read as a script (#702).
+  const looksForScripts = input.detectScripts || input.fileType === 'Fountain';
+
   const steps: Draft[] = [
     {
       id: 'Import',
@@ -235,19 +256,18 @@ export function derivePipeline(input: PipelineInput): PipelineStep[] {
       icon: 'upload_file',
       outcome: resolve([contentCondition], done),
       detail: content
-        ? `Book read in · ${plural(s.items.total, 'item')}`
+        ? `Book read in · ${counted(s.items.total, 'item')}${looksForScripts ? '' : ' · read without looking for scripts'}`
         : 'Read the book file into chapters and paragraphs.',
       checkpoint: [],
       actions: content
         ? [
-            {
-              id: 'reread',
-              label: 'Reread… (auto splits)',
-              icon: 'restart_alt',
-              primary: false,
-              destructive: true,
-              blockedReason: null,
-            },
+            rereadStep('reread', 'Reread… (auto splits)'),
+            ...(canRereadAsOrdinary(input)
+              ? [rereadStep('rereadOrdinary', 'Reread as an ordinary book…')]
+              : []),
+            ...(looksForScripts
+              ? []
+              : [rereadStep('rereadForScripts', 'Reread and look for scripts…')]),
           ]
         : [
             {
@@ -296,17 +316,24 @@ export function derivePipeline(input: PipelineInput): PipelineStep[] {
           ? [REOPEN]
           : [{ id: 'confirm', label: 'Confirm review', state: 'Confirmed' }],
       detail: content
-        ? `${plural(attribution.unassigned, 'paragraph')} with unassigned speakers`
+        ? [
+            `${counted(attribution.unassigned, 'paragraph')} with unassigned speakers`,
+            ...(s.waitingCues.lines > 0
+              ? [`${counted(s.waitingCues.lines, 'line')} without a delivery cue yet`]
+              : []),
+          ].join(' · ')
         : 'Assign a speaker to every line.',
       actions: [
         {
           id: 'attribute',
-          label: 'Attribute unprocessed',
+          label: 'Attribute…',
           icon: 'auto_awesome',
           primary: true,
           blockedReason:
             needsContent() ??
-            (attribution.unassigned === 0 ? 'Every paragraph has a speaker' : null),
+            (attribution.unassigned === 0 && s.waitingCues.lines === 0
+              ? 'Every line has a speaker and has been asked for a delivery cue'
+              : null),
         },
         {
           id: 'openSpeakers',
@@ -396,7 +423,7 @@ export function derivePipeline(input: PipelineInput): PipelineStep[] {
       checkpoint: !content || hasPauses ? [] : rowPills(pausesRow, false),
       detail:
         content && hasPauses
-          ? `${plural(s.pauseParagraphs, 'pause paragraph')}`
+          ? `${counted(s.pauseParagraphs, 'pause paragraph')}`
           : 'Insert a pause between paragraphs and at the end of every chapter.',
       actions: [
         {
@@ -423,7 +450,7 @@ export function derivePipeline(input: PipelineInput): PipelineStep[] {
             holds: audioMissing === 0,
             unmet: {
               state: 'remaining',
-              label: `${plural(audioMissing, 'paragraph')} missing audio`,
+              label: `${counted(audioMissing, 'paragraph')} missing audio`,
             },
           },
         ],
@@ -432,7 +459,7 @@ export function derivePipeline(input: PipelineInput): PipelineStep[] {
       checkpoint: [],
       detail:
         content && s.items.total > 0
-          ? `${plural(audioMissing, 'paragraph')} missing audio · ${s.items.withAudio} of ${plural(s.items.total, 'item')} generated`
+          ? `${counted(audioMissing, 'paragraph')} missing audio · ${s.items.withAudio} of ${counted(s.items.total, 'item')} generated`
           : 'Synthesise every line.',
       actions: [
         {

@@ -314,7 +314,7 @@ describe('entry decoding', () => {
 });
 
 describe('menuEntries selection shortcuts (tickets 12 + 13)', () => {
-  it('a tree node in a paragraph selection leads with Select unprocessed and Attribute unprocessed', () => {
+  it('a tree node in a paragraph selection leads with Select unprocessed and Attribute…', () => {
     for (const kind of ['volume', 'part', 'chapter'] as const) {
       const entries = entriesOf(target(kind, { selection: 'paragraphs' }));
       expect(entries.slice(0, 2).map((e) => [e.id, e.group])).toEqual([

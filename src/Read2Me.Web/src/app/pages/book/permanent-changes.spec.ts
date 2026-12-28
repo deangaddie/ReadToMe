@@ -2,7 +2,6 @@ import { describe, expect, it } from 'bun:test';
 import type { ParagraphDto, ParagraphItemDto } from '@app/api';
 import type { NodeMenuTarget } from './node-menu-entries';
 import {
-  attributeSelectionChange,
   generateAudioChange,
   mergeChange,
   paragraphSweep,
@@ -17,6 +16,10 @@ function item(overrides: Partial<ParagraphItemDto> = {}): ParagraphItemDto {
     characterId: 'h',
     audioFileName: null,
     voiceInstructions: null,
+    scriptLabel: null,
+    speakerProtected: false,
+    cueProtected: false,
+    cueAsked: false,
     orderKey: 'a',
     isPause: false,
     ...overrides,
@@ -88,50 +91,6 @@ describe('mergeChange', () => {
       'Folds the next item into “Hello.”. The next item’s speaker and audio are discarded.',
     );
   });
-});
-
-describe('attributeSelectionChange', () => {
-  it.each([
-    ['nothing selected', []],
-    [
-      'no selected paragraph has an assigned dialog speaker',
-      [paragraph([narration(), unassigned()])],
-    ],
-    // The queue's attribution leaves audio alone and never touches narration (ADR-0006).
-    [
-      'only audio, on narration or an unassigned line',
-      [paragraph([narration({ audioFileName: 'n.wav' }), unassigned({ audioFileName: 'a.wav' })])],
-    ],
-  ])('is null when %s', (_case, paragraphs) => {
-    expect(attributeSelectionChange(paragraphs)).toBeNull();
-  });
-
-  it.each([
-    [
-      '3 paragraphs, 2 speakers',
-      [
-        paragraph([narration(), item({ id: 'a' }), item({ id: 'b', audioFileName: 'b.wav' })]),
-        paragraph([unassigned({ id: 'c' })], 'q'),
-        paragraph([narration({ audioFileName: 'n.wav' })], 'r'),
-      ],
-      'Re-attributes 3 paragraphs: 2 assigned speakers are replaced.',
-    ],
-    [
-      '1 paragraph, 1 speaker',
-      [paragraph([item()])],
-      'Re-attributes 1 paragraph: 1 assigned speaker is replaced.',
-    ],
-  ])(
-    'counts the paragraphs and the assigned dialog speakers (%s); red',
-    (_case, paragraphs, scope) => {
-      expect(attributeSelectionChange(paragraphs)).toEqual({
-        action: 'Attribute',
-        scope,
-        cost: 'Getting a replaced speaker back means assigning it again by hand.',
-        destructive: true,
-      });
-    },
-  );
 });
 
 describe('generateAudioChange', () => {

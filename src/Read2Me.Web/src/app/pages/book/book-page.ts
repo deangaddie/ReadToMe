@@ -15,12 +15,20 @@ import { menuHeading, menuItem, menuKeys } from '@app/ui/menu';
 import { adviceLine, emptyState, gated, icon, skeleton, statusChip } from '@app/ui/partials';
 import type { SpeakerMenu } from '@app/ui/speaker-menu';
 import { ToastService } from '@app/ui/toast';
+import { withTip } from '@app/ui/tooltip';
 import { type StepActionId, adviceFor } from '../project/pipeline-steps';
 import { ProjectStore } from '../project/project-store';
+import { StepRunner } from '../project/step-runner';
 import { addTitlesCommand, addedTitlesMessage } from './add-titles';
 import { openAddTitlesDialog } from './add-titles-dialog';
 import { AudioGenerator } from './audio-generator';
-import { addPausesAction, rereadAction } from './book-actions';
+import {
+  addPausesAction,
+  canRereadAsOrdinary,
+  ordinaryRereadAction,
+  type RereadAction,
+  rereadAction,
+} from './book-actions';
 import { BookEditor } from './book-editor';
 import { BookStore } from './book-store';
 import { type HeadingRef, type TreeNode, placeholderTitleClass } from './book-tree';
@@ -51,6 +59,7 @@ import {
   buildRows,
 } from './reader-rows';
 import { NO_LIT, rowContext } from './row-context';
+import { ScriptLabels } from './script-labels';
 import { itemBarGates, paragraphBarGates } from './selection-bar-gates';
 import { AudioSelectionStore, SelectionStore } from './selection-store';
 import { type ActionNode, SelectionWorkflow } from './selection-workflow';
@@ -98,12 +107,12 @@ const ACTIONS_MENU_ID = 'r2m-book-actions-menu';
  *
  * The paragraph selection (ticket 12) lives in Read and Speakers modes: row and tree checkboxes
  * and the tree's "Select unprocessed" over the {@link SelectionStore}, and the selection action
- * bar — Attribute (gated by preflight), Bulk assign speaker, Clear. Audio mode (ticket 13) does
+ * bar — Attribute… (its dialog, then gated by preflight), Bulk assign speaker, Clear. Audio mode (ticket 13) does
  * the same for items over the {@link AudioSelectionStore}: item and tree checkboxes, "Select
  * needs audio", and a bar with Generate audio and Clear through the {@link AudioGenerator}. The
  * page forwards tree checkboxes, node shortcuts, Release narration and both bars' queue buttons
  * to the {@link SelectionWorkflow}; Clear and Bulk assign stay here. The toolbar overflow holds
- * the book-level actions (titles, pauses, Edit with AI, reread, manual reread); Edit with AI
+ * the book-level actions (Attribute… through the {@link StepRunner}, titles, pauses, Edit with AI, reread, manual reread); Edit with AI
  * (ticket 27) is `r2m-edit-with-ai-dialog`, full screen, applying through this page's
  * {@link BookEditor}.
  *
@@ -111,6 +120,9 @@ const ACTIONS_MENU_ID = 'r2m-book-actions-menu';
  * makes modal while open: the rest of the page is inert but the toggle and the shared menu, and
  * Escape, the scrim, the toggle or a chapter pick close it. The Pronunciations toggle is an icon
  * there and the selection bar has its own row.
+ *
+ * In Speakers mode, a book where import found a script has a Script labels toggle (#701,
+ * {@link ScriptLabels}), and its lines show the label the script printed.
  */
 export class BookPage extends R2mElement {
   private readonly router = use(Router);
@@ -126,6 +138,8 @@ export class BookPage extends R2mElement {
   private generator!: AudioGenerator;
   /** The selection intents, which selection is active, and the tree's roll-up over it. */
   private workflow!: SelectionWorkflow;
+  /** Runs Attribute… for the whole book, as the Overview's Speakers row does. */
+  private runner!: StepRunner;
   /** The Pronunciation marks of the chapters in the reader (pronunciation ticket 15). */
   private readonly marks = new PronunciationMarks();
   /** The Pronunciations panel (pronunciation ticket 16): open or not, and what its editor holds. */
@@ -134,6 +148,8 @@ export class BookPage extends R2mElement {
   private itemsWithAudio = computed<ReadonlySet<string>>(() => new Set());
   /** The structure tree's width and Show/Hide, remembered per browser (spec #309). */
   private readonly treeLayout = new TreeLayout();
+  /** Script labels on or off, remembered per book and browser (#701). */
+  private readonly scriptLabels = new ScriptLabels();
   /** The narrow page's layout, and the structure drawer it has instead of the tree column (#652). */
   private readonly drawer = new StructureDrawer();
   /** The drawer is on show, so the rest of the page is inert; a book not read in has no tree. */
@@ -151,6 +167,10 @@ export class BookPage extends R2mElement {
   private rows = computed<ReaderRow[]>(() => []);
   private ctx = computed<RowContext>(() => EMPTY_CONTEXT);
   private noContent = computed(() => false);
+  /** The Script labels toggle is on offer: Speakers mode, in a book where import found a script. */
+  private readonly offersScriptLabels = computed(
+    () => this.store.mode() === 'speakers' && !!this.project.detail()?.scriptFound,
+  );
   private roster = computed(() => buildRoster([], null));
   /** Bulk assign is disarmed while attribution runs anywhere (research §3). */
   private queueBusy = computed(() => false);
@@ -165,6 +185,7 @@ export class BookPage extends R2mElement {
     this.assigner = use(SpeakerAssigner, this);
     this.generator = use(AudioGenerator, this);
     this.workflow = use(SelectionWorkflow, this);
+    this.runner = use(StepRunner, this);
     const { project, store, editor, selection, audioSelection, generator, workflow } = this;
     const pronunciations = (this.pronunciations = new PronunciationPanelState(
       () => this.querySelector<PronunciationPanel>('r2m-pronunciation-panel')?.dirty() === true,
@@ -216,6 +237,7 @@ export class BookPage extends R2mElement {
         marks: this.marks.marks().byItem,
         pronunciationsOpen: pronunciations.open(),
         lit: pronunciations.lit(),
+        scriptLabels: this.offersScriptLabels() && this.scriptLabels.shown(store.folder() ?? ''),
       }),
     );
 
@@ -429,6 +451,7 @@ export class BookPage extends R2mElement {
             )}
           </fieldset>
           ${noContent ? nothing : this.pronunciationsToggle(narrow)}
+          ${this.offersScriptLabels() && !noContent ? this.scriptLabelsToggle(narrow) : nothing}
           ${narrow ? nothing : this.activeSelectionBar()}
           <span class="book__spacer"></span>
           ${
@@ -569,26 +592,60 @@ export class BookPage extends R2mElement {
 
   /**
    * The toolbar's Pronunciations toggle (pronunciation ticket 16): off while a step is viewed, and
-   * an icon button on a narrow page.
+   * an icon button on a narrow page or beside Script labels when room is short.
    */
   private pronunciationsToggle(narrow: boolean) {
     const open = this.pronunciations.open();
+    // Beside Script labels it is an icon when a selection leaves too little room (book.css).
+    const mayBeIcon = narrow || this.offersScriptLabels();
     return gated(
       this.project.block(),
       (gate) =>
         html`<button
           type="button"
-          class="${narrow ? 'r2m-icon-button' : 'r2m-button'} book__pron-toggle ${
-            open ? 'book__pron-toggle--on' : ''
+          class="${narrow ? 'r2m-icon-button' : 'r2m-button'} book__toggle ${
+            open ? 'book__toggle--on' : ''
           }"
-          aria-label=${narrow ? 'Pronunciations' : nothing}
+          aria-label=${mayBeIcon ? 'Pronunciations' : nothing}
           data-action="toggle-pronunciations"
           aria-pressed=${open ? 'true' : 'false'}
-          ${gate.attrs(narrow ? 'Pronunciations' : undefined)}
+          ${gate.attrs(mayBeIcon ? 'Pronunciations' : undefined)}
           @click=${() => this.pronunciations.toggle()}
         >
-          ${icon('text_to_speech')} ${narrow ? nothing : 'Pronunciations'}
+          ${icon('text_to_speech')}
+          ${narrow ? nothing : html`<span class="book__toggle-text">Pronunciations</span>`}
         </button>`,
+    );
+  }
+
+  /**
+   * The toolbar's Script labels toggle (#701). An icon button on a narrow page, and wherever the
+   * toolbar is short of room (book.css), so its tooltip always names it.
+   */
+  private scriptLabelsToggle(narrow: boolean) {
+    const folder = this.store.folder() ?? '';
+    const on = this.scriptLabels.shown(folder);
+    return withTip(
+      'Script labels: the speaker labels printed in the script',
+      'Script labels',
+      (tip) =>
+        html`<span class="book__script-labels"
+          ><button
+            type="button"
+            class="${narrow ? 'r2m-icon-button' : 'r2m-button'} book__toggle ${
+              on ? 'book__toggle--on' : ''
+            }"
+            aria-label="Script labels"
+            aria-pressed=${on ? 'true' : 'false'}
+            aria-describedby=${tip.describedBy}
+            data-action="toggle-script-labels"
+            data-tooltip=${tip.tooltip}
+            @click=${() => this.scriptLabels.toggle(folder)}
+          >
+            ${icon('subtitles')}
+            ${narrow ? nothing : html`<span class="book__toggle-text">Script labels</span>`}</button
+          >${tip.description}</span
+        >`,
     );
   }
 
@@ -625,7 +682,7 @@ export class BookPage extends R2mElement {
             ${gate.attrs()}
             @click=${() => void this.workflow.attribute()}
           >
-            ${icon('auto_awesome')} Attribute
+            ${icon('auto_awesome')} Attribute…
           </button>`,
       )}
       <span class="book__bulk">
@@ -723,8 +780,18 @@ export class BookPage extends R2mElement {
       glyph: IconName,
       run: () => void,
       hint: string | null = null,
-    ) => menuItem({ action, label, icon: glyph, run, ...(hint === null ? {} : { hint }) });
+      destructive = false,
+    ) =>
+      menuItem({
+        action,
+        label,
+        icon: glyph,
+        run,
+        destructive,
+        ...(hint === null ? {} : { hint }),
+      });
     const block = withLocal(this.editor.block(), !this.store.overview());
+    const detail = this.project.detail();
     return html`${gated(
         block,
         (gate) =>
@@ -752,6 +819,20 @@ export class BookPage extends R2mElement {
         ${menuHeading('Structure')}
         ${entry('reread', 'Reread… (auto splits)', 'restart_alt', () => void this.reread())}
         ${entry('manual-reread', 'Reread with split rules…', 'tune', () => void this.rereadManually())}
+        ${
+          detail && canRereadAsOrdinary(detail)
+            ? entry(
+                'reread-ordinary',
+                'Reread as an ordinary book…',
+                'restart_alt',
+                () => void this.reread(ordinaryRereadAction),
+                null,
+                true,
+              )
+            : nothing
+        }
+        <hr class="r2m-menu__divider" />
+        ${menuHeading('Speakers')} ${this.attributeEntry()}
         <hr class="r2m-menu__divider" />
         ${menuHeading('Text')}
         ${entry('edit-with-ai', 'Edit with AI…', 'auto_fix_high', () => void this.editWithAi())}
@@ -772,6 +853,27 @@ export class BookPage extends R2mElement {
           this.advice('addPauses'),
         )}
       </div>`;
+  }
+
+  /** Attribute… for the whole book: the Speakers row's action, off with the reason that row gives. */
+  private attributeEntry() {
+    const attribute = this.project
+      .pipeline()
+      ?.find((s) => s.id === 'Speakers')
+      ?.actions.find((a) => a.id === 'attribute');
+    const reason = attribute?.blockedReason ?? null;
+    const hint = this.advice('attribute');
+    return menuItem({
+      action: 'attribute',
+      label: 'Attribute…',
+      icon: 'auto_awesome',
+      run: () => void this.runner.act({ step: 'Speakers', action: 'attribute' }),
+      block: withLocal(
+        attribute && reason === null ? null : { reason },
+        this.runner.busy() !== null,
+      ),
+      ...(hint ? { hint } : {}),
+    });
   }
 
   /** The gutter's drag or key press: the user's own width, saved for every book. */
@@ -987,11 +1089,9 @@ export class BookPage extends R2mElement {
     await this.editor.run(addPausesAction.command);
   }
 
-  private async reread(): Promise<void> {
-    const ok = await this.confirm.confirm(
-      rereadAction.confirm(this.project.status()?.checkpoints ?? {}),
-    );
-    if (ok) await this.editor.reread();
+  private async reread(action: RereadAction = rereadAction): Promise<void> {
+    const ok = await this.confirm.confirm(action.confirm(this.project.status()?.checkpoints ?? {}));
+    if (ok) await this.editor.reread(action);
   }
 
   private async rereadManually(): Promise<void> {
@@ -1068,6 +1168,7 @@ const EMPTY_CONTEXT: RowContext = {
   generating: false,
   marks: {},
   litMarks: NO_LIT,
+  scriptLabels: false,
 };
 
 define('r2m-book-page', BookPage);
