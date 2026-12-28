@@ -3,6 +3,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 using Read2Me.Data;
 using Read2Me.Data.Entities;
+using Read2Me.Services.Text;
 
 namespace Read2Me.Services.Pronunciations;
 
@@ -22,6 +23,7 @@ public sealed record SpokenText(string Text, IReadOnlyList<PronunciationMatch> M
 /// and a spoken form is never rescanned.</item>
 /// <item>The match's case carries over: all upper (two letters or more) upper-cases the spoken form;
 /// otherwise only its first letter follows the match's, so stress capitals ("Her-MY-oh-nee") survive.</item>
+/// <item>A bracketed sound the TTS performs (<see cref="SoundNote"/>) is left as printed.</item>
 /// </list>
 /// Build one per list and reuse it across items: the pattern is compiled once.
 /// </summary>
@@ -61,11 +63,14 @@ public sealed class PronunciationMatcher
         if (_pattern is null || text.Length == 0)
             return new SpokenText(text, []);
 
+        var sounds = SoundNote.NotesIn(text);
         var matches = new List<PronunciationMatch>();
         var spoken = new StringBuilder(text.Length);
         var at = 0;
         foreach (Match match in _pattern.Matches(text))
         {
+            if (sounds.Any(s => match.Index >= s.Start.Value && match.Index < s.End.Value))
+                continue;
             var entry = EntryOf(match);
             matches.Add(new PronunciationMatch(match.Index, match.Length, entry.Id));
             spoken.Append(text, at, match.Index - at).Append(CarryCase(match.Value, entry.SpokenForm));

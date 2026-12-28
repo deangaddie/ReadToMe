@@ -17,6 +17,14 @@ namespace Read2Me.Services.Text
             OnlySound().IsMatch(string.Join(' ', Word().Matches(note).Select(m => m.Value)));
 
         /// <summary>
+        /// The bracketed sounds in <paramref name="text"/>, brackets included, in order. Nothing may change them on
+        /// their way to the TTS, or it reads the word out instead of making the sound.
+        /// </summary>
+        public static IReadOnlyList<Range> NotesIn(string text) =>
+            [.. Bracketed().Matches(text).Where(m => IsOnlySound(m.Groups["note"].Value))
+                .Select(m => (m.Groups["note"].Index - 1)..(m.Index + m.Length))];
+
+        /// <summary>
         /// The two texts the accuracy check compares: <paramref name="text"/> without its bracketed
         /// sounds, and <paramref name="transcript"/> without those Whisper noted, which may also stand
         /// between asterisks. When that would leave either side without a word, both come back as given.

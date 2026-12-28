@@ -78,22 +78,49 @@ namespace Read2Me.Services
                 .Select(seg => new ParagraphItem { ItemType = seg.ItemType, CharacterId = seg.CharacterId, Text = seg.Text });
 
         /// <summary>
-        /// A speech isn't split on quotes: its directions are what split it, and the narrator reads them. A
-        /// speaker the label names is protected; one it doesn't (<c>Q.</c>) is left for attribution (ADR 0020).
+        /// A speech isn't split on quotes: its directions are what split it. An opening one about delivery becomes the
+        /// protected cue of the first spoken item, and the narrator reads the others. A speaker the label names is
+        /// protected; one it doesn't (<c>Q.</c>) is left for attribution (ADR 0020).
         /// </summary>
         private static IEnumerable<ParagraphItem> SpeechItems(ScriptSpeech speech, IReadOnlyDictionary<string, Guid> speakers)
         {
             Guid? speaker = speakers.TryGetValue(speech.Label, out var id) ? id : null;
-            return speech.Parts.Select(part => part.Kind is ScriptPartKind.Spoken
-                ? new ParagraphItem
+            var (cue, parts) = TakeCue(speech.Parts);
+            foreach (var part in parts)
+            {
+                if (part.Kind is not ScriptPartKind.Spoken)
+                {
+                    yield return new() { ItemType = ParagraphItemType.Speech, Text = part.Text, CharacterId = ProjectDbContext.NarratorId };
+                    continue;
+                }
+                yield return new()
                 {
                     ItemType = ParagraphItemType.Speech, Text = part.Text,
                     CharacterId = speaker, ScriptLabel = speech.Label, SpeakerProtected = speaker is not null,
-                }
-                : new ParagraphItem
-                {
-                    ItemType = ParagraphItemType.Speech, Text = part.Text, CharacterId = ProjectDbContext.NarratorId,
-                });
+                    VoiceInstructions = cue, CueProtected = cue is not null,
+                };
+                cue = null;
+            }
+        }
+
+        /// <summary>
+        /// Takes the opening directions that are about delivery out of the parts. Several make one cue, as long as it
+        /// fits the limit for one direction.
+        /// </summary>
+        private static (string? Cue, List<ScriptPart> Parts) TakeCue(IReadOnlyList<ScriptPart> parts)
+        {
+            if (!parts.Any(p => p.Kind is ScriptPartKind.Spoken)) return (null, [.. parts]);
+
+            string? cue = null;
+            var rest = new List<ScriptPart>();
+            foreach (var part in parts)
+            {
+                var own = part.Kind is ScriptPartKind.OpeningDirection ? ScriptDirection.CueOf(part.Text) : null;
+                var both = cue is null || own is null ? own : $"{cue}, {own}";
+                if (both is { Length: <= ScriptDirection.MaxCueLength }) cue = both;
+                else rest.Add(part);
+            }
+            return (cue, rest);
         }
     }
 }

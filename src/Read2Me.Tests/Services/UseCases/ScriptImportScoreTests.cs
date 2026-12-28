@@ -19,10 +19,14 @@ public sealed partial class ScriptImportScoreTests
     private static readonly string Folder = Path.Combine(SourceTree.Root, "Read2Me.Tests", "ScriptTestSet");
 
     /// <summary>One item as stored: the speaker's name, or "?" for nobody.</summary>
-    private sealed record Item(string Speaker, string Text, string Values);
+    private sealed record Item(string Speaker, string Text, string Values)
+    {
+        public string? Label => ScriptLabel().Match(Values) is { Success: true } m ? m.Groups[1].Value : null;
+        public string? Cue => DeliveryCue().Match(Values) is { Success: true } m ? m.Groups[1].Value : null;
+    }
 
     private sealed record Expected(
-        string Kind, string? Text, string? Label, string? Speaker, string? Opening, string? Spoken, string[]? Later);
+        string Kind, string? Text, string? Label, string? Speaker, string? Opening, string? OpeningKind, string? Spoken, string[]? Later);
 
     // round: the text's round brackets are directions. atLeast: what import finds today, never below #696's minimum.
     [Theory]
@@ -75,11 +79,27 @@ public sealed partial class ScriptImportScoreTests
                 wrong++;
                 problems.Add($"speaker: {e.Label} got {string.Join(", ", said.Select(x => x.Speaker))}");
             }
-            if (e.Opening is not null && !items.Exists(x => x.Speaker == "Narrator" && Letters(x.Text).Contains(Letters(e.Opening))))
+            if (!OpeningIsSorted(e, items, said))
             {
                 wrong++;
-                problems.Add($"opening direction not narrated: {e.Label} {e.Opening}");
+                problems.Add($"opening direction: {e.Label} {e.Opening} ({e.OpeningKind}) got the cue {said[0].Cue}");
             }
+            var lost = WordsOf($"{e.Label} {e.Opening} {e.Spoken}").ToList();
+            foreach (var word in WordsOf($"{said[0].Label} {string.Join(" ", items.Select(x => $"{x.Cue} {x.Text}"))}")) lost.Remove(word);
+            if (lost.Count > 0)
+            {
+                wrong++;
+                problems.Add($"words lost: {string.Join(" ", lost)} of {e.Label} {e.Opening} {e.Spoken}");
+            }
+        }
+
+        // A missed speech is read aloud where it stands, label and all. Speeches printed side by side come out mixed.
+        var all = Letters(string.Concat(now.SelectMany(p => p).Select(i => $"{i.Label} {i.Text} ")));
+        foreach (var e in spoken.Where((_, i) => !pairs.ContainsKey(i))
+                     .Where(e => !new[] { e.Label, e.Opening, e.Spoken }.OfType<string>().All(t => all.Contains(Letters(t)))))
+        {
+            wrong++;
+            problems.Add($"words lost of a missed speech: {e.Label} {e.Opening} {e.Spoken}");
         }
 
         var found = pairs.Values.ToHashSet();
@@ -117,6 +137,19 @@ public sealed partial class ScriptImportScoreTests
     }
 
     // ── scoring ──────────────────────────────────────────────────────────
+
+    /// <summary>Only a direction about delivery may be a cue. Which of those are is ScriptDirectionTests'.</summary>
+    private static bool OpeningIsSorted(Expected speech, List<Item> items, List<Item> said)
+    {
+        if (speech.Opening is null) return said.TrueForAll(i => i.Cue is null);
+        var opening = Letters(speech.Opening);
+        if (items.Exists(i => i.Speaker == "Narrator" && Letters(i.Text).Contains(opening))) return said.TrueForAll(i => i.Cue is null);
+        return speech.OpeningKind == "delivery" && Letters(said[0].Cue ?? "") == opening
+            && said[0].Values.Contains("CueProtected=True") && said.Skip(1).All(i => i.Cue is null);
+    }
+
+    private static IEnumerable<string> WordsOf(string text) =>
+        Word().Matches(text.Normalize(NormalizationForm.FormKC).ToLowerInvariant()).Select(m => m.Value);
 
     private static bool IsSpoken(Item item) => item.Values.Contains("ScriptLabel=");
 
@@ -194,4 +227,14 @@ public sealed partial class ScriptImportScoreTests
 
     [GeneratedRegex(@"\([^)]*\)")]
     private static partial Regex RoundBrackets();
+
+    [GeneratedRegex(@"[\p{L}\p{N}]+")]
+    private static partial Regex Word();
+
+    // As the dump prints the values, in the order of their names.
+    [GeneratedRegex(@"[{ ]ScriptLabel=(.*?)(?:; |\}$)")]
+    private static partial Regex ScriptLabel();
+
+    [GeneratedRegex(@"[{ ]VoiceInstructions=(.*?)\}$")]
+    private static partial Regex DeliveryCue();
 }

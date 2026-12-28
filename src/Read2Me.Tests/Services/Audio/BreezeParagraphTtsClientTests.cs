@@ -1,5 +1,6 @@
 using System.Net;
 using System.Text.Json;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 using Read2Me.AppData.Entities;
 using Read2Me.Services.Audio;
@@ -8,6 +9,8 @@ using Read2Me.Services.Audio.ParagraphTts;
 using Read2Me.Services.Audio.ParagraphTts.Settings;
 using Read2Me.Services.Events;
 using Read2Me.Services.Health;
+using Read2Me.Services.Pronunciations;
+using Read2Me.Services.Text;
 using Read2Me.Tests.Fakes;
 using Xunit;
 
@@ -54,6 +57,33 @@ namespace Read2Me.Tests.Services.Audio
 
         private static JsonElement Options(Sut sut) =>
             JsonElement.Parse(sut.Handler.SpeechBodies.Single().ToJsonString()).GetProperty("options");
+
+        /// <summary>A sound in a speech is performed only in its brackets (#684), whatever the text steps would do to it.</summary>
+        [Theory]
+        [InlineData("I went twice. [Coughs.] No.", "I went twice. [Coughs.] No.")]
+        [InlineData("I went (Sighs.) twice (or so).", "I went (Sighs.) twice ,or so,.")]
+        [InlineData("I WENT TWICE. [COUGHS.] (Laughs.) NO.", "I went twice. [COUGHS.] (Laughs.) no.")]
+        public async Task A_bracketed_sound_arrives_as_printed(string text, string input)
+        {
+            var sut = Build();
+            // The steps a new config gets from DefaultServiceConfigSeeder.
+            var services = new ServiceCollection();
+            services.AddKeyedSingleton<ITextProcessingStep>("case", new ToSentenceCaseStep(true, true, 5));
+            services.AddKeyedSingleton<ITextProcessingStep>("open", new TextSubstitutionStepImpl("(", ","));
+            services.AddKeyedSingleton<ITextProcessingStep>("close", new TextSubstitutionStepImpl(")", ","));
+            services.AddSingleton<IBuiltInStepSource>(new DbBuiltInStepSource(null!));
+            services.AddSingleton<ITextSubstitutionStepSource>(new DbTextSubstitutionStepSource(null!));
+            await using var root = services.BuildServiceProvider();
+            var client = new TextPreprocessingTtsClient(sut.Client, root, NullLogger<TextPreprocessingTtsClient>.Instance);
+            var config = Config();
+            config.EnabledStepIds = ["case", "open", "close"];
+            var spoken = new PronunciationMatcher([
+                new() { WrittenForm = "coughs", SpokenForm = "KOFFS" }, new() { WrittenForm = "sighs", SpokenForm = "SIZE" }]).SpokenTextOf(text);
+
+            await client.GenerateAsync(spoken, null, new MemoryStream(RefAudio), config, null);
+
+            Assert.Equal(input, sut.Handler.SpeechBodies.Single()["input"]!.GetValue<string>());
+        }
 
         [Fact]
         public async Task Posts_the_speech_request_with_model_input_base64_reference_and_transcript()
