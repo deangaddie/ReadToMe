@@ -19,7 +19,7 @@ export const COVER_ACCEPT = '.jpg,.jpeg,.png,.webp';
 export const COVER_MAX_BYTES = 10 * 1024 * 1024;
 
 /** Book files `POST /api/projects` reads; anything else is a Text import the reader rejects. */
-export const BOOK_ACCEPT = '.epub,.txt';
+export const BOOK_ACCEPT = '.epub,.txt,.fountain';
 export const BOOK_MAX_BYTES = 100 * 1024 * 1024;
 
 /**

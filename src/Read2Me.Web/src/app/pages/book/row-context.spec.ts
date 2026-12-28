@@ -23,6 +23,7 @@ const INPUTS: RowContextInputs = {
   viewing: false,
   generating: false,
   marks: {},
+  scriptLabels: false,
   pronunciationsOpen: false,
   lit: LIT,
 };

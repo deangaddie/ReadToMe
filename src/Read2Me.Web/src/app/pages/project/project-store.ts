@@ -135,6 +135,7 @@ export class ProjectStore {
         : null,
       scriptFound: (this._detail()?.scriptFound ?? null) !== null,
       detectScripts: this._detail()?.detectScripts ?? true,
+      fileType: this._detail()?.fileType ?? null,
     });
   });
 

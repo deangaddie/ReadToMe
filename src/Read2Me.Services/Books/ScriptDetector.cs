@@ -226,7 +226,7 @@ public static partial class ScriptDetector
     /// <summary>
     /// A screenplay's note to the crew (off screen, off camera, voice over, continued, more), not to the actor.
     /// </summary>
-    private static bool IsTechnical(string bracket) =>
+    internal static bool IsTechnical(string bracket) =>
         string.Concat(bracket.Where(char.IsLetter)).ToUpperInvariant() is "OS" or "OC" or "VO" or "CONTD" or "MORE";
 
     // ── sections ─────────────────────────────────────────────────────────

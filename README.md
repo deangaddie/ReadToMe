@@ -1,6 +1,6 @@
 # ReadToMe
 
-Converts text/epub book files into audiobooks via AI-powered character attribution and TTS synthesis.
+Converts text, epub and Fountain files into audiobooks via AI-powered character attribution and TTS synthesis.
 
 ## Requirements
 
@@ -99,7 +99,7 @@ See [Infra/README.md](Infra/README.md) for full service details, ports, and API 
 
 ## How it works
 
-1. Import epub/text → parsed into Volume/Part/Chapter/Paragraph/ParagraphItem hierarchy
+1. Import epub/text/Fountain → parsed into Volume/Part/Chapter/Paragraph/ParagraphItem hierarchy
 2. LLM (`read2me-llama`) attributes each dialog item to a Character
 3. TTS service synthesises audio per ParagraphItem using the Character's voice + the item's optional delivery cue (followed by Breeze)
 4. Whisper transcribes generated audio; WER + semantic similarity verify accuracy
@@ -137,7 +137,7 @@ Audio processing is one settings record, not a list of configs. Leave its **ffmp
 
 ## Using the app
 
-1. **Create a project** — on **Projects**, click **New project**, enter the book title, project title and author, and pick an `.epub` or `.txt`. On the project's **Overview**, the Import step's **Read book** parses it into the Volume → Part → Chapter → Paragraph → ParagraphItem hierarchy, shown on the **Book** tab.
+1. **Create a project** — on **Projects**, click **New project**, enter the book title, project title and author, and pick an `.epub`, `.txt` or `.fountain`. On the project's **Overview**, the Import step's **Read book** parses it into the Volume → Part → Chapter → Paragraph → ParagraphItem hierarchy, shown on the **Book** tab.
 2. **Attribute characters** — on the **Book** tab, switch to **Speakers** mode. Select Character paragraphs and click **Attribute** in the selection bar. The Character Queue drains in the background, asking the LLM who speaks each line. Review/correct assignments on the **Cast** tab; add aliases there so alternate names resolve to one Character, and use **Discover** to build the roster up front.
 
    Every speaker is set from the same picker, on the item chip or the paragraph chip. The narrator is pinned at the top of that list, so a line the splitter misread as narration can be given to a character — and a narrative aside it mistook for dialog can be handed back to the narrator. Assigning to the narrator also stops the queue re-asking that item; clearing a speaker puts it back in the queue as unattributed dialog. Use **Bulk assign speaker** in the selection bar to apply one pick across a whole selection; narration is never swept up by it.

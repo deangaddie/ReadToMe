@@ -15,6 +15,7 @@ import { menuHeading, menuItem, menuKeys } from '@app/ui/menu';
 import { adviceLine, emptyState, gated, icon, skeleton, statusChip } from '@app/ui/partials';
 import type { SpeakerMenu } from '@app/ui/speaker-menu';
 import { ToastService } from '@app/ui/toast';
+import { withTip } from '@app/ui/tooltip';
 import { type StepActionId, adviceFor } from '../project/pipeline-steps';
 import { ProjectStore } from '../project/project-store';
 import { addTitlesCommand, addedTitlesMessage } from './add-titles';
@@ -56,6 +57,7 @@ import {
   buildRows,
 } from './reader-rows';
 import { NO_LIT, rowContext } from './row-context';
+import { ScriptLabels } from './script-labels';
 import { itemBarGates, paragraphBarGates } from './selection-bar-gates';
 import { AudioSelectionStore, SelectionStore } from './selection-store';
 import { type ActionNode, SelectionWorkflow } from './selection-workflow';
@@ -116,6 +118,9 @@ const ACTIONS_MENU_ID = 'r2m-book-actions-menu';
  * makes modal while open: the rest of the page is inert but the toggle and the shared menu, and
  * Escape, the scrim, the toggle or a chapter pick close it. The Pronunciations toggle is an icon
  * there and the selection bar has its own row.
+ *
+ * In Speakers mode, a book where import found a script has a Script labels toggle (#701,
+ * {@link ScriptLabels}), and its lines show the label the script printed.
  */
 export class BookPage extends R2mElement {
   private readonly router = use(Router);
@@ -139,6 +144,8 @@ export class BookPage extends R2mElement {
   private itemsWithAudio = computed<ReadonlySet<string>>(() => new Set());
   /** The structure tree's width and Show/Hide, remembered per browser (spec #309). */
   private readonly treeLayout = new TreeLayout();
+  /** Script labels on or off, remembered per book and browser (#701). */
+  private readonly scriptLabels = new ScriptLabels();
   /** The narrow page's layout, and the structure drawer it has instead of the tree column (#652). */
   private readonly drawer = new StructureDrawer();
   /** The drawer is on show, so the rest of the page is inert; a book not read in has no tree. */
@@ -156,6 +163,10 @@ export class BookPage extends R2mElement {
   private rows = computed<ReaderRow[]>(() => []);
   private ctx = computed<RowContext>(() => EMPTY_CONTEXT);
   private noContent = computed(() => false);
+  /** The Script labels toggle is on offer: Speakers mode, in a book where import found a script. */
+  private readonly offersScriptLabels = computed(
+    () => this.store.mode() === 'speakers' && !!this.project.detail()?.scriptFound,
+  );
   private roster = computed(() => buildRoster([], null));
   /** Bulk assign is disarmed while attribution runs anywhere (research §3). */
   private queueBusy = computed(() => false);
@@ -221,6 +232,7 @@ export class BookPage extends R2mElement {
         marks: this.marks.marks().byItem,
         pronunciationsOpen: pronunciations.open(),
         lit: pronunciations.lit(),
+        scriptLabels: this.offersScriptLabels() && this.scriptLabels.shown(store.folder() ?? ''),
       }),
     );
 
@@ -434,6 +446,7 @@ export class BookPage extends R2mElement {
             )}
           </fieldset>
           ${noContent ? nothing : this.pronunciationsToggle(narrow)}
+          ${this.offersScriptLabels() && !noContent ? this.scriptLabelsToggle(narrow) : nothing}
           ${narrow ? nothing : this.activeSelectionBar()}
           <span class="book__spacer"></span>
           ${
@@ -574,10 +587,12 @@ export class BookPage extends R2mElement {
 
   /**
    * The toolbar's Pronunciations toggle (pronunciation ticket 16): off while a step is viewed, and
-   * an icon button on a narrow page.
+   * an icon button on a narrow page or beside Script labels when room is short.
    */
   private pronunciationsToggle(narrow: boolean) {
     const open = this.pronunciations.open();
+    // Beside Script labels it is an icon when a selection leaves too little room (book.css).
+    const mayBeIcon = narrow || this.offersScriptLabels();
     return gated(
       this.project.block(),
       (gate) =>
@@ -586,14 +601,46 @@ export class BookPage extends R2mElement {
           class="${narrow ? 'r2m-icon-button' : 'r2m-button'} book__pron-toggle ${
             open ? 'book__pron-toggle--on' : ''
           }"
-          aria-label=${narrow ? 'Pronunciations' : nothing}
+          aria-label=${mayBeIcon ? 'Pronunciations' : nothing}
           data-action="toggle-pronunciations"
           aria-pressed=${open ? 'true' : 'false'}
-          ${gate.attrs(narrow ? 'Pronunciations' : undefined)}
+          ${gate.attrs(mayBeIcon ? 'Pronunciations' : undefined)}
           @click=${() => this.pronunciations.toggle()}
         >
-          ${icon('text_to_speech')} ${narrow ? nothing : 'Pronunciations'}
+          ${icon('text_to_speech')}
+          ${narrow ? nothing : html`<span class="book__toggle-text">Pronunciations</span>`}
         </button>`,
+    );
+  }
+
+  /**
+   * The toolbar's Script labels toggle (#701). An icon button on a narrow page, and wherever the
+   * toolbar is short of room (book.css), so its tooltip always names it.
+   */
+  private scriptLabelsToggle(narrow: boolean) {
+    const folder = this.store.folder() ?? '';
+    const on = this.scriptLabels.shown(folder);
+    return withTip(
+      'Script labels: the speaker labels printed in the script',
+      'Script labels',
+      (tip) =>
+        html`<span class="book__script-labels"
+          ><button
+            type="button"
+            class="${narrow ? 'r2m-icon-button' : 'r2m-button'} book__pron-toggle ${
+              on ? 'book__pron-toggle--on' : ''
+            }"
+            aria-label="Script labels"
+            aria-pressed=${on ? 'true' : 'false'}
+            aria-describedby=${tip.describedBy}
+            data-action="toggle-script-labels"
+            data-tooltip=${tip.tooltip}
+            @click=${() => this.scriptLabels.toggle(folder)}
+          >
+            ${icon('subtitles')}
+            ${narrow ? nothing : html`<span class="book__toggle-text">Script labels</span>`}</button
+          >${tip.description}</span
+        >`,
     );
   }
 
@@ -767,7 +814,7 @@ export class BookPage extends R2mElement {
         ${entry('reread', 'Reread… (auto splits)', 'restart_alt', () => void this.reread())}
         ${entry('manual-reread', 'Reread with split rules…', 'tune', () => void this.rereadManually())}
         ${
-          this.project.detail()?.scriptFound
+          this.project.detail()?.scriptFound && this.project.detail()?.fileType !== 'Fountain'
             ? entry(
                 'reread-ordinary',
                 'Reread as an ordinary book…',
@@ -1092,6 +1139,7 @@ const EMPTY_CONTEXT: RowContext = {
   generating: false,
   marks: {},
   litMarks: NO_LIT,
+  scriptLabels: false,
 };
 
 define('r2m-book-page', BookPage);

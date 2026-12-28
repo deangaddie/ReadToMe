@@ -49,7 +49,7 @@ export function rejectFile(draft: NewProjectDraft, rejected: RejectedFile): NewP
 
 export function describeRejection({ file, reason }: RejectedFile): string {
   return reason === 'type'
-    ? `${file.name} is not an .epub or .txt file.`
+    ? `${file.name} is not an .epub, .txt or .fountain file.`
     : `${file.name} is larger than ${Math.round(BOOK_MAX_BYTES / (1024 * 1024))} MB.`;
 }
 

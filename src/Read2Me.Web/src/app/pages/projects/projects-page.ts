@@ -250,7 +250,7 @@ export class ProjectsPage extends R2mElement {
         {
           icon: 'library_books',
           headline: 'No projects yet',
-          hint: 'Import an epub or text file to create your first audiobook project.',
+          hint: 'Import an epub, text or Fountain file to create your first audiobook project.',
         },
         [{ label: 'New project', icon: 'add', run: () => void this.create() }],
       );

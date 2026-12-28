@@ -10,7 +10,8 @@ namespace Read2Me.Data.Entities
         public string Author { get; set; } = string.Empty;
 
         /// <summary>
-        /// The source book file on disk, in the project folder: <c>source.epub</c> or <c>source.txt</c>. A
+        /// The source book file on disk, in the project folder: <c>source.epub</c>, <c>source.txt</c> or
+        /// <c>source.fountain</c>. A
         /// project created before <see cref="OriginalFilename"/> existed keeps the uploaded name here.
         /// </summary>
         public string Filename { get; set; } = string.Empty;

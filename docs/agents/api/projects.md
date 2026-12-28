@@ -9,7 +9,7 @@ curl -s -X POST http://localhost:5000/api/projects/{folder}/import \
   -H 'content-type: application/json' -d '{ "reread": false }'
 ```
 
-The file is an `.epub` or `.txt` of at most 100 MB. It is stored as `source.epub` or `source.txt`;
+The file is an `.epub`, `.txt` or `.fountain` of at most 100 MB. It is stored as `source.epub`, `source.txt` or `source.fountain`;
 `filename` in the reads is the name it was uploaded under. `/workspace` doesn't serve it.
 Title, bookTitle and author are stored trimmed; a blank title, one with no folder name in it, a
 missing file, or one of another type or size is 400, and a title whose folder already exists is 409. Both
@@ -19,6 +19,13 @@ Both imports detect scripts (ADR 0020) unless the book says not to. `detectScrip
 off or on and is remembered; left out, the book's setting holds, and the manual reread, which has no such field,
 always follows it. A failed import doesn't change it. `false` with `reread: true` undoes a wrong guess: the labels are
 back in the text and the speakers they gave are gone, but Characters made from them stay in the cast.
+
+A `.fountain` file (`fileType: "Fountain"`) has its own reader and is always read as a script, so
+`detectScripts: false` is a 422 and changes nothing. Its speeches are stored as described next, a label with the extension
+printed after the name (`NELL (O.S.)`). Action and headings are one narrator item per paragraph, quotes included.
+Chapters start at the highest level of `#` sections; a manual reread's rules replace those, and are checked against
+section names, scene headings and action. What each element becomes:
+[#683](https://github.com/deangaddie/ReadToMe/issues/683).
 
 In a script section a speech is one paragraph: its label leaves the text and is stored as
 `scriptLabel` on each spoken item, and quotes don't split it. An opening direction that is only about delivery (`[Languidly.]`) is the first spoken
@@ -108,7 +115,7 @@ writer holds it, 404 when the Book has no project row, and 422 only for a fault 
 which the host logs.
 
 The cover is served at `/workspace/{folder}/{coverImage}`; `GET /api/projects` lists
-`coverImage` and `fileType` (`Epub` | `Text`) per project alongside the audio counters.
+`coverImage` and `fileType` (`Epub` | `Text` | `Fountain`) per project alongside the audio counters.
 A project that can't be opened or read (a corrupt database, or one whose migration lock stays held)
 is still listed: `fileType: null`, its folder name as the title, and zero counters. The host logs why.
 `GET /api/projects` and `GET /api/projects/{folder}` also carry `series: { seriesId, name, position } | null`.

@@ -19,6 +19,12 @@ namespace Read2Me.Core.Models
         /// <summary>In a text file, where each line is a paragraph: no blank line stood before this one.</summary>
         public bool ContinuesPrevious { get; init; }
 
+        /// <summary>
+        /// The narrator reads all of it, quotes included. A Fountain file says so for its action and headings, where
+        /// quotes are mostly signs and titles.
+        /// </summary>
+        public bool IsNarration { get; init; }
+
         /// <summary>What script detection found here, or null for a paragraph that isn't spoken under a label.</summary>
         public ScriptSpeech? Script { get; init; }
     }

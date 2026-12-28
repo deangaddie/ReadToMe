@@ -81,6 +81,7 @@ function input(s: ProjectStatusDto, overrides: Partial<PipelineInput> = {}): Pip
     lastBuild: null,
     scriptFound: false,
     detectScripts: true,
+    fileType: 'Text',
     ...overrides,
   };
 }
@@ -523,6 +524,17 @@ describe('derivePipeline', () => {
       expect(row.actions.map((a) => a.id)).toEqual(ids);
       expect(row.actions.every((a) => a.destructive)).toBe(true);
       expect(row.detail).toBe(detail);
+    });
+
+    it('offer a Fountain book no reread that turns scripts off or on (#702)', () => {
+      for (const detectScripts of [true, false]) {
+        const row = step(
+          input(status(), { scriptFound: true, detectScripts, fileType: 'Fountain' }),
+          'Import',
+        );
+        expect(row.actions.map((a) => a.id)).toEqual(['reread']);
+        expect(row.detail).toBe('Book read in · 10 items');
+      }
     });
 
     it('label the rereads and the Book-bound actions as the spec words them', () => {
