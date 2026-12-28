@@ -17,7 +17,7 @@ namespace Read2Me.App.Characters
 {
     internal sealed class CharacterQueueProcessor(
         ICharacterQueue queue,
-        AttributionEscalationChain chain,
+        AttributionRun run,
         CharacterResolver resolver,
         IUnattributedItemCounter reader,
         IProjectCatalogReader catalog,
@@ -70,8 +70,15 @@ namespace Read2Me.App.Characters
 
                 var sw = Stopwatch.StartNew();
                 await foreach (var (streamItem, outcome) in
-                    chain.AttributeQueueAsync(queued, callbacks, ct))
+                    run.RunAsync(queued, callbacks, ct))
                 {
+                    // Its speakers are saved now; the paragraph stays pending until its cues are in.
+                    if (outcome.IsPartial)
+                    {
+                        await ApplyAttributionsAsync(streamItem, outcome.Answer!, narrators, ct);
+                        continue;
+                    }
+
                     var elapsed = sw.Elapsed.TotalSeconds;
                     sw.Restart();
                     await ApplyOutcomeAsync(streamItem, outcome, elapsed, narrators, ct);
@@ -87,8 +94,8 @@ namespace Read2Me.App.Characters
                 // item-level cancel (CancelAll) — items already removed from _status by CancelAll
                 logger.LogInformation("Cancelled paragraph {ParagraphId}", item.ParagraphId);
             }
-            // A write inside the chain (the Chapter style's character discovery) was refused because
-            // the project began a Restore: the undecided paragraphs run again after it.
+            // A write inside the run (the Chapter style's character discovery, or a partial outcome)
+            // was refused because the project began a Restore: the undecided paragraphs run again after it.
             catch (ProjectRestoringException)
             {
                 foreach (var p in pending)

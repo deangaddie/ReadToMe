@@ -29,7 +29,7 @@ namespace Read2Me.Tests.App.Characters
     public class CharacterQueueProcessorTests : ProjectDbTestBase
     {
         private readonly RecordingQueue _queue;
-        private readonly FakeEscalationChain _attribution;
+        private readonly FakeAttributionRun _attribution;
         private readonly FakeResolver _resolver;
         private readonly FakeCharacterReader _reader;
         private readonly FakeNarratorCatalog _catalog;
@@ -41,7 +41,7 @@ namespace Read2Me.Tests.App.Characters
         public CharacterQueueProcessorTests()
         {
             _queue = new RecordingQueue();
-            _attribution = new FakeEscalationChain();
+            _attribution = new FakeAttributionRun();
             _resolver = new FakeResolver();
             _reader = new FakeCharacterReader();
             _catalog = new FakeNarratorCatalog();
@@ -175,6 +175,38 @@ namespace Read2Me.Tests.App.Characters
             Assert.Equal(charId, attribution.CharacterId);
 
             DispositionFor<Disposition.Unfinished>(_item);
+        }
+
+        /// <summary>
+        /// A partial outcome is saved without settling the paragraph; what follows settles it. So a
+        /// cue that fails leaves the paragraph Failed with the speaker written.
+        /// </summary>
+        [Fact]
+        public async Task PartialOutcome_IsApplied_AndTheNextOneSettlesTheParagraph()
+        {
+            var ids = DialogIds();
+            _resolver.ResolvedId = Guid.NewGuid();
+            _attribution.StreamResults.Enqueue((_item, new AttributionOutcome(AttributionStatus.Resolved,
+                new AttributionAnswer([Says(0, "Jim")], ids, SpeakersOnly: true), null, IsPartial: true)));
+            _attribution.StreamResults.Enqueue((_item, new AttributionOutcome(AttributionStatus.Failed, null, "no cue")));
+
+            await _sut.ProcessItemAsync(_item, CancellationToken.None);
+
+            Assert.Equal(_resolver.ResolvedId, SingleAttribution().CharacterId);
+            Assert.Equal("no cue", DispositionFor<Disposition.Failed>(_item).Reason);
+        }
+
+        /// <summary>A partial outcome refused by a Restore leaves the whole paragraph to run again after it.</summary>
+        [Fact]
+        public async Task PartialOutcomeRefusedWhileRestoring_RunsAgainAfterTheRestore()
+        {
+            _attribution.StreamResults.Enqueue((_item, Resolved() with { IsPartial = true }));
+            _attribution.StreamResults.Enqueue((_item, Resolved()));
+            Assert.Null(_root.GetRequiredService<ProjectActivity>().TryBeginRestore(_item.Folder));
+
+            await _sut.ProcessItemAsync(_item, CancellationToken.None);
+
+            DispositionFor<Disposition.RetryAfterRestore>(_item);
         }
 
         /// <summary>
@@ -589,7 +621,7 @@ namespace Read2Me.Tests.App.Characters
             public void Apply(QueuedParagraph item, Disposition disposition) => Applied.Add((item, disposition));
         }
 
-        private class FakeEscalationChain() : AttributionEscalationChain(null!, null!, null!, NullLogger<AttributionEscalationChain>.Instance)
+        private class FakeAttributionRun() : AttributionRun(null!, null!, null!, null!)
         {
             public AttributionOutcome? Outcome { get; set; }
             public Exception? ThrowException { get; set; }
@@ -617,7 +649,7 @@ namespace Read2Me.Tests.App.Characters
             public List<QueuedParagraph> DeferItems { get; } = new();
 
             public override async IAsyncEnumerable<(QueuedParagraph Item, AttributionOutcome Outcome)>
-                AttributeQueueAsync(IReadOnlyList<QueuedParagraph> queued,
+                RunAsync(IReadOnlyList<QueuedParagraph> queued,
                     AttributionQueueCallbacks? callbacks,
                     [System.Runtime.CompilerServices.EnumeratorCancellation] CancellationToken ct)
             {

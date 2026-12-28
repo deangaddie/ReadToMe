@@ -100,7 +100,10 @@ Units differ: `items` counts items, while `attribution`, `audio`, `review` and `
 (no items, or one pause item) count paragraphs; `nodes` holds the same roll-ups per volume, part
 and chapter id. `characters` excludes the seed Narrator row; `charactersWithLines` counts speakers (narration
 included, credited to the linked narrator when there is one) and `readyVoices` how many of them
-have a voice with audio. Both reads reseed the node roll-ups from the database, so they are
+have a voice with audio. `waitingCues` counts lines of the book: `lines` have a speaker other than the
+narrator, no delivery cue, and were never asked for one; `scriptLines` are those of them with a Script
+label, which `attribution/enqueue` with `unprocessedOnly` takes. They have a speaker, so they are not
+in `attribution.remaining` and don't hold up the Speakers review. Both reads reseed the node roll-ups from the database, so they are
 current even with no UI open, and hub clients receive the corrected `nodeStatus` deltas.
 
 A Pipeline step the user has checked holds a **checkpoint**. `checkpoints` lists only the steps

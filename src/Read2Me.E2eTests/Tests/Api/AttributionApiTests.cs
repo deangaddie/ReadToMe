@@ -73,8 +73,9 @@ public class AttributionApiTests(E2eAppFixture app) : IClassFixture<E2eAppFixtur
             .CreateAsync(Path.Combine(app.WorkspaceDir, folder)))
         {
             foreach (var item in db.ParagraphItems.Where(i => i.Text != null && !i.Text.StartsWith("TOBY FINCH")))
-                (item.CharacterId, item.ScriptLabel, item.VoiceInstructions) =
-                    (null, item.Text!.EndsWith('?') ? "Q." : "A.", "softly");
+                // A protected cue, so an answered exchange has no cues to ask for and the prompts counted are its own.
+                (item.CharacterId, item.ScriptLabel, item.VoiceInstructions, item.CueProtected) =
+                    (null, item.Text!.EndsWith('?') ? "Q." : "A.", "softly", true);
             await db.SaveChangesAsync(TestContext.Current.CancellationToken);
         }
 
@@ -141,6 +142,58 @@ public class AttributionApiTests(E2eAppFixture app) : IClassFixture<E2eAppFixtur
             var cast = JsonElement.Parse(await Http.GetStringAsync($"{app.BaseUrl}/api/projects/{folder}/characters"))
                 .EnumerateArray().ToDictionary(c => c.GetProperty("id").GetGuid(), c => c.GetProperty("name").GetString());
             return [.. lines.Select(l => l.GetProperty("characterId") is { ValueKind: JsonValueKind.String } id ? cast[id.GetGuid()] : null)];
+        }
+    }
+
+    /// <summary>
+    /// A script whose names came with it: the status counts its waiting lines apart from unassigned
+    /// ones, <c>unprocessedOnly</c> takes them, and each is asked only for its cue.
+    /// </summary>
+    [Fact]
+    public async Task Script_lines_waiting_for_a_cue_are_counted_taken_and_asked_only_for_it()
+    {
+        var folder = $"api-cues-{Guid.NewGuid():N}";
+        var builder = await app.SeedNarrationBookAsync(folder, "Ferry",
+            ["The jetty creaked.", "Mind the rope.", "Which rope?", "That one."]);
+        await using (var scope = app.Services.CreateAsyncScope())
+        await using (var db = await scope.ServiceProvider.GetRequiredService<IProjectDbContextFactory>()
+            .CreateAsync(Path.Combine(app.WorkspaceDir, folder)))
+        {
+            var ada = new Read2Me.Data.Entities.Character { Id = Guid.NewGuid(), Name = "Ada Crane" };
+            db.Characters.Add(ada);
+            foreach (var item in db.ParagraphItems.Where(i => i.Text != null && i.Text != "The jetty creaked."))
+            {
+                item.CharacterId = ada.Id;
+                // The last has a speaker and no cue, as in any ordinary book.
+                if (item.Text != "That one.")
+                    (item.ScriptLabel, item.SpeakerProtected) = ("ADA.", true);
+            }
+            await db.SaveChangesAsync(TestContext.Current.CancellationToken);
+        }
+        app.FakeAi.LlmReply = p => p.Contains("⟦Mind the rope.⟧") ? """{"cue": "sharp"}""" : """{"cue": "plain"}""";
+
+        Assert.Equal((3, 2, 0), await CountsAsync());
+        var response = await Http.PostAsJsonAsync($"{app.BaseUrl}/api/projects/{folder}/attribution/enqueue",
+            new { level = "Chapter", nodeId = builder.ChapterId("ch1") });
+        Assert.Equal(2, JsonElement.Parse(await response.Content.ReadAsStringAsync()).GetProperty("enqueued").GetInt32());
+        await app.WaitForQueueDrainAsync("/api/attribution/queue");
+
+        Assert.Equal((1, 0, 0), await CountsAsync());
+        var items = JsonElement.Parse(await Http.GetStringAsync(
+                $"{app.BaseUrl}/api/projects/{folder}/nodes/Chapter/{builder.ChapterId("ch1")}/children"))
+            .GetProperty("paragraphs").EnumerateArray().SelectMany(p => p.GetProperty("items").EnumerateArray())
+            .ToDictionary(i => i.GetProperty("text").GetString()!);
+        Assert.Equal("sharp", items["Mind the rope."].GetProperty("voiceInstructions").GetString());
+        Assert.Equal(JsonValueKind.Null, items["Which rope?"].GetProperty("voiceInstructions").ValueKind);
+        Assert.Equal([true, true, false],
+            new[] { "Mind the rope.", "Which rope?", "That one." }.Select(t => items[t].GetProperty("cueAsked").GetBoolean()));
+
+        async Task<(int Lines, int ScriptLines, int Unassigned)> CountsAsync()
+        {
+            var status = JsonElement.Parse(await Http.GetStringAsync($"{app.BaseUrl}/api/projects/{folder}/status"));
+            var waiting = status.GetProperty("waitingCues");
+            return (waiting.GetProperty("lines").GetInt32(), waiting.GetProperty("scriptLines").GetInt32(),
+                status.GetProperty("attribution").GetProperty("remaining").GetInt32());
         }
     }
 

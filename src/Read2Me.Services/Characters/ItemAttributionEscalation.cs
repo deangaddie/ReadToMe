@@ -25,7 +25,8 @@ namespace Read2Me.Services.Characters
         /// <see cref="EscalationTrigger.UnlistedName"/>; else any dialog item the answer leaves
         /// unstamped → <see cref="EscalationTrigger.Unknown"/>; else
         /// <see cref="EscalationTrigger.None"/> (unlisted outranks unknown — final accept creates
-        /// characters). Answers on narration indices are ignored, never rejected.
+        /// characters). Answers on narration indices are ignored, never rejected, and so are answers on
+        /// an item whose speaker the script gave (<see cref="ContextItem.IsSettled"/>).
         /// <para>
         /// A dialog item the answer never mentions is <see cref="EscalationTrigger.Unknown"/>, the
         /// same as one answered <c>"unknown"</c>: both mean the rung failed to name its speaker, and
@@ -58,7 +59,7 @@ namespace Read2Me.Services.Characters
 
             for (var index = 0; index < items.Count; index++)
             {
-                if (!items[index].IsDialog)
+                if (!items[index].IsDialog || items[index].IsSettled)
                     continue;
 
                 if (LeavesUnstamped(index, speakers, narrator))
@@ -90,7 +91,7 @@ namespace Read2Me.Services.Characters
         {
             var speakers = SpeakersByIndex(answer);
             for (var index = 0; index < items.Count; index++)
-                if (items[index].IsDialog && LeavesUnstamped(index, speakers, narrator))
+                if (items[index].IsDialog && !items[index].IsSettled && LeavesUnstamped(index, speakers, narrator))
                     return true;
             return false;
         }

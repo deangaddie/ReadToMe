@@ -265,8 +265,9 @@ namespace Read2Me.Tests.Services
             await using (var db = await OpenDbAsync())
             {
                 var named = (await db.ParagraphItems.FindAsync([b.ItemId("d0")], TestContext.Current.CancellationToken))!;
-                (named.ScriptLabel, named.SpeakerProtected) = ("THE COURT.", true);
-                (await db.ParagraphItems.FindAsync([b.ItemId("d1")], TestContext.Current.CancellationToken))!.ScriptLabel = "Q.";
+                (named.ScriptLabel, named.SpeakerProtected, named.VoiceInstructions, named.CueProtected) = ("THE COURT.", true, "gravely", true);
+                var asked = (await db.ParagraphItems.FindAsync([b.ItemId("d1")], TestContext.Current.CancellationToken))!;
+                (asked.ScriptLabel, asked.CueAsked) = ("Q.", true);
                 await db.SaveChangesAsync(TestContext.Current.CancellationToken);
             }
 
@@ -274,10 +275,59 @@ namespace Read2Me.Tests.Services
 
             Assert.Equal(
                 [
-                    new ContextItem(b.ItemId("d0"), "Proceed.", "dialog", "The Court", "THE COURT.", SpeakerProtected: true),
-                    new ContextItem(b.ItemId("d1"), "Your name?", "dialog", "unknown", "Q."),
+                    new ContextItem(b.ItemId("d0"), "Proceed.", "dialog", "The Court", "THE COURT.", SpeakerProtected: true, HasCue: true, CueProtected: true),
+                    new ContextItem(b.ItemId("d1"), "Your name?", "dialog", "unknown", "Q.", CueAsked: true),
                 ],
                 chapter.SelectMany(p => p.Items));
+        }
+
+        /// <summary>
+        /// Attribute unprocessed takes unattributed lines, plus script lines never asked for a cue; and
+        /// the status counts tell the two kinds of waiting line apart.
+        /// </summary>
+        [Fact]
+        public async Task UnprocessedParagraphs_TakeWaitingScriptLines_AndTheCountsSplitThem()
+        {
+            var b = new BookHierarchyBuilder(OpenDbAsync)
+                .WithCharacter("ada", new Character { Id = Guid.NewGuid(), Name = "Ada" });
+            await b.AddVolume("vol", v => v.AddChapter("ch", c => c
+                .AddParagraph("waiting", p => p.AddNarration("n", "[Rising.]").AddCharacterLine("i-waiting", "Yes.", speaker: "ada"))
+                .AddParagraph("plain", p => p.AddCharacterLine("i-plain", "No.", speaker: "ada"))
+                .AddParagraph("cued", p => p.AddCharacterLine("i-cued", "Never.", speaker: "ada"))
+                .AddParagraph("unlabelled", p => p.AddCharacterLine("i-unlabelled", "“Oh.”", speaker: "ada"))
+                .AddParagraph("nobody", p => p.AddRawItem("i-nobody", ParagraphItemType.Speech, "Who?"))
+                .AddParagraph("both", p => p.AddCharacterLine("i-both", "Me.", speaker: "ada").AddRawItem("i-both2", ParagraphItemType.Speech, "Who?"))
+                .AddParagraph("narrator", p => p.AddNarration("i-narrator", "Hm."))))
+                .BuildAsync();
+            await using (var db = await OpenDbAsync())
+            {
+                foreach (var name in new[] { "i-waiting", "i-plain", "i-cued", "i-both", "i-narrator" })
+                    (await db.ParagraphItems.FindAsync([b.ItemId(name)], TestContext.Current.CancellationToken))!.ScriptLabel = "ADA.";
+                (await db.ParagraphItems.FindAsync([b.ItemId("i-plain")], TestContext.Current.CancellationToken))!.CueAsked = true;
+                (await db.ParagraphItems.FindAsync([b.ItemId("i-cued")], TestContext.Current.CancellationToken))!.VoiceInstructions = "dry";
+                await db.SaveChangesAsync(TestContext.Current.CancellationToken);
+            }
+
+            foreach (var (level, id) in new[] { (BookNodeLevel.Chapter, b.ChapterId("ch")), (BookNodeLevel.Volume, b.VolumeId("vol")) })
+            {
+                var taken = await _reader.GetUnprocessedParagraphsAsync(_folder, level, id);
+                Assert.Equal(
+                    new HashSet<(Guid, bool)> { (b.ParagraphId("waiting"), true), (b.ParagraphId("nobody"), false), (b.ParagraphId("both"), false) },
+                    taken.Select(r => (r.ParagraphId, r.CuesOnly)).ToHashSet());
+                Assert.Equal(3, taken.Count);
+            }
+
+            Assert.Equal(new WaitingCueCounts(Lines: 3, ScriptLines: 2), await _reader.GetWaitingCueCountsAsync(_folder, TestContext.Current.CancellationToken));
+
+            // In a book with no Script labels it takes what it always took.
+            await using (var db = await OpenDbAsync())
+            {
+                foreach (var item in db.ParagraphItems) item.ScriptLabel = null;
+                await db.SaveChangesAsync(TestContext.Current.CancellationToken);
+            }
+            Assert.Equal(
+                (await _reader.GetCharacterParagraphsAsync(_folder, BookNodeLevel.Chapter, b.ChapterId("ch"), unprocessedOnly: true)).ToHashSet(),
+                (await _reader.GetUnprocessedParagraphsAsync(_folder, BookNodeLevel.Chapter, b.ChapterId("ch"))).ToHashSet());
         }
 
         // ── GetParagraphBatchContextAsync ─────────────────────────────────────
