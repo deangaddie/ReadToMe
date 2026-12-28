@@ -67,6 +67,8 @@ Which credentials the dev machine may hold, and where: `docs/agents/dev-machine-
 
 When the work is done and `pwsh scripts/check.ps1` passes (and `review-deps` has no STOP, for a PR that changes a dependency file), push the branch and open its PR (`Closes #N`) in the same turn, without asking. This is standing permission, so don't end a turn on "Want me to push and open the PR?". Once the PR is open nothing is left for you. The user merges, then runs `git tidy` (main, pull, delete merged branches and their worktrees), so don't offer to tidy up.
 
+A PR that changes the UI carries before and after screenshots. Open it first, then run `gh pr edit <n> --attach './after.png#<alt text>'`: the T3 Code PR tools take no attachments. If that fails, check which images the body already has before rerunning. The repo is public, so shoot only the tool workspace's Gutenberg books (the `verify` skill), never the owner's Workspace.
+
 ## Architecture
 
 ### .NET App (`src/Read2Me.App`)
