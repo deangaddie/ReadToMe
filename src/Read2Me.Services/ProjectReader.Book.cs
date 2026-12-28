@@ -320,12 +320,13 @@ namespace Read2Me.Services
         private static IReadOnlyList<ContextItem> ToItems(ChapterContextRow row) =>
             [.. row.Items.Select(i => i.IsDialog
                 ? new ContextItem(i.Id, i.Text, AttributionWire.Dialog, i.CharacterName ?? AttributionWire.Unknown,
-                    i.ScriptLabel, i.SpeakerProtected)
+                    i.ScriptLabel, i.SpeakerProtected, i.HasCue, i.CueAsked, i.CueProtected)
                 : new ContextItem(i.Id, i.Text, AttributionWire.Narration, AttributionWire.Narrator,
-                    i.ScriptLabel, i.SpeakerProtected))];
+                    i.ScriptLabel, i.SpeakerProtected, i.HasCue, i.CueAsked, i.CueProtected))];
 
         private sealed record ChapterContextItemRow(
-            Guid Id, bool IsDialog, string? CharacterName, string Text, string? ScriptLabel, bool SpeakerProtected);
+            Guid Id, bool IsDialog, string? CharacterName, string Text, string? ScriptLabel, bool SpeakerProtected,
+            bool HasCue, bool CueAsked, bool CueProtected);
 
         private sealed record ChapterContextRow(Guid Id, IReadOnlyList<ChapterContextItemRow> Items)
         {
@@ -357,7 +358,10 @@ namespace Read2Me.Services
                             i.Character != null ? i.Character.Name : null,
                             i.Text ?? "",
                             i.ScriptLabel,
-                            i.SpeakerProtected))
+                            i.SpeakerProtected,
+                            i.VoiceInstructions != null && i.VoiceInstructions != "",
+                            i.CueAsked,
+                            i.CueProtected))
                         .ToList()))
                 .ToListAsync();
         }

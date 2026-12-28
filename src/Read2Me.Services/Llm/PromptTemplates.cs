@@ -735,11 +735,11 @@ namespace Read2Me.Services.Llm
 
     /// <summary>
     /// The query paragraph's items, numbered 0..n-1 in <c>Order</c> sequence — narration included,
-    /// so the attribution tags stay visible. No speaker: that is what the answer supplies. No id
+    /// so the attribution tags stay visible. No speaker, except where a script gave it: that is what the answer supplies. No id
     /// either: the index is the whole handle the model gets, and the caller holds the index→id map.
     /// </summary>
     private static QueryItemDto[] ToQueryItemDtos(IReadOnlyList<ContextItem> items) =>
-        [.. items.Select((i, index) => new QueryItemDto(index, i.Type, i.PromptText))];
+        [.. items.Select((i, index) => new QueryItemDto(index, i.Type, i.PromptText, i.IsSettled ? i.Speaker : null))];
 
     private static SegmentedEntryDto ToSegmentedEntry(ContextParagraph p) =>
         new(ToSegmentDtos(p.Items));
@@ -771,7 +771,8 @@ namespace Read2Me.Services.Llm
     private sealed record QueryItemDto(
         [property: JsonPropertyName("index")] int Index,
         [property: JsonPropertyName("type")] string Type,
-        [property: JsonPropertyName("text")] string Text);
+        [property: JsonPropertyName("text")] string Text,
+        [property: JsonPropertyName("speaker")] string? Speaker);
 
     private sealed record QueryEntryDto(
         [property: JsonPropertyName("items")] QueryItemDto[] Items);

@@ -34,6 +34,12 @@ namespace Read2Me.App.Api
     /// <summary>Paragraphs still needing attribution, plus what the queue has in flight for this project.</summary>
     public sealed record AttributionCountsDto(int Remaining, bool Processing, int Queued);
 
+    /// <summary>
+    /// Lines with a speaker other than the narrator, no delivery cue and never asked for one, and how
+    /// many of them (<paramref name="ScriptLines"/>) have a Script label. They are not unattributed.
+    /// </summary>
+    public sealed record WaitingCueCountsDto(int Lines, int ScriptLines);
+
     /// <summary>Paragraphs with at least one item still missing audio.</summary>
     public sealed record AudioCountsDto(int Remaining);
 
@@ -42,7 +48,7 @@ namespace Read2Me.App.Api
     /// <see cref="Nodes"/> is keyed by Volume/Part/Chapter id and is the same map the live hub's
     /// <c>nodeStatus</c> deltas patch; <see cref="VolumeIds"/> are in book order. <see cref="Checkpoints"/>
     /// holds only the steps the user confirmed or skipped, keyed by step id. Served by
-    /// <c>GET /api/projects/{folder}/status</c>. Item counts are items; <paramref name="Attribution"/>,
+    /// <c>GET /api/projects/{folder}/status</c>. Item counts and <paramref name="WaitingCues"/> are items; <paramref name="Attribution"/>,
     /// <paramref name="Audio"/> and <paramref name="Review"/> count paragraphs, like the node summaries.
     /// <paramref name="Revision"/> is the book revision the reads started at.
     /// </summary>
@@ -53,6 +59,7 @@ namespace Read2Me.App.Api
         int ReadyVoices,
         ItemCountsDto Items,
         AttributionCountsDto Attribution,
+        WaitingCueCountsDto WaitingCues,
         AudioCountsDto Audio,
         int Review,
         IReadOnlyList<Guid> VolumeIds,
@@ -67,7 +74,7 @@ namespace Read2Me.App.Api
         {
             endpoints.MapGet("/api/projects/{folder}/status", GetProjectStatusAsync)
                 .ReadsAt()
-                .WithSummary("Whole-project roll-up: content, cast and voice counts, item/attribution/audio/review remaining, per-node summaries, " +
+                .WithSummary("Whole-project roll-up: content, cast and voice counts, item/attribution/audio/review remaining, lines waiting for a delivery cue, per-node summaries, " +
                              "pause paragraphs, the confirmed or skipped Pipeline step checkpoints (step id → state, stale, at; only steps with a row) " +
                              "and the book revision they were read at.");
             endpoints.MapGet("/api/projects/{folder}/nodes/{level}/{id:guid}/status", GetNodeStatusAsync)
@@ -91,6 +98,7 @@ namespace Read2Me.App.Api
             var volumeIds = (await content.GetVolumesAsync(folderId)).Select(v => v.Id).ToList();
             var itemCounts = await audio.GetNodeAudioItemCountsAsync(folderId);
             var cast = await characters.GetCastCountsAsync(folderId, ct);
+            var waitingCues = await characters.GetWaitingCueCountsAsync(folderId, ct);
 
             var nodes = nodeStatus.NodeIds(folderId)
                 .ToDictionary(id => id.ToString(), id => nodeStatus.StatusForNode(folderId, id));
@@ -110,6 +118,7 @@ namespace Read2Me.App.Api
                     seed.Count(r => r.Unattributed > 0),
                     volumes.Any(v => v.AttributionProcessing),
                     volumes.Sum(v => v.AttributionQueued)),
+                WaitingCues: new WaitingCueCountsDto(waitingCues.Lines, waitingCues.ScriptLines),
                 Audio: new AudioCountsDto(nodeStatus.AudioRemainingForFolder(folderId)),
                 Review: seed.Count(r => r.Review > 0),
                 VolumeIds: volumeIds,
