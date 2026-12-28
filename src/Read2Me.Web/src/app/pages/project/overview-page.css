@@ -79,18 +79,17 @@
     font-size: var(--r2m-text-md);
   }
   .script-note__head {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: var(--r2m-space-2);
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: var(--r2m-space-2);
 
-    > span {
-      flex: 0 1 auto;
-      min-width: 0;
-    }
     > .r2m-icon {
       color: var(--r2m-text-muted);
     }
+  }
+  .script-note__toggle {
+    grid-column: 1 / -1;
+    justify-self: start;
   }
   .script-note__chapter {
     margin-top: var(--r2m-space-3);
