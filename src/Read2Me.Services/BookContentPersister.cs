@@ -99,7 +99,7 @@ namespace Read2Me.Services
             ScriptSpeech speech, IReadOnlyDictionary<string, Character> speakers, ScriptTally tally)
         {
             var speaker = speakers.GetValueOrDefault(speech.Label);
-            var (cue, parts) = TakeCue(speech.Parts);
+            var (cue, parts) = TakeCue(speech.Parts, speakers.Values);
             tally.Add(speech, speaker, parts);
             foreach (var part in parts)
             {
@@ -120,9 +120,10 @@ namespace Read2Me.Services
 
         /// <summary>
         /// Takes the opening directions that are about delivery out of the parts. Several make one cue, as long as it
-        /// fits the limit for one direction.
+        /// fits the limit for one direction. A speaker's name (<c>[Jack.]</c>) says whom the line is for.
         /// </summary>
-        private static (string? Cue, List<ScriptPart> Parts) TakeCue(IReadOnlyList<ScriptPart> parts)
+        private static (string? Cue, List<ScriptPart> Parts) TakeCue(
+            IReadOnlyList<ScriptPart> parts, IEnumerable<Character> speakers)
         {
             if (!parts.Any(p => p.Kind is ScriptPartKind.Spoken)) return (null, [.. parts]);
 
@@ -131,6 +132,7 @@ namespace Read2Me.Services
             foreach (var part in parts)
             {
                 var own = part.Kind is ScriptPartKind.OpeningDirection ? ScriptDirection.CueOf(part.Text) : null;
+                if (own is not null && speakers.Any(s => own.Equals(s.Name, StringComparison.OrdinalIgnoreCase))) own = null;
                 var both = cue is null || own is null ? own : $"{cue}, {own}";
                 if (both is { Length: <= ScriptDirection.MaxCueLength }) cue = both;
                 else rest.Add(part);

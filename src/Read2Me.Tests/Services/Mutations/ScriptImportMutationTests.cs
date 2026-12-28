@@ -92,6 +92,17 @@ public class ScriptImportMutationTests : ProjectDbTestBase
             (await ItemsAsync()).Select(i => (i.Text!, i.VoiceInstructions)));
     }
 
+    /// <summary>A name in the bracket says whom the line is for, and one word can't be told from a mood by itself.</summary>
+    [Fact]
+    public async Task TheNameOfASpeaker_IsNoCue()
+    {
+        await SeedEmptyProjectAsync();
+
+        await ImportAsync(Opened("[Jack.]", "(sadly)"));
+
+        Assert.Equal([("[Jack.]", null), ("Yes.", "sadly")], (await ItemsAsync()).Select(i => (i.Text!, i.VoiceInstructions)));
+    }
+
     [Fact]
     public async Task CuesThatTogetherPass80Characters_AreReadByTheNarratorFromThereOn()
     {

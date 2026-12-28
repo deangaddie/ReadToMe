@@ -46,6 +46,20 @@ public class ScriptDirectionTests
     [InlineData("[With a scornful smile.]")] // a part of the body
     [InlineData("[Gravely, hat in hand.]")] // a prop
     [InlineData("[]")]
+    [InlineData("[_Beneath._]")] // Hamlet
+    [InlineData("[Later.]")]
+    [InlineData("[Tomorrow night.]")]
+    [InlineData("[Upstage.]")]
+    [InlineData("[Off-stage.]")]
+    [InlineData("[Upstairs.]")]
+    [InlineData("[Elsewhere.]")]
+    [InlineData("[Nearby.]")]
+    [InlineData("[Unseen.]")]
+    [InlineData("[Asleep.]")]
+    [InlineData("[Music.]")]
+    [InlineData("[Thunder.]")]
+    [InlineData("[Curtain.]")]
+    [InlineData("[Blackout.]")]
     public void AnythingElse_IsNoCue(string direction) => Assert.Null(ScriptDirection.CueOf(direction));
 
     [Fact]

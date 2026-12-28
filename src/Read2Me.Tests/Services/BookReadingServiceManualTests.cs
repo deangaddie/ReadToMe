@@ -186,6 +186,25 @@ public class BookReadingServiceManualTests : IAsyncDisposable
             Assert.Single(book.Volumes).Parts.Select(p => $"{p.Title ?? "-"}: {string.Join(", ", p.Chapters.Select(c => c.Title ?? "-"))}"));
     }
 
+    /// <summary>A rule sees every printed line, as it does in a file without a script.</summary>
+    [Fact]
+    public async Task ReadManually_TextFile_SplitsAtEveryHeadingInABlock()
+    {
+        await File.WriteAllTextAsync(Path.Combine(_tempDir, "book.txt"),
+            $"ACT I\nSCENE I\nThe hall.\n\n{Scene}\n\nACT II\nSCENE I\nThe garden,\nin June.\n\n{Scene}\n\n* * *\nSCENE II\nThe garden.\n\n{Scene}");
+        await SeedDbProjectAsync("book.txt", BookFileType.Text);
+
+        var book = await _sut.ReadBookManuallyAsync(FolderName, new ManualReadOptions(HasVolumes: false, HasParts: true,
+            VolumeRule: null, PartRule: new(SplitDetectionMode.Prefix, "ACT"), ChapterRule: new(SplitDetectionMode.Prefix, "SCENE")));
+
+        Assert.Equal(["ACT I: SCENE I", "ACT II: SCENE I, SCENE II"],
+            Assert.Single(book.Volumes).Parts.Select(p => $"{p.Title}: {string.Join(", ", p.Chapters.Select(c => c.Title))}"));
+        var garden = book.Volumes[0].Parts[1].Chapters;
+        Assert.Equal("The garden, in June.", garden[0].Paragraphs[0].Text);
+        Assert.Equal("* * *", garden[0].Paragraphs[^1].Text);
+        Assert.Equal("The garden.", garden[1].Paragraphs[0].Text);
+    }
+
     // No line of these files matches the rule, so all the text comes back as one chapter.
     private async Task<List<string>> ReadUnsplitAsync()
     {

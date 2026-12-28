@@ -187,6 +187,10 @@ public class FountainReaderTests
     }
 
     [Fact]
+    public void SplitRules_SeeEveryLineOfABlock() => Assert.Equal(
+        ["-: Dark.", "Part A: ", "Part B: It rains. All day."], Split("Dark.\n\nPart A\nPart B\nIt rains.\nAll day.", "Part"));
+
+    [Fact]
     public void SplitRules_KeepActionWhole() => Assert.All(
         FountainReader.Read("Part A\nIt \"rains\".", new ManualReadOptions(false, false, null, null, new(SplitDetectionMode.Prefix, "Part")))
             .Volumes[0].Parts[0].Chapters.SelectMany(c => c.Paragraphs),

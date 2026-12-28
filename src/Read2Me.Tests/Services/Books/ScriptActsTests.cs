@@ -70,6 +70,26 @@ public class ScriptActsTests
     }
 
     [Theory]
+    [InlineData("ACT V")]
+    [InlineData("Act 5. A street.")]
+    public void AnInductionAfterTheContentsList_IsNotItsLastAct(string last)
+    {
+        // The Taming of the Shrew: speeches stand between the contents list and the first act.
+        var chapters = Read("Contents", "INDUCTION", "ACT IV", last, "INDUCTION", Talk(), "ACT IV", Talk(), "ACT V", Talk());
+
+        Assert.Equal([null, "ACT IV", "ACT V"], chapters.Select(c => c.Title));
+        Assert.Equal(5, chapters[0].Paragraphs.Count(p => p.Script is not null));
+    }
+
+    [Fact]
+    public void TwoPlaysInOneFile_KeepTheirActs()
+    {
+        string[] play = ["ACT I", "ACT II", "ACT I", Talk(), "ACT II", Talk()];
+
+        Assert.Equal([null, "ACT I", "ACT II", "ACT I", "ACT II"], Read([.. play, .. play]).Select(c => c.Title));
+    }
+
+    [Theory]
     [InlineData(4, false)]
     [InlineData(5, true)]
     public void AnAct_NeedsFiveSpeeches(int speeches, bool starts)
@@ -125,6 +145,31 @@ public class ScriptActsTests
         Assert.Null(chapters[0].Paragraphs[0].Script);
         Assert.Equal("Morning-room in Algernon’s flat. The room is furnished.", chapters[0].Paragraphs[0].Text);
         Assert.Equal(6, chapters[0].Paragraphs.Count);
+    }
+
+    [Theory]
+    [InlineData("ACT I. A room furnished comfortably, but not\nextravagantly.", "ACT I. A room furnished comfortably, but not extravagantly.", null)]
+    [InlineData("ACT I. A room furnished comfortably, but not\nextravagantly. A door\nto the right.", "ACT I. A room furnished comfortably, but not extravagantly.", "A door to the right.")]
+    [InlineData("ACT I. The garden of Mr. Hale, at the end of the long and\nLeafy Lane. Evening.", "ACT I. The garden of Mr. Hale, at the end of the long and Leafy Lane.", "Evening.")]
+    [InlineData("ACT I. A room furnished comfortably, but not\nextravagantly", "ACT I. A room furnished comfortably, but not extravagantly", null)]
+    [InlineData("ACT I. A garden\nMorning.", "ACT I. A garden", "Morning.")]
+    [InlineData("ACT I. A garden.\na bench stands in it.", "ACT I. A garden.", "a bench stands in it.")]
+    public void AHeadingWrappedOverTwoLines_IsReadToItsFullStop(string text, string title, string? rest)
+    {
+        var chapter = Assert.Single(Read(text, Talk()));
+
+        Assert.Equal(title, chapter.Title);
+        Assert.Equal(rest is null ? [] : [rest], chapter.Paragraphs.Where(p => p.Script is null).Select(p => p.Text));
+        Assert.Equal(5, chapter.Paragraphs.Count(p => p.Script is not null));
+    }
+
+    [Fact]
+    public void AWrappedHeadingEndsAtASpeech()
+    {
+        var chapter = Assert.Single(Read("ACT I. A room furnished comfortably, but not\nJACK. Good evening.", Talk()));
+
+        Assert.Equal("ACT I. A room furnished comfortably, but not", chapter.Title);
+        Assert.Equal(6, chapter.Paragraphs.Count(p => p.Script is not null));
     }
 
     [Fact]

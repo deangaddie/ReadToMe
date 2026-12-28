@@ -34,6 +34,14 @@ public static partial class ScriptDirection
         seated kneeling masked disguised dressed undressed armed veiled left right centre center reading writing pause silence
         beat same back down up out in over here there everybody everyone omnes continued cont'd voice-over v.o o.s only
         as before red pale white crimson scarlet family reply july italy fly directly immediately presently finally instantly
+        beneath underneath overhead aloft yonder upstairs downstairs upstage downstage backstage offscreen onstage elsewhere anywhere
+        somewhere nowhere everywhere nearby near opposite indoors outdoors abroad aboard ashore away ahead onward
+        forward backward forwards backwards hence thither hither around across between beyond
+        later earlier afterwards afterward after soon meanwhile tomorrow today tonight yesterday morning noon afternoon evening
+        night midnight dawn dusk ago since until
+        music song solo duet dance tableau thunder lightning rain wind bell telephone knock applause curtain blackout
+        lights light dark darkness spotlight fade chorus interval intermission entrance prologue epilogue ditto end finis
+        asleep awake unseen hidden invisible concealed dead unconscious naked bareheaded barefoot
         """);
 
     /// <summary>Words for the voice itself, which "in a ..." or "with ..." may be about.</summary>

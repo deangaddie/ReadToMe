@@ -89,7 +89,7 @@ public static partial class ScriptDetector
         foreach (var (from, to) in sections)
         {
             result.AddRange(blocks[next..from].SelectMany(b => b.Sources));
-            var speeches = SplitAtLabels(blocks[from..(to + 1)]);
+            var speeches = SplitAtLabels([.. blocks[from..(to + 1)].Where(b => b.Lines.Count > 0)]);
             var round = RoundBracketsAreDirections(speeches);
             result.AddRange(speeches.Select(b => ToParagraph(b, round)));
             next = to + 1;
@@ -113,9 +113,20 @@ public static partial class ScriptDetector
     {
         var blocks = ToBlocks(paragraphs);
         if (headings is { } level) blocks = SeparateHeadings(blocks, level);
-        foreach (var block in blocks) block.Label = LabelOf(block.Lines);
+        var inTheBook = true;
+        foreach (var block in blocks)
+        {
+            // Two books may stand in one file.
+            if (block.Lines.Select(l => GutenbergMark().Match(l)).LastOrDefault(m => m.Success) is { } mark)
+                inTheBook = mark.Groups["mark"].Value is "START";
+            block.Label = inTheBook ? LabelOf(block.Lines) : null;
+        }
         return (blocks, FindSections(blocks));
     }
+
+    // Project Gutenberg's licence follows the END mark, and "START: FULL LICENSE" stands in it.
+    [GeneratedRegex(@"^\*{3}\s*(?<mark>START|END) OF TH(?:E|IS) PROJECT GUTENBERG", RegexOptions.CultureInvariant)]
+    private static partial Regex GutenbergMark();
 
     // ── printed paragraphs ───────────────────────────────────────────────
 
@@ -146,7 +157,7 @@ public static partial class ScriptDetector
 
     // A title's full stop is part of the name, and a title may be in small letters among capitals.
     private const string CapitalName =
-        @"(?:(?:MRS?|MS|DR|ST|Mrs?|Ms|Dr|St|REV|Rev|HON|Hon|CAPT|Capt|SGT|Sgt)\.\s|Miss\s|" + CapitalWord + @"\s(?:and\s|of\s)?){0,6}" + CapitalWord;
+        @"(?:(?:MRS?|MS|DR|ST|Mrs?|Ms|Dr|St|REV|Rev|HON|Hon|CAPT|Capt|SGT|Sgt)\.\s(?:and\s)?|Miss\s|" + CapitalWord + @"\s(?:and\s|of\s)?){0,6}" + CapitalWord;
 
     private const string PlainName = @"\p{Lu}[\p{L}’'-]*\.?(?:\s(?:\p{Lu}[\p{L}’'-]*\.?|of|the)){0,4}";
 
@@ -173,8 +184,9 @@ public static partial class ScriptDetector
     [GeneratedRegex(@"^(?<dir>" + Direction + @")[.,]?\s*(?<speech>.*)$")]
     private static partial Regex OpeningDirection();
 
-    // Words that head a part of a book or a letter (also last: FIRST ACT), a title with no name, and numbers.
-    [GeneratedRegex(@"^(?:(?:CHAPTER|BOOK|PART|VOLUME|VOL|ACT|SCENE|SECTION|CANTO|LETTER|STAVE|NOTE|FIG|FIGURE|PLATE|TABLE|APPENDIX)\b|(?:MY\s+)?DEAR\b|(?:.*\s)?(?:MRS?|MS|DR|ST|REV|HON|CAPT|SGT|ACT|SCENE)$|MISS$|BY\b|INT$|EXT$|[\p{N}\W]+$|[IVXLC]+$)", RegexOptions.IgnoreCase)]
+    // Words that head a part of a book or a letter (also last: FIRST ACT), a title with no name, and numbers. VIC and LIL
+    // are no numbers. Whole-word headers are in HeaderWords.
+    [GeneratedRegex(@"^(?:(?:CHAPTER|BOOK|PART|VOLUME|VOL|ACT|SCENE|SECTION|CANTO|LETTER|STAVE|NOTE|FIG|FIGURE|PLATE|TABLE|APPENDIX)\b|(?:MY\s+)?DEAR\b|(?:.*\s)?(?:MRS?|MS|DR|ST|REV|HON|CAPT|SGT|ACT|SCENE)$|MISS$|BY\b|INT$|EXT$|[\p{N}\W]+$|C{0,3}(?:XC|XL|L?X{0,3})(?:IX|IV|V?I{0,3})$)", RegexOptions.IgnoreCase)]
     private static partial Regex NeverALabel();
 
     [GeneratedRegex(@"\s\p{Lu}$")]
@@ -203,7 +215,7 @@ public static partial class ScriptDetector
     private static string Clean(string text) => text.Replace("_", "").Trim();
 
     // "SUSAN B." is a name cut at its middle initial.
-    private static bool IsName(Match m) => !NeverALabel().IsMatch(m.Groups["name"].Value)
+    private static bool IsName(Match m) => !NeverALabel().IsMatch(m.Groups["name"].Value) && !IsHeader(m.Groups["name"].Value)
         && !(m.Groups["end"].Value == "." && EndsInAnInitial().IsMatch(m.Groups["name"].Value));
 
     private static bool IsInCapitals(Match m) => m.Groups["name"].Value.Count(char.IsUpper) >= 2;
@@ -309,15 +321,17 @@ public static partial class ScriptDetector
 
     private static bool IsConversation(List<Block> blocks, List<int> run)
     {
+        var keys = Evidence([.. run.Select(i => blocks[i].Label!.Key)]);
         var seen = new HashSet<string>();
         string? last = null;
         var returns = 0;
-        foreach (var key in run.Select(i => blocks[i].Label!.Key))
+        foreach (var key in keys)
         {
             if (key != last && !seen.Add(key)) returns++;
             last = key;
         }
-        return run.Count >= MinSpeeches && seen.Count >= 2 && returns >= MinReturns;
+        return keys.Count >= MinSpeeches && seen.Count >= 2 && returns >= MinReturns
+            && !IsAWordList(keys) && !IsAForm(keys);
     }
 
     // ── speeches ─────────────────────────────────────────────────────────
