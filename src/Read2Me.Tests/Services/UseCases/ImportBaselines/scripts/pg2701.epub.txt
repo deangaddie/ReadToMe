@@ -1,0 +1,141 @@
+90fd9759041c56e9	0	0	(the book itself)
+b4082568814c20f6	144	144	MOBY-DICK; or, THE WHALE.
+1928218baeefc66a	21	24	(Supplied by a Late Consumptive Usher to a Grammar School.)
+2b2ae2acc7f96ea8	91	199	EXTRACTS.
+de4e46553264477e	16	16	CHAPTER 1. Loomings.
+996435b338a3ffb5	13	31	CHAPTER 2. The Carpet-Bag.
+14546466cb54a626	75	142	CHAPTER 3. The Spouter-Inn.
+12796b7e0435710c	8	12	CHAPTER 4. The Counterpane.
+debd2078a1ea9fc0	10	11	CHAPTER 5. Breakfast.
+f06a704a4fe74bcf	10	10	CHAPTER 6. The Street.
+c494a8b3f3c1a576	11	11	CHAPTER 7. The Chapel.
+804164e4b6b53435	8	11	CHAPTER 8. The Pulpit.
+816edf1188c711ca	24	32	CHAPTER 9. The Sermon.
+15701859795ac7a7	11	12	CHAPTER 10. A Bosom Friend.
+81ea2588a9bcb9fd	5	5	CHAPTER 11. Nightgown.
+2dd0de7bef71a540	9	9	CHAPTER 12. Biographical.
+95b38eeb51883876	16	37	CHAPTER 13. Wheelbarrow.
+a78aaae4eafeefe2	6	6	CHAPTER 14. Nantucket.
+dadbdf6d0bc22964	17	46	CHAPTER 15. Chowder.
+baa3e2562f44e2b5	83	132	CHAPTER 16. The Ship.
+eb2621cf2bd9b6c6	31	70	CHAPTER 17. The Ramadan.
+468b102a3478f703	28	69	CHAPTER 18. His Mark.
+1edb7b2fa03ddb13	36	59	CHAPTER 19. The Prophet.
+eec5fe8c087ed9c4	9	9	CHAPTER 20. All Astir.
+b0e87061664a5739	39	76	CHAPTER 21. Going Aboard.
+afaa4efe7e21d9a2	23	37	CHAPTER 22. Merry Christmas.
+10ba3a978ec6cc86	5	5	CHAPTER 23. The Lee Shore.
+e508656c6a6abbfe	24	26	CHAPTER 24. The Advocate.
+aeb1fd9d9feb7a12	5	5	CHAPTER 25. Postscript.
+187484968a20cae6	7	16	CHAPTER 26. Knights and Squires.
+3e30dd54b35864e1	10	10	CHAPTER 27. Knights and Squires.
+b793e97c9f0b3061	8	11	CHAPTER 28. Ahab.
+bea93f0ae58c8592	11	21	CHAPTER 29. Enter Ahab; to Him, Stubb.
+444a0e04b289a9c9	5	8	CHAPTER 30. The Pipe.
+be4ffa11cac93aa6	8	8	CHAPTER 31. Queen Mab.
+87d32260706ef4e0	48	72	CHAPTER 32. Cetology.
+cf397cd385496fa4	8	8	CHAPTER 33. The Specksnyder.
+f5f443bc6c18469d	12	18	CHAPTER 34. The Cabin-Table.
+a7d263a345b5d13b	14	30	CHAPTER 35. The Mast-Head.
+8d42e173cd273c00	52	103	CHAPTER 36. The Quarter-Deck.
+4d4f2eadf705cd5a	6	6	CHAPTER 37. Sunset.
+762554d3e0d7ad6b	5	5	CHAPTER 38. Dusk.
+5fe4a8c6d84873c9	6	6	CHAPTER 39. First Night-Watch.
+f84a86bda6aa46b2	52	52	CHAPTER 40. Midnight, Forecastle.
+f81afce94bbd9a2b	25	29	CHAPTER 41. Moby Dick.
+70bb42fcc39adb80	32	39	CHAPTER 42. The Whiteness of the Whale.
+212409236337873d	14	14	CHAPTER 43. Hark!
+1295ab46d7778b88	13	14	CHAPTER 44. The Chart.
+19b93602bae5094f	26	39	CHAPTER 45. The Affidavit.
+4bd384b167fb9ecf	7	7	CHAPTER 46. Surmises.
+e296f6b4eb081fbf	15	18	CHAPTER 47. The Mat-Maker.
+f791daa62a1fff7f	52	89	CHAPTER 48. The First Lowering.
+43a1da5a9b410db6	10	22	CHAPTER 49. The Hyena.
+37dceb5b0cd3e568	9	13	CHAPTER 50. Ahab’s Boat and Crew. Fedallah.
+bb4ff1cdfaf1b6ff	13	15	CHAPTER 51. The Spirit-Spout.
+5d446290a1c4bbc2	9	12	CHAPTER 52. The Albatross.
+61520be2ba4df2ac	10	20	CHAPTER 53. The Gam.
+aac2599cc9d744b6	113	116	CHAPTER 54. The Town-Ho’s Story.
+4d600d9da53d3fb7	15	34	CHAPTER 55. Of the Monstrous Pictures of Whales.
+a2a76f3187e68722	9	11	CHAPTER 56. Of the Less Erroneous Pictures of Whales, and the True Pictures of Whaling Scenes.
+40d06f89a46eb405	12	14	CHAPTER 57. Of Whales in Paint; in Teeth; in Wood; in Sheet-Iron; in Stone; in Mountains; in Stars.
+21206c8e76e160d1	13	15	CHAPTER 58. Brit.
+7b307b7d9c498d60	14	17	CHAPTER 59. Squid.
+5023b936cf550485	11	15	CHAPTER 60. The Line.
+4af9a21edc0a92af	25	50	CHAPTER 61. Stubb Kills a Whale.
+468288f7cd8072ea	6	8	CHAPTER 62. The Dart.
+aa0db26159cfc1fe	6	6	CHAPTER 63. The Crotch.
+6201a4b9f4f0d383	60	103	CHAPTER 64. Stubb’s Supper.
+438c8068299c5692	8	12	CHAPTER 65. The Whale as a Dish.
+fa45668d482b9a90	6	8	CHAPTER 66. The Shark Massacre.
+ff241de5666c4cc9	4	6	CHAPTER 67. Cutting In.
+8290fb6963c6be1a	9	9	CHAPTER 68. The Blanket.
+d861354dc711c3c4	7	7	CHAPTER 69. The Funeral.
+bb39fc04fa073c10	12	18	CHAPTER 70. The Sphynx.
+6e0a82fac07f4cbf	30	56	CHAPTER 71. The Jeroboam’s Story.
+b9e2697eeef5432f	21	37	CHAPTER 72. The Monkey-Rope.
+09bf57ab66cad6bf	43	56	CHAPTER 73. Stubb and Flask kill a Right Whale; and Then Have a Talk over Him.
+6d9a1baf72df94f4	15	18	CHAPTER 74. The Sperm Whale’s Head—Contrasted View.
+519bbc76ce6f35e7	12	31	CHAPTER 75. The Right Whale’s Head—Contrasted View.
+1dc034c21ada9400	5	5	CHAPTER 76. The Battering-Ram.
+111eaec2aa5970af	9	9	CHAPTER 77. The Great Heidelburgh Tun.
+4f995b0cba4df1f9	16	25	CHAPTER 78. Cistern and Buckets.
+2a9b48f40649afdc	7	9	CHAPTER 79. The Prairie.
+1eede8118612704b	8	8	CHAPTER 80. The Nut.
+a2839cb01eb6647f	49	88	CHAPTER 81. The Pequod Meets The Virgin.
+348e295ce998b9b6	10	12	CHAPTER 82. The Honor and Glory of Whaling.
+c50c9765848366b8	6	16	CHAPTER 83. Jonah Historically Regarded.
+64627f29e0ad7648	9	11	CHAPTER 84. Pitchpoling.
+93f2e5694657259d	13	13	CHAPTER 85. The Fountain.
+32942a075c06c57e	16	16	CHAPTER 86. The Tail.
+206d969c2fab7fdd	36	48	CHAPTER 87. The Grand Armada.
+b1f961cf4ef6de7d	12	12	CHAPTER 88. Schools and Schoolmasters.
+10e9a7428a14d39b	18	18	CHAPTER 89. Fast-Fish and Loose-Fish.
+e3cd037c0d6f0f8d	22	31	CHAPTER 90. Heads or Tails.
+a2b71b83354990e3	51	81	CHAPTER 91. The Pequod Meets The Rose-Bud.
+d58dcd33a4df9860	8	8	CHAPTER 92. Ambergris.
+c9ce2fbdf323f5a9	15	20	CHAPTER 93. The Castaway.
+b9e7f453755e6633	14	14	CHAPTER 94. A Squeeze of the Hand.
+c8a71e82797da36c	5	5	CHAPTER 95. The Cassock.
+3d9a8446701bafd9	13	20	CHAPTER 96. The Try-Works.
+2c03bd2a02130536	4	4	CHAPTER 97. The Lamp.
+a40c98efe1587829	9	11	CHAPTER 98. Stowing Down and Clearing Up.
+a74981950ec6947d	23	27	CHAPTER 99. The Doubloon.
+f3594f4c6a72f8ba	43	100	The Pequod, of Nantucket, Meets the Samuel Enderby, of London.
+e081d0d9e53f5948	14	30	CHAPTER 101. The Decanter.
+b33bb764a40c648b	15	23	CHAPTER 102. A Bower in the Arsacides.
+c03eaeb565cdb73e	12	12	CHAPTER 103. Measurement of The Whale’s Skeleton.
+4e1956228b467a89	12	12	CHAPTER 104. The Fossil Whale.
+0dc40207ab17658c	16	16	CHAPTER 105. Does the Whale’s Magnitude Diminish?—Will He Perish?
+686f16dc401ff55e	7	7	CHAPTER 106. Ahab’s Leg.
+5a4874bee4223d71	8	8	CHAPTER 107. The Carpenter.
+da504dbeecceb649	37	37	The Deck—First Night Watch.
+074febe999a39085	21	32	CHAPTER 109. Ahab and Starbuck in the Cabin.
+341237599c5af351	20	26	CHAPTER 110. Queequeg in His Coffin.
+5ebf19530561ba45	5	6	CHAPTER 111. The Pacific.
+2944eb6def0395f8	9	10	CHAPTER 112. The Blacksmith.
+9304d5ce4fe92697	29	49	CHAPTER 113. The Forge.
+7e20d6095b047bbf	11	11	CHAPTER 114. The Gilder.
+5d02640339fa95c4	15	21	CHAPTER 115. The Pequod Meets The Bachelor.
+fb0238a9370811f3	8	8	CHAPTER 116. The Dying Whale.
+e8a4fd57c7d74321	16	22	CHAPTER 117. The Whale Watch.
+5d1ce1b8dda8e091	9	18	CHAPTER 118. The Quadrant.
+4d911d1fa8c517e3	39	71	CHAPTER 119. The Candles.
+7c8a6931fc974c03	8	8	CHAPTER 120. The Deck Towards the End of the First Night Watch.
+21a98adc775f8027	6	6	CHAPTER 121. Midnight.—The Forecastle Bulwarks.
+effe85d30529dc21	3	3	CHAPTER 122. Midnight Aloft.—Thunder and Lightning.
+e807d5dc437efc99	14	19	CHAPTER 123. The Musket.
+3a84f9bbcd0e10d4	22	30	CHAPTER 124. The Needle.
+b1cf2ada2f8b36c9	30	39	CHAPTER 125. The Log and Line.
+a44e413712d7f9ae	20	29	CHAPTER 126. The Life-Buoy.
+ad9448331b0cbf7b	24	24	CHAPTER 127. The Deck.
+b6345abd04a7ca7c	20	37	CHAPTER 128. The Pequod Meets The Rachel.
+6f28e8f010a57108	11	11	CHAPTER 129. The Cabin.
+9eabbd9c65b6fb59	16	25	CHAPTER 130. The Hat.
+b18ebf5a9b84e32b	13	26	CHAPTER 131. The Pequod Meets The Delight.
+149ae869918984cc	20	20	CHAPTER 132. The Symphony.
+a085953fdd4664e6	52	78	CHAPTER 133. The Chase—First Day.
+686da1249e4a6440	48	73	CHAPTER 134. The Chase—Second Day.
+79a7fe1b6832fe10	64	92	CHAPTER 135. The Chase.—Third Day.
+de7ddf06d0c0a034	3	4	“AND I ONLY AM ESCAPED ALONE TO TELL THEE” Job.
+9d9eafd33ed313de	47	70	THE FULL PROJECT GUTENBERG™ LICENSE

@@ -9,15 +9,7 @@ namespace Read2Me.Services.Books
         {
             logger.LogInformation("Reading text file: {Path}", filePath);
 
-            var text = await File.ReadAllTextAsync(filePath, cancellationToken);
-            var lines = text.Split('\n', StringSplitOptions.TrimEntries);
-
-            var paragraphs = new List<ParagraphContent>();
-            foreach (var line in lines)
-            {
-                if (!string.IsNullOrEmpty(line))
-                    paragraphs.Add(new ParagraphContent(line));
-            }
+            var paragraphs = await ReadParagraphsAsync(filePath, cancellationToken);
 
             var chapterTitle = Path.GetFileNameWithoutExtension(filePath);
             logger.LogInformation("Text file parsed: {Count} paragraph(s)", paragraphs.Count);
@@ -29,6 +21,21 @@ namespace Read2Me.Services.Books
                     ])
                 ])
             ]);
+        }
+
+        /// <summary>One paragraph per line that isn't blank. Each remembers whether a blank line stood before it.</summary>
+        public async Task<List<ParagraphContent>> ReadParagraphsAsync(string filePath, CancellationToken cancellationToken = default)
+        {
+            var text = await File.ReadAllTextAsync(filePath, cancellationToken);
+            var paragraphs = new List<ParagraphContent>();
+            var afterBlank = true;
+            foreach (var line in text.Split('\n', StringSplitOptions.TrimEntries))
+            {
+                if (line.Length > 0)
+                    paragraphs.Add(new ParagraphContent(line) { ContinuesPrevious = !afterBlank });
+                afterBlank = line.Length == 0;
+            }
+            return paragraphs;
         }
     }
 }

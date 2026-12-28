@@ -5,17 +5,45 @@ namespace Read2Me.Services.Books
 {
     public static partial class ManualBookReader
     {
-        public static BookContent Read(List<string> lines, ManualReadOptions options)
-        {
-            var nonEmpty = new List<string>();
-            foreach (var l in lines)
-                if (!string.IsNullOrWhiteSpace(l))
-                    nonEmpty.Add(l);
+        /// <param name="isSpeech">Paragraphs besides those with a <see cref="ParagraphContent.Script"/> that no rule is checked against.</param>
+        public static BookContent Read(
+            List<ParagraphContent> paragraphs, ManualReadOptions options, Func<ParagraphContent, bool>? isSpeech = null) =>
+            Split(
+                [.. paragraphs.Where(p => !string.IsNullOrWhiteSpace(p.Text))
+                    .Select(p => new Line(p, p.Script is not null || isSpeech?.Invoke(p) == true))],
+                options);
 
-            return Split(nonEmpty, options);
+        /// <summary>
+        /// Script detection joins the lines of a text file's unlabelled paragraphs. A first line that matches a rule
+        /// becomes a paragraph of its own again, so a heading with no blank line after it still starts a section.
+        /// </summary>
+        public static List<ParagraphContent> SeparateHeadings(List<ParagraphContent> paragraphs, ManualReadOptions options)
+        {
+            List<SectionSplitRule> rules = [options.ChapterRule];
+            if (options.HasVolumes) rules.Add(options.VolumeRule!);
+            if (options.HasParts) rules.Add(options.PartRule!);
+
+            var result = new List<ParagraphContent>();
+            foreach (var p in paragraphs)
+            {
+                if (p is not { Script: null, Lines: [var heading, ..] lines } || !rules.Exists(r => IsMatch(heading, r)))
+                {
+                    result.Add(p);
+                    continue;
+                }
+                var rest = lines.Skip(1).ToList();
+                result.Add(new ParagraphContent(heading));
+                result.Add(new ParagraphContent(string.Join(" ", rest)) { Lines = rest.Count > 1 ? rest : null });
+            }
+            return result;
         }
 
-        private static BookContent Split(List<string> lines, ManualReadOptions options)
+        private readonly record struct Line(ParagraphContent Paragraph, bool IsSpeech)
+        {
+            public string Text => Paragraph.Text;
+        }
+
+        private static BookContent Split(List<Line> lines, ManualReadOptions options)
         {
             if (options.HasVolumes)
                 return SplitByVolumes(lines, options);
@@ -24,11 +52,11 @@ namespace Read2Me.Services.Books
             return SplitByChapters(lines, options, "Volume 1", null);
         }
 
-        private static BookContent SplitByVolumes(List<string> lines, ManualReadOptions options)
+        private static BookContent SplitByVolumes(List<Line> lines, ManualReadOptions options)
         {
             var volumes = new List<VolumeContent>();
             var currentTitle = "Volume 1";
-            var currentLines = new List<string>();
+            var currentLines = new List<Line>();
 
             void FlushVolume()
             {
@@ -49,7 +77,7 @@ namespace Read2Me.Services.Books
                 {
                     if (currentLines.Count > 0 || volumes.Count > 0)
                         FlushVolume();
-                    currentTitle = line;
+                    currentTitle = line.Text;
                     currentLines = [];
                 }
                 else
@@ -65,11 +93,11 @@ namespace Read2Me.Services.Books
             return new BookContent(volumes);
         }
 
-        private static BookContent SplitByParts(List<string> lines, ManualReadOptions options, string volumeTitle)
+        private static BookContent SplitByParts(List<Line> lines, ManualReadOptions options, string volumeTitle)
         {
             var parts = new List<PartContent>();
             string? currentTitle = null;
-            var currentLines = new List<string>();
+            var currentLines = new List<Line>();
 
             void FlushPart()
             {
@@ -86,7 +114,7 @@ namespace Read2Me.Services.Books
                 {
                     if (currentLines.Count > 0 || parts.Count > 0)
                         FlushPart();
-                    currentTitle = line;
+                    currentTitle = line.Text;
                     currentLines = [];
                 }
                 else
@@ -102,7 +130,7 @@ namespace Read2Me.Services.Books
             return new BookContent([new VolumeContent(volumeTitle, parts)]);
         }
 
-        private static BookContent SplitByChapters(List<string> lines, ManualReadOptions options, string volumeTitle, string? partTitle)
+        private static BookContent SplitByChapters(List<Line> lines, ManualReadOptions options, string volumeTitle, string? partTitle)
         {
             var chapters = new List<ChapterContent>();
             string? currentTitle = null;
@@ -119,12 +147,12 @@ namespace Read2Me.Services.Books
                 {
                     if (currentParas.Count > 0 || chapters.Count > 0)
                         FlushChapter();
-                    currentTitle = line;
+                    currentTitle = line.Text;
                     currentParas = [];
                 }
                 else
                 {
-                    currentParas.Add(new ParagraphContent(line));
+                    currentParas.Add(line.Paragraph);
                 }
             }
             FlushChapter();
@@ -134,6 +162,8 @@ namespace Read2Me.Services.Books
 
             return new BookContent([new VolumeContent(volumeTitle, [new PartContent(partTitle, chapters)])]);
         }
+
+        private static bool IsMatch(Line line, SectionSplitRule rule) => !line.IsSpeech && IsMatch(line.Text, rule);
 
         private static bool IsMatch(string line, SectionSplitRule rule)
         {

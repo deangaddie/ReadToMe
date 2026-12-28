@@ -47,12 +47,9 @@ namespace Read2Me.Services.Books
             return new EpubReadResult(content, epub.CoverImage);
         }
 
-        /// <summary>The EPUB's text alone, one line per paragraph in reading order, without its chapter structure.</summary>
-        public async Task<List<string>> ReadLinesAsync(string filePath) =>
-            (await GuardedEpub.LoadAsync(filePath, limits.Value)).ChapterFiles
-                .SelectMany(f => f.Html.Paragraphs)
-                .Select(p => p.Text)
-                .ToList();
+        /// <summary>The EPUB's text alone, without its chapter structure: the paragraphs of each file, in reading order.</summary>
+        public async Task<List<List<ParagraphContent>>> ReadFilesAsync(string filePath) =>
+            [.. (await GuardedEpub.LoadAsync(filePath, limits.Value)).ChapterFiles.Select(f => f.Html.Paragraphs)];
 
         // Builds a lookup keyed by "filePath#anchor" for TOC entries that share a file.
         // For files with no anchored entries the full ChapterContent is kept under plain "filePath".

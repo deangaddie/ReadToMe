@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Read2Me.Data;
+using Read2Me.Data.Entities;
 
 namespace Read2Me.Services.Mutations.Implementations;
 
@@ -46,6 +47,8 @@ public sealed class ImportBookContentMutationImplementation(IBookContentPersiste
         var facets = BookFacets.None;
         if (removed.Rows > 0 || added > 0) facets |= ReplacedFacets;
         facets |= removed.CheckpointFacet;
+        // A script's labels name its speakers, and those the roster lacked came with it.
+        if (db.ChangeTracker.Entries<Character>().Any(c => c.State is EntityState.Added)) facets |= BookFacets.Characters;
         // The cover is not Book content, but it is on the project row a Book View reads, so a commit
         // that only renamed it still has to reach open readers.
         if (coverNamed) facets |= BookFacets.ProjectPolicy;
