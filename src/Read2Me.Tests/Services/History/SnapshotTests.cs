@@ -1,4 +1,5 @@
 using Microsoft.Data.Sqlite;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 using Read2Me.Core.Configuration;
@@ -107,6 +108,21 @@ public class SnapshotTests : ProjectDbTestBase
         Assert.Empty(await CastAtAsync(started));
         Assert.Equal(["Alice"], await CastAtAsync(alice));
         Assert.Equal(["Alice", "Bob"], await CastAtAsync(bob));
+    }
+
+    [Fact]
+    public async Task AStepFromBeforeTheScriptLineMigration_OpensWithNoLabelAndNothingProtected()
+    {
+        await SeedAsync();
+        await CommitAsync(new CreateCharacterMutation(_folder, "Alice"));
+        var before = await TipAsync();
+        await RestartOnPriorSchemaAsync();
+
+        await using (var db = await OpenDbAsync()) // migrated on open
+            await CommitAsync(new SetItemDeliveryCueMutation(_folder, (await db.ParagraphItems.SingleAsync(TestContext.Current.CancellationToken)).Id, "softly"));
+
+        Assert.Equal((null, false, false, false), await RememberedAtAsync(before));
+        Assert.Equal((null, false, true, false), await RememberedAtAsync(await TipAsync()));
     }
 
     [Fact]
@@ -304,6 +320,15 @@ public class SnapshotTests : ProjectDbTestBase
     }
 
     private async Task<Guid> TipAsync() => (await History.ListAsync(_folder)).HeadStepId!.Value;
+
+    /// <summary>The seeded item's Script label, protections and Cue asked at <paramref name="stepId"/>.</summary>
+    private async Task<(string?, bool, bool, bool)> RememberedAtAsync(Guid stepId)
+    {
+        var opening = Assert.IsType<StepOpening.Opened>(await History.OpenStepAsync(_folder, stepId));
+        await using var db = opening.State.OpenContext();
+        var item = await db.ParagraphItems.SingleAsync();
+        return (item.ScriptLabel, item.SpeakerProtected, item.CueProtected, item.CueAsked);
+    }
 
     /// <summary>The named characters at <paramref name="stepId"/>, read as a request at <c>?at=</c> reads them.</summary>
     private async Task<string[]> CastAtAsync(Guid stepId)

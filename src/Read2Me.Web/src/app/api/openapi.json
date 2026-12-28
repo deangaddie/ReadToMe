@@ -4506,7 +4506,7 @@
         "type": "object"
       },
       "ParagraphItemDto": {
-        "description": "string ParagraphItemDto.OrderKey is the item's fractional position key within its paragraph (items\r\narrive already in that order). ApiItemType ParagraphItemDto.ItemType stays for older clients; new ones read\r\nbool ParagraphItemDto.IsPause and the speaker.",
+        "description": "string ParagraphItemDto.OrderKey is the item's fractional position key within its paragraph (items\r\narrive already in that order). ApiItemType ParagraphItemDto.ItemType stays for older clients; new ones read\r\nbool ParagraphItemDto.IsPause and the speaker. The last four are what a script line remembers (ADR 0020),\r\nread-only: string? ParagraphItemDto.ScriptLabel is the label as printed, bool ParagraphItemDto.SpeakerProtected and\r\nbool ParagraphItemDto.CueProtected mean no run changes that value, and bool ParagraphItemDto.CueAsked tells an\r\nempty cue a run answered \"plain\" from one never asked.",
         "properties": {
           "audioFileName": {
             "type": [
@@ -4521,6 +4521,12 @@
               "string"
             ]
           },
+          "cueAsked": {
+            "type": "boolean"
+          },
+          "cueProtected": {
+            "type": "boolean"
+          },
           "id": {
             "format": "uuid",
             "type": "string"
@@ -4533,6 +4539,15 @@
           },
           "orderKey": {
             "type": "string"
+          },
+          "scriptLabel": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "speakerProtected": {
+            "type": "boolean"
           },
           "text": {
             "type": [
@@ -4555,7 +4570,11 @@
           "audioFileName",
           "voiceInstructions",
           "orderKey",
-          "isPause"
+          "isPause",
+          "scriptLabel",
+          "speakerProtected",
+          "cueProtected",
+          "cueAsked"
         ],
         "type": "object"
       },

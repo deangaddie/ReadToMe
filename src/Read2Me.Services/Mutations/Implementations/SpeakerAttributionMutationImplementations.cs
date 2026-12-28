@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Read2Me.Data;
+using Read2Me.Data.Entities;
 using Read2Me.Services.Characters;
 
 namespace Read2Me.Services.Mutations.Implementations;
@@ -31,6 +32,16 @@ internal static class SpeakerEffects
         ParagraphItemIds = itemIds,
     };
 
+    /// <summary>
+    /// Stamps a speaker by hand. A Protected speaker stays protected when it is changed, so no run can
+    /// undo the correction; clearing it removes the protection (ADR 0020). Every other value is left alone.
+    /// </summary>
+    public static void StampByHand(ParagraphItem item, Guid? characterId)
+    {
+        item.CharacterId = characterId;
+        item.SpeakerProtected &= characterId is not null;
+    }
+
     public static BookMutationRejectedException NotFound(string what, Guid id) =>
         new(BookMutationRejection.NotFound, $"No {what} {id} to stamp a speaker on.");
 }
@@ -61,7 +72,7 @@ public sealed class SetItemSpeakerMutationImplementation : IBookMutationImplemen
         // and an item that had none gives a reader nothing to reread.
         var hadAudio = item.AudioFileName is not null;
 
-        item.CharacterId = mutation.CharacterId;
+        SpeakerEffects.StampByHand(item, mutation.CharacterId);
         item.AudioFileName = null;   // a hand-flip discards the item's audio (ADR-0006)
 
         return SpeakerEffects.Stamped([item.ParagraphId], [item.Id], hadAudio);
@@ -77,6 +88,10 @@ public sealed class SetItemSpeakerMutationImplementation : IBookMutationImplemen
 /// One exception, and it is what makes that gesture reversible: a Paragraph with <em>no</em> dialog
 /// left — every speech item narration, usually because the user just assigned the whole paragraph to
 /// the narrator — sweeps its narration instead.
+/// </para>
+/// <para>
+/// <c>VoiceInstructions</c> sent with a speaker is a cue typed by hand on every swept item, under
+/// <see cref="HandCue"/>'s rules; null leaves the cues alone.
 /// </para>
 /// </summary>
 public sealed class SetParagraphSpeakerMutationImplementation
@@ -98,6 +113,7 @@ public sealed class SetParagraphSpeakerMutationImplementation
 
         var stamped = new List<Guid>();
         var invalidatedAudio = false;
+        var cue = HandCue.Normalise(mutation.VoiceInstructions);
         foreach (var item in sweeping)
         {
             var changed = false;
@@ -107,17 +123,13 @@ public sealed class SetParagraphSpeakerMutationImplementation
             if (item.CharacterId != mutation.CharacterId)
             {
                 invalidatedAudio |= item.AudioFileName is not null;
-                item.CharacterId = mutation.CharacterId;
+                SpeakerEffects.StampByHand(item, mutation.CharacterId);
                 item.AudioFileName = null;
                 changed = true;
             }
 
-            if (mutation.CharacterId.HasValue && mutation.VoiceInstructions != null
-                && item.VoiceInstructions != mutation.VoiceInstructions)
-            {
-                item.VoiceInstructions = mutation.VoiceInstructions;
-                changed = true;
-            }
+            if (mutation.CharacterId.HasValue && mutation.VoiceInstructions != null)
+                changed |= HandCue.Write(item, cue);
 
             if (changed) stamped.Add(item.Id);
         }
@@ -157,8 +169,11 @@ public sealed class SetParagraphsSpeakerMutationImplementation
 
         if (affected.Count == 0) return BookMutationEffects.Nothing;
 
+        // As SpeakerEffects.StampByHand: only clearing the speaker removes its protection.
+        var keepsProtection = mutation.CharacterId is not null;
         await moving.ExecuteUpdateAsync(s => s
             .SetProperty(i => i.CharacterId, mutation.CharacterId)
+            .SetProperty(i => i.SpeakerProtected, i => i.SpeakerProtected && keepsProtection)
             .SetProperty(i => i.AudioFileName, (string?)null), ct);
 
         return SpeakerEffects.Stamped(
@@ -199,6 +214,7 @@ public sealed class ReleaseNarrationMutationImplementation
             .Where(i => ids.Contains(i.Id))
             .ExecuteUpdateAsync(s => s
                 .SetProperty(i => i.CharacterId, (Guid?)null)
+                .SetProperty(i => i.SpeakerProtected, false)
                 .SetProperty(i => i.AudioFileName, (string?)null), ct);
 
         return SpeakerEffects.Stamped(
@@ -214,9 +230,13 @@ public sealed class ReleaseNarrationMutationImplementation
 /// Each attribution is matched by id against this paragraph's items; ids that belong to another
 /// paragraph, or no longer exist, are ignored — the answer may be stale, since the queue is
 /// asynchronous and the user may have edited items since the ask. A null <c>CharacterId</c> means
-/// "unknown" and leaves any existing stamp alone, while <c>VoiceInstructions</c> are overwritten
-/// unconditionally — including to null: the answer is the whole truth about how an item it names
-/// should be read.
+/// "unknown" and leaves any existing stamp alone, while <c>VoiceInstructions</c> are overwritten,
+/// including to null: the answer is the whole truth about how an item it names should be read.
+/// </para>
+/// <para>
+/// A Protected speaker and a Protected cue are the exceptions (ADR 0020): the answer's value for one
+/// is ignored, and its other value is still written. An item that has a speaker once answered has had
+/// its cue asked, "plain" included; one left without a speaker has not.
 /// </para>
 /// <para>
 /// Only non-narrator speech items are stamped. A pause carries no speech at all, and a
@@ -247,15 +267,21 @@ public sealed class AttributeParagraphItemsMutationImplementation
             if (NarrationRule.IsNarration(item)) continue;
 
             var changed = false;
-            if (attribution.CharacterId.HasValue && item.CharacterId != attribution.CharacterId)
+            if (!item.SpeakerProtected && attribution.CharacterId.HasValue && item.CharacterId != attribution.CharacterId)
             {
                 item.CharacterId = attribution.CharacterId;
                 changed = true;
             }
 
-            if (item.VoiceInstructions != attribution.VoiceInstructions)
+            if (!item.CueProtected && item.VoiceInstructions != attribution.VoiceInstructions)
             {
                 item.VoiceInstructions = attribution.VoiceInstructions;
+                changed = true;
+            }
+
+            if (!item.CueAsked && item.CharacterId is not null)
+            {
+                item.CueAsked = true;
                 changed = true;
             }
 
