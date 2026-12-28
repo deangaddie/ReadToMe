@@ -112,12 +112,7 @@ public class ProjectApiTests(E2eAppFixture app) : IClassFixture<E2eAppFixture>
         var characters = (await GetJsonAsync($"/api/projects/{folder}/characters")).EnumerateArray()
             .ToDictionary(c => c.GetProperty("id").GetString()!, c => c.GetProperty("name").GetString());
         Assert.Equal(["Algernon", "Lane", "Narrator"], characters.Values.Order());
-        var volume = (await BookAsync(folder)).GetProperty("volumes")[0].GetProperty("id").GetString();
-        var part = (await GetJsonAsync($"/api/projects/{folder}/nodes/Volume/{volume}/children")).GetProperty("parts")[0].GetProperty("id").GetString();
-        var chapter = (await GetJsonAsync($"/api/projects/{folder}/nodes/Part/{part}/children")).GetProperty("chapters")[0].GetProperty("id").GetString();
-        var items = (await GetJsonAsync($"/api/projects/{folder}/nodes/Chapter/{chapter}/children")).GetProperty("paragraphs").EnumerateArray()
-            .SelectMany(p => p.GetProperty("items").EnumerateArray())
-            .Select(i => (
+        var items = (await FirstChapterItemsAsync(folder)).Select(i => (
                 Speaker: i.GetProperty("characterId").GetString() is { } id ? characters[id] : null,
                 Text: i.GetProperty("text").GetString(),
                 Label: i.GetProperty("scriptLabel").GetString(),
@@ -136,6 +131,72 @@ public class ProjectApiTests(E2eAppFixture app) : IClassFixture<E2eAppFixture>
                 (null, "Mr. Ernest Worthing.", "A.", false, null, false),
             ],
             items);
+    }
+
+    /// <summary>What is counted is ScriptImportMutationTests'; this is the wire, and the setting's way through both imports (#699).</summary>
+    [Fact]
+    public async Task Detect_scripts_is_remembered_and_what_import_found_is_read_back()
+    {
+        var create = await Http.PostAsync($"{app.BaseUrl}/api/projects", CreateForm($"api-detect-{Guid.NewGuid():N}", text: """
+            ALGERNON. Did you hear what I was playing, Lane?
+
+            LANE. I didn’t think it polite to listen, sir.
+
+            ALGERNON. [Languidly.] I don’t know that I am much interested in your family life, Lane.
+
+            LANE. [To Algernon.] No, sir; it is not a very interesting subject.
+
+            Q. Who came in?
+
+            A. Mr. Ernest Worthing.
+            """));
+        var folder = JsonElement.Parse(await create.Content.ReadAsStringAsync()).GetProperty("folderName").GetString()!;
+        Assert.Equal((JsonValueKind.Null, true), await StateAsync());
+
+        await ImportAsync("import", new { reread = false });
+        var found = (await DetailAsync(folder)).GetProperty("scriptFound").GetProperty("chapters");
+        var chapter = Assert.Single(found.EnumerateArray());
+        Assert.Equal((6, 2, 1, 1), (Count("speeches"), Count("unattributed"), Count("cues"), Count("narratedDirections")));
+        Assert.True(chapter.TryGetProperty("id", out _) && chapter.TryGetProperty("title", out _) && chapter.TryGetProperty("partTitle", out _));
+        Assert.Equal(
+            [("ALGERNON.", 2, "Algernon"), ("LANE.", 2, "Lane"), ("Q.", 1, null), ("A.", 1, null)],
+            chapter.GetProperty("labels").EnumerateArray().Select(l =>
+                (l.GetProperty("label").GetString()!, l.GetProperty("count").GetInt32(), l.GetProperty("speaker").GetString())));
+
+        // Off puts the labels back, and holds for both rereads that don't say.
+        var manual = new { hasMultipleVolumes = false, hasMultipleParts = false, chapter = new { mode = "Roman" } };
+        foreach (var (route, body) in new (string, object)[]
+            { ("import", new { reread = true, detectScripts = false }), ("import", new { reread = true }), ("import/manual", manual) })
+        {
+            await ImportAsync(route, body);
+            Assert.Equal((JsonValueKind.Null, false), await StateAsync());
+            Assert.Contains("LANE. I didn’t think it polite to listen, sir.", await FirstChapterTextsAsync(folder));
+        }
+
+        // A failed import changes neither value.
+        var source = Path.Combine(app.WorkspaceDir, folder, "source.txt");
+        File.Move(source, source + ".away");
+        var failed = await Http.PostAsJsonAsync($"{app.BaseUrl}/api/projects/{folder}/import", new { reread = true, detectScripts = true });
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, failed.StatusCode);
+        Assert.Equal((JsonValueKind.Null, false), await StateAsync());
+        File.Move(source + ".away", source);
+
+        await ImportAsync("import", new { reread = true, detectScripts = true });
+        Assert.Equal((JsonValueKind.Object, true), await StateAsync());
+        Assert.Contains("I didn’t think it polite to listen, sir.", await FirstChapterTextsAsync(folder));
+        await ImportAsync("import/manual", manual);
+        Assert.Equal((JsonValueKind.Object, true), await StateAsync());
+
+        int Count(string name) => chapter.GetProperty(name).GetInt32();
+
+        async Task ImportAsync(string route, object body) =>
+            Assert.Equal(HttpStatusCode.NoContent, (await Http.PostAsJsonAsync($"{app.BaseUrl}/api/projects/{folder}/{route}", body)).StatusCode);
+
+        async Task<(JsonValueKind Found, bool Detects)> StateAsync()
+        {
+            var detail = await DetailAsync(folder);
+            return (detail.GetProperty("scriptFound").ValueKind, detail.GetProperty("detectScripts").GetBoolean());
+        }
     }
 
     /// <summary>
@@ -183,6 +244,18 @@ public class ProjectApiTests(E2eAppFixture app) : IClassFixture<E2eAppFixture>
             new { hasMultipleVolumes = false, hasMultipleParts = false, chapter = new { mode = "Roman" } });
         Assert.Equal(HttpStatusCode.NotFound, missing.StatusCode);
     }
+
+    private async Task<IEnumerable<JsonElement>> FirstChapterItemsAsync(string folder)
+    {
+        var volume = (await BookAsync(folder)).GetProperty("volumes")[0].GetProperty("id").GetString();
+        var part = (await GetJsonAsync($"/api/projects/{folder}/nodes/Volume/{volume}/children")).GetProperty("parts")[0].GetProperty("id").GetString();
+        var chapter = (await GetJsonAsync($"/api/projects/{folder}/nodes/Part/{part}/children")).GetProperty("chapters")[0].GetProperty("id").GetString();
+        return (await GetJsonAsync($"/api/projects/{folder}/nodes/Chapter/{chapter}/children")).GetProperty("paragraphs").EnumerateArray()
+            .SelectMany(p => p.GetProperty("items").EnumerateArray());
+    }
+
+    private async Task<IEnumerable<string?>> FirstChapterTextsAsync(string folder) =>
+        (await FirstChapterItemsAsync(folder)).Select(i => i.GetProperty("text").GetString());
 
     private Task<JsonElement> BookAsync(string folder) => GetJsonAsync($"/api/projects/{folder}/book");
 

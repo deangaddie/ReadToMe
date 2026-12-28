@@ -20,7 +20,7 @@ import { STRUCTURE_RULES } from '../../../testing/structure-rules';
 import { FakeApi, problem } from '../../../testing/fake-api';
 import { FakeLive } from '../../../testing/fake-live';
 import { type FakeNavigation, installNavigation, settle } from '../../../testing/fake-navigation';
-import { rereadAction } from './book-actions';
+import { ordinaryRereadAction, rereadAction } from './book-actions';
 import { BookEditor } from './book-editor';
 import { BookStore } from './book-store';
 import { type BookPage, UNKNOWN_CHAPTER_MESSAGE } from './book-page';
@@ -1446,6 +1446,33 @@ describe('r2m-book-page', () => {
       page.querySelector<HTMLButtonElement>('[data-action=reread]')!.click();
       for (let i = 0; i < 4; i++) await settle();
       expect(confirms[0]?.message).toContain('Clears your confirmed and skipped steps.');
+    });
+
+    it('offers Reread as an ordinary book only where import found a script (#699)', async () => {
+      const ordinary = await open1();
+      const entry = (page: BookPage) =>
+        page.querySelector<HTMLButtonElement>('[data-action=reread-ordinary]');
+      expect(entry(ordinary.page)).toBeNull();
+
+      document.body.replaceChildren();
+      api.on('GET', BASE, {
+        folderName: 'dracula',
+        title: 'Dracula',
+        narrator: null,
+        narratorOnlyMode: false,
+        scriptFound: { chapters: [] },
+        detectScripts: true,
+      });
+      api.on('POST', `${BASE}/import`, undefined);
+      const { page } = await open1();
+      expect(text(entry(page)!)).toContain('Reread as an ordinary book…');
+      expect(entry(page)!.classList.contains('r2m-menu__item--destructive')).toBe(true);
+      entry(page)!.click();
+      for (let i = 0; i < 6; i++) await settle();
+      expect(confirms).toEqual([ordinaryRereadAction.confirm({})]);
+      expect(api.calls('POST', `${BASE}/import`).map((r) => r.body)).toEqual([
+        { reread: true, detectScripts: false },
+      ]);
     });
 
     it('Manual reread opens the dialog and sends its request', async () => {

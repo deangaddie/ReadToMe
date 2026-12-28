@@ -14,10 +14,10 @@ import { ToastService } from '@app/ui/toast';
 import { FakeApi, problem } from '../../../testing/fake-api';
 import { FakeLive } from '../../../testing/fake-live';
 import { type FakeNavigation, installNavigation, settle } from '../../../testing/fake-navigation';
-import { rereadAction } from '../book/book-actions';
+import { ordinaryRereadAction, rereadAction, scriptRereadAction } from '../book/book-actions';
 import type { OverviewPage } from './overview-page';
 import './project-shell';
-import { formatBuildDate } from './project-store';
+import { ProjectStore, formatBuildDate } from './project-store';
 import './overview-page';
 import { blockedWith, isOff } from '../../../testing/description';
 
@@ -34,6 +34,26 @@ const DETAIL: ProjectDetailDto = {
   narratorOnlyMode: true,
   series: null,
   narrator: { characterId: 'w', displayName: 'Watson', isLinked: true },
+  scriptFound: null,
+  detectScripts: true,
+};
+
+const SCRIPT: ProjectDetailDto = {
+  ...DETAIL,
+  scriptFound: {
+    chapters: [
+      {
+        id: 'c1',
+        title: 'SCENE',
+        partTitle: null,
+        speeches: 5,
+        unattributed: 0,
+        cues: 0,
+        narratedDirections: 0,
+        labels: [{ label: 'LANE.', count: 5, speaker: 'Lane' }],
+      },
+    ],
+  },
 };
 
 function status(overrides: Partial<ProjectStatusDto> = {}): ProjectStatusDto {
@@ -348,6 +368,64 @@ describe('r2m-overview-page', () => {
     button(page, 'reread').click();
     for (let i = 0; i < 4; i++) await settle();
     expect(confirms[0]?.message).toContain('Clears your confirmed and skipped steps.');
+  });
+
+  it('an ordinary book shows no note about scripts (#699)', async () => {
+    const page = await render();
+    expect(page.querySelector('.script-note')).toBeNull();
+    expect(button(page, 'rereadOrdinary')).toBeNull();
+    expect(button(page, 'rereadForScripts')).toBeNull();
+  });
+
+  it('the Import row says what import found, and links a chapter while the book has it (#699)', async () => {
+    const nodes = { ...status().nodes, c1: status().nodes['v1']! };
+    const page = await render(status({ nodes }), [], SCRIPT);
+    const note = () => page.querySelector('[data-step="Import"] .script-note');
+    expect(text(note())).toContain('Found a script in 1 chapter: 5 lines, 1 speaker named');
+    note()!.querySelector<HTMLButtonElement>('.script-note__toggle')!.click();
+    await page.rendered();
+    expect(note()!.querySelector('h4 a')).not.toBeNull();
+
+    api.on('GET', `${BASE}/status`, status({ revision: 2 }));
+    await use(ProjectStore, page).refreshStatus();
+    await page.rendered();
+    expect(note()!.querySelector('h4 a')).toBeNull();
+    expect(text(note()!.querySelector('h4'))).toBe('SCENE');
+  });
+
+  it.each([
+    ['rereadOrdinary', SCRIPT, ordinaryRereadAction, false],
+    ['rereadForScripts', { ...DETAIL, detectScripts: false }, scriptRereadAction, true],
+  ] as const)(
+    '%s confirms, rereads with the setting and reads the detail again (#699)',
+    async (action, detail, built, detectScripts) => {
+      const page = await render(status(), [], detail);
+      api.on('POST', `${BASE}/import`, undefined);
+
+      confirmAnswer = false;
+      button(page, action).click();
+      for (let i = 0; i < 4; i++) await settle();
+      expect(confirms).toEqual([built.confirm({})]);
+      expect(api.calls('POST', `${BASE}/import`)).toHaveLength(0);
+
+      confirmAnswer = true;
+      api.on('GET', BASE, DETAIL);
+      button(page, action).click();
+      for (let i = 0; i < 6; i++) await settle();
+      await page.rendered();
+      expect(api.calls('POST', `${BASE}/import`).map((r) => r.body)).toEqual([
+        { reread: true, detectScripts },
+      ]);
+      expect(button(page, action)).toBeNull();
+      expect(toasts).toEqual(['Book reread']);
+    },
+  );
+
+  it('viewing a History step blocks the script reread like the others (#699)', async () => {
+    use(StepView).view('dracula', 's8');
+    const page = await render(status(), [], SCRIPT);
+    expect(blockedWith(button(page, 'rereadOrdinary'))).toBe(VIEWING_READ_ONLY);
+    expect(isOff(page.querySelector<HTMLButtonElement>('.script-note__toggle')!)).toBe(false);
   });
 
   it('navigation actions route to cast, the Book page (modes and ?action= deep links) and export', async () => {

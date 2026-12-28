@@ -237,6 +237,98 @@ public class ScriptImportMutationTests : ProjectDbTestBase
         Assert.Equal(["Jack", "Lane", "Narrator"], await CharacterNamesAsync());
     }
 
+    // ── what import found (#699) ─────────────────────────────────────────
+
+    [Fact]
+    public async Task WhatImportFound_IsStoredPerChapter_WithEachLabelsCountAndSpeaker()
+    {
+        await SeedEmptyProjectAsync();
+
+        var receipt = await ImportAsync(new BookContent([new VolumeContent("Volume 1", [new PartContent("FIRST ACT", [
+            new ChapterContent("Contents", [new ParagraphContent("A list.")]),
+            new ChapterContent("SCENE", [
+                Speech("LANE."),
+                Speech("JACK."),
+                new ParagraphContent("as printed")
+                {
+                    Script = new ScriptSpeech("JACK.", [
+                        new(ScriptPartKind.OpeningDirection, "(quietly)"),
+                        new(ScriptPartKind.OpeningDirection, "(sadly)"),
+                        new(ScriptPartKind.OpeningDirection, "(He sits.)"),
+                        new(ScriptPartKind.Spoken, "Yes."),
+                        new(ScriptPartKind.LaterDirection, "(He stands.)")]),
+                },
+                Speech("Q."),
+                // Nobody has to work out who says nothing.
+                new ParagraphContent("as printed") { Script = new ScriptSpeech("A.", [new(ScriptPartKind.OpeningDirection, "[No answer.]")]) },
+            ])])])]));
+
+        await using var db = await OpenDbAsync();
+        var chapter = Assert.Single((await db.Projects.SingleAsync()).ScriptFound!.Chapters);
+        Assert.Equal((await db.Chapters.SingleAsync(c => c.Title == "SCENE")).Id, chapter.Id);
+        Assert.Equal(("SCENE", "FIRST ACT"), (chapter.Title, chapter.PartTitle));
+        Assert.Equal((5, 1, 2, 3), (chapter.Speeches, chapter.Unattributed, chapter.Cues, chapter.NarratedDirections));
+        Assert.Equal([new("JACK.", 2, "Jack"), new("LANE.", 1, "Lane"), new("Q.", 1, null), new("A.", 1, null)], chapter.Labels);
+        Assert.True(receipt.Effects.Facets.HasFlag(BookFacets.ProjectPolicy)); // the Overview reads it again
+    }
+
+    [Fact]
+    public async Task AnOrdinaryBook_StoresNothing_AndARereadAsOneTakesTheOldFindAway()
+    {
+        await SeedEmptyProjectAsync();
+        var plain = new ParagraphContent("It was a dark night.");
+
+        var first = await ImportAsync(plain);
+        Assert.Null(await ScriptFoundAsync());
+        Assert.False(first.Effects.Facets.HasFlag(BookFacets.ProjectPolicy));
+
+        await ImportAsync(Speech("JACK."));
+        Assert.NotNull(await ScriptFoundAsync());
+        var last = await ImportAsync(plain);
+        Assert.Null(await ScriptFoundAsync());
+        Assert.True(last.Effects.Facets.HasFlag(BookFacets.ProjectPolicy));
+    }
+
+    [Fact]
+    public async Task AnImportThatAddsToTheBook_KeepsWhatWasFoundInTheRest()
+    {
+        await SeedEmptyProjectAsync();
+        await ImportAsync(Speech("JACK."));
+
+        await CommitAsync(new ImportBookContentMutation(_folder, OneChapter(Speech("LANE.")), ReplaceExisting: false));
+
+        Assert.Equal(["JACK.", "LANE."], (await ScriptFoundAsync())!.Chapters.Select(c => Assert.Single(c.Labels).Label));
+    }
+
+    [Fact]
+    public async Task WhetherToDetect_ChangesOnlyWhenTheImportSaysSo()
+    {
+        await SeedEmptyProjectAsync();
+        var content = OneChapter(new ParagraphContent("It was a dark night."));
+
+        var seen = new List<(bool Off, bool Reported)>();
+        foreach (bool? detect in (bool?[])[null, false, false, null, true])
+        {
+            var receipt = await CommitAsync(new ImportBookContentMutation(_folder, content, ReplaceExisting: true, DetectScripts: detect));
+            await using var db = await OpenDbAsync();
+            seen.Add(((await db.Projects.SingleAsync()).ScriptDetectionOff, receipt.Effects.Facets.HasFlag(BookFacets.ProjectPolicy)));
+        }
+
+        Assert.Equal([(false, false), (true, true), (true, false), (true, false), (false, true)], seen);
+    }
+
+    [Fact]
+    public async Task ClearingTheBook_ClearsWhatWasFound()
+    {
+        await SeedEmptyProjectAsync();
+        await ImportAsync(Speech("JACK."));
+
+        var receipt = await CommitAsync(new ClearBookContentMutation(_folder));
+
+        Assert.Null(await ScriptFoundAsync());
+        Assert.True(receipt.Effects.Facets.HasFlag(BookFacets.ProjectPolicy));
+    }
+
     // ── helpers ──────────────────────────────────────────────────────────
 
     private static ParagraphContent Speech(string label) => new($"{label} Yes.")
@@ -267,13 +359,25 @@ public class ScriptImportMutationTests : ProjectDbTestBase
         await db.SaveChangesAsync();
     }
 
-    private async Task<BookMutationReceipt> ImportAsync(params ParagraphContent[] paragraphs)
+    private static BookContent OneChapter(params ParagraphContent[] paragraphs) =>
+        new([new VolumeContent("Volume 1", [new PartContent(null, [new ChapterContent("One", [.. paragraphs])])])]);
+
+    private Task<BookMutationReceipt> ImportAsync(params ParagraphContent[] paragraphs) => ImportAsync(OneChapter(paragraphs));
+
+    private Task<BookMutationReceipt> ImportAsync(BookContent content) =>
+        CommitAsync(new ImportBookContentMutation(_folder, content, ReplaceExisting: true));
+
+    private async Task<BookMutationReceipt> CommitAsync(BookMutation mutation)
     {
-        var content = new BookContent([new VolumeContent("Volume 1", [new PartContent(null, [new ChapterContent("One", [.. paragraphs])])])]);
         await using var scope = _root.CreateAsyncScope();
-        var outcome = await scope.ServiceProvider.GetRequiredService<BookMutations>()
-            .CommitAsync(new ImportBookContentMutation(_folder, content, ReplaceExisting: true));
+        var outcome = await scope.ServiceProvider.GetRequiredService<BookMutations>().CommitAsync(mutation);
         return Assert.IsType<BookMutationOutcome.Committed>(outcome).Receipt;
+    }
+
+    private async Task<ScriptFound?> ScriptFoundAsync()
+    {
+        await using var db = await OpenDbAsync();
+        return (await db.Projects.SingleAsync()).ScriptFound;
     }
 
     private async Task<List<ParagraphItem>> ItemsAsync()

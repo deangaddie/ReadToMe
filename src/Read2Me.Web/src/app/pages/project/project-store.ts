@@ -133,6 +133,8 @@ export class ProjectStore {
       lastBuild: output
         ? { date: formatBuildDate(output.createdAt), isPartial: output.isPartial }
         : null,
+      scriptFound: (this._detail()?.scriptFound ?? null) !== null,
+      detectScripts: this._detail()?.detectScripts ?? true,
     });
   });
 

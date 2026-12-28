@@ -35,6 +35,8 @@ const DETAIL: ProjectDetailDto = {
   fileType: 'Epub',
   coverImage: null,
   narratorOnlyMode: false,
+  scriptFound: null,
+  detectScripts: true,
   series: null,
   narrator: {
     characterId: 'narrator',

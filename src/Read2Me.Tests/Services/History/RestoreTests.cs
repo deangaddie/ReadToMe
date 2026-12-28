@@ -238,6 +238,40 @@ public class RestoreTests : ProjectDbTestBase
         Assert.Single(await db.AudioReviews.ToListAsync(TestContext.Current.CancellationToken));
     }
 
+    [Fact]
+    public async Task Restore_AcrossAReread_BringsBackWhatImportFound_AndWhetherItLooks()
+    {
+        await SeedAsync();
+        await CommitAsync(new ImportBookContentMutation(_folder, OneParagraph(new("JACK. Yes.")
+        {
+            Script = new ScriptSpeech("JACK.", [new(ScriptPartKind.Spoken, "Yes.")]),
+        }), ReplaceExisting: true));
+        var asScript = await TipAsync();
+        await CommitAsync(new ImportBookContentMutation(_folder, OneParagraph(new("JACK. Yes.")), ReplaceExisting: true, DetectScripts: false));
+        var asOrdinary = await TipAsync();
+
+        Assert.IsType<RestoreOutcome.Restored>(await RestoreAsync(asScript));
+        await using (var db = await OpenDbAsync())
+        {
+            var project = await db.Projects.SingleAsync(TestContext.Current.CancellationToken);
+            var chapter = Assert.Single(project.ScriptFound!.Chapters);
+            Assert.Equal((await db.Chapters.SingleAsync(TestContext.Current.CancellationToken)).Id, chapter.Id);
+            Assert.Equal("JACK.", Assert.Single(chapter.Labels).Label);
+            Assert.False(project.ScriptDetectionOff);
+        }
+
+        Assert.IsType<RestoreOutcome.Restored>(await RestoreAsync(asOrdinary));
+        await using (var db = await OpenDbAsync())
+        {
+            var project = await db.Projects.SingleAsync(TestContext.Current.CancellationToken);
+            Assert.Null(project.ScriptFound);
+            Assert.True(project.ScriptDetectionOff);
+        }
+
+        static BookContent OneParagraph(ParagraphContent paragraph) =>
+            new([new VolumeContent("Volume", [new PartContent(null, [new ChapterContent("One", [paragraph])])])]);
+    }
+
     // ── a Restore across a Pronunciation change discards by Spoken text ─────
 
     [Fact]

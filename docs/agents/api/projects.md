@@ -15,9 +15,13 @@ Title, bookTitle and author are stored trimmed; a blank title, one with no folde
 missing file, or one of another type or size is 400, and a title whose folder already exists is 409. Both
 imports answer 204. `reread: true` clears existing content first (safe way to re-import).
 
-Both imports detect scripts (ADR 0020), with nothing to switch on. In a script section a speech is one
-paragraph: its label leaves the text and is stored as `scriptLabel` on each spoken item, and
-quotes don't split it. An opening direction that is only about delivery (`[Languidly.]`) is the first spoken
+Both imports detect scripts (ADR 0020) unless the book says not to. `detectScripts` in the `/import` body turns that
+off or on and is remembered; left out, the book's setting holds, and the manual reread, which has no such field,
+always follows it. A failed import doesn't change it. `false` with `reread: true` undoes a wrong guess: the labels are
+back in the text and the speakers they gave are gone, but Characters made from them stay in the cast.
+
+In a script section a speech is one paragraph: its label leaves the text and is stored as
+`scriptLabel` on each spoken item, and quotes don't split it. An opening direction that is only about delivery (`[Languidly.]`) is the first spoken
 item's `voiceInstructions`, with `cueProtected`; a sound inside the speech (`[Coughs.]`) stays in its `text`; any
 other direction is a narrator item of its own. A label that is a name sets `characterId`,
 creating the Character if no name or alias matches, and `speakerProtected`; `Q.`, `A.` and pronouns leave
@@ -74,6 +78,13 @@ for the cue, so an empty one means "plain", not "never asked").
 `isLinked: false` is the normal case: nobody in the cast narrates, `characterId` is
 the seed Narrator row and `displayName` is `"Narrator"`. There is no null case. Set
 or clear the link with `SetNarratorCharacter` ([book-commands.md](book-commands.md)).
+
+It also carries `detectScripts` (the setting above, `true` by default) and `scriptFound`: what the last import found,
+or null for an ordinary book. `scriptFound.chapters` lists only the chapters with a script: `id`, `title` and
+`partTitle` (each title may be null), `speeches`, how many of them were left `unattributed`, how many directions became `cues`,
+how many the narrator reads (`narratedDirections`), and `labels` with their `count` and `speaker` (null for a label
+that is not a name). It is a record of the import: later edits don't change it, so a chapter's `id` may be gone.
+A Restore brings both back.
 
 Project-level metadata and the cover image:
 

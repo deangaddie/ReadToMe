@@ -72,8 +72,8 @@ function laterDoneHint(n: number): string {
 /**
  * Production pipeline stepper (design §6.2, guidance-primitives spec §3 "variant B"): one row per
  * step with a numbered marker (a check once done) and a body of head row (title · chip ·
- * `?` · checkpoint pills · later-done hint), optional inline help, detail line, callout
- * slot, the step's actions each rendered through `gated`, and the advice line. Presentational: the
+ * `?` · checkpoint pills · later-done hint), optional inline help, detail line, the
+ * `renderNote` and callout slots, the step's actions each rendered through `gated`, and the advice line. Presentational: the
  * overview derives the steps and handles `onAct`, `onCheckpoint` and `onHelp`. `helpOpen` names
  * the one step whose `?` is on; its `renderHelp` result sits after the head row (the page's CSS
  * decides whether that placement or a side panel shows). `busyAction` (`step:action` or
@@ -89,8 +89,10 @@ export function pipeline<S extends PipelineStepView>(options: {
   helpOpen?: string | null;
   onHelp?: (step: S['id']) => void;
   renderHelp?: (step: S) => TemplateResult;
+  /** What a step says about itself beyond its detail line, or null. */
+  renderNote?: (step: S) => TemplateResult | null;
 }) {
-  const { steps, onAct, onCheckpoint, onHelp, renderHelp } = options;
+  const { steps, onAct, onCheckpoint, onHelp, renderHelp, renderNote } = options;
   const busyAction = options.busyAction ?? null;
   const helpOpen = options.helpOpen ?? null;
   const last = steps.length - 1;
@@ -187,7 +189,7 @@ export function pipeline<S extends PipelineStepView>(options: {
                 : nothing
             }
             <p class="r2m-pipeline__detail">${step.detail}</p>
-            ${step.callout ? callout(step.callout) : nothing}
+            ${renderNote?.(step) ?? nothing} ${step.callout ? callout(step.callout) : nothing}
             ${
               step.actions.length
                 ? html`<div class="r2m-pipeline__actions">

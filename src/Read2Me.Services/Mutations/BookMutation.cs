@@ -678,12 +678,17 @@ public sealed record MoveVoiceRuleMutation(
 /// it again if this mutation does not commit. It is honoured only while the project has no cover:
 /// an import never overwrites a cover the reader chose.
 /// </para>
+/// <para>
+/// <c>DetectScripts</c> is whether later imports look for scripts, or null to leave the Book's setting
+/// as it is. <c>Content</c> was already read by it.
+/// </para>
 /// </summary>
 public sealed record ImportBookContentMutation(
     ProjectFolderId FolderId,
     BookContent Content,
     bool ReplaceExisting,
-    string? CoverImageFileName = null) : ProjectStateMutation(FolderId);
+    string? CoverImageFileName = null,
+    bool? DetectScripts = null) : ProjectStateMutation(FolderId);
 
 // ── series links ─────────────────────────────────────────────────────────────
 // A Series character's Voices are replicated into every linked book under the same Voice Ids

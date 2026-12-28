@@ -36,6 +36,8 @@ function detail(linked = false): ProjectDetailDto {
     fileType: 'Epub',
     coverImage: null,
     narratorOnlyMode: false,
+    scriptFound: null,
+    detectScripts: true,
     series: null,
     narrator: linked
       ? { characterId: 'arthur', displayName: 'Arthur', isLinked: true }
