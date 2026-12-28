@@ -21,7 +21,7 @@ namespace Read2Me.Tests.Services.UseCases;
 /// </summary>
 internal sealed record ImportDump(IReadOnlyList<ImportDump.Section> Sections)
 {
-    /// <param name="Title">The chapter title, or a fixed label for the book itself.</param>
+    /// <param name="Title">The chapter title, or a fixed label for the book itself, whose counts are 0.</param>
     /// <param name="Text">Every stored value, one row per line.</param>
     internal sealed record Section(string Title, int Paragraphs, int Items, string Text)
     {
@@ -124,7 +124,8 @@ internal sealed record ImportDump(IReadOnlyList<ImportDump.Section> Sections)
         }
 
         return new ImportDump([
-            new Section("(the book itself)", sections.Sum(s => s.Paragraphs), sections.Sum(s => s.Items), book.ToString()),
+            // No totals: this line should differ only when something outside the chapters does.
+            new Section("(the book itself)", 0, 0, book.ToString()),
             .. sections]);
 
         Section ChapterSection(Chapter chapter)

@@ -9,8 +9,8 @@ namespace Read2Me.Tests.Services.UseCases;
 /// <summary>
 /// An ordinary book imports exactly as its baseline says (#690). Script import (#689) must not change one.
 /// <para>
-/// A baseline holds digests: one line for the book itself, then one per chapter, each with a hash, the
-/// paragraph and item counts, and the title. To see what changed, diff the full dump each run writes to
+/// A baseline holds digests: one line for the book itself (its counts are 0), then one per chapter: a
+/// hash, the paragraph and item counts, and the title. To see what changed, diff the full dump each run writes to
 /// <c>ImportDumps/</c> in the test output folder against the same file from a run on main.
 /// </para>
 /// <para>
@@ -154,18 +154,21 @@ public sealed class OrdinaryBookImportTests : ProjectDbTestBase
     [Fact]
     public void Differences_NameTheChapters()
     {
-        string[] baseline = ["b\t3\t6", "1\t1\t2\tLoomings", "2\t1\t2\tThe Carpet-Bag", "3\t1\t2\tThe Spouter-Inn"];
+        string[] baseline = ["b\t0\t0\t(the book itself)", "1\t1\t2\tLoomings", "2\t1\t2\tThe Carpet-Bag", "3\t1\t2\tThe Spouter-Inn"];
 
         Assert.Empty(Differences(baseline, baseline));
         Assert.Equal(
             ["chapter 2, The Carpet-Bag: was 1 paragraphs, 2 items; now 1 paragraphs, 4 items"],
-            Differences(baseline, ["b\t3\t6", "1\t1\t2\tLoomings", "9\t1\t4\tThe Carpet-Bag", "3\t1\t2\tThe Spouter-Inn"]));
+            Differences(baseline, ["b\t0\t0\t(the book itself)", "1\t1\t2\tLoomings", "9\t1\t4\tThe Carpet-Bag", "3\t1\t2\tThe Spouter-Inn"]));
         Assert.Equal(
             ["chapter 2, The Carpet-Bag: gone, had 1 paragraphs, 2 items"],
-            Differences(baseline, ["b\t3\t6", "1\t1\t2\tLoomings", "3\t1\t2\tThe Spouter-Inn"]));
+            Differences(baseline, ["b\t0\t0\t(the book itself)", "1\t1\t2\tLoomings", "3\t1\t2\tThe Spouter-Inn"]));
+        Assert.Equal(
+            ["the book itself (project, characters, volumes, parts or another table)"],
+            Differences(baseline, ["c\t0\t0\t(the book itself)", .. baseline[1..]]));
         Assert.Equal(
             ["the same chapters, in another order"],
-            Differences(baseline, ["b\t3\t6", "2\t1\t2\tThe Carpet-Bag", "1\t1\t2\tLoomings", "3\t1\t2\tThe Spouter-Inn"]));
+            Differences(baseline, ["b\t0\t0\t(the book itself)", "2\t1\t2\tThe Carpet-Bag", "1\t1\t2\tLoomings", "3\t1\t2\tThe Spouter-Inn"]));
     }
 
     // ── comparing ────────────────────────────────────────────────────────
@@ -182,7 +185,7 @@ public sealed class OrdinaryBookImportTests : ProjectDbTestBase
 
         // The same number of chapters changed on both sides: pair them up in order.
         if (was.Count == became.Count)
-            return [.. was.Zip(became, (a, b) => $"{Name(b, now)}: was {Counts(baseline[a])}; now {Counts(now[b])}")];
+            return [.. was.Zip(became, (a, b) => b == 0 ? Name(b, now) : $"{Name(b, now)}: was {Counts(baseline[a])}; now {Counts(now[b])}")];
         return [.. was.Select(a => $"{Name(a, baseline)}: gone, had {Counts(baseline[a])}"),
             .. became.Select(b => $"{Name(b, now)}: new, has {Counts(now[b])}")];
 
@@ -199,7 +202,7 @@ public sealed class OrdinaryBookImportTests : ProjectDbTestBase
         }
 
         static string Name(int index, IReadOnlyList<string> lines) => index == 0
-            ? "the book itself (project, characters, volumes, parts)"
+            ? "the book itself (project, characters, volumes, parts or another table)"
             : $"chapter {index}" + (lines[index].Split('\t') is [_, _, _, var title] ? $", {title}" : "");
 
         static string Counts(string line) =>

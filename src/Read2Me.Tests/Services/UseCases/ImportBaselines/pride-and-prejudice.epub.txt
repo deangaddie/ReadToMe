@@ -1,4 +1,4 @@
-005a15e912d97563	2127	3246	(the book itself)
+005a15e912d97563	0	0	(the book itself)
 b34b82477161c7d8	126	242	PRIDE. and PREJUDICE
 191ed59824fbc6dc	9	14	Chapter I.
 764e82da78a50327	29	52	I hope Mr. Bingley will like it. CHAPTER II.

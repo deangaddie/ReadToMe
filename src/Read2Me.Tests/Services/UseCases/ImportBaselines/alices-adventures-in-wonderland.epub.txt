@@ -1,4 +1,4 @@
-a7b82b46878e5e11	850	2226	(the book itself)
+a7b82b46878e5e11	0	0	(the book itself)
 212969bdb95100ae	2	2	Alice’s Adventures in Wonderland
 a27ea442e96da9cc	1	1	THE MILLENNIUM FULCRUM EDITION 3.0
 404ad62c2218eaa1	13	13	Contents

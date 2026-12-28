@@ -1,4 +1,4 @@
-79f930fee76d8a73	2599	3896	(the book itself)
+79f930fee76d8a73	0	0	(the book itself)
 8f4286206071c890	2	2	The Adventures of Sherlock Holmes
 2471251bd1848f86	13	13	Contents
 9b243ccc45e2a3b0	121	206	I.

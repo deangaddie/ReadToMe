@@ -1,4 +1,4 @@
-f3386f28615736d2	395	598	(the book itself)
+f3386f28615736d2	0	0	(the book itself)
 844c2f3306be77cb	2	2	The Call of the Wild
 7d6e7bdb4ece7f04	8	8	Contents
 0a74320337c2bdce	51	83	Chapter I. Into the Primitive

@@ -1,4 +1,4 @@
-76d406f4ba6ddaac	881	1651	(the book itself)
+76d406f4ba6ddaac	0	0	(the book itself)
 c9a739915eb6c293	2	2	A STUDY IN SCARLET
 90f6b78547063416	18	18	CONTENTS
 504ba7fc6cc1dd20	1	1	A STUDY IN SCARLET.

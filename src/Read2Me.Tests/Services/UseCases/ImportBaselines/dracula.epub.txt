@@ -1,4 +1,4 @@
-62a55f0d073a4681	2057	3452	(the book itself)
+62a55f0d073a4681	0	0	(the book itself)
 cb460bd6e8bed170	3	3	D R A C U L A
 5866ad53f326cc8c	28	30	Contents
 7aca5fc8f5e1bd44	1	1	D R A C U L A

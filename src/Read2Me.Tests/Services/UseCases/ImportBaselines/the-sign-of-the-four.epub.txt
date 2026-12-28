@@ -1,4 +1,4 @@
-e1e99f77dd7ecf47	847	1512	(the book itself)
+e1e99f77dd7ecf47	0	0	(the book itself)
 2dfe678ff4012d2f	2	2	The Sign of the Four
 dc53b858456cc3b4	13	13	Contents
 e17f59d5495be868	56	125	Chapter I The Science of Deduction
