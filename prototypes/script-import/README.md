@@ -85,3 +85,16 @@ dotnet prototypes/script-import/ImportDump/bin/Debug/net11.0/ImportDump.dll --sw
 
 Stress texts for `--sweep` (Gutenberg plain text, not committed), `https://www.gutenberg.org/cache/epub/<id>/pg<id>.txt`:
 ordinary 10, 46, 84, 98, 135, 345, 972, 996, 1079, 1184, 1322, 1400, 1564, 2591, 2600, 65238; with script 1533, 1642, 2542, 4300, 7986. Their counts were not checked by hand.
+
+## Sorting opening directions (#675, branch `prototype/script-directions`)
+
+The rules are in `src/Read2Me.Services/Books/ScriptDirection.cs`, a pure function: a direction in, a delivery cue or null out. Null means the narrator reads it. `ScriptDetector` calls it for each opening, and the cue goes on the first spoken item.
+
+```bash
+dotnet prototypes/script-import/ImportDump/bin/Debug/net11.0/ImportDump.dll --sort prototypes/script-import/openings.json prototypes/script-import/openings-unseen.json
+dotnet prototypes/script-import/ImportDump/bin/Debug/net11.0/ImportDump.dll --openings <text file>...   # every opening and what it became
+```
+
+`openings-unseen.json` is 300 of the 965 distinct openings in Gutenberg 790, 854, 3790, 4023 and 5722, picked by hash. An agent sorted them by hand before running the rules on them, and the rules were not changed afterwards. The owner has not checked them.
+
+In `score.mjs`, "cue wrong" counts delivery directions left to the narrator too, and a cue is only looked for on speeches it found.

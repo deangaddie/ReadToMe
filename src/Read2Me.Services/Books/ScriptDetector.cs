@@ -233,7 +233,8 @@ public static partial class ScriptDetector
     private static ScriptLine Line(Label l, bool round)
     {
         var parts = new List<ScriptPart>();
-        if (l.Opening is { } o) parts.Add(new(o, true));
+        var cue = l.Opening is { } o ? ScriptDirection.CueOf(o) : null; // #675: a cue is not read aloud
+        if (l.Opening is not null && cue is null) parts.Add(new(l.Opening, true));
         var at = 0;
         foreach (Match m in (round ? AnyDirection() : SquareDirection()).Matches(l.Speech))
         {
@@ -242,6 +243,7 @@ public static partial class ScriptDetector
             at = m.Index + m.Length;
         }
         if (l.Speech[at..].Trim() is { Length: > 0 } rest) parts.Add(new(rest, false));
+        if (cue is not null && parts.FindIndex(p => !p.IsDirection) is >= 0 and var first) parts[first] = parts[first] with { Cue = cue };
         return new ScriptLine(l.Printed, SpeakerOf(l), parts);
     }
 

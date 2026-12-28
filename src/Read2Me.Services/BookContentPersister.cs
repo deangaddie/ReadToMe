@@ -54,7 +54,7 @@ namespace Read2Me.Services
                                     {
                                         Id = Guid.NewGuid(), ParagraphId = paragraph.Id, Order = NextKey(), ItemType = Read2Me.Data.Enums.ParagraphItemType.Speech,
                                         CharacterId = bit.IsDirection ? ProjectDbContext.NarratorId : SpeakerId(script.Speaker),
-                                        Text = bit.Text,
+                                        Text = bit.Text, VoiceInstructions = bit.Cue,
                                     });
                                     added++;
                                 }

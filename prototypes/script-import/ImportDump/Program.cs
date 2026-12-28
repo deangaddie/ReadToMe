@@ -49,6 +49,9 @@ if (args[0] == "--sweep")
     return 0;
 }
 
+if (args[0] == "--openings") { await Directions.OpeningsAsync(args[1..]); return 0; }
+if (args[0] == "--sort") { Directions.Sort(args[1..]); return 0; }
+
 var outDir = Path.GetFullPath(args[0]);
 Directory.CreateDirectory(outDir);
 var failed = false;

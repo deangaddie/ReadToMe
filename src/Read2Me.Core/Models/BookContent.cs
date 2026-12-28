@@ -18,5 +18,5 @@ namespace Read2Me.Core.Models
 
     public record ScriptLine(string Label, string? Speaker, IReadOnlyList<ScriptPart> Parts);
 
-    public record ScriptPart(string Text, bool IsDirection);
+    public record ScriptPart(string Text, bool IsDirection, string? Cue = null);
 }
