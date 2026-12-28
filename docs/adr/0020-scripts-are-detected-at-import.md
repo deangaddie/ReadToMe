@@ -34,6 +34,9 @@ When the rules are unsure, the answer is "not a script", and the text imports ex
 - **A script paragraph is not split on quotes.** Its directions are what split it
   ([#675](https://github.com/deangaddie/ReadToMe/issues/675),
   [#684](https://github.com/deangaddie/ReadToMe/issues/684)).
+- **A direction is sorted by fixed word lists.** One before the speech that is only about delivery, or only a sound,
+  becomes a protected cue. One inside the speech that is only a sound stays in the text, where Breeze performs it. The
+  narrator reads the rest, and anything unclear, so no printed word is lost.
 - **Fountain is chosen by its file ending, not detected**
   ([#683](https://github.com/deangaddie/ReadToMe/issues/683)). A `.fountain` file has its own reader, which knows each
   element for certain. Its action is not split on quotes, because in a screenplay those are mostly signs and titles.
@@ -92,6 +95,14 @@ When the rules are unsure, the answer is "not a script", and the text imports ex
 | *Savannah* trial | 1,309 of 1,339 |
 | *Moby Dick*, chapter 40 | 45 of 45 |
 | *This Side of Paradise* | 368 of 368 |
+
+- **Opening directions about delivery that become a cue**, against directions sorted by hand
+  (`ScriptDirectionTests`). The rules were written on the test set and not changed for the five unseen plays.
+
+| Directions | About delivery | Others, wrongly |
+| --- | --- | --- |
+| Test set | 216 of 265 | 0 of 280 |
+| Five unseen plays | 106 of 131 | 2 of 169 |
 
 ## Consequences
 

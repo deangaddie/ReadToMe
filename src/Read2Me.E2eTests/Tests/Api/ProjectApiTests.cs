@@ -86,7 +86,7 @@ public class ProjectApiTests(E2eAppFixture app) : IClassFixture<E2eAppFixture>
     [Fact]
     public async Task Importing_a_script_gives_its_lines_their_labels_and_speakers()
     {
-        // The Importance of Being Earnest, then two lines of a trial's kind.
+        // The Importance of Being Earnest, with a sound added, then two lines of a trial's kind.
         var create = await Http.PostAsync($"{app.BaseUrl}/api/projects", CreateForm($"api-script-{Guid.NewGuid():N}", text: """
             Morning-room in Algernon’s flat.
 
@@ -94,10 +94,10 @@ public class ProjectApiTests(E2eAppFixture app) : IClassFixture<E2eAppFixture>
 
             LANE. I didn’t think it polite to listen, sir.
 
-            ALGERNON. [Languidly.] I don’t know that I am much interested
+            ALGERNON. [Languidly.] I don’t know [Coughs.] that I am much interested
             in your family life, Lane.
 
-            LANE. No, sir; it is not a very interesting subject.
+            LANE. [To Algernon.] No, sir; it is not a very interesting subject.
 
             Q. Who came in?
 
@@ -121,17 +121,19 @@ public class ProjectApiTests(E2eAppFixture app) : IClassFixture<E2eAppFixture>
                 Speaker: i.GetProperty("characterId").GetString() is { } id ? characters[id] : null,
                 Text: i.GetProperty("text").GetString(),
                 Label: i.GetProperty("scriptLabel").GetString(),
-                Protected: i.GetProperty("speakerProtected").GetBoolean()));
+                Protected: i.GetProperty("speakerProtected").GetBoolean(),
+                Cue: i.GetProperty("voiceInstructions").GetString(),
+                CueProtected: i.GetProperty("cueProtected").GetBoolean()));
         Assert.Equal(
             [
-                ("Narrator", "Morning-room in Algernon’s flat.", null, false),
-                ("Algernon", "Did you hear what I was playing, Lane?", "ALGERNON.", true),
-                ("Lane", "I didn’t think it polite to listen, sir.", "LANE.", true),
-                ("Narrator", "[Languidly.]", null, false),
-                ("Algernon", "I don’t know that I am much interested in your family life, Lane.", "ALGERNON.", true),
-                ("Lane", "No, sir; it is not a very interesting subject.", "LANE.", true),
-                (null, "Who came in?", "Q.", false),
-                (null, "Mr. Ernest Worthing.", "A.", false),
+                ("Narrator", "Morning-room in Algernon’s flat.", null, false, null, false),
+                ("Algernon", "Did you hear what I was playing, Lane?", "ALGERNON.", true, null, false),
+                ("Lane", "I didn’t think it polite to listen, sir.", "LANE.", true, null, false),
+                ("Algernon", "I don’t know [Coughs.] that I am much interested in your family life, Lane.", "ALGERNON.", true, "Languidly", true),
+                ("Narrator", "[To Algernon.]", null, false, null, false),
+                ("Lane", "No, sir; it is not a very interesting subject.", "LANE.", true, null, false),
+                (null, "Who came in?", "Q.", false, null, false),
+                (null, "Mr. Ernest Worthing.", "A.", false, null, false),
             ],
             items);
     }

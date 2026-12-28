@@ -36,7 +36,7 @@ public class ScriptImportMutationTests : ProjectDbTestBase
         var receipt = await ImportAsync(new ParagraphContent("as printed")
         {
             Script = new ScriptSpeech("JACK.", [
-                new(ScriptPartKind.OpeningDirection, "[Nervously.]"),
+                new(ScriptPartKind.OpeningDirection, "[Quite politely, rising.]"),
                 new(ScriptPartKind.Spoken, "She said “Never!” and meant it."),
                 new(ScriptPartKind.LaterDirection, "[He sits.]"),
                 new(ScriptPartKind.Spoken, "Ah.")]),
@@ -45,14 +45,79 @@ public class ScriptImportMutationTests : ProjectDbTestBase
         var items = await ItemsAsync();
         Assert.Equal(
             [
-                ("Narrator", "[Nervously.]", null, false), ("Jack", "She said “Never!” and meant it.", "JACK.", true),
+                ("Narrator", "[Quite politely, rising.]", null, false), ("Jack", "She said “Never!” and meant it.", "JACK.", true),
                 ("Narrator", "[He sits.]", null, false), ("Jack", "Ah.", "JACK.", true),
             ],
             items.Select(i => (i.Character?.Name, i.Text!, i.ScriptLabel, i.SpeakerProtected)));
         Assert.All(items, i => Assert.Equal(ParagraphItemType.Speech, i.ItemType));
+        Assert.All(items, i => Assert.Null(i.VoiceInstructions));
         Assert.All(items, i => Assert.False(i.CueProtected || i.CueAsked));
         Assert.Single(items.Select(i => i.ParagraphId).Distinct());
         Assert.True(receipt.Effects.Facets.HasFlag(BookFacets.Characters));
+    }
+
+    [Fact]
+    public async Task ADirectionAboutDelivery_IsAProtectedCueOnTheFirstSpokenItem()
+    {
+        await SeedEmptyProjectAsync();
+
+        await ImportAsync(new ParagraphContent("as printed")
+        {
+            Script = new ScriptSpeech("JACK.", [
+                new(ScriptPartKind.OpeningDirection, "[With a sigh.]"),
+                new(ScriptPartKind.Spoken, "My dear fellow."),
+                new(ScriptPartKind.LaterDirection, "[Languidly.]"),
+                new(ScriptPartKind.Spoken, "Ah.")]),
+        });
+
+        // Only an opening direction is a cue, and only for the words right after it.
+        Assert.Equal(
+            [
+                ("Jack", "My dear fellow.", "With a sigh", true, false),
+                ("Narrator", "[Languidly.]", null, false, false),
+                ("Jack", "Ah.", null, false, false),
+            ],
+            (await ItemsAsync()).Select(i => (i.Character?.Name, i.Text!, i.VoiceInstructions, i.CueProtected, i.CueAsked)));
+    }
+
+    [Fact]
+    public async Task SeveralOpeningDirections_AreSortedOneByOne()
+    {
+        await SeedEmptyProjectAsync();
+
+        await ImportAsync(Opened("(quietly)", "(He sits.)", "(Smiling, sadly.)", "(sadly)"));
+
+        Assert.Equal(
+            [("(He sits.)", null), ("(Smiling, sadly.)", null), ("Yes.", "quietly, sadly")],
+            (await ItemsAsync()).Select(i => (i.Text!, i.VoiceInstructions)));
+    }
+
+    [Fact]
+    public async Task CuesThatTogetherPass80Characters_AreReadByTheNarratorFromThereOn()
+    {
+        await SeedEmptyProjectAsync();
+        const string sixty = "Gravely, sadly, tenderly, solemnly, earnestly and mournfully";
+        Assert.Equal(60, sixty.Length);
+
+        await ImportAsync(Opened($"({sixty}.)", "(with the utmost scorn)"));
+
+        Assert.Equal(
+            [("(with the utmost scorn)", null), ("Yes.", sixty)],
+            (await ItemsAsync()).Select(i => (i.Text!, i.VoiceInstructions)));
+    }
+
+    [Fact]
+    public async Task ACueWithNoWordsToGoOn_IsReadByTheNarrator()
+    {
+        await SeedEmptyProjectAsync();
+
+        await ImportAsync(new ParagraphContent("as printed")
+        {
+            Script = new ScriptSpeech("JACK.", [new(ScriptPartKind.OpeningDirection, "[Sighs.]")]),
+        });
+
+        var item = Assert.Single(await ItemsAsync());
+        Assert.Equal(("Narrator", "[Sighs.]", null), (item.Character?.Name, item.Text, item.VoiceInstructions));
     }
 
     [Theory]
@@ -177,6 +242,12 @@ public class ScriptImportMutationTests : ProjectDbTestBase
     private static ParagraphContent Speech(string label) => new($"{label} Yes.")
     {
         Script = new ScriptSpeech(label, [new(ScriptPartKind.Spoken, "Yes.")]),
+    };
+
+    private static ParagraphContent Opened(params string[] directions) => new("as printed")
+    {
+        Script = new ScriptSpeech("JACK.", [
+            .. directions.Select(d => new ScriptPart(ScriptPartKind.OpeningDirection, d)), new(ScriptPartKind.Spoken, "Yes.")]),
     };
 
     public override async ValueTask DisposeAsync()

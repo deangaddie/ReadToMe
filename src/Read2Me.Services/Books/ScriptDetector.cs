@@ -1,5 +1,6 @@
 using System.Text.RegularExpressions;
 using Read2Me.Core.Models;
+using Read2Me.Services.Text;
 
 namespace Read2Me.Services.Books;
 
@@ -371,7 +372,8 @@ public static partial class ScriptDetector
             .Select(d => new ScriptPart(ScriptPartKind.OpeningDirection, d)).ToList();
 
         var at = 0;
-        foreach (Match direction in (roundBracketsAreDirections ? AnyDirection() : SquareDirection()).Matches(label.Speech))
+        var directions = (roundBracketsAreDirections ? AnyDirection() : SquareDirection()).Matches(label.Speech);
+        foreach (Match direction in directions.Where(d => !IsPerformed(d)))
         {
             AddSpoken(label.Speech[at..direction.Index]);
             parts.Add(new(parts.Exists(p => p.Kind is ScriptPartKind.Spoken)
@@ -381,9 +383,24 @@ public static partial class ScriptDetector
         AddSpoken(label.Speech[at..]);
         return parts;
 
+        // A sound inside the speech stays in its text, and the TTS performs it (#684).
+        bool IsPerformed(Match direction) =>
+            SoundNote.IsOnlySound(direction.Value) && HasWords(label.Speech[..direction.Index]);
+
+        // Whether anything but directions is in the text.
+        bool HasWords(string text) =>
+            (roundBracketsAreDirections ? AnyDirection() : SquareDirection()).Replace(text, "").Any(char.IsLetterOrDigit);
+
         void AddSpoken(string text)
         {
             if (text.Trim() is not { Length: > 0 } spoken) return;
+            // Sounds with no words around them have no text to stay in.
+            if (spoken.Any(char.IsLetterOrDigit) && !HasWords(spoken))
+            {
+                parts.AddRange(directions.Where(d => IsPerformed(d) && d.Index >= at && d.Index < at + text.Length)
+                    .Select(d => new ScriptPart(ScriptPartKind.LaterDirection, d.Value)));
+                return;
+            }
             var last = parts.FindLastIndex(p => p.Kind is ScriptPartKind.Spoken);
             if (last < 0 || spoken.Any(char.IsLetterOrDigit))
                 parts.Add(new(ScriptPartKind.Spoken, spoken));
