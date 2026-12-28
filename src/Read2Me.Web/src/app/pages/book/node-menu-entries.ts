@@ -1,3 +1,4 @@
+import * as ProtoS from '@app/prototype/script-import/proto-store';
 import type {
   InsertPosition,
   MergeDirection,
@@ -70,6 +71,7 @@ export const ACTION_ENTRIES = [
   'select-needs-audio',
   'generate-audio-node',
   'release-narration',
+  'proto-cues',
 ] as const;
 export type ActionEntryId = (typeof ACTION_ENTRIES)[number];
 
@@ -222,6 +224,8 @@ const RELEASE_ENTRY: MenuEntry = {
   group: 'release',
 };
 
+const PROTO_CUES: MenuEntry = { id: 'proto-cues', label: 'Write delivery cues', icon: 'record_voice_over', group: 'select' };
+
 export function isActionEntry(id: MenuEntryId): id is ActionEntryId {
   return (ACTION_ENTRIES as readonly string[]).includes(id);
 }
@@ -241,11 +245,12 @@ export function menuEntries(target: NodeMenuTarget, book: MenuBook): MenuEntry[]
         },
         {
           id: 'attribute-node',
-          label: 'Attribute unprocessed',
+          label: ProtoS.cues() === 'B' ? 'Attribute…' : 'Attribute unprocessed',
           icon: 'auto_awesome',
           group: 'select',
         },
       );
+      if (ProtoS.cues() === 'A') entries.push(PROTO_CUES);
       // Unquoted speech (a Q:/A: transcript) was stamped narration at import; this hands it back
       // to the selection. No whole-book scope, so never on a volume.
       if (kind !== 'volume') entries.push(RELEASE_ENTRY);
@@ -273,6 +278,9 @@ export function menuEntries(target: NodeMenuTarget, book: MenuBook): MenuEntry[]
     // One unquoted line inside an otherwise quoted chapter.
     entries.push(RELEASE_ENTRY);
   }
+
+  if (kind === 'paragraph' && ProtoS.cues() !== 'B' && ProtoS.lines().some((l) => l.paragraphId === target.id && l.speaker && !l.narrator))
+    entries.push(PROTO_CUES);
 
   const split = SPLIT_LABEL[kind];
   if (split) entries.push({ id: 'split', label: split, icon: 'call_split', group: 'structure' });

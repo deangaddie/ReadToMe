@@ -1,3 +1,5 @@
+import * as Proto from '@app/prototype/script-import/proto-views';
+import * as ProtoS from '@app/prototype/script-import/proto-store';
 import {
   AttributionApi,
   BookApi,
@@ -123,7 +125,14 @@ export class SelectionWorkflow {
           this.selection.add(await this.api.paragraphIds(folder, node.level, node.id, true));
         });
         return;
+      case 'proto-cues':
+        await ProtoS.writeCues(ProtoS.nodeScope(node.level, node.id, node.title));
+        return;
       case 'attribute-node': {
+        if (ProtoS.cues() === 'B') {
+          void Proto.openAttribute(ProtoS.nodeScope(node.level, node.id, node.title));
+          return;
+        }
         // The node-scoped enqueue the overview also uses.
         const folder = this.book.folder();
         if (!folder) return;

@@ -1,3 +1,5 @@
+import * as Proto from '@app/prototype/script-import/proto-views';
+import * as ProtoS from '@app/prototype/script-import/proto-store';
 import { html, nothing } from 'lit-html';
 import { repeat } from 'lit-html/directives/repeat.js';
 import type { Block } from '@app/api';
@@ -229,7 +231,7 @@ export class StructureTree extends R2mElement {
               data-tooltip=${node.title}
               data-tooltip-overflow
               >${node.title}</span
-            >
+            >${Proto.treeMark(node.id)}
             ${isOpen && !node.loaded ? skeleton('Loading contents', 'tree__loading') : nothing}
             <span class="tree__menu">
               ${nodeMenuTrigger(menu.target, { block: menu.block, tabIndex: -1 })}

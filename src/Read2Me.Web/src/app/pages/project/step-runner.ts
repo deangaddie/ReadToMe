@@ -1,3 +1,5 @@
+import * as Proto from '@app/prototype/script-import/proto-views';
+import * as ProtoS from '@app/prototype/script-import/proto-store';
 import { AttributionApi, AudioApi, BookApi, ProjectsApi, toApiError } from '@app/api';
 import { Router } from '@app/core/router';
 import { use } from '@app/core/services';
@@ -48,6 +50,7 @@ export class StepRunner {
   async act({ step, action }: PipelineActionEvent<StepId>): Promise<void> {
     const folder = this.store.folder();
     if (!folder) return;
+    if (await Proto.overviewAct(action)) return;
     const base = `projects/${encodeURIComponent(folder)}`;
     if (Object.hasOwn(STEP_BOOK_ADDRESSES, action)) {
       const address: BookAddress = STEP_BOOK_ADDRESSES[action as keyof typeof STEP_BOOK_ADDRESSES];
@@ -59,6 +62,8 @@ export class StepRunner {
         return this.run(step, action, async () => {
           await this.projects.import(folder);
           this.toast.success('Book read in');
+          await ProtoS.reload();
+          Proto.afterImport();
         });
       case 'reread':
         if (
@@ -70,6 +75,8 @@ export class StepRunner {
         return this.run(step, action, async () => {
           await rereadAction.command(this.projects, folder);
           this.toast.success('Book reread');
+          await ProtoS.reload();
+          Proto.afterImport();
         });
       case 'addPauses':
         return this.addPauses(folder, step, action);

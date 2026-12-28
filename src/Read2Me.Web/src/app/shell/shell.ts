@@ -1,3 +1,4 @@
+import '@app/prototype/script-import/proto-switcher';
 import { html, nothing } from 'lit-html';
 import { ActivityStore } from '@app/activity/activity-store';
 import { R2mElement, define } from '@app/core/element';
@@ -120,6 +121,7 @@ export class AppShell extends R2mElement {
   private focusAfterRender: 'rail' | 'toggle' | null = null;
 
   protected override connected(): void {
+    document.body.append(document.createElement('r2m-proto-switcher'));
     if (typeof matchMedia === 'function') {
       const query = matchMedia(NARROW_QUERY);
       this.narrow.set(query.matches);

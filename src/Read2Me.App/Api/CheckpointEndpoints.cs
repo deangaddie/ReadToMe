@@ -1,3 +1,4 @@
+using Microsoft.Extensions.DependencyInjection;
 using System.Threading;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
@@ -30,6 +31,21 @@ namespace Read2Me.App.Api
     {
         public static void MapCheckpointEndpoints(this IEndpointRouteBuilder endpoints)
         {
+            // PROTOTYPE (#678), never merged: the script report, and the switch the next import reads.
+            string ProtoPath(string folder, string file) => System.IO.Path.Combine(
+                endpoints.ServiceProvider.GetRequiredService<Microsoft.Extensions.Options.IOptionsMonitor<Read2Me.Core.Configuration.WorkspaceOptions>>().CurrentValue.FolderPath,
+                System.IO.Path.GetFileName(folder), file);
+            endpoints.MapGet("/api/projects/{folder}/proto-script", (string folder) =>
+                System.IO.File.Exists(ProtoPath(folder, "proto-script-report.json"))
+                    ? Results.Text(System.IO.File.ReadAllText(ProtoPath(folder, "proto-script-report.json")), "application/json")
+                    : Results.Json(new { off = false, chapters = Array.Empty<object>(), labels = new { } })).ExcludeFromDescription();
+            endpoints.MapPost("/api/projects/{folder}/proto-script/{mode}", (string folder, string mode) =>
+            {
+                var flag = ProtoPath(folder, "proto-no-scripts");
+                if (mode == "off") System.IO.File.WriteAllText(flag, ""); else System.IO.File.Delete(flag);
+                return Results.NoContent();
+            }).ExcludeFromDescription();
+
             endpoints.MapPut("/api/projects/{folder}/checkpoints/{step}", SetAsync)
                 .RecordsNoStep("A Pipeline checkpoint is progress, not Project state.")
                 .WithSummary("Confirm, skip or reopen a Pipeline step (state: Confirmed | Skipped | Open). 204 on success, " +

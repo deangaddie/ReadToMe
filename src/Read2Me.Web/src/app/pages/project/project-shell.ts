@@ -1,3 +1,4 @@
+import * as ProtoS from '@app/prototype/script-import/proto-store';
 import { html } from 'lit-html';
 import { keyed } from 'lit-html/directives/keyed.js';
 import { R2mElement, define } from '@app/core/element';
@@ -86,6 +87,7 @@ export class ProjectShell extends R2mElement {
         if (folder === undefined || folder === this.store.folder()) return;
         this.resetSelections();
         void this.store.open(folder);
+        void ProtoS.follow(folder);
         this.history.open(folder);
         this.historySheet.publish(folder, this.history);
       });

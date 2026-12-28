@@ -1,3 +1,5 @@
+import * as Proto from '@app/prototype/script-import/proto-views';
+import * as ProtoS from '@app/prototype/script-import/proto-store';
 import { html, nothing } from 'lit-html';
 import { R2mElement, define } from '@app/core/element';
 import { use } from '@app/core/services';
@@ -42,7 +44,9 @@ export class OverviewPage extends R2mElement {
     const pipelineSteps = this.store.pipeline();
     // Viewing a History step: the rows still open pages, but nothing on them changes the project.
     const steps =
-      pipelineSteps && block !== null ? readOnlyPipeline(pipelineSteps, block) : pipelineSteps;
+      pipelineSteps && block !== null
+        ? readOnlyPipeline(pipelineSteps, block)
+        : pipelineSteps && Proto.overviewSteps(pipelineSteps);
     const author = detail?.author;
     const helpStep = steps?.find((s) => s.id === this.helpOpen()) ?? null;
     const closeHelp = () => this.helpOpen.set(null);

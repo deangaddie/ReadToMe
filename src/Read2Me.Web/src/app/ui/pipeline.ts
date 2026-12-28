@@ -52,6 +52,8 @@ export interface PipelineStepView {
   callout?: Callout | null;
   /** The one advice sentence under the action group, or nothing. */
   advice?: string | null;
+  /** PROTOTYPE (#678) */
+  extra?: TemplateResult;
   actions: PipelineAction[];
 }
 
@@ -187,7 +189,7 @@ export function pipeline<S extends PipelineStepView>(options: {
                 : nothing
             }
             <p class="r2m-pipeline__detail">${step.detail}</p>
-            ${step.callout ? callout(step.callout) : nothing}
+            ${step.callout ? callout(step.callout) : nothing} ${step.extra ?? nothing}
             ${
               step.actions.length
                 ? html`<div class="r2m-pipeline__actions">

@@ -1,3 +1,5 @@
+import * as Proto from '@app/prototype/script-import/proto-views';
+import * as ProtoS from '@app/prototype/script-import/proto-store';
 import { html, nothing } from 'lit-html';
 import type { DirectiveResult } from 'lit-html/directive.js';
 import { type Block, type ParagraphItemDto, withLocal, workspaceUrl } from '@app/api';
@@ -126,6 +128,7 @@ export function itemRow(
             @create=${chip.create}
           ></r2m-speaker-chip>`,
       )}
+      ${ctx.mode === 'speakers' ? Proto.lineLabel(item) : nothing}
       <span class="r2m-item__text" data-item-text=${item.id}
         >${markedText(item.id, item.text ?? '', ctx.marks[item.id], { lit: ctx.litMarks })}</span
       >
@@ -137,7 +140,7 @@ export function itemRow(
         ? audioLine(item, ctx, block, voiced, cue)
         : item.voiceInstructions
           ? html`<div class="r2m-item__cue">${cue}</div>`
-          : nothing
+          : ctx.mode === 'speakers' ? Proto.missingCue(item) : nothing
     }
   </div>`;
 }

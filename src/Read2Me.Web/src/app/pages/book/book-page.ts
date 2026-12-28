@@ -1,3 +1,5 @@
+import * as Proto from '@app/prototype/script-import/proto-views';
+import * as ProtoS from '@app/prototype/script-import/proto-store';
 import { html, nothing } from 'lit-html';
 import { type BookNodeLevel, withLocal } from '@app/api';
 import { topmostModal } from '@app/core/dialog';
@@ -429,6 +431,7 @@ export class BookPage extends R2mElement {
             )}
           </fieldset>
           ${noContent ? nothing : this.pronunciationsToggle(narrow)}
+          ${Proto.cueCounter(store.mode(), store.currentChapterId(), this.selection.ids())}
           ${narrow ? nothing : this.activeSelectionBar()}
           <span class="book__spacer"></span>
           ${
@@ -623,11 +626,12 @@ export class BookPage extends R2mElement {
             class="r2m-button r2m-button--filled"
             data-action="attribute-selection"
             ${gate.attrs()}
-            @click=${() => void this.workflow.attribute()}
+            @click=${() => ProtoS.cues() === 'B' ? void Proto.openAttribute(ProtoS.paragraphScope(this.selection.ids())) : void this.workflow.attribute()}
           >
-            ${icon('auto_awesome')} Attribute
+            ${icon('auto_awesome')} ${ProtoS.cues() === 'B' ? 'Attribute…' : 'Attribute'}
           </button>`,
       )}
+      ${ProtoS.cues() === 'A' ? html`<button type="button" class="r2m-button r2m-button--stroked" @click=${() => void ProtoS.writeCues(ProtoS.paragraphScope(this.selection.ids()))}>${icon('record_voice_over')} Write delivery cues</button>` : nothing}
       <span class="book__bulk">
         ${gated(
           bulkAssign,
@@ -750,9 +754,12 @@ export class BookPage extends R2mElement {
         @toggle=${menuKeys.toggle}
       >
         ${menuHeading('Structure')}
-        ${entry('reread', 'Reread… (auto splits)', 'restart_alt', () => void this.reread())}
+        ${entry('reread', 'Reread… (auto splits)', 'restart_alt', () => ProtoS.found() === 'B' ? void Proto.overviewAct('proto-reread') : void this.reread())}
+        ${ProtoS.found() !== 'B' && ProtoS.isScript() ? entry('proto-off', 'Reread as an ordinary book…', 'restart_alt', () => void Proto.confirmReread(false)) : nothing}
+        ${ProtoS.found() !== 'B' && ProtoS.report()?.off ? entry('proto-on', 'Reread and look for scripts…', 'restart_alt', () => void Proto.confirmReread(true)) : nothing}
         ${entry('manual-reread', 'Reread with split rules…', 'tune', () => void this.rereadManually())}
         <hr class="r2m-menu__divider" />
+        ${ProtoS.cues() === 'C' ? nothing : html`${menuHeading('Speakers')} ${entry('proto-cues', ProtoS.cues() === 'B' ? 'Attribute…' : 'Write delivery cues', 'record_voice_over', () => ProtoS.cues() === 'B' ? void Proto.openAttribute(ProtoS.WHOLE) : void ProtoS.writeCues(ProtoS.WHOLE), ProtoS.waiting() + ' lines without one yet')}<hr class="r2m-menu__divider" />`}
         ${menuHeading('Text')}
         ${entry('edit-with-ai', 'Edit with AI…', 'auto_fix_high', () => void this.editWithAi())}
         <hr class="r2m-menu__divider" />
@@ -849,6 +856,7 @@ export class BookPage extends R2mElement {
           >${nodeMenuTrigger(menu.target, { block: menu.block })}</span
         >
       </div>
+      ${level === 'Chapter' ? Proto.chapterStrip(id) : nothing}
     </div>`;
   }
 
@@ -907,6 +915,7 @@ export class BookPage extends R2mElement {
     }
     if (target.kind !== 'paragraph') return;
     request.onAction = (action) => {
+      if (action === 'proto-cues') void ProtoS.writeCues(ProtoS.paragraphScope([target.id]));
       if (action === 'release-narration') {
         void this.workflow.releaseParagraph(target.id, target.text ?? '');
       }

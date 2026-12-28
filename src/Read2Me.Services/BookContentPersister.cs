@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using Read2Me.Core.Models;
 using Read2Me.Core.Utils;
 using Read2Me.Data;
@@ -20,6 +21,11 @@ namespace Read2Me.Services
                 db.Characters.Add(new Character { Id = characters[name] = Guid.NewGuid(), Name = name });
                 return characters[name];
             }
+            // PROTOTYPE (#678), never merged: what import found, by real id, for the web prototype to show.
+            var protoFolder = Path.GetDirectoryName(db.Database.GetDbConnection().DataSource)!;
+            var protoOff = File.Exists(Path.Combine(protoFolder, "proto-no-scripts"));
+            var protoChapters = new List<object>();
+            var protoLabels = new Dictionary<Guid, string>();
             string NextKey() => prev = OrderHelper.GetNextOrder(prev);
 
             foreach (var vol in content.Volumes)
@@ -40,7 +46,20 @@ namespace Read2Me.Services
                         db.Chapters.Add(chapter);
                         added++;
 
-                        foreach (var para in ScriptDetector.Apply(ch.Paragraphs, m => Console.WriteLine($"  SCRIPT [{ch.Title}] {m}")))
+                        var protoSections = 0;
+                        var found = protoOff ? ch.Paragraphs : ScriptDetector.Apply(ch.Paragraphs, _ => protoSections++);
+                        if (protoSections > 0)
+                        {
+                            var lines = found.Where(x => x.Script is not null).Select(x => x.Script!).ToList();
+                            protoChapters.Add(new
+                            {
+                                id = chapter.Id, title = part.Title is { Length: > 0 } pt && pt != ch.Title ? $"{pt}: {ch.Title}" : ch.Title, sections = protoSections, speeches = lines.Count, paragraphs = found.Count,
+                                cues = lines.Sum(l => l.Parts.Count(x => x.Cue is not null)), directions = lines.Sum(l => l.Parts.Count(x => x.IsDirection)),
+                                labels = lines.GroupBy(l => l.Label.ToUpperInvariant()).OrderByDescending(g => g.Count())
+                                    .Select(g => new { label = g.First().Label, count = g.Count(), speaker = g.First().Speaker }),
+                            });
+                        }
+                        foreach (var para in found)
                         {
                             var paragraph = new Paragraph { Id = Guid.NewGuid(), ChapterId = chapter.Id, Order = NextKey() };
                             db.Paragraphs.Add(paragraph);
@@ -50,9 +69,11 @@ namespace Read2Me.Services
                             {
                                 foreach (var bit in script.Parts)
                                 {
+                                    var protoId = Guid.NewGuid();
+                                    if (!bit.IsDirection) protoLabels[protoId] = script.Label;
                                     db.ParagraphItems.Add(new ParagraphItem
                                     {
-                                        Id = Guid.NewGuid(), ParagraphId = paragraph.Id, Order = NextKey(), ItemType = Read2Me.Data.Enums.ParagraphItemType.Speech,
+                                        Id = protoId, ParagraphId = paragraph.Id, Order = NextKey(), ItemType = Read2Me.Data.Enums.ParagraphItemType.Speech,
                                         CharacterId = bit.IsDirection ? ProjectDbContext.NarratorId : SpeakerId(script.Speaker),
                                         Text = bit.Text, VoiceInstructions = bit.Cue,
                                     });
@@ -81,6 +102,8 @@ namespace Read2Me.Services
                 }
             }
 
+            File.WriteAllText(Path.Combine(protoFolder, "proto-script-report.json"),
+                System.Text.Json.JsonSerializer.Serialize(new { off = protoOff, chapters = protoChapters, labels = protoLabels }));
             return Task.FromResult(added);
         }
     }
