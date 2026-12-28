@@ -14,6 +14,41 @@ using Read2Me.Services;
 using Read2Me.Services.Books;
 using Read2Me.Services.UseCases;
 
+if (args[0] == "--sweep")
+{
+    // ImportDump --sweep <book file>...  Reads each book once, then tries looser and stricter numbers on all of them.
+    var logs = Microsoft.Extensions.Logging.Abstractions.NullLoggerFactory.Instance;
+    var services = new ServiceCollection();
+    services.AddLogging();
+    services.AddSingleton(Options.Create(new EpubImportOptions()));
+    services.AddScoped<EpubFileReader>();
+    services.AddScoped<TextFileReader>();
+    await using var root = services.BuildServiceProvider();
+    var books = new System.Collections.Concurrent.ConcurrentBag<(string Name, List<ChapterContent> Chapters)>();
+    await Parallel.ForEachAsync(args[1..], new ParallelOptions { MaxDegreeOfParallelism = 4 }, async (file, ct) =>
+    {
+        var content = file.EndsWith(".epub") ? (await root.GetRequiredService<EpubFileReader>().ReadAsync(file, ct)).Content
+            : await root.GetRequiredService<TextFileReader>().ReadAsync(file, ct);
+        books.Add((Path.GetFileName(file), [.. content.Volumes.SelectMany(v => v.Parts).SelectMany(p => p.Chapters)]));
+    });
+    (int Gap, int Speeches, int Returns, int Weak)[] trials =
+        [(8, 5, 2, 75), (8, 4, 2, 75), (8, 5, 1, 75), (8, 4, 1, 75), (8, 3, 1, 75), (20, 5, 2, 75), (4, 5, 2, 75), (2, 5, 2, 75), (8, 8, 4, 75), (8, 5, 2, 60), (8, 5, 2, 58), (8, 5, 2, 56), (8, 5, 2, 54), (8, 5, 2, 52), (8, 5, 2, 50), (8, 5, 2, 90)];
+    foreach (var t in trials)
+    {
+        (ScriptDetector.MaxGap, ScriptDetector.MinSpeeches, ScriptDetector.MinReturns, ScriptDetector.WeakShare) = t;
+        Console.WriteLine($"== gap {t.Gap}, speeches {t.Speeches}, returns {t.Returns}, weak share {t.Weak}%");
+        foreach (var (name, chapters) in books.OrderBy(b => b.Name, StringComparer.Ordinal))
+        {
+            var found = new List<string>();
+            foreach (var ch in chapters) ScriptDetector.Apply(ch.Paragraphs, m => found.Add($"[{ch.Title}] {m}"));
+            var speeches = found.Sum(f => int.Parse(System.Text.RegularExpressions.Regex.Match(f, @"\] (\d+) speeches").Groups[1].Value));
+            Console.WriteLine($"{name}: {speeches} speeches, {found.Count} sections");
+            if (t == trials[0] || speeches < 60) foreach (var f in found.Take(12)) Console.WriteLine("    " + f);
+        }
+    }
+    return 0;
+}
+
 var outDir = Path.GetFullPath(args[0]);
 Directory.CreateDirectory(outDir);
 var failed = false;

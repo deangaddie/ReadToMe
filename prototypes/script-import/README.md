@@ -69,3 +69,19 @@ An agent checked them. The owner has not.
 - `score.mjs` reads a delivery cue from `VoiceInstructions` and matches it by its letters, so a reworded cue counts as wrong.
 - Directions later in a speech are ignored when matching. How they end up is not scored.
 - Fountain elements other than speeches name their `element`, but what each should import as is still open on the map.
+
+## Detection prototype (#674, branch `prototype/script-detection`)
+
+The rules are in `src/Read2Me.Services/Books/ScriptDetector.cs`, a pure function run per chapter by `BookContentPersister`. The two readers now keep blank lines (`BlankBefore`) and `<br>` (`Lines`). Openings all go to the narrator here; sorting them is #675. Fountain is not handled: it needs its own reader.
+
+Build once, then run the checks side by side:
+
+```bash
+dotnet build prototypes/script-import/ImportDump
+bun prototypes/script-import/score.mjs --no-build --misses           # "extra" = a named speech nothing expected
+pwsh prototypes/script-import/compare.ps1 -NoBuild -Only Gutenberg   # and -Only Local
+dotnet prototypes/script-import/ImportDump/bin/Debug/net11.0/ImportDump.dll --sweep <book>...   # detection only, over several settings
+```
+
+Stress texts for `--sweep` (Gutenberg plain text, not committed), `https://www.gutenberg.org/cache/epub/<id>/pg<id>.txt`:
+ordinary 10, 46, 84, 98, 135, 345, 972, 996, 1079, 1184, 1322, 1400, 1564, 2591, 2600, 65238; with script 1533, 1642, 2542, 4300, 7986. Their counts were not checked by hand.

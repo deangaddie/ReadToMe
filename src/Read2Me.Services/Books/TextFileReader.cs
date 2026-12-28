@@ -13,10 +13,12 @@ namespace Read2Me.Services.Books
             var lines = text.Split('\n', StringSplitOptions.TrimEntries);
 
             var paragraphs = new List<ParagraphContent>();
+            var blank = true;
             foreach (var line in lines)
             {
                 if (!string.IsNullOrEmpty(line))
-                    paragraphs.Add(new ParagraphContent(line));
+                    paragraphs.Add(new ParagraphContent(line) { BlankBefore = blank });
+                blank = line.Length == 0;
             }
 
             var chapterTitle = Path.GetFileNameWithoutExtension(filePath);

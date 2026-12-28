@@ -52,6 +52,10 @@ export function score({ round }, expected, now, today, joinsLines) {
   const pairs = align(speeches.map((r) => letters(strip(r.spoken, round))), inDump);
   const n = { speeches: speeches.length, found: pairs.size, speaker: 0, whole: 0, "opening->cue": 0, "opening->narrator": 0, "opening kept": 0, "cue wrong": 0 };
   const misses = [];
+  // Speeches with a named speaker that nothing expected: a false match.
+  const used = new Set(pairs.values());
+  n.extra = 0;
+  now.forEach((p, j) => { if (!inDump[j] || used.has(j)) return; const s = p.find((i) => i.speaker !== "Narrator"); if (s && s.speaker !== "?") { n.extra++; misses.push(`extra: ${s.speaker}: ${s.text.slice(0, 70)}`); } });
   speeches.forEach((r, i) => {
     if (!pairs.has(i)) return misses.push(`missed: ${r.label} ${r.spoken.slice(0, 70)}`);
     const p = now[pairs.get(i)], spoken = p.filter((x) => x.speaker !== "Narrator");
@@ -84,8 +88,8 @@ export function score({ round }, expected, now, today, joinsLines) {
 if (import.meta.main) {
   const files = cases.flatMap((c) => c.files), dll = `${here}/ImportDump/bin/Debug/net11.0/ImportDump.dll`;
   const run = (...a) => { const r = spawnSync(a[0], a.slice(1), { cwd: here, encoding: "utf8" }); if (r.status) { console.error(r.stdout, r.stderr); process.exit(2); } };
-  run("dotnet", "build", "-v", "q", "--nologo", "ImportDump");
-  run("dotnet", dll, "out/scripts", ...files);
+  if (!process.argv.includes("--no-build")) run("dotnet", "build", "-v", "q", "--nologo", "ImportDump");
+  { const r = spawnSync("dotnet", [dll, "out/scripts", ...files], { cwd: here, encoding: "utf8" }); console.log(r.stdout, r.stderr); if (r.status) process.exit(2); }
   const table = {}; let outside = 0;
   for (const c of cases) for (const f of c.files) {
     const expected = readFileSync(`${here}/expected/${c.id}.jsonl`, "utf8").trim().split("\n").map((l) => JSON.parse(l));

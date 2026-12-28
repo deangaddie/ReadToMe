@@ -7,7 +7,7 @@ Compares what import produces now with the baseline from before script detection
 Local novels are listed in .scratch/script-import/local-books.txt in the main checkout (git-ignored), and their
 dumps stay beside that list. Exit 1 on any difference.
 #>
-param([switch]$Update)
+param([switch]$Update, [switch]$NoBuild, [ValidateSet('Gutenberg', 'Local')][string]$Only)
 $ErrorActionPreference = 'Stop'
 $repo = Resolve-Path "$PSScriptRoot/../.."
 $mainCheckout = Split-Path (git -C $PSScriptRoot rev-parse --path-format=absolute --git-common-dir)
@@ -22,8 +22,8 @@ if (Test-Path -LiteralPath $list) {
 }
 else { Write-Warning "No local novels: $list does not exist." }
 
-dotnet build -v q --nologo "$PSScriptRoot/ImportDump"
-if ($LASTEXITCODE) { exit 2 }
+if ($Only) { $sets = @($sets | Where-Object Name -eq $Only) }
+if (-not $NoBuild) { dotnet build -v q --nologo "$PSScriptRoot/ImportDump"; if ($LASTEXITCODE) { exit 2 } }
 $exe = "$PSScriptRoot/ImportDump/bin/Debug/net11.0/ImportDump.dll"
 
 $different = $false
