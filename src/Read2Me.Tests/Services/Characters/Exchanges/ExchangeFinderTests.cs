@@ -77,6 +77,7 @@ namespace Read2Me.Tests.Services.Characters.Exchanges
         [InlineData("She:")]
         [InlineData("_THEY._")]
         [InlineData("IT:")]
+        [InlineData("HE (V.O.)")]
         public void Q_A_and_pronouns_are_not_names(string label) =>
             Assert.Equal([[0]], Find(Line(label, "Yes.")));
 

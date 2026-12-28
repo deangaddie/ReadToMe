@@ -49,10 +49,13 @@ internal sealed record ImportDump(IReadOnlyList<ImportDump.Section> Sections)
         Directory.CreateDirectory(folder);
         try
         {
-            var type = Path.GetExtension(file).Equals(".epub", StringComparison.OrdinalIgnoreCase)
-                ? BookFileType.Epub : BookFileType.Text;
             // The names a new project gives its source file.
-            var source = type is BookFileType.Epub ? "source.epub" : "source.txt";
+            var (type, source) = Path.GetExtension(file).ToLowerInvariant() switch
+            {
+                ".epub" => (BookFileType.Epub, "source.epub"),
+                ".fountain" => (BookFileType.Fountain, "source.fountain"),
+                _ => (BookFileType.Text, "source.txt"),
+            };
             File.Copy(file, Path.Combine(folder, source));
 
             // Pooling off, so the folder can be deleted.

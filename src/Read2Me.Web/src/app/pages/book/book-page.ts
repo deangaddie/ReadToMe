@@ -767,7 +767,7 @@ export class BookPage extends R2mElement {
         ${entry('reread', 'Reread… (auto splits)', 'restart_alt', () => void this.reread())}
         ${entry('manual-reread', 'Reread with split rules…', 'tune', () => void this.rereadManually())}
         ${
-          this.project.detail()?.scriptFound
+          this.project.detail()?.scriptFound && this.project.detail()?.fileType !== 'Fountain'
             ? entry(
                 'reread-ordinary',
                 'Reread as an ordinary book…',

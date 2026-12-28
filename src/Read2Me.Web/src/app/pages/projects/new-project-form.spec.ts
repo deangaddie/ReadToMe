@@ -42,7 +42,7 @@ describe('new project form', () => {
       bookTitle: 'Book title is required',
       title: 'Project title is required',
       author: 'Author is required',
-      file: 'Choose a book file (.epub,.txt)',
+      file: 'Choose a book file (.epub,.txt,.fountain)',
     });
     const full = setFile(setAuthor(setBookTitle(EMPTY_DRAFT, 'Dracula'), 'Stoker'), epub);
     expect(isDraftValid(full)).toBe(true);
@@ -51,7 +51,7 @@ describe('new project form', () => {
 
   it('records and clears the file rejection message', () => {
     let d = rejectFile(EMPTY_DRAFT, { file: new File([''], 'x.pdf'), reason: 'type' });
-    expect(d.fileError).toBe('x.pdf is not an .epub or .txt file.');
+    expect(d.fileError).toBe('x.pdf is not an .epub, .txt or .fountain file.');
     expect(describeRejection({ file: new File([''], 'big.epub'), reason: 'size' })).toBe(
       'big.epub is larger than 100 MB.',
     );

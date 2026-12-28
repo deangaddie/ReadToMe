@@ -20,7 +20,9 @@ namespace Read2Me.Services
         TextFileReader textReader,
         ILogger<BookReadingService> logger)
     {
-        /// <param name="detectScripts">Whether to look for scripts, or null to follow the project's setting.</param>
+        /// <param name="detectScripts">Whether to look for scripts, or null to follow the project's setting. A Fountain
+        /// file needs no looking.</param>
+        /// <exception cref="InvalidOperationException">A Fountain file was asked to be read as an ordinary book.</exception>
         public async Task<BookReadResult> ReadBookAsync(
             string folderName, bool? detectScripts = null, CancellationToken cancellationToken = default)
         {
@@ -33,11 +35,15 @@ namespace Read2Me.Services
             {
                 BookFileType.Epub => ToResult(await epubReader.ReadAsync(path, cancellationToken)),
                 BookFileType.Text => new BookReadResult(await textReader.ReadAsync(path, cancellationToken), null),
+                BookFileType.Fountain when detectScripts is false => throw new InvalidOperationException(
+                    "A Fountain file is always read as a script. To read it as an ordinary book, make a project from a .txt copy."),
+                BookFileType.Fountain => new BookReadResult(FountainReader.Read(
+                    await File.ReadAllTextAsync(path, cancellationToken), Path.GetFileNameWithoutExtension(path)), null),
                 _ => throw new NotSupportedException($"Unsupported file type: {type}")
             };
 
             logger.LogInformation("Book read complete for project '{Folder}'", folderName);
-            if (!(detectScripts ?? detects)) return read;
+            if (type is BookFileType.Fountain || !(detectScripts ?? detects)) return read;
             return read with
             {
                 // An EPUB has a contents list. A text file has only its act headings to go by.
@@ -58,6 +64,9 @@ namespace Read2Me.Services
             logger.LogInformation("Splitting the book of '{Folder}' by rules", folderName);
 
             var (path, type, detects) = await ResolveBookFileAsync(folderName, cancellationToken);
+
+            if (type is BookFileType.Fountain)
+                return FountainReader.Read(await File.ReadAllTextAsync(path, cancellationToken), options);
 
             // Over the whole file: a rule could leave a short scene with too few speeches to be found.
             if (type != BookFileType.Epub)

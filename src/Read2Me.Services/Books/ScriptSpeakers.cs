@@ -25,7 +25,7 @@ internal sealed partial record ScriptSpeakers(IReadOnlyDictionary<string, Guid> 
             foreach (var alias in character.Aliases) known.TryAdd(Key(alias.Name), character.Id);
 
         var printings = labels.Distinct().Where(l => !ScriptLabels.IsNotAName(l))
-            .GroupBy(Key).Where(g => g.Key.Length > 0).ToList();
+            .GroupBy(l => Key(ScriptLabels.WithoutExtension(l))).Where(g => g.Key.Length > 0).ToList();
         var single = printings.Where(g => Several().Split(g.Key).Length == 1).Select(g => g.Key).ToHashSet();
 
         var created = new List<Character>();
@@ -52,7 +52,7 @@ internal sealed partial record ScriptSpeakers(IReadOnlyDictionary<string, Guid> 
     /// capitals, which says how <c>MISS PRISM.</c> is written better than <c>Miss PRISM.</c> does.
     /// </summary>
     private static string NameOf(IEnumerable<string> printings) => printings
-        .Select(WithoutPunctuation)
+        .Select(label => WithoutPunctuation(ScriptLabels.WithoutExtension(label)))
         .OrderBy(name => !name.Any(char.IsLower) ? 1 : name.Split(' ').Any(IsCapitalWord) ? 2 : 0)
         .Select(CharacterNames.NormalCase)
         .First();

@@ -41,6 +41,14 @@ async function open() {
 }
 
 describe('r2m-new-project-dialog', () => {
+  it('offers epub, text and Fountain files (#702)', async () => {
+    const { dialog } = await open();
+    expect(dialog.querySelector<HTMLInputElement>('input[type=file]')!.accept).toBe(
+      '.epub,.txt,.fountain',
+    );
+    expect(dialog.textContent).toContain('epub, txt or fountain, up to 100 MB');
+  });
+
   it('auto-fills the project title, and Create is an enabled submit whatever the draft holds', async () => {
     const { dialog, input, type, createButton } = await open();
     expect(createButton().type).toBe('submit');
@@ -154,7 +162,7 @@ describe('r2m-new-project-dialog', () => {
     await dialog.rendered();
 
     expect(dialog.querySelector('.new-project__file')?.textContent).toContain(
-      'dracula.pdf is not an .epub or .txt file.',
+      'dracula.pdf is not an .epub, .txt or .fountain file.',
     );
     createButton().click();
     await settle();

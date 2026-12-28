@@ -34,7 +34,7 @@ const FIELD_ORDER: readonly DraftField[] = ['bookTitle', 'title', 'author', 'fil
 
 /**
  * New project dialog (design §6.1): book title, project title (follows the book title until
- * edited), author and an epub/txt drop. A form: Create stays enabled (disabled only while the
+ * edited), author and an epub/txt/fountain drop. A form: Create stays enabled (disabled only while the
  * upload runs), and submitting an invalid draft shows every error and focuses the first invalid
  * field. A field's error shows once it is blurred (the drop: once a file is picked or refused) or
  * the form submitted, never while typing. The upload runs here so a host rejection (duplicate
@@ -81,7 +81,7 @@ export class NewProjectDialog extends R2mElement implements ClosableContent {
             .accept=${BOOK_ACCEPT}
             .maxBytes=${BOOK_MAX_BYTES}
             .label=${'Drop the book here'}
-            .hint=${'epub or txt, up to 100 MB'}
+            .hint=${'epub, txt or fountain, up to 100 MB'}
             @files=${(e: Event) => this.onFiles((e as CustomEvent<File[]>).detail)}
             @rejected=${(e: Event) => this.onRejected((e as CustomEvent<RejectedFile[]>).detail)}
           ></r2m-file-drop>
