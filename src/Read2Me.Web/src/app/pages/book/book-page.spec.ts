@@ -1359,10 +1359,9 @@ describe('r2m-book-page', () => {
     it('Attribute… is off with the reason once no line is left for it', async () => {
       const { page } = await open1();
       const entry = page.querySelector<HTMLButtonElement>('[data-action=attribute]')!;
-      expect(entry.disabled).toBe(true);
-      expect(text(entry.querySelector('.r2m-menu__hint'))).toBe(
-        'Every line has a speaker and has been asked for a delivery cue',
-      );
+      const reason = 'Every line has a speaker and has been asked for a delivery cue';
+      expect(blockedWith(entry)).toBe(reason);
+      expect(text(entry.querySelector('.r2m-menu__hint'))).toBe(reason);
     });
 
     it('Add titles and Add pauses show their advice as a muted second line while Structure is unsettled', async () => {

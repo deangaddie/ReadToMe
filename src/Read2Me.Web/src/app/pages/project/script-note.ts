@@ -1,13 +1,10 @@
 import type { ScriptChapter, ScriptFound } from '@app/api';
 import { html, nothing } from 'lit-html';
 import { icon } from '@app/ui/partials';
+import { counted } from '@app/ui/wording';
 import { bookLink } from '../book/book-address';
 
 const LABELS_ID = 'script-note-labels';
-
-function count(n: number, one: string, many = `${one}s`): string {
-  return `${n} ${n === 1 ? one : many}`;
-}
 
 /** The Import row's one sentence on the script an import found, from the counts stored back then. */
 export function foundSummary({ chapters }: ScriptFound): string {
@@ -17,14 +14,14 @@ export function foundSummary({ chapters }: ScriptFound): string {
   ).size;
   const left = total((c) => c.unattributed);
   const parts = [
-    count(
+    counted(
       total((c) => c.speeches),
       'line',
     ),
-    `${speakers === 0 ? 'no speakers' : count(speakers, 'speaker')} named by the script`,
-    ...(left > 0 ? [`${count(left, 'line')} left for attribution`] : []),
+    `${speakers === 0 ? 'no speakers' : counted(speakers, 'speaker')} named by the script`,
+    ...(left > 0 ? [`${counted(left, 'line')} left for attribution`] : []),
   ];
-  return `Found a script in ${count(chapters.length, 'chapter')}: ${parts.join(', ')}.`;
+  return `Found a script in ${counted(chapters.length, 'chapter')}: ${parts.join(', ')}.`;
 }
 
 /**
@@ -74,7 +71,7 @@ export function scriptNote(options: {
       ${
         c.cues + c.narratedDirections > 0
           ? html`<p class="script-note__directions">
-              ${count(c.cues, 'direction became a delivery cue', 'directions became delivery cues')},
+              ${counted(c.cues, 'direction became a delivery cue', 'directions became delivery cues')},
               ${c.narratedDirections} read by the narrator.
             </p>`
           : nothing

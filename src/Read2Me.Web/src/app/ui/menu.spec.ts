@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'bun:test';
 import { html, render } from 'lit-html';
+import { blockedWith } from '../../testing/description';
 import { menuHeading, menuItem, menuKeys } from './menu';
 
 function mount(template: unknown): HTMLElement {
@@ -33,12 +34,35 @@ describe('menuItem', () => {
     expect(item?.querySelector('.r2m-menu__hint')?.textContent).toBe('Assign voices first.');
   });
 
-  it('can be destructive or disabled', () => {
+  it('can be destructive, and off without a reason', () => {
     const item = mount(
-      menuItem({ label: 'Delete', destructive: true, disabled: true, run: () => {} }),
+      menuItem({ label: 'Delete', destructive: true, block: { reason: null }, run: () => {} }),
     ).querySelector('button');
     expect(item?.classList.contains('r2m-menu__item--destructive')).toBe(true);
     expect(item?.disabled).toBe(true);
+  });
+
+  it('blocked with a reason, it shows the reason as its second line and refuses to run', () => {
+    let ran = 0;
+    const host = mount(
+      menuItem({
+        label: 'Assemble',
+        hint: 'Usually done last.',
+        block: { reason: 'Read the book first' },
+        run: () => ran++,
+      }),
+    );
+    document.body.append(host);
+    const item = host.querySelector('button')!;
+    expect(item.disabled).toBe(false);
+    expect(blockedWith(item)).toBe('Read the book first');
+    const hint = item.querySelector('.r2m-menu__hint')!;
+    expect(hint.textContent).toBe('Read the book first');
+    // The description says it, so the name must not say it again.
+    expect(hint.getAttribute('aria-hidden')).toBe('true');
+    item.click();
+    expect(ran).toBe(0);
+    host.remove();
   });
 
   it('closes the open popover it sits in before running', () => {
@@ -77,7 +101,7 @@ describe('menuKeys', () => {
           @toggle=${menuKeys.toggle}
         >
           ${menuHeading('Group')} ${menuItem({ label: 'One', action: 'one', run: () => {} })}
-          ${menuItem({ label: 'Two', action: 'two', disabled: true, run: () => {} })}
+          ${menuItem({ label: 'Two', action: 'two', block: { reason: null }, run: () => {} })}
           <hr class="r2m-menu__divider" />
           ${menuItem({ label: 'Three', action: 'three', run: () => {} })}
           ${menuItem({ label: 'Four', action: 'four', run: () => {} })}
@@ -163,6 +187,21 @@ describe('menuKeys', () => {
     press('ArrowUp');
     press('ArrowUp');
     expect(document.activeElement).toBe(item(host, 'one'));
+    host.remove();
+  });
+
+  it('reaches an entry that is off with a reason, so the reason can be read', () => {
+    const host = mount(
+      html`<div popover role="menu" @keydown=${menuKeys.keydown} @toggle=${menuKeys.toggle}>
+        ${menuItem({ label: 'One', action: 'one', run: () => {} })}
+        ${menuItem({ label: 'Two', action: 'two', block: { reason: 'Not yet' }, run: () => {} })}
+      </div>`,
+    );
+    document.body.append(host);
+    item(host, 'one').focus();
+    open(host);
+    press('ArrowDown');
+    expect(document.activeElement).toBe(item(host, 'two'));
     host.remove();
   });
 

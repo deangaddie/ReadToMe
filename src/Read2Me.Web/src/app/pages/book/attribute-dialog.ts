@@ -59,36 +59,42 @@ export class AttributeDialog extends R2mElement {
       </label>`;
     return html`
       <h2 class="r2m-dialog__title">${attributeTitle(scope)}</h2>
-      <div class="r2m-dialog__content">
-        <fieldset
-          class="r2m-radio-group attribute__choices"
-          role="radiogroup"
-          aria-label="What to work out"
-        >
-          ${choice('speakers', 'Speakers and delivery cues', speakersNote(scope, preview, script))}
-          ${choice('cues', 'Delivery cues only', cuesNote(scope, preview))}
-        </fieldset>
-      </div>
-      <div class="r2m-dialog__actions">
-        <button
-          type="button"
-          class="r2m-button"
-          data-action="cancel"
-          @click=${() => this.emit('r2m-close', null)}
-        >
-          Cancel
-        </button>
-        <button
-          type="button"
-          autofocus
-          class="r2m-button r2m-button--filled"
-          data-action="start-attribute"
-          @click=${() => this.emit('r2m-close', this.#choice())}
-        >
-          ${icon('auto_awesome')} Start
-        </button>
-      </div>
+      <form novalidate @submit=${(e: SubmitEvent) => this.#submit(e)}>
+        <div class="r2m-dialog__content">
+          <fieldset
+            class="r2m-radio-group attribute__choices"
+            role="radiogroup"
+            aria-label="What to work out"
+          >
+            ${choice('speakers', 'Speakers and delivery cues', speakersNote(scope, preview, script))}
+            ${choice('cues', 'Delivery cues only', cuesNote(scope, preview))}
+          </fieldset>
+        </div>
+        <div class="r2m-dialog__actions">
+          <button
+            type="button"
+            class="r2m-button"
+            data-action="cancel"
+            @click=${() => this.emit('r2m-close', null)}
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            autofocus
+            class="r2m-button r2m-button--filled"
+            data-action="start-attribute"
+          >
+            ${icon('auto_awesome')} Start
+          </button>
+        </div>
+      </form>
     `;
+  }
+
+  #submit(e: SubmitEvent): void {
+    e.preventDefault();
+    this.emit('r2m-close', this.#choice());
   }
 }
 define('r2m-attribute-dialog', AttributeDialog);
