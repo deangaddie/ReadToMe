@@ -17,7 +17,7 @@ namespace Read2Me.Data
                  && (item.VoiceInstructions == null || item.VoiceInstructions == "")
                  && !item.CueAsked;
 
-        /// <summary>Such a line under a Script label: what <b>Attribute unprocessed</b> also takes.</summary>
+        /// <summary>Such a line under a Script label: what an attribution run over a node also takes.</summary>
         public static readonly Expression<Func<ParagraphItem, bool>> IsScriptLineExpression =
             item => item.CharacterId != null
                  && (item.VoiceInstructions == null || item.VoiceInstructions == "")

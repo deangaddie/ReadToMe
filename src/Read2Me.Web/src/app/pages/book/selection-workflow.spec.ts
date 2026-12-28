@@ -1,11 +1,13 @@
-import { beforeEach, describe, expect, it, mock } from 'bun:test';
+import { afterEach, beforeEach, describe, expect, it, mock } from 'bun:test';
 import type { ParagraphDto, ParagraphItemDto } from '@app/api';
 import { override, resetServices } from '@app/core/services';
 import { signal } from '@app/core/signals';
 import { Preflight } from '@app/shared/preflight';
 import { type ConfirmOptions, ConfirmService } from '@app/ui/dialogs';
 import { ToastService } from '@app/ui/toast';
+import { answerAttribute, attributeDialogTitle } from '../../../testing/attribute-dialog';
 import { FakeApi } from '../../../testing/fake-api';
+import { settle } from '../../../testing/fake-navigation';
 import type { ProjectStore } from '../project/project-store';
 import type { AudioGenerator } from './audio-generator';
 import type { BookStore } from './book-store';
@@ -123,6 +125,8 @@ describe('SelectionWorkflow', () => {
     );
   });
 
+  afterEach(() => document.body.replaceChildren());
+
   it('the kind follows the mode: items in Audio, paragraphs otherwise', () => {
     expect(workflow.kind()).toBe('paragraphs');
     mode.set('audio');
@@ -193,65 +197,64 @@ describe('SelectionWorkflow', () => {
     });
   });
 
+  const PREVIEW = `${BASE}/attribution/cues/preview`;
+  const COUNTS = { unattributed: 1, lines: 1, skippedNoSpeaker: 1, linesWithAudio: 0 };
+
   describe('attribute', () => {
-    it('gates on preflight, posts the selected ids, reports the count and clears the selection', async () => {
-      api.on('POST', `${BASE}/attribution/enqueue-paragraphs`, { enqueued: 1 });
+    beforeEach(() => {
+      api
+        .on('POST', PREVIEW, COUNTS)
+        .on('POST', `${BASE}/attribution/enqueue-paragraphs`, { enqueued: 2 })
+        .on('POST', `${BASE}/attribution/cues/enqueue-paragraphs`, {
+          lines: 1,
+          skippedNoSpeaker: 1,
+        });
       chapters.set([C1]);
+      selection.toggle('p1', ANCESTRY, true);
       selection.toggle('p2', ANCESTRY, true);
-
-      await workflow.attribute();
-
-      expect(ensureReady).toHaveBeenCalledWith('attribution');
-      expect(
-        api.calls('POST', `${BASE}/attribution/enqueue-paragraphs`).map((r) => r.body),
-      ).toEqual([{ paragraphIds: ['p2'] }]);
-      expect(toasts).toEqual(['Queued 1 paragraph']);
-      expect(selection.count()).toBe(0);
-      // Nothing selected had an assigned speaker: no permanent-change confirm.
-      expect(confirms).toEqual([]);
-      expect(workflow.working()).toBe(false);
     });
 
-    it('confirms when a selected paragraph has an assigned speaker, reading chapters not in the window', async () => {
-      api.on('POST', `${BASE}/attribution/enqueue-paragraphs`, { enqueued: 2 });
-      api.on('GET', `${BASE}/nodes/Chapter/c9/children`, {
-        paragraphs: [paragraph('p9', item('i9', { characterId: 'harker' }))],
-      });
-      chapters.set([C1]);
-      selection.toggle('p2', ANCESTRY, true);
-      selection.toggle('p9', { ...ANCESTRY, chapterId: 'c9' }, true);
+    it.each([
+      ['speakers', 'enqueue-paragraphs', 'Queued 2 paragraphs'],
+      ['cues', 'cues/enqueue-paragraphs', 'Queued 1 line'],
+    ] as const)(
+      'asks once, gates on preflight, posts the selected ids for %s and clears the selection',
+      async (choice, path, toast) => {
+        const done = workflow.attribute();
+        await settle();
+        expect(attributeDialogTitle()).toBe('Attribute 2 selected paragraphs');
+        await answerAttribute(choice);
+        await done;
 
-      confirmAnswer = false;
-      await workflow.attribute();
-      expect(confirms).toEqual([
-        {
-          title: 'Attribute?',
-          message:
-            'Re-attributes 2 paragraphs: 1 assigned speaker is replaced. ' +
-            'Getting a replaced speaker back means assigning it again by hand.',
-          confirmLabel: 'Attribute',
-          destructive: true,
-        },
-      ]);
-      expect(api.calls('GET', `${BASE}/nodes/Chapter/c9/children`)).toHaveLength(1);
-      expect(api.calls('POST', `${BASE}/attribution/enqueue-paragraphs`)).toHaveLength(0);
+        expect(ensureReady).toHaveBeenCalledWith('attribution');
+        expect(api.requests.map((r) => [r.path, r.body])).toEqual([
+          [PREVIEW, { paragraphIds: ['p1', 'p2'] }],
+          [`${BASE}/attribution/${path}`, { paragraphIds: ['p1', 'p2'] }],
+        ]);
+        expect(toasts).toEqual([toast]);
+        expect(selection.count()).toBe(0);
+        // The dialog is the warning: p1 has a speaker, and there is no second confirm.
+        expect(confirms).toEqual([]);
+        expect(workflow.working()).toBe(false);
+      },
+    );
+
+    it('Cancel sends nothing and keeps the selection', async () => {
+      const done = workflow.attribute();
+      await answerAttribute(null);
+      await done;
+      expect(api.requests.map((r) => r.path)).toEqual([PREVIEW]);
+      expect(ensureReady).not.toHaveBeenCalled();
       expect(selection.count()).toBe(2);
-
-      confirmAnswer = true;
-      await workflow.attribute();
-      expect(
-        api.calls('POST', `${BASE}/attribution/enqueue-paragraphs`).map((r) => r.body),
-      ).toEqual([{ paragraphIds: ['p2', 'p9'] }]);
-      expect(selection.count()).toBe(0);
     });
 
     it('a cancelled preflight sends nothing and keeps the selection', async () => {
       ensureReady.mockResolvedValueOnce(false);
-      chapters.set([C1]);
-      selection.toggle('p2', ANCESTRY, true);
-      await workflow.attribute();
-      expect(api.calls('POST', `${BASE}/attribution/enqueue-paragraphs`)).toHaveLength(0);
-      expect(selection.count()).toBe(1);
+      const done = workflow.attribute();
+      await answerAttribute('speakers');
+      await done;
+      expect(api.requests.map((r) => r.path)).toEqual([PREVIEW]);
+      expect(selection.count()).toBe(2);
       expect(toasts).toEqual([]);
     });
   });
@@ -259,22 +262,35 @@ describe('SelectionWorkflow', () => {
   describe('nodeAction', () => {
     const C1_NODE = { level: 'Chapter', id: 'c1', title: 'Jonathan Harker’s Journal' } as const;
 
-    it('Select unprocessed and Attribute unprocessed act on the node', async () => {
+    it('Select unprocessed and Attribute… act on the node', async () => {
       api
         .on('GET', `${BASE}/nodes/Chapter/c1/paragraph-ids`, (_body, url) =>
           url.searchParams.get('unprocessedOnly') === 'true' ? [REF('p2')] : [],
         )
-        .on('POST', `${BASE}/attribution/enqueue`, { enqueued: 2 });
+        .on('POST', PREVIEW, COUNTS)
+        .on('POST', `${BASE}/attribution/enqueue`, { enqueued: 2 })
+        .on('POST', `${BASE}/attribution/cues/enqueue`, { lines: 1, skippedNoSpeaker: 1 });
 
       await workflow.nodeAction(C1_NODE, 'select-unprocessed');
       expect(selection.ids()).toEqual(['p2']);
 
-      await workflow.nodeAction(C1_NODE, 'attribute-node');
+      const speakers = workflow.nodeAction(C1_NODE, 'attribute-node');
+      await settle();
+      expect(attributeDialogTitle()).toBe('Attribute “Jonathan Harker’s Journal”');
+      await answerAttribute('speakers');
+      await speakers;
       expect(ensureReady).toHaveBeenCalledTimes(1);
       expect(api.calls('POST', `${BASE}/attribution/enqueue`).map((r) => r.body)).toEqual([
         { level: 'Chapter', nodeId: 'c1', unprocessedOnly: true },
       ]);
-      expect(toasts).toEqual(['Queued 2 paragraphs']);
+
+      const cues = workflow.nodeAction(C1_NODE, 'attribute-node');
+      await answerAttribute('cues');
+      await cues;
+      expect(api.calls('POST', `${BASE}/attribution/cues/enqueue`).map((r) => r.body)).toEqual([
+        { level: 'Chapter', nodeId: 'c1' },
+      ]);
+      expect(toasts).toEqual(['Queued 2 paragraphs', 'Queued 1 line']);
     });
 
     it('Release narration releases the node, then clears both selections and their stale totals', async () => {

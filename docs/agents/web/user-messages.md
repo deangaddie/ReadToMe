@@ -40,6 +40,6 @@ A **permanent-change confirm** (`ui/dialogs.ts`) guards a button or menu entry w
 - `confirmPermanent(change)` asks through `ConfirmService` ("Action?", scope then cost, the verb on the button) and resolves true at once for null. A flow that takes injected dialogs (the node menu's `commandFor`) maps with `permanentConfirmOptions`.
 - Red (`destructive`) only when the scope deletes, discards or replaces something the user made or waited for.
 - A count the confirm states comes from the rows it acts on: a selection's builder reads chapters outside the reader window first.
-- A dialog the user filled in is its own confirm (Reread with split rules: red submit, body names what goes; Add titles).
+- A dialog the user filled in is its own confirm (Reread with split rules: red submit, body names what goes; Add titles; Attribute…, which opens only once the preview has given its counts).
 - Each builder has a table spec. Read the feature folder's `permanent-changes.ts` for which of its actions confirm.
 - A Book action that runs from both the Book page and the Overview (Add pauses, Reread) keeps its confirm beside its command in `pages/book/book-actions.ts` instead, so neither page imports the other's builders.

@@ -17,6 +17,7 @@ import { Preflight } from '@app/shared/preflight';
 import { type ConfirmOptions, ConfirmService, PromptService } from '@app/ui/dialogs';
 import { ToastService } from '@app/ui/toast';
 import { STRUCTURE_RULES } from '../../../testing/structure-rules';
+import { answerAttribute, attributeDialogTitle } from '../../../testing/attribute-dialog';
 import { FakeApi, problem } from '../../../testing/fake-api';
 import { FakeLive } from '../../../testing/fake-live';
 import { type FakeNavigation, installNavigation, settle } from '../../../testing/fake-navigation';
@@ -61,6 +62,9 @@ const STATUS: ProjectStatusDto = {
   checkpoints: {},
   revision: 1,
 };
+
+/** What the Attribute… dialog reads before it opens. */
+const CUE_PREVIEW = { unattributed: 3, lines: 0, skippedNoSpeaker: 3, linesWithAudio: 0 };
 
 const DIALOG = (id: string): ParagraphDto => ({
   id,
@@ -802,6 +806,7 @@ describe('r2m-book-page', () => {
             ? [{ id: 'p2', chapterId: 'c1', partId: 'pa', volumeId: 'v1' }]
             : [],
         )
+        .on('POST', `${BASE}/attribution/cues/preview`, CUE_PREVIEW)
         .on('POST', `${BASE}/attribution/enqueue`, { enqueued: 1 });
       const { page } = await startNested('projects/dracula/book?mode=speakers');
       const selection = use(SelectionStore, page);
@@ -812,6 +817,8 @@ describe('r2m-book-page', () => {
       expect(selection.ids()).toEqual(['p2']);
 
       await choose(page, 'v1', 'attribute-node');
+      expect(attributeDialogTitle()).toBe('Attribute “Book One”');
+      await answerAttribute('speakers');
       expect(api.calls('POST', `${BASE}/attribution/enqueue`).map((r) => r.body)).toEqual([
         { level: 'Volume', nodeId: 'v1', unprocessedOnly: true },
       ]);
@@ -1063,6 +1070,7 @@ describe('r2m-book-page', () => {
             ? [{ id: 'p2', chapterId: 'c1', partId: 'p1', volumeId: 'v1' }]
             : [],
         )
+        .on('POST', `${BASE}/attribution/cues/preview`, CUE_PREVIEW)
         .on('POST', `${BASE}/attribution/enqueue`, { enqueued: 1 });
       const { page } = await start('projects/dracula/book?mode=speakers');
       const selection = use(SelectionStore, page);
@@ -1083,6 +1091,8 @@ describe('r2m-book-page', () => {
       expect(selection.ids()).toEqual(['p2']);
 
       await choose('c1', 'attribute-node');
+      expect(attributeDialogTitle()).toBe('Attribute “Jonathan Harker’s Journal”');
+      await answerAttribute('speakers');
       expect(api.calls('POST', `${BASE}/attribution/enqueue`).map((r) => r.body)).toEqual([
         { level: 'Chapter', nodeId: 'c1', unprocessedOnly: true },
       ]);
@@ -1320,12 +1330,39 @@ describe('r2m-book-page', () => {
         '# Structure',
         'reread: Reread… (auto splits)',
         'manual-reread: Reread with split rules…',
+        '# Speakers',
+        'attribute: Attribute…',
         '# Text',
         'edit-with-ai: Edit with AI…',
         '# Titles and pauses',
         'add-titles: Add titles…',
         'add-pauses: Add pauses',
       ]);
+    });
+
+    it('Attribute… opens the dialog for the whole book', async () => {
+      api
+        .on('GET', `${BASE}/status`, { ...STATUS, waitingCues: { lines: 2, scriptLines: 0 } })
+        .on('POST', `${BASE}/attribution/cues/preview`, CUE_PREVIEW)
+        .on('POST', `${BASE}/attribution/cues/enqueue`, { lines: 2, skippedNoSpeaker: 0 });
+      const { page } = await open1();
+      page.querySelector<HTMLButtonElement>('[data-action=attribute]')!.click();
+      await settle();
+      expect(attributeDialogTitle()).toBe('Attribute the whole book');
+      await answerAttribute('cues');
+      expect(api.calls('POST', `${BASE}/attribution/cues/enqueue`).map((r) => r.body)).toEqual([
+        { level: 'Volume', nodeId: 'v1' },
+      ]);
+      expect(toasts).toEqual(['Queued 2 lines']);
+    });
+
+    it('Attribute… is off with the reason once no line is left for it', async () => {
+      const { page } = await open1();
+      const entry = page.querySelector<HTMLButtonElement>('[data-action=attribute]')!;
+      expect(entry.disabled).toBe(true);
+      expect(text(entry.querySelector('.r2m-menu__hint'))).toBe(
+        'Every line has a speaker and has been asked for a delivery cue',
+      );
     });
 
     it('Add titles and Add pauses show their advice as a muted second line while Structure is unsettled', async () => {

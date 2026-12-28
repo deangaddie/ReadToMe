@@ -1,0 +1,25 @@
+/* The Attribute… dialog (#700): two choices, each with what it would do under its name. */
+@scope (r2m-attribute-dialog) {
+  :scope {
+    display: block;
+    min-width: min(420px, 100%);
+    max-width: 560px;
+  }
+  .attribute__choices {
+    flex-direction: column;
+    gap: var(--r2m-space-4);
+  }
+  .attribute__choice {
+    align-items: flex-start;
+
+    & input {
+      flex: none;
+    }
+  }
+  .attribute__note {
+    display: block;
+    margin-top: var(--r2m-space-1);
+    font-size: var(--r2m-text-sm);
+    color: var(--r2m-text-muted);
+  }
+}

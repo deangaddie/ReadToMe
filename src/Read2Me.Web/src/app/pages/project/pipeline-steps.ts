@@ -319,19 +319,23 @@ export function derivePipeline(input: PipelineInput): PipelineStep[] {
           ? [REOPEN]
           : [{ id: 'confirm', label: 'Confirm review', state: 'Confirmed' }],
       detail: content
-        ? `${plural(attribution.unassigned, 'paragraph')} with unassigned speakers`
+        ? [
+            `${plural(attribution.unassigned, 'paragraph')} with unassigned speakers`,
+            ...(s.waitingCues.lines > 0
+              ? [`${plural(s.waitingCues.lines, 'line')} without a delivery cue yet`]
+              : []),
+          ].join(' · ')
         : 'Assign a speaker to every line.',
       actions: [
         {
           id: 'attribute',
-          label: 'Attribute unprocessed',
+          label: 'Attribute…',
           icon: 'auto_awesome',
           primary: true,
           blockedReason:
             needsContent() ??
-            // A script line waiting for its delivery cue is work for this too (#693).
-            (attribution.unassigned === 0 && s.waitingCues.scriptLines === 0
-              ? 'Every paragraph has a speaker'
+            (attribution.unassigned === 0 && s.waitingCues.lines === 0
+              ? 'Every line has a speaker and has been asked for a delivery cue'
               : null),
         },
         {

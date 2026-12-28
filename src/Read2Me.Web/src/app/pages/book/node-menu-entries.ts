@@ -241,7 +241,7 @@ export function menuEntries(target: NodeMenuTarget, book: MenuBook): MenuEntry[]
         },
         {
           id: 'attribute-node',
-          label: 'Attribute unprocessed',
+          label: 'Attribute…',
           icon: 'auto_awesome',
           group: 'select',
         },

@@ -2,10 +2,13 @@ import { AttributionApi, AudioApi, BookApi, ProjectsApi, toApiError } from '@app
 import { Router } from '@app/core/router';
 import { use } from '@app/core/services';
 import { signal } from '@app/core/signals';
+import { queuedMessage } from '@app/shared/enqueue';
 import { Preflight } from '@app/shared/preflight';
 import { ConfirmService, confirmPermanent } from '@app/ui/dialogs';
 import type { PipelineActionEvent, PipelineCheckpointEvent } from '@app/ui/pipeline';
 import { ToastService } from '@app/ui/toast';
+import { ATTRIBUTE_UNIT, type AttributeScope, enqueueAttribute } from '../book/attribute';
+import { AttributePrompt } from '../book/attribute-dialog';
 import {
   addPausesAction,
   ordinaryRereadAction,
@@ -42,6 +45,7 @@ export class StepRunner {
   private readonly audio = use(AudioApi);
   private readonly preflight = use(Preflight);
   private readonly confirm = use(ConfirmService);
+  private readonly attributePrompt = use(AttributePrompt);
   private readonly toast = use(ToastService);
   private readonly router = use(Router);
 
@@ -81,12 +85,7 @@ export class StepRunner {
         this.router.navigate(`${base}/export`);
         return;
       case 'attribute':
-        return this.run(step, action, async () => {
-          if (!(await this.preflight.ensureReady('attribution'))) return;
-          await this.enqueueEveryVolume('paragraph', (nodeId) =>
-            this.attribution.enqueue(folder, { level: 'Volume', nodeId, unprocessedOnly: true }),
-          );
-        });
+        return this.attribute(folder, step, action);
       case 'generateAudio':
         return this.run(step, action, async () => {
           if (!(await this.preflight.ensureReady('audio'))) return;
@@ -101,6 +100,19 @@ export class StepRunner {
           );
         });
     }
+  }
+
+  /** **Attribute…** over the whole book: the dialog, then the run it was answered with. */
+  private async attribute(folder: string, step: string, action: string): Promise<void> {
+    const scope: AttributeScope = { kind: 'book', volumeIds: this.store.status()?.volumeIds ?? [] };
+    const script = !!this.store.detail()?.scriptFound;
+    const choice = await this.attributePrompt.ask(folder, scope, script);
+    if (choice === null) return;
+    return this.run(step, action, async () => {
+      if (!(await this.preflight.ensureReady('attribution'))) return;
+      const { enqueued } = await enqueueAttribute(this.attribution, folder, scope, choice);
+      this.toast.success(queuedMessage(enqueued, ATTRIBUTE_UNIT[choice]));
+    });
   }
 
   private async reread(
@@ -164,9 +176,7 @@ export class StepRunner {
     let total = 0;
     for (const volumeId of this.store.status()?.volumeIds ?? [])
       total += (await enqueue(volumeId)).enqueued;
-    this.toast.success(
-      total === 0 ? 'Nothing to queue' : `Queued ${total} ${unit}${total === 1 ? '' : 's'}`,
-    );
+    this.toast.success(queuedMessage(total, unit));
   }
 
   /** An import: what it found is on the detail, so that is read again beside the status. */

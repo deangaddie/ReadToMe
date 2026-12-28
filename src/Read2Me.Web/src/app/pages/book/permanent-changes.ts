@@ -40,32 +40,6 @@ function quote(name: string): string {
   return name.startsWith('this ') ? name : `“${name}”`;
 }
 
-/**
- * The selection bar's Attribute: asks only when a selected paragraph already holds an assigned
- * dialog speaker, since attribution writes the speakers afresh. The queue's write leaves audio
- * alone and never touches narration (ADR-0006), so neither counts: the spec table's audio clause
- * was wrong against the host (ticket 13).
- */
-export function attributeSelectionChange(
-  paragraphs: readonly ParagraphDto[],
-): PermanentChange | null {
-  let speakers = 0;
-  for (const paragraph of paragraphs) {
-    for (const item of paragraph.items) {
-      if (isDialog(item) && item.characterId !== null) speakers++;
-    }
-  }
-  if (speakers === 0) return null;
-  return {
-    action: 'Attribute',
-    scope:
-      `Re-attributes ${plural(paragraphs.length, 'paragraph')}: ` +
-      `${plural(speakers, 'assigned speaker')} ${speakers === 1 ? 'is' : 'are'} replaced.`,
-    cost: 'Getting a replaced speaker back means assigning it again by hand.',
-    destructive: true,
-  };
-}
-
 /** A dialog item: spoken, and not narration. Reads the host's `itemType` word (ADR-0006). */
 function isDialog(item: ParagraphItemDto): boolean {
   return !item.isPause && item.itemType === 'Character';

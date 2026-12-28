@@ -18,6 +18,7 @@ import { ToastService } from '@app/ui/toast';
 import { withTip } from '@app/ui/tooltip';
 import { type StepActionId, adviceFor } from '../project/pipeline-steps';
 import { ProjectStore } from '../project/project-store';
+import { StepRunner } from '../project/step-runner';
 import { addTitlesCommand, addedTitlesMessage } from './add-titles';
 import { openAddTitlesDialog } from './add-titles-dialog';
 import { AudioGenerator } from './audio-generator';
@@ -105,12 +106,12 @@ const ACTIONS_MENU_ID = 'r2m-book-actions-menu';
  *
  * The paragraph selection (ticket 12) lives in Read and Speakers modes: row and tree checkboxes
  * and the tree's "Select unprocessed" over the {@link SelectionStore}, and the selection action
- * bar — Attribute (gated by preflight), Bulk assign speaker, Clear. Audio mode (ticket 13) does
+ * bar — Attribute… (its dialog, then gated by preflight), Bulk assign speaker, Clear. Audio mode (ticket 13) does
  * the same for items over the {@link AudioSelectionStore}: item and tree checkboxes, "Select
  * needs audio", and a bar with Generate audio and Clear through the {@link AudioGenerator}. The
  * page forwards tree checkboxes, node shortcuts, Release narration and both bars' queue buttons
  * to the {@link SelectionWorkflow}; Clear and Bulk assign stay here. The toolbar overflow holds
- * the book-level actions (titles, pauses, Edit with AI, reread, manual reread); Edit with AI
+ * the book-level actions (Attribute… through the {@link StepRunner}, titles, pauses, Edit with AI, reread, manual reread); Edit with AI
  * (ticket 27) is `r2m-edit-with-ai-dialog`, full screen, applying through this page's
  * {@link BookEditor}.
  *
@@ -136,6 +137,8 @@ export class BookPage extends R2mElement {
   private generator!: AudioGenerator;
   /** The selection intents, which selection is active, and the tree's roll-up over it. */
   private workflow!: SelectionWorkflow;
+  /** Runs Attribute… for the whole book, as the Overview's Speakers row does. */
+  private runner!: StepRunner;
   /** The Pronunciation marks of the chapters in the reader (pronunciation ticket 15). */
   private readonly marks = new PronunciationMarks();
   /** The Pronunciations panel (pronunciation ticket 16): open or not, and what its editor holds. */
@@ -181,6 +184,7 @@ export class BookPage extends R2mElement {
     this.assigner = use(SpeakerAssigner, this);
     this.generator = use(AudioGenerator, this);
     this.workflow = use(SelectionWorkflow, this);
+    this.runner = use(StepRunner, this);
     const { project, store, editor, selection, audioSelection, generator, workflow } = this;
     const pronunciations = (this.pronunciations = new PronunciationPanelState(
       () => this.querySelector<PronunciationPanel>('r2m-pronunciation-panel')?.dirty() === true,
@@ -677,7 +681,7 @@ export class BookPage extends R2mElement {
             ${gate.attrs()}
             @click=${() => void this.workflow.attribute()}
           >
-            ${icon('auto_awesome')} Attribute
+            ${icon('auto_awesome')} Attribute…
           </button>`,
       )}
       <span class="book__bulk">
@@ -826,6 +830,8 @@ export class BookPage extends R2mElement {
             : nothing
         }
         <hr class="r2m-menu__divider" />
+        ${menuHeading('Speakers')} ${this.attributeEntry()}
+        <hr class="r2m-menu__divider" />
         ${menuHeading('Text')}
         ${entry('edit-with-ai', 'Edit with AI…', 'auto_fix_high', () => void this.editWithAi())}
         <hr class="r2m-menu__divider" />
@@ -845,6 +851,24 @@ export class BookPage extends R2mElement {
           this.advice('addPauses'),
         )}
       </div>`;
+  }
+
+  /** Attribute… for the whole book: the Speakers row's action, off with the reason that row gives. */
+  private attributeEntry() {
+    const attribute = this.project
+      .pipeline()
+      ?.find((s) => s.id === 'Speakers')
+      ?.actions.find((a) => a.id === 'attribute');
+    const blocked = attribute ? attribute.blockedReason : '';
+    const hint = blocked ?? this.advice('attribute');
+    return menuItem({
+      action: 'attribute',
+      label: 'Attribute…',
+      icon: 'auto_awesome',
+      run: () => void this.runner.act({ step: 'Speakers', action: 'attribute' }),
+      disabled: blocked !== null || this.runner.busy() !== null,
+      ...(hint ? { hint } : {}),
+    });
   }
 
   /** The gutter's drag or key press: the user's own width, saved for every book. */
