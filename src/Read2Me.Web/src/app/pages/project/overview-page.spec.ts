@@ -10,7 +10,9 @@ import { Router, type RouteDef } from '@app/core/router';
 import { override, resetServices, use } from '@app/core/services';
 import { Preflight } from '@app/shared/preflight';
 import { type ConfirmOptions, ConfirmService } from '@app/ui/dialogs';
+import { ProjectGuide } from '@app/shell/project-guide';
 import { ToastService } from '@app/ui/toast';
+import { answerAttribute, attributeDialogTitle } from '../../../testing/attribute-dialog';
 import { FakeApi, problem } from '../../../testing/fake-api';
 import { FakeLive } from '../../../testing/fake-live';
 import { type FakeNavigation, installNavigation, settle } from '../../../testing/fake-navigation';
@@ -265,12 +267,18 @@ describe('r2m-overview-page', () => {
     expect(toasts).toEqual(['Book read in']);
   });
 
-  it('Attribute unprocessed enqueues every volume with unprocessedOnly, in book order', async () => {
+  const PREVIEW = `${BASE}/attribution/cues/preview`;
+  const COUNTS = { unattributed: 3, lines: 5, skippedNoSpeaker: 3, linesWithAudio: 0 };
+
+  it('Attribute… for speakers enqueues every volume with unprocessedOnly, in book order', async () => {
     const page = await render();
-    api.on('POST', `${BASE}/attribution/enqueue`, { enqueued: 2 });
+    api.on('POST', PREVIEW, COUNTS).on('POST', `${BASE}/attribution/enqueue`, { enqueued: 2 });
 
     button(page, 'attribute').click();
     await settle();
+    expect(attributeDialogTitle()).toBe('Attribute the whole book');
+    expect(ensureReady).not.toHaveBeenCalled();
+    await answerAttribute('speakers');
 
     expect(ensureReady).toHaveBeenCalledWith('attribution');
     expect(api.calls('POST', `${BASE}/attribution/enqueue`).map((r) => r.body)).toEqual([
@@ -279,6 +287,57 @@ describe('r2m-overview-page', () => {
     ]);
     expect(api.calls('GET', `${BASE}/status`)).toHaveLength(2);
     expect(toasts).toEqual(['Queued 4 paragraphs']);
+  });
+
+  it('Attribute… for cues enqueues a cue run on every volume, and counts lines', async () => {
+    const page = await render();
+    api
+      .on('POST', PREVIEW, COUNTS)
+      .on('POST', `${BASE}/attribution/cues/enqueue`, { lines: 2, skippedNoSpeaker: 1 });
+
+    button(page, 'attribute').click();
+    await answerAttribute('cues');
+
+    expect(ensureReady).toHaveBeenCalledWith('attribution');
+    expect(api.calls('POST', `${BASE}/attribution/cues/enqueue`).map((r) => r.body)).toEqual([
+      { level: 'Volume', nodeId: 'v1' },
+      { level: 'Volume', nodeId: 'v2' },
+    ]);
+    expect(api.calls('POST', `${BASE}/attribution/enqueue`)).toHaveLength(0);
+    expect(toasts).toEqual(['Queued 4 lines']);
+  });
+
+  it('the next-step pill opens the same dialog, and Cancel sends nothing', async () => {
+    await render(
+      status({
+        checkpoints: {
+          Structure: { state: 'Confirmed', stale: false, at: '2026-10-17T09:00:00Z' },
+        },
+      }),
+    );
+    api.on('POST', PREVIEW, COUNTS);
+    const { next, runner } = use(ProjectGuide).current()!;
+    if (next.kind !== 'act') throw new Error(`the pill is ${next.kind}`);
+    expect(next.label).toBe('Next: Speakers · Attribute…');
+
+    void runner.act({ step: next.step, action: next.action });
+    await settle();
+    expect(attributeDialogTitle()).toBe('Attribute the whole book');
+    await answerAttribute(null);
+    expect(api.calls('POST', `${BASE}/attribution/enqueue`)).toHaveLength(0);
+    expect(runner.busy()).toBeNull();
+  });
+
+  it('a failed preview is a toast: no dialog, nothing queued, the button on again', async () => {
+    const page = await render();
+    api.on('POST', PREVIEW, () => problem(500, 'the book is locked'));
+    button(page, 'attribute').click();
+    await settle();
+    await page.rendered();
+    expect(attributeDialogTitle()).toBeNull();
+    expect(toasts).toEqual(['problem: the book is locked']);
+    expect(ensureReady).not.toHaveBeenCalled();
+    expect(isOff(button(page, 'attribute'))).toBe(false);
   });
 
   it('a nodeStatus delta taking attribution to 0 unassigned leaves Speakers waiting for its review', async () => {
@@ -305,17 +364,19 @@ describe('r2m-overview-page', () => {
     await page.rendered();
 
     expect(chip('Speakers')).toContain('Review not confirmed');
-    expect(blockedWith(button(page, 'attribute'))).toBe('Every paragraph has a speaker');
+    expect(blockedWith(button(page, 'attribute'))).toBe(
+      'Every line has a speaker and has been asked for a delivery cue',
+    );
     expect(step('Structure').getAttribute('aria-current')).toBe('step');
   });
 
   it('a cancelled preflight queues nothing', async () => {
     const page = await render();
     ensureReady.mockImplementation(async () => false);
-    api.on('POST', `${BASE}/attribution/enqueue`, { enqueued: 2 });
+    api.on('POST', PREVIEW, COUNTS).on('POST', `${BASE}/attribution/enqueue`, { enqueued: 2 });
 
     button(page, 'attribute').click();
-    await settle();
+    await answerAttribute('speakers');
 
     expect(api.calls('POST', `${BASE}/attribution/enqueue`)).toHaveLength(0);
     expect(toasts).toEqual([]);

@@ -44,7 +44,7 @@ const STEPS: PipelineStepView[] = [
     actions: [
       {
         id: 'attribute',
-        label: 'Attribute unprocessed',
+        label: 'Attribute…',
         icon: 'auto_awesome',
         primary: true,
         blockedReason: 'Every paragraph has a speaker',

@@ -266,7 +266,7 @@ namespace Read2Me.Services
             ProjectFolderId folderId, BookNodeLevel level, Guid nodeId, bool unprocessedOnly = false);
 
         /// <summary>
-        /// What <b>Attribute unprocessed</b> takes under a node: the Character paragraphs still holding
+        /// What an attribution run takes under a node: the Character paragraphs still holding
         /// an unattributed line, plus those holding a script line that waits for a cue
         /// (<see cref="WaitingCue"/>). The latter come back with <c>CuesOnly</c> set when none of their
         /// lines is unattributed.

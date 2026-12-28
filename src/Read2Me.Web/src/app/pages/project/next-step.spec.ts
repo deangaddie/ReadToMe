@@ -134,7 +134,7 @@ describe('nextStep', () => {
         actions: [
           {
             id: 'attribute',
-            label: 'Attribute unprocessed',
+            label: 'Attribute…',
             icon: 'record_voice_over',
             primary: true,
             blockedReason: null,
@@ -169,10 +169,10 @@ describe('nextStep', () => {
         actions: [
           {
             id: 'attribute',
-            label: 'Attribute unprocessed',
+            label: 'Attribute…',
             icon: 'record_voice_over',
             primary: true,
-            blockedReason: 'Every paragraph has a speaker',
+            blockedReason: 'Every line has a speaker and has been asked for a delivery cue',
           },
         ],
       }),
@@ -182,7 +182,7 @@ describe('nextStep', () => {
       step: 'Speakers',
       label: 'Speakers · Review not confirmed',
       tint: 'neutral',
-      tooltip: 'Every paragraph has a speaker',
+      tooltip: 'Every line has a speaker and has been asked for a delivery cue',
       pills: [confirmReview],
     });
   });

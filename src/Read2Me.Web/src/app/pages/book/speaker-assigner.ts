@@ -181,7 +181,7 @@ export class SpeakerAssigner {
    * Release narration over a part, chapter or paragraph: preview, confirm, then one command. A
    * single paragraph without audio skips the confirm (`releaseNeedsConfirm`). Nothing to
    * release is a notice, not a confirm. Never enqueues attribution: the producer picks next
-   * between bulk assign and "Attribute unprocessed". True when the release was written.
+   * between bulk assign and **Attribute…**. True when the release was written.
    */
   async releaseNarration(
     scope: NarrationReleaseScope,

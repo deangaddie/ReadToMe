@@ -282,7 +282,7 @@ namespace Read2Me.Tests.Services
         }
 
         /// <summary>
-        /// Attribute unprocessed takes unattributed lines, plus script lines never asked for a cue; and
+        /// An attribution run over a node takes unattributed lines, plus script lines never asked for a cue; and
         /// the status counts tell the two kinds of waiting line apart.
         /// </summary>
         [Fact]

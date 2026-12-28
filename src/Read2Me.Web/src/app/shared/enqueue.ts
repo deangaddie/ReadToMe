@@ -15,6 +15,13 @@ export interface EnqueueOptions {
   request: () => Promise<{ enqueued: number }>;
 }
 
+/** What a queue button's toast says of the count the host answered. */
+export function queuedMessage(enqueued: number, unit: string): string {
+  return enqueued === 0
+    ? 'Nothing to queue'
+    : `Queued ${enqueued} ${unit}${enqueued === 1 ? '' : 's'}`;
+}
+
 /**
  * Preflight → enqueue → toast, the one shape every queue button shares (the reader's Generate
  * audio and Retry, and its Attribute). Guards such as a missing project folder stay with the caller.
@@ -32,11 +39,7 @@ export async function enqueueWithPreflight({
   try {
     if (!(await use(Preflight).ensureReady(task))) return false;
     const { enqueued } = await request();
-    toast.success(
-      enqueued === 0
-        ? 'Nothing to queue'
-        : `Queued ${enqueued} ${unit}${enqueued === 1 ? '' : 's'}`,
-    );
+    toast.success(queuedMessage(enqueued, unit));
     return enqueued > 0;
   } catch (error) {
     toast.problem(toApiError(error).toProblem());

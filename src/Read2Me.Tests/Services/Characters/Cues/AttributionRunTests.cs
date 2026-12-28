@@ -462,7 +462,7 @@ namespace Read2Me.Tests.Services.Characters.Cues
             var book = new Book([Labelled("A.", "I do.", "Ada Crane")], [Labelled("A.", "Always.")]);
             _llm.ForConfig(First, CueAnswer(AttributionPromptStyle.Full, "firm"));
 
-            // As Attribute unprocessed queues them: the first only for its cue, the second for its speaker.
+            // As an attribution run over a node queues them: the first only for its cue, the second for its speaker.
             await RunAsync(book, AttributionPromptStyle.Full, cuesOnly: [0]);
 
             Assert.All(_llm.Requests, r => Assert.True(IsCueOnly(r, AttributionPromptStyle.Full)));

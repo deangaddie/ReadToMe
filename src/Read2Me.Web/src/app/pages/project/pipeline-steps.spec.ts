@@ -300,21 +300,48 @@ describe('derivePipeline', () => {
     });
   });
 
-  describe('Attribute unprocessed', () => {
+  describe('Attribute…', () => {
     const blocked = (overrides: Partial<ProjectStatusDto>) =>
       step(input(status(overrides)), 'Speakers').actions.find((a) => a.id === 'attribute')
         ?.blockedReason;
 
-    it('stays available while any script line waits for a cue, and blocks once none does', () => {
-      expect(blocked({ waitingCues: { lines: 3, scriptLines: 1 } })).toBeNull();
+    it('is blocked only when no line lacks a speaker and none waits for a cue, script or not', () => {
       expect(blocked({ nodes: { [VOL]: node({ attributionRemaining: 1 }) } })).toBeNull();
-      expect(blocked({})).toBe('Every paragraph has a speaker');
+      expect(blocked({ waitingCues: { lines: 3, scriptLines: 0 } })).toBeNull();
+      expect(blocked({ waitingCues: { lines: 3, scriptLines: 3 } })).toBeNull();
+      expect(blocked({})).toBe('Every line has a speaker and has been asked for a delivery cue');
     });
 
-    it("ignores an ordinary book's lines without a cue, which it does not take", () => {
-      expect(blocked({ waitingCues: { lines: 3, scriptLines: 0 } })).toBe(
-        'Every paragraph has a speaker',
+    it('the detail counts lines without a cue apart from the unassigned paragraphs', () => {
+      const detail = (unassigned: number, lines: number) =>
+        step(
+          input(
+            status({
+              nodes: { [VOL]: node({ attributionRemaining: unassigned }) },
+              waitingCues: { lines, scriptLines: 0 },
+            }),
+          ),
+          'Speakers',
+        ).detail;
+      expect(detail(2, 5)).toBe(
+        '2 paragraphs with unassigned speakers · 5 lines without a delivery cue yet',
       );
+      expect(detail(0, 1)).toBe(
+        '0 paragraphs with unassigned speakers · 1 line without a delivery cue yet',
+      );
+      expect(detail(2, 0)).toBe('2 paragraphs with unassigned speakers');
+    });
+
+    it('a cue run shows its progress on a book with every speaker assigned', () => {
+      const i = input(
+        status({
+          nodes: { [VOL]: node({ attributionQueued: 4, attributionProcessing: true }) },
+          waitingCues: { lines: 5, scriptLines: 0 },
+          checkpoints: { Speakers: confirmed },
+        }),
+      );
+      expect(chip(i, 'Speakers')).toBe('running busy:4 queued · processing');
+      expect(step(i, 'Speakers').detail).toContain('5 lines without a delivery cue yet');
     });
 
     it('does not count waiting lines as unassigned, so the review can be confirmed', () => {
@@ -582,7 +609,7 @@ describe('derivePipeline', () => {
     it('name why nothing is left to queue, and that assembly is running', () => {
       const done = input(status());
       expect(action(done, 'Speakers', 'attribute').blockedReason).toBe(
-        'Every paragraph has a speaker',
+        'Every line has a speaker and has been asked for a delivery cue',
       );
       expect(action(done, 'Audio', 'generateAudio').blockedReason).toBe('Every item has audio');
       expect(action(done, 'Export', 'assemble').blockedReason).toBeNull();
