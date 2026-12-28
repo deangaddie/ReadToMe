@@ -336,6 +336,86 @@ public class ScriptLineMemoryTests : ProjectDbTestBase
             (line.ScriptLabel, line.SpeakerProtected, line.VoiceInstructions, line.CueProtected, line.CueAsked));
     }
 
+    // ── a Delivery cue run's answer ──────────────────────────────────────────
+
+    [Theory]
+    [InlineData(null, "softly")]
+    [InlineData("dry", "softly")]
+    [InlineData("dry", null)]
+    public async Task A_changed_cue_is_written_and_discards_the_audio_and_its_review(string? before, string? after)
+    {
+        await SeedAsync(i => (i.VoiceInstructions, i.AudioFileName) = (before, "line.wav"));
+        await using (var db = await OpenDbAsync())
+        {
+            db.AudioReviews.Add(new AudioReview { Id = Guid.NewGuid(), ParagraphItemId = _book.ItemId("line") });
+            await db.SaveChangesAsync(TestContext.Current.CancellationToken);
+        }
+
+        var receipt = Assert.IsType<BookMutationOutcome.Committed>(await AnswerCueAsync(after)).Receipt;
+
+        var line = await LineAsync();
+        Assert.Equal((AliceId, after, true, (string?)null), (line.CharacterId, line.VoiceInstructions, line.CueAsked, line.AudioFileName));
+        Assert.False(line.CueProtected);
+        Assert.Equal(BookFacets.Attribution | BookFacets.Audio | BookFacets.Reviews, receipt.Effects.Facets);
+        Assert.Equal([_book.ItemId("line")], receipt.Effects.ParagraphItemIds);
+        await using var after2 = await OpenDbAsync();
+        Assert.Empty(after2.AudioReviews);
+    }
+
+    [Theory]
+    [InlineData("dry")]
+    [InlineData(null)]
+    public async Task The_same_cue_plain_included_turns_cue_asked_on_and_keeps_the_audio(string? cue)
+    {
+        await SeedAsync(i => (i.VoiceInstructions, i.AudioFileName) = (cue, "line.wav"));
+
+        await AnswerCueAsync(cue);
+
+        var line = await LineAsync();
+        Assert.Equal((cue, true, "line.wav"), (line.VoiceInstructions, line.CueAsked, line.AudioFileName));
+        // Asked again, the same answer changes nothing at all.
+        Assert.IsType<BookMutationOutcome.NoChange>(await AnswerCueAsync(cue));
+    }
+
+    public static TheoryData<string> Meanwhile => ["text", "speaker", "speaker cleared", "given to the narrator", "cue cleared", "cue typed", "deleted"];
+
+    [Theory]
+    [MemberData(nameof(Meanwhile))]
+    public async Task An_answer_for_a_line_changed_while_the_question_was_out_is_dropped(string change)
+    {
+        await SeedAsync(i => (i.VoiceInstructions, i.AudioFileName) = ("dry", "line.wav"));
+        var line = _book.ItemId("line");
+        await CommitAsync(change switch
+        {
+            "text" => new UpdateParagraphItemTextMutation(_folder, line, "Good night."),
+            "speaker" => new SetItemSpeakerMutation(_folder, line, BobId),
+            "speaker cleared" => new SetItemSpeakerMutation(_folder, line, null),
+            "given to the narrator" => new SetItemSpeakerMutation(_folder, line, ProjectDbContext.NarratorId),
+            "cue cleared" => new SetItemDeliveryCueMutation(_folder, line, null),
+            // The same words, typed: only the protection is new.
+            "cue typed" => new SetItemDeliveryCueMutation(_folder, line, "dry"),
+            "deleted" => new DeleteParagraphItemMutation(_folder, line),
+            _ => throw new ArgumentOutOfRangeException(nameof(change)),
+        });
+        var before = await FindLineAsync();
+
+        Assert.IsType<BookMutationOutcome.NoChange>(await AnswerCueAsync("softly", askedCue: "dry"));
+
+        Assert.Equivalent(before, await FindLineAsync());
+        Assert.False(before?.CueAsked ?? false);
+    }
+
+    private async Task<ParagraphItem?> FindLineAsync()
+    {
+        await using var db = await OpenDbAsync();
+        return await db.ParagraphItems.AsNoTracking().SingleOrDefaultAsync(i => i.Id == _book.ItemId("line"));
+    }
+
+    /// <summary>A cue run's answer about Alice's line as it stands, or with <paramref name="askedCue"/> as its cue when asked.</summary>
+    private async Task<BookMutationOutcome> AnswerCueAsync(string? cue, string? askedCue = null) =>
+        await CommitAsync(new WriteDeliveryCuesMutation(_folder, _book.ParagraphId("p"),
+            [new CueAnswer(_book.ItemId("line"), cue, "Good evening.", AliceId, askedCue ?? (await LineAsync()).VoiceInstructions)]));
+
     /// <summary>
     /// Paragraph <c>p</c>: Alice's line between two items. Around a narrator's line they are narration
     /// too, so the paragraph is one a release takes.

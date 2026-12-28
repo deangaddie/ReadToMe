@@ -280,6 +280,62 @@ public class BackgroundRunTrackerTests : ProjectDbTestBase
         Assert.Equal(note, BackgroundRunTracker.VoiceBatchEnding(cancelled, stoppedOnError, processed, total, failed));
     }
 
+    // ── Delivery cue runs ───────────────────────────────────────────────────
+
+    [Fact]
+    public async Task ADeliveryCueRun_IsOneStep_NamedForIt()
+    {
+        await SeedOneItemAsync();
+        await History.ListAsync(_folder);
+        var paragraphs = CueParagraphs(2);
+
+        _queue.Enqueue(paragraphs);
+        await AttributeAsync(new CreateCharacterMutation(_folder, "Alice"), BackgroundRunKind.DeliveryCues);
+        _queue.Apply(paragraphs[0], new Disposition.Complete(1));
+        await AttributeAsync(new CreateCharacterMutation(_folder, "Bob"), BackgroundRunKind.DeliveryCues);
+        _queue.Apply(paragraphs[1], new Disposition.Failed("no answer"));
+        await _tracker.ClosedAsync();
+
+        var steps = (await History.ListAsync(_folder)).Steps;
+        Assert.Equal(["Write delivery cues", "History started"], steps.Select(s => s.Label));
+        Assert.Equal((false, StepAction.Attribution, "1 paragraph failed"), (steps[0].IsOpen, steps[0].Action, steps[0].Note));
+    }
+
+    [Fact]
+    public async Task AParagraphAttributionTakesOver_LeavesTheCueRunsCount_AndTheTwoShareTheStep()
+    {
+        await SeedOneItemAsync();
+        await History.ListAsync(_folder);
+        var cues = CueParagraphs(3);
+
+        _queue.Enqueue(cues);
+        await AttributeAsync(new CreateCharacterMutation(_folder, "Alice"), BackgroundRunKind.DeliveryCues);
+        _queue.Apply(cues[0], new Disposition.Complete(1));
+        _queue.Enqueue([cues[1] with { Ask = ParagraphAsk.Speakers }]);
+        await AttributeAsync(new CreateCharacterMutation(_folder, "Bob"));
+        _queue.CancelAll();
+        await _tracker.ClosedAsync();
+
+        var step = (await History.ListAsync(_folder)).Steps[0];
+        Assert.Equal("Attribution and delivery cues", step.Label);
+        Assert.Equal(
+            new[] { "0 of 1 paragraph, cancelled", "1 of 2 paragraphs, cancelled" },
+            step.Note!.Split(" · ").Order());
+    }
+
+    [Theory]
+    [InlineData("Write delivery cues", BackgroundRunKind.DeliveryCues)]
+    [InlineData("Attribution and delivery cues", BackgroundRunKind.DeliveryCues, BackgroundRunKind.Attribution)]
+    [InlineData("Delivery cues and voice batch", BackgroundRunKind.VoiceBatch, BackgroundRunKind.DeliveryCues)]
+    [InlineData("Attribution and voice batch", BackgroundRunKind.VoiceBatch, BackgroundRunKind.Attribution)]
+    [InlineData("Attribution, delivery cues and voice batch",
+        BackgroundRunKind.VoiceBatch, BackgroundRunKind.DeliveryCues, BackgroundRunKind.Attribution)]
+    public void AStep_IsNamedForEveryRunInIt(string label, params BackgroundRunKind[] kinds) =>
+        Assert.Equal(label, BackgroundRuns.LabelOf(kinds.ToHashSet()));
+
+    private QueuedParagraph[] CueParagraphs(int count) =>
+        [.. Paragraphs(_folder, count).Select(p => p with { Ask = ParagraphAsk.WaitingCues })];
+
     // ── helpers ─────────────────────────────────────────────────────────────
 
     private ServiceProvider BuildRestartedRoot()
@@ -292,10 +348,10 @@ public class BackgroundRunTrackerTests : ProjectDbTestBase
     }
 
     /// <summary>Attribution's work: a commit from a DI scope that joined the runs, as the queue worker's does.</summary>
-    private async Task AttributeAsync(BookMutation mutation)
+    private async Task AttributeAsync(BookMutation mutation, BackgroundRunKind kind = BackgroundRunKind.Attribution)
     {
         await using var scope = _root.CreateAsyncScope();
-        scope.ServiceProvider.GetRequiredService<HistoryStepScope>().JoinBackgroundRuns(BackgroundRunKind.Attribution);
+        scope.ServiceProvider.GetRequiredService<HistoryStepScope>().JoinBackgroundRuns(kind);
         await scope.ServiceProvider.GetRequiredService<BookMutations>().CommitAsync(mutation);
     }
 

@@ -34,6 +34,7 @@ namespace Read2Me.Tests.App.Characters
         private readonly FakeCharacterReader _reader;
         private readonly FakeNarratorCatalog _catalog;
         private readonly RecordingAttribution _commits;
+        private readonly RecordingCues _cues = new();
         private readonly ServiceProvider _root;
         private readonly CharacterQueueProcessor _sut;
         private readonly QueuedParagraph _item;
@@ -55,6 +56,7 @@ namespace Read2Me.Tests.App.Characters
             services.Configure<WorkspaceOptions>(o => o.FolderPath = TempDir);
             services.AddSingleton<IProjectDbContextFactory, ProjectDbContextProvider>();
             services.AddSingleton<IBookMutationImplementation<AttributeParagraphItemsMutation>>(_commits);
+            services.AddSingleton<IBookMutationImplementation<WriteDeliveryCuesMutation>>(_cues);
             _root = services.BuildServiceProvider();
 
             _sut = new CharacterQueueProcessor(
@@ -213,6 +215,46 @@ namespace Read2Me.Tests.App.Characters
         /// An index the ask never recorded an id for — the model invented it, or the paragraph has
         /// fewer items than it thinks — stamps nothing rather than landing on a neighbouring item.
         /// </summary>
+        // ── a Delivery cue run ────────────────────────────────────────────────
+
+        private static AttributionOutcome CueOutcome(ContextItem line, string? cue) =>
+            new(AttributionStatus.Resolved,
+                AttributionAnswer.ForCues(new Dictionary<int, string?> { [1] = cue },
+                    [new ContextItem(Guid.NewGuid(), "She rose.", AttributionWire.Narration, AttributionWire.Narrator), line]),
+                null);
+
+        [Fact]
+        public async Task CueRun_WritesTheCueWithTheLineAsAsked_AndCompletes_WhateverHasNoSpeaker()
+        {
+            var item = _item with { Ask = ParagraphAsk.WaitingCues };
+            var jim = Guid.NewGuid();
+            var line = new ContextItem(Guid.NewGuid(), "“Aye.”", AttributionWire.Dialog, "Jim", Cue: "dry", SpeakerId: jim);
+            _attribution.Outcome = CueOutcome(line, "softly");
+            _reader.Unattributed = 1;
+
+            await _sut.ProcessItemAsync(item, CancellationToken.None);
+
+            var written = Assert.Single(_cues.Applied);
+            Assert.Equal(item.ParagraphId, written.ParagraphId);
+            Assert.Equal(new CueAnswer(line.ItemId, "softly", "“Aye.”", jim, "dry"), Assert.Single(written.Answers));
+            Assert.Empty(_commits.Applied);
+            DispositionFor<Disposition.Complete>(item);
+        }
+
+        [Fact]
+        public async Task CueRun_AnswerForAParagraphAttributionTookOver_IsNotSavedNorSettled()
+        {
+            var item = _item with { Ask = ParagraphAsk.WaitingCues };
+            _attribution.Outcome = CueOutcome(
+                new ContextItem(Guid.NewGuid(), "“Aye.”", AttributionWire.Dialog, "Jim", SpeakerId: Guid.NewGuid()), "softly");
+            _queue.Superseded.Add(item.ParagraphId);
+
+            await _sut.ProcessItemAsync(item, CancellationToken.None);
+
+            Assert.Empty(_cues.Applied);
+            Assert.Empty(_queue.Applied);
+        }
+
         [Fact]
         public async Task IndexWithNoItemBehindIt_IsDropped()
         {
@@ -614,6 +656,10 @@ namespace Read2Me.Tests.App.Characters
                 return all;
             }
 
+            public HashSet<Guid> Superseded { get; } = [];
+
+            public bool IsSuperseded(QueuedParagraph item) => Superseded.Contains(item.ParagraphId);
+
             public void MarkProcessing(QueuedParagraph item) => Processing.Add(item);
 
             public void MarkDeferred(QueuedParagraph item) => Deferred.Add(item);
@@ -742,6 +788,24 @@ namespace Read2Me.Tests.App.Characters
 
             public Task<int> CountUnattributedCharacterItemsAsync(ProjectFolderId folderId, Guid paragraphId)
                 => Task.FromResult(Unattributed);
+        }
+
+        /// <summary>As <see cref="RecordingAttribution"/>, for a cue run's answers (<c>ScriptLineMemoryTests</c>).</summary>
+        private sealed class RecordingCues : IBookMutationImplementation<WriteDeliveryCuesMutation>
+        {
+            public List<WriteDeliveryCuesMutation> Applied { get; } = [];
+
+            public Task<BookMutationEffects> ApplyAsync(
+                WriteDeliveryCuesMutation mutation, ProjectDbContext db, CancellationToken ct)
+            {
+                Applied.Add(mutation);
+                return Task.FromResult(new BookMutationEffects
+                {
+                    Scope = BookMutationScope.Exact,
+                    Facets = BookFacets.Attribution,
+                    ParagraphIds = [mutation.ParagraphId],
+                });
+            }
         }
 
         /// <summary>

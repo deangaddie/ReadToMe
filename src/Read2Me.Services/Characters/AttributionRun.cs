@@ -5,13 +5,14 @@ using Read2Me.Services.Characters.Cues;
 namespace Read2Me.Services.Characters
 {
     /// <summary>
-    /// One attribution run over the drained queue: who speaks first, then how. Every line without a
+    /// One run over the drained queue: who speaks first, then how. Every line without a
     /// settled speaker goes through the <see cref="AttributionEscalationChain">walk</see> as ever. A line
     /// whose speaker is settled is asked the cue-only question instead (<see cref="CueStep"/>):
     /// <list type="bullet">
     /// <item>one whose speaker the script gave (<see cref="ContextItem.IsSettled"/>),</item>
     /// <item>one whose exchange the walk has just worked out,</item>
-    /// <item>one in a paragraph taken only for its cues (<see cref="QueuedParagraph.CuesOnly"/>).</item>
+    /// <item>one in a paragraph taken only for its cues, by attribution or by a <b>Delivery cue run</b>
+    /// (<see cref="QueuedParagraph.Ask"/>).</item>
     /// </list>
     /// A line with a protected cue isn't asked for one.
     /// <para>
@@ -40,10 +41,16 @@ namespace Read2Me.Services.Characters
             {
                 // With no LLM the walk says so for every paragraph.
                 var items = paragraphs.GetValueOrDefault((item.Folder, item.ParagraphId));
-                if (rungs.Count == 0 || items is null || AsksWhoSpeaks(item, items))
+                if (rungs.Count == 0 || AsksWhoSpeaks(item, items))
                     walk.Add(item);
                 else
-                    asks.Add(new CueRequest(item, Lines(items, i => item.CuesOnly ? i.WaitsForCue : i.IsSettled)));
+                    asks.Add(new CueRequest(item, Lines(items ?? [], i => item.Ask switch
+                    {
+                        ParagraphAsk.ScriptCues => i.WaitsForCue && i.ScriptLabel is not null,
+                        ParagraphAsk.WaitingCues => i.WaitsForCue,
+                        ParagraphAsk.EveryCue => i.HasSpeaker,
+                        _ => i.IsSettled,
+                    })));
             }
 
             await foreach (var (item, outcome) in chain.AttributeQueueAsync(walk, callbacks, ct))
@@ -72,9 +79,18 @@ namespace Read2Me.Services.Characters
                 yield return outcome;
         }
 
-        /// <summary>Whether some line of the paragraph has to be asked who speaks it.</summary>
-        private static bool AsksWhoSpeaks(QueuedParagraph item, IReadOnlyList<ContextItem> items) =>
-            !item.CuesOnly && (items.Any(i => i.IsDialog && !i.IsSettled) || !items.Any(i => i.IsDialog));
+        /// <summary>
+        /// Whether some line of the paragraph has to be asked who speaks it. A cue run never asks that,
+        /// not even of a paragraph that is gone from its chapter (null).
+        /// </summary>
+        private static bool AsksWhoSpeaks(QueuedParagraph item, IReadOnlyList<ContextItem>? items) =>
+            item.Ask switch
+            {
+                ParagraphAsk.Speakers => items is null
+                    || items.Any(i => i.IsDialog && !i.IsSettled) || !items.Any(i => i.IsDialog),
+                ParagraphAsk.ScriptCues => items is null,
+                _ => false,
+            };
 
         private static HashSet<Guid> Lines(IReadOnlyList<ContextItem> items, Func<ContextItem, bool> asked) =>
             [.. items.Where(i => i.IsDialog && !i.CueProtected && asked(i)).Select(i => i.ItemId)];

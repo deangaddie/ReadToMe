@@ -56,13 +56,17 @@ namespace Read2Me.Services.Characters.Cues
                     continue;
                 }
 
+                // Attribution was asked for it since: that run decides the paragraph.
+                if (Superseded(request))
+                    continue;
+
                 callbacks?.ChunkStarted?.Invoke([request.Item]);
 
                 var k = index.GetValueOrDefault(request.Item.ParagraphId, -1);
                 IReadOnlyList<ContextItem> items = k < 0 ? [] : chapter[k].Items;
                 var cues = new Dictionary<int, string?>();
                 AttributionOutcome? failure = null;
-                for (var ii = 0; ii < items.Count && down is null; ii++)
+                for (var ii = 0; ii < items.Count && down is null && !Superseded(request); ii++)
                 {
                     if (!request.Lines.Contains(items[ii].ItemId) || !items[ii].HasSpeaker || items[ii].CueProtected)
                         continue;
@@ -88,6 +92,8 @@ namespace Read2Me.Services.Characters.Cues
                     yield return (request.Item, answered with { IsPartial = true });
                 yield return (request.Item, failure);
             }
+
+            bool Superseded(CueRequest request) => callbacks?.IsSuperseded?.Invoke(request.Item) ?? false;
         }
 
         private async Task<ICuePrompt> OpenAsync(

@@ -1325,6 +1325,180 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/projects/{folder}/attribution/cues/enqueue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Queue a delivery cue run for a node (level: Volume|Part|Chapter): the lines with a speaker other than the narrator, no cue, and never asked for one. It never changes a speaker. A changed cue discards the line's audio. Answers how many lines were queued and how many skipped for having no speaker. Poll /api/attribution/queue. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    folder: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["NodeCueEnqueueRequest"];
+                };
+            };
+            responses: {
+                /** @description Accepted */
+                202: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CueEnqueueResponse"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description A problem: any non-2xx answer. */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{folder}/attribution/cues/enqueue-paragraphs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Queue a delivery cue run for an explicit list of paragraph ids (a selection): every line with a speaker other than the narrator, even one with a cue or already asked, except a protected cue. Otherwise as cues/enqueue. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    folder: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ParagraphsEnqueueRequest"];
+                };
+            };
+            responses: {
+                /** @description Accepted */
+                202: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CueEnqueueResponse"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description A problem: any non-2xx answer. */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{folder}/attribution/cues/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** What a delivery cue run would do now for a node (level + nodeId), a selection (paragraphIds) or the whole book (an empty object): the lines it would queue, how many of them have audio, the lines it would skip for having no speaker, and every line with no speaker. 400 for half a node, or a node and a selection together. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    folder: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CuePreviewRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CuePreviewDto"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description A problem: any non-2xx answer. */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/projects/{folder}/attribution/enqueue": {
         parameters: {
             query?: never;
@@ -9701,6 +9875,42 @@ export interface components {
             /** Format: uuid */
             voiceId: string;
         };
+        /**
+         * @description The answer of both cue enqueues, in lines: Lines were queued, and
+         *     SkippedNoSpeaker skipped for having no speaker. A paragraph already queued counts in neither.
+         */
+        CueEnqueueResponse: {
+            /** Format: int32 */
+            lines: number;
+            /** Format: int32 */
+            skippedNoSpeaker: number;
+        };
+        /**
+         * @description What a delivery cue run would do now, in lines. Unattributed is every line with no
+         *     speaker; Lines are those the run would queue, LinesWithAudio of them
+         *     with audio it discards where the cue changes; SkippedNoSpeaker are those it would skip
+         *     for having no speaker (lower than unattributed only while some are in paragraphs already queued).
+         */
+        CuePreviewDto: {
+            /** Format: int32 */
+            lines: number;
+            /** Format: int32 */
+            linesWithAudio: number;
+            /** Format: int32 */
+            skippedNoSpeaker: number;
+            /** Format: int32 */
+            unattributed: number;
+        };
+        /**
+         * @description The body of `POST …/attribution/cues/preview`: a node (Level and
+         *     NodeId), a selection (ParagraphIds), or neither for the whole book.
+         */
+        CuePreviewRequest: {
+            level?: null | components["schemas"]["BookNodeLevel"];
+            /** Format: uuid */
+            nodeId?: null | string;
+            paragraphIds?: null | string[];
+        };
         /** @description Wire type: DeleteChapter (the record name minus Command). The folder comes from the route, never the body. */
         DeleteChapterCommand: {
             /** Format: uuid */
@@ -10395,6 +10605,12 @@ export interface components {
             chapters: null | components["schemas"]["NodeDto"][];
             paragraphs: null | components["schemas"]["ParagraphDto"][];
             parts: null | components["schemas"]["NodeDto"][];
+        };
+        /** @description The body of `POST …/attribution/cues/enqueue`. */
+        NodeCueEnqueueRequest: {
+            level: components["schemas"]["BookNodeLevel"];
+            /** Format: uuid */
+            nodeId: string;
         };
         NodeDto: {
             /** Format: uuid */
@@ -12326,6 +12542,9 @@ export type CreateSeriesRequest = components['schemas']['CreateSeriesRequest'];
 export type CreateSeriesResponse = components['schemas']['CreateSeriesResponse'];
 export type CreateVoiceCommand = components['schemas']['CreateVoiceCommand'];
 export type CreateVoiceRuleCommand = components['schemas']['CreateVoiceRuleCommand'];
+export type CueEnqueueResponse = components['schemas']['CueEnqueueResponse'];
+export type CuePreviewDto = components['schemas']['CuePreviewDto'];
+export type CuePreviewRequest = components['schemas']['CuePreviewRequest'];
 export type DeleteChapterCommand = components['schemas']['DeleteChapterCommand'];
 export type DeleteCharacterCommand = components['schemas']['DeleteCharacterCommand'];
 export type DeleteParagraphCommand = components['schemas']['DeleteParagraphCommand'];
@@ -12396,6 +12615,7 @@ export type NarrationReleaseScope = components['schemas']['NarrationReleaseScope
 export type NarratorDto = components['schemas']['NarratorDto'];
 export type NarratorOnlyModeRequest = components['schemas']['NarratorOnlyModeRequest'];
 export type NodeChildrenDto = components['schemas']['NodeChildrenDto'];
+export type NodeCueEnqueueRequest = components['schemas']['NodeCueEnqueueRequest'];
 export type NodeDto = components['schemas']['NodeDto'];
 export type NodeEnqueueRequest = components['schemas']['NodeEnqueueRequest'];
 export type NodeKind = components['schemas']['NodeKind'];

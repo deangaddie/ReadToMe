@@ -14,7 +14,8 @@ nothing leaves no step.
 A **Background run** is one step too: from the moment the Character Queue or the voice batch makes
 the project busy until both have drained, been cancelled or failed, everything they commit
 (including characters and aliases attribution creates for itself) is one step labelled
-"Attribution", "Voice batch" or, on a step both wrote to, "Attribution and voice batch". Each step is
+"Attribution", "Write delivery cues" (a delivery cue run) or "Voice batch". A step several of them wrote
+to names each, e.g. "Attribution and voice batch" or "Attribution and delivery cues". Each step is
 labelled from the work that landed in it, so a part holding only voice work says "Voice batch". A Background run that
 changed nothing leaves no step, and results it commits never split it. Any other write committed
 outside a request is a step of its own, labelled from the mutation.

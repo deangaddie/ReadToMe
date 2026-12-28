@@ -225,6 +225,64 @@ public sealed class ReleaseNarrationMutationImplementation
 }
 
 /// <summary>
+/// Writes a Delivery cue run's answers onto one Paragraph's lines, and never a speaker.
+/// <para>
+/// The question can be out for a while, so each answer is matched against the line as it was asked
+/// about: one whose text, speaker or cue has changed since, whose cue has become protected, or which
+/// is gone, was answered about something else, and is dropped. The line then stays as it is, and one
+/// never asked stays so for the next run.
+/// </para>
+/// </summary>
+public sealed class WriteDeliveryCuesMutationImplementation
+    : IBookMutationImplementation<WriteDeliveryCuesMutation>
+{
+    public async Task<BookMutationEffects> ApplyAsync(
+        WriteDeliveryCuesMutation mutation, ProjectDbContext db, CancellationToken ct)
+    {
+        var items = await db.ParagraphItems
+            .Where(i => i.ParagraphId == mutation.ParagraphId)
+            .Where(NarrationRule.IsDialogExpression)
+            .ToDictionaryAsync(i => i.Id, ct);
+
+        var written = new List<Guid>();
+        var facets = BookFacets.Attribution;
+        foreach (var answer in mutation.Answers)
+        {
+            if (!items.TryGetValue(answer.ItemId, out var item) || !StillAsAsked(item, answer)) continue;
+
+            var cue = HandCue.Normalise(answer.Cue);
+            var respoken = HandCue.Normalise(item.VoiceInstructions) != cue;
+            if (!respoken && item.CueAsked) continue;
+
+            item.CueAsked = true;
+            if (respoken)
+            {
+                item.VoiceInstructions = cue;
+                facets |= await BookEditEffects.DiscardAudioAsync(db, item, ct);
+            }
+            written.Add(item.Id);
+        }
+
+        if (written.Count == 0) return BookMutationEffects.Nothing;
+
+        return new BookMutationEffects
+        {
+            Scope = BookMutationScope.Exact,
+            Facets = facets,
+            ParagraphIds = [mutation.ParagraphId],
+            ParagraphItemIds = written,
+        };
+    }
+
+    private static bool StillAsAsked(ParagraphItem item, CueAnswer answer) =>
+        !item.CueProtected
+        && item.CharacterId is not null
+        && item.CharacterId == answer.AskedSpeakerId
+        && (item.Text ?? "") == answer.AskedText
+        && HandCue.Normalise(item.VoiceInstructions) == HandCue.Normalise(answer.AskedCue);
+}
+
+/// <summary>
 /// Stamps the Character Queue's answer onto one Paragraph's existing items.
 /// <para>
 /// Each attribution is matched by id against this paragraph's items; ids that belong to another
