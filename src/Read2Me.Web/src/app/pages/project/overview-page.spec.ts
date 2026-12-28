@@ -64,6 +64,7 @@ function status(overrides: Partial<ProjectStatusDto> = {}): ProjectStatusDto {
     readyVoices: 1,
     items: { total: 8, withAudio: 2, unattributed: 3 },
     attribution: { remaining: 3, processing: false, queued: 0 },
+    waitingCues: { lines: 0, scriptLines: 0 },
     audio: { remaining: 4 },
     review: 0,
     volumeIds: ['v1', 'v2'],

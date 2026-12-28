@@ -25,7 +25,9 @@ namespace Read2Me.Services.UseCases
         public virtual async Task<EnqueueOutcome> EnqueueAttributionAsync(
             ProjectFolderId folder, BookNodeLevel level, Guid nodeId, bool unprocessedOnly = true)
         {
-            var refs = await characterReader.GetCharacterParagraphsAsync(folder, level, nodeId, unprocessedOnly);
+            var refs = unprocessedOnly
+                ? await characterReader.GetUnprocessedParagraphsAsync(folder, level, nodeId)
+                : await characterReader.GetCharacterParagraphsAsync(folder, level, nodeId);
             return await EnqueueAttributionAsync(folder, refs);
         }
 
@@ -49,7 +51,8 @@ namespace Read2Me.Services.UseCases
             var items = ordered.Select(p =>
             {
                 var anc = ancestry[p.ParagraphId];
-                return new QueuedParagraph(folder, p.ParagraphId, p.Preview, anc.ChapterId, anc.PartId, anc.VolumeId);
+                return new QueuedParagraph(folder, p.ParagraphId, p.Preview, anc.ChapterId, anc.PartId, anc.VolumeId,
+                    CuesOnly: anc.CuesOnly);
             }).ToList();
 
             return characterQueue.Enqueue(items) is { } refusal ? new(0, refusal) : new(items.Count);

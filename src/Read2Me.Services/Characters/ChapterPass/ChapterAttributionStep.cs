@@ -113,7 +113,7 @@ namespace Read2Me.Services.Characters.ChapterPass
                 StepOutcome? failed = null;
                 for (var ii = 0; ii < paragraphItems.Count && failed is null; ii++)
                 {
-                    if (!paragraphItems[ii].IsDialog)
+                    if (!paragraphItems[ii].IsDialog || paragraphItems[ii].IsSettled)
                         continue;
 
                     stats.Items++;
@@ -203,10 +203,7 @@ namespace Read2Me.Services.Characters.ChapterPass
             ChapterPassPrompt prompt, int k, int ii, QueuedParagraph item, ChainStepOptions opts,
             Ask ask, ChapterStats stats, CancellationToken ct)
         {
-            var request = new LlmRunRequest(
-                opts.Config, prompt.UserMessage(k, ii), $"[{k}.{ii}] {item.Preview}",
-                Shape: CompletionShape.None, DisableThinking: true, Overrides: Greedy,
-                SystemPrompt: prompt.SystemText, Grammar: ask.Grammar, DisplayPrompt: prompt.DisplayTail(k, ii));
+            var request = Request(prompt, k, ii, item, opts.Config, ask.Grammar, Greedy);
             var run = await runner.RunAsync<ChapterAnswer>(request, ask.Parser, ct);
             stats.Called(run.Timings?.PromptN);
             if (ask.VoiceOnly)
@@ -214,6 +211,22 @@ namespace Read2Me.Services.Characters.ChapterPass
             LogTimings(item.ChapterId, k, ii, ask.Kind, run.Timings);
             return run;
         }
+
+        private static LlmRunRequest Request(
+            ChapterPassPrompt prompt, int k, int ii, QueuedParagraph item, LlmServerConfig config,
+            string grammar, LlmRunOverrides overrides) =>
+            new(config, prompt.UserMessage(k, ii), $"[{k}.{ii}] {item.Preview}",
+                Shape: CompletionShape.None, DisableThinking: true, Overrides: overrides,
+                SystemPrompt: prompt.SystemText, Grammar: grammar, DisplayPrompt: prompt.DisplayTail(k, ii));
+
+        /// <summary>
+        /// The voice-only call for a line whose speaker is known without a rule tag: the same request,
+        /// the grammar fixing the name (<see cref="Cues.CueStep"/>).
+        /// </summary>
+        public static LlmRunRequest VoiceOnlyRequest(
+            ChapterPassPrompt prompt, int k, int ii, string speaker, QueuedParagraph item,
+            LlmServerConfig config, double temperature) =>
+            Request(prompt, k, ii, item, config, RosterGrammar.ForName(speaker), Greedy with { Temperature = temperature });
 
         /// <summary>
         /// One kind of request: the roster call (<c>full</c>), or the voice-only call for a rule tag

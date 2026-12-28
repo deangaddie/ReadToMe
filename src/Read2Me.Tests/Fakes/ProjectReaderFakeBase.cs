@@ -54,6 +54,10 @@ namespace Read2Me.Tests.Fakes
         public virtual Task<NarrationReleasePreview> GetNarrationReleasePreviewAsync(
             ProjectFolderId folderId, NarrationReleaseScope scope, Guid nodeId, CancellationToken ct = default) =>
             Task.FromResult(new NarrationReleasePreview(0, 0, []));
+        public virtual Task<List<CharacterParagraphRef>> GetUnprocessedParagraphsAsync(ProjectFolderId folderId, BookNodeLevel level, Guid nodeId) =>
+            GetCharacterParagraphsAsync(folderId, level, nodeId, unprocessedOnly: true);
+        public virtual Task<WaitingCueCounts> GetWaitingCueCountsAsync(ProjectFolderId folderId, CancellationToken ct = default) =>
+            Task.FromResult(new WaitingCueCounts(0, 0));
         public virtual Task<CastCounts> GetCastCountsAsync(ProjectFolderId folderId, CancellationToken ct = default) =>
             Task.FromResult(new CastCounts(0, 0, 0));
         public virtual Task<List<(Guid ParagraphId, string Preview)>> GetOrderedParagraphsAsync(ProjectFolderId folderId, IEnumerable<Guid> paragraphIds) =>

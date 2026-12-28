@@ -40,6 +40,7 @@ function status(overrides: Partial<ProjectStatusDto> = {}): ProjectStatusDto {
     readyVoices: 2,
     items: { total: 10, withAudio: 10, unattributed: 0 },
     attribution: { remaining: 0, processing: false, queued: 0 },
+    waitingCues: { lines: 0, scriptLines: 0 },
     audio: { remaining: 0 },
     review: 0,
     volumeIds: [VOL],
@@ -295,6 +296,34 @@ describe('derivePipeline', () => {
       for (const [id, want] of Object.entries(expected)) {
         expect(`${id} ${chip(i, id as StepId)}`).toBe(`${id} ${want}`);
       }
+    });
+  });
+
+  describe('Attribute unprocessed', () => {
+    const blocked = (overrides: Partial<ProjectStatusDto>) =>
+      step(input(status(overrides)), 'Speakers').actions.find((a) => a.id === 'attribute')
+        ?.blockedReason;
+
+    it('stays available while any script line waits for a cue, and blocks once none does', () => {
+      expect(blocked({ waitingCues: { lines: 3, scriptLines: 1 } })).toBeNull();
+      expect(blocked({ nodes: { [VOL]: node({ attributionRemaining: 1 }) } })).toBeNull();
+      expect(blocked({})).toBe('Every paragraph has a speaker');
+    });
+
+    it("ignores an ordinary book's lines without a cue, which it does not take", () => {
+      expect(blocked({ waitingCues: { lines: 3, scriptLines: 0 } })).toBe(
+        'Every paragraph has a speaker',
+      );
+    });
+
+    it('does not count waiting lines as unassigned, so the review can be confirmed', () => {
+      const i = input(
+        status({
+          waitingCues: { lines: 3, scriptLines: 3 },
+          checkpoints: { Speakers: confirmed },
+        }),
+      );
+      expect(chip(i, 'Speakers')).toBe('confirmed ok:Review confirmed');
     });
   });
 

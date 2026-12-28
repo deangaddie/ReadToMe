@@ -37,7 +37,7 @@ namespace Read2Me.App.Api
         {
             endpoints.MapPost("/api/projects/{folder}/attribution/enqueue", EnqueueAsync)
                 .RecordsNoStep("Enqueues queue work; what it commits is recorded as it lands.")
-                .WithSummary("Queue LLM character attribution for the paragraphs under a node (level: Volume|Part|Chapter). Poll /api/attribution/queue.");
+                .WithSummary("Queue LLM character attribution for the paragraphs under a node (level: Volume|Part|Chapter). unprocessedOnly (the default) takes those holding an unattributed line, or a script line with a speaker that was never asked for its delivery cue. Poll /api/attribution/queue.");
             endpoints.MapPost("/api/projects/{folder}/attribution/enqueue-paragraphs", EnqueueParagraphsAsync)
                 .RecordsNoStep("Enqueues queue work; what it commits is recorded as it lands.")
                 .WithSummary("Queue LLM character attribution for an explicit list of paragraph ids (a selection). Ids without dialog are ignored; the count answers with what was queued.");

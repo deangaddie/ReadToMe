@@ -7,6 +7,10 @@ using Read2Me.Services.Queueing;
 
 namespace Read2Me.Services.Characters
 {
+    /// <param name="CuesOnly">
+    /// Taken only because a script line waits for its delivery cue: every speaker is known, and none is
+    /// asked about, even where it isn't protected.
+    /// </param>
     public readonly record struct QueuedParagraph(
         ProjectFolderId Folder,
         Guid ParagraphId,
@@ -14,7 +18,8 @@ namespace Read2Me.Services.Characters
         Guid ChapterId,
         Guid PartId,
         Guid VolumeId,
-        AttemptState Attempts = default) : IQueuedWork<QueuedParagraph>
+        AttemptState Attempts = default,
+        bool CuesOnly = false) : IQueuedWork<QueuedParagraph>
     {
         public WorkItemKey Key => new(Folder, ParagraphId);
 
