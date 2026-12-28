@@ -22,6 +22,7 @@ namespace Read2Me.Services.Characters.Exchanges
 
         private readonly IReadOnlyList<ChapterParagraph> _chapter;
         private readonly IReadOnlyList<string> _roster;
+        private readonly IReadOnlySet<Guid> _replaced;
         private readonly string?[][] _speakers;
         private int _trimStart;
 
@@ -29,30 +30,30 @@ namespace Read2Me.Services.Characters.Exchanges
         /// <param name="author">The book's author.</param>
         /// <param name="characters">The roster as read; only <see cref="RosterGrammar.Answerable"/> ones are offered.</param>
         /// <param name="chapter">The chapter snapshot.</param>
-        /// <param name="run">
-        /// The paragraphs this run answers for. Their stored speakers are hidden, protected ones aside:
-        /// a stale speaker must not be shown as the answer to its own question.
+        /// <param name="replaced">
+        /// The paragraphs whose speakers this run replaces. Their stored speakers are hidden, protected
+        /// ones aside: a stale speaker must not be shown as the answer to its own question.
         /// </param>
         public ExchangePrompt(
             string bookTitle, string author, IReadOnlyList<Character> characters,
-            IReadOnlyList<ChapterParagraph> chapter, IReadOnlySet<Guid> run)
+            IReadOnlyList<ChapterParagraph> chapter, IReadOnlySet<Guid> replaced)
         {
             _chapter = chapter;
+            _replaced = replaced;
             var roster = RosterGrammar.Answerable(characters).ToList();
             _roster = RosterGrammar.AnswerNames(roster.Select(c => c.Name));
             SystemText = BuildSystemText(bookTitle, author, roster);
-            _speakers = [.. chapter.Select(p => p.Items
-                .Select(i => IsKnown(i, run.Contains(p.ParagraphId)) ? i.Speaker : null)
+            _speakers = [.. chapter.Select((p, k) => p.Items
+                .Select(i => IsKnown(k, i) ? i.Speaker : null)
                 .ToArray())];
         }
 
         /// <summary>The system message, identical for every exchange of the chapter.</summary>
         public string SystemText { get; }
 
-        /// <summary>Whether the line has a speaker this run takes as given.</summary>
-        public static bool IsKnown(ContextItem item, bool inRun) =>
-            item.IsDialog && (!inRun || item.SpeakerProtected)
-            && !AttributionWire.IsUnknownSpeaker(item.Speaker) && !AttributionWire.IsNarrator(item.Speaker);
+        /// <summary>Whether <paramref name="item"/>, of paragraph <paramref name="k"/>, has a speaker this run takes as given.</summary>
+        public bool IsKnown(int k, ContextItem item) =>
+            _replaced.Contains(_chapter[k].ParagraphId) ? item.IsSettled : item.HasSpeaker;
 
         /// <summary>Item <paramref name="ii"/> of paragraph <paramref name="k"/> shows <c>{name}</c> from now on.</summary>
         public void SetSpeaker(int k, int ii, string name) => _speakers[k][ii] = name;

@@ -12,14 +12,16 @@ namespace Read2Me.Services.Characters
     /// <item>one whose speaker the script gave (<see cref="ContextItem.IsSettled"/>),</item>
     /// <item>one whose exchange the walk has just worked out,</item>
     /// <item>one in a paragraph taken only for its cues, by attribution or by a <b>Delivery cue run</b>
-    /// (<see cref="QueuedParagraph.Ask"/>).</item>
+    /// (<see cref="QueuedParagraph.Ask"/>), or tried again after its speakers were saved
+    /// (<see cref="QueuedParagraph.CuesLeft"/>).</item>
     /// </list>
     /// A line with a protected cue isn't asked for one.
     /// <para>
     /// The cues come last, over the whole queue, on the chain's first rung only: they need the speakers,
     /// and asking them in between would swap models back and forth. A paragraph that has both gets its
     /// speakers in a partial outcome (<see cref="AttributionOutcome.IsPartial"/>), so they are saved and
-    /// shown at once and a failed cue can't lose them.
+    /// shown at once and a failed cue can't lose them. From then on its outcomes carry the paragraph with
+    /// <see cref="QueuedParagraph.CuesLeft"/> set, so putting that one back on the queue asks only for the cues.
     /// </para>
     /// </summary>
     internal class AttributionRun(
@@ -44,7 +46,7 @@ namespace Read2Me.Services.Characters
                 if (rungs.Count == 0 || AsksWhoSpeaks(item, items))
                     walk.Add(item);
                 else
-                    asks.Add(new CueRequest(item, Lines(items ?? [], i => item.Ask switch
+                    asks.Add(new CueRequest(item, item.CuesLeft?.Lines ?? Lines(items ?? [], i => item.Ask switch
                     {
                         ParagraphAsk.ScriptCues => i.WaitsForCue && i.ScriptLabel is not null,
                         ParagraphAsk.WaitingCues => i.WaitsForCue,
@@ -57,7 +59,9 @@ namespace Read2Me.Services.Characters
             {
                 var lines = outcome.Answer is { } answer
                     && paragraphs.GetValueOrDefault((item.Folder, item.ParagraphId)) is { } items
-                    ? Lines(items, i => i.IsSettled || WorkedOut(answer).Contains(i.ItemId))
+                    ? Lines(items, i => i.IsSettled || WorkedOut(answer).Contains(i.ItemId)
+                        || (item.Ask == ParagraphAsk.MissingSpeakers && answer.SpeakersOnly
+                            && i.WaitsForCue && i.ScriptLabel is not null))
                     : [];
                 if (lines.Count == 0)
                 {
@@ -65,9 +69,13 @@ namespace Read2Me.Services.Characters
                     continue;
                 }
 
-                asks.Add(new CueRequest(item, lines, outcome.FailureReason));
-                yield return (item, outcome with { IsPartial = true });
-                callbacks?.ItemDeferred?.Invoke(item);
+                var saved = item with
+                {
+                    CuesLeft = new CuesLeft(lines, outcome.FailureReason, outcome.Status == AttributionStatus.Unknown),
+                };
+                asks.Add(new CueRequest(saved, lines));
+                yield return (saved, outcome with { IsPartial = true });
+                callbacks?.ItemDeferred?.Invoke(saved);
             }
 
             if (asks.Count == 0)
@@ -84,9 +92,9 @@ namespace Read2Me.Services.Characters
         /// not even of a paragraph that is gone from its chapter (null).
         /// </summary>
         private static bool AsksWhoSpeaks(QueuedParagraph item, IReadOnlyList<ContextItem>? items) =>
-            item.Ask switch
+            item.CuesLeft is null && item.Ask switch
             {
-                ParagraphAsk.Speakers => items is null
+                ParagraphAsk.Speakers or ParagraphAsk.MissingSpeakers => items is null
                     || items.Any(i => i.IsDialog && !i.IsSettled) || !items.Any(i => i.IsDialog),
                 ParagraphAsk.ScriptCues => items is null,
                 _ => false,

@@ -46,7 +46,7 @@ namespace Read2Me.Services.UseCases
             var refs = unprocessedOnly
                 ? await characterReader.GetUnprocessedParagraphsAsync(folder, level, nodeId)
                 : await characterReader.GetCharacterParagraphsAsync(folder, level, nodeId);
-            return await EnqueueAttributionAsync(folder, refs);
+            return await EnqueueAttributionAsync(folder, refs, unprocessedOnly ? ParagraphAsk.MissingSpeakers : ParagraphAsk.Speakers);
         }
 
         /// <summary>
@@ -56,10 +56,11 @@ namespace Read2Me.Services.UseCases
         public virtual async Task<EnqueueOutcome> EnqueueAttributionAsync(ProjectFolderId folder, IReadOnlyList<Guid> paragraphIds)
         {
             var refs = await characterReader.GetCharacterParagraphRefsAsync(folder, paragraphIds);
-            return await EnqueueAttributionAsync(folder, refs);
+            return await EnqueueAttributionAsync(folder, refs, ParagraphAsk.Speakers);
         }
 
-        private async Task<EnqueueOutcome> EnqueueAttributionAsync(ProjectFolderId folder, List<CharacterParagraphRef> refs)
+        private async Task<EnqueueOutcome> EnqueueAttributionAsync(
+            ProjectFolderId folder, List<CharacterParagraphRef> refs, ParagraphAsk ask)
         {
             if (refs.Count == 0)
                 return new(0);
@@ -70,7 +71,7 @@ namespace Read2Me.Services.UseCases
             {
                 var anc = ancestry[p.ParagraphId];
                 return new QueuedParagraph(folder, p.ParagraphId, p.Preview, anc.ChapterId, anc.PartId, anc.VolumeId,
-                    Ask: anc.CuesOnly ? ParagraphAsk.ScriptCues : ParagraphAsk.Speakers);
+                    Ask: anc.CuesOnly ? ParagraphAsk.ScriptCues : ask);
             }).ToList();
 
             return characterQueue.Enqueue(items) is { } refusal ? new(0, refusal) : new(items.Count);

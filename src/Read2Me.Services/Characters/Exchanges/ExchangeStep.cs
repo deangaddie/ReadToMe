@@ -14,8 +14,9 @@ namespace Read2Me.Services.Characters.Exchanges
     /// does a whole chapter without such lines.
     /// <para>
     /// Only the run's paragraphs are answered for. Speakers on the exchange's other lines are taken as
-    /// known: when they agree on one person for a label, the run's lines take that speaker without a
-    /// question, which is how one line assigned by hand fills in the rest.
+    /// known, and in a run over a node (<see cref="ParagraphAsk.MissingSpeakers"/>) so is every line of
+    /// its own that has one. When they agree on one person for a label, the run's lines take that speaker
+    /// without a question, which is how one line assigned by hand fills in the rest.
     /// </para>
     /// <para>
     /// Requests are short, greedy and thinking-off whatever the rung says, except that the walk's
@@ -67,7 +68,7 @@ namespace Read2Me.Services.Characters.Exchanges
                     foreach (var k in run)
                     {
                         pending.Remove(snapshot[k].ParagraphId, out var item);
-                        yield return (item, Outcome(snapshot[k].Items, speakers, failure));
+                        yield return (item, Outcome(chapter, k, speakers, failure));
                     }
 
                     // A service that is down or loading answers nothing else either, so the rest of the
@@ -102,12 +103,12 @@ namespace Read2Me.Services.Characters.Exchanges
             var characters = await reader.GetCharactersWithAliasesAsync(folder);
             var prompt = new ExchangePrompt(
                 project?.BookTitle ?? string.Empty, project?.Author ?? string.Empty, characters, snapshot,
-                group.Select(i => i.ParagraphId).ToHashSet());
+                group.Where(i => i.Ask != ParagraphAsk.MissingSpeakers).Select(i => i.ParagraphId).ToHashSet());
             return new Chapter(folder, snapshot, prompt, characters);
         }
 
         /// <summary>
-        /// Who each label of the exchange is, by label key, for the labels the run's lines carry:
+        /// Who each label of the exchange is, by label key, for the labels of the run's lines not known yet:
         /// first from the lines already known, then by asking for the others. A label nobody could be
         /// named for is <see cref="AttributionWire.Unknown"/>; one missing altogether was asked about
         /// and got no answer, which <c>Failure</c> explains.
@@ -121,12 +122,14 @@ namespace Read2Me.Services.Characters.Exchanges
                 .ToLookup(l => ScriptLabels.Key(l.Item.ScriptLabel!));
 
             var inRun = run.ToHashSet();
+            bool IsKnown((int K, int Ii, ContextItem Item) line) => chapter.Prompt.IsKnown(line.K, line.Item);
+            bool IsOpen((int K, int Ii, ContextItem Item) line) => inRun.Contains(line.K) && !IsKnown(line);
             var speakers = new Dictionary<string, string>();
             var asked = new Dictionary<string, string>();
-            foreach (var label in lines.Where(l => l.Any(x => inRun.Contains(x.K))))
+            foreach (var label in lines.Where(l => l.Any(IsOpen)))
             {
                 var known = label
-                    .Where(l => ExchangePrompt.IsKnown(l.Item, inRun.Contains(l.K)))
+                    .Where(IsKnown)
                     .Select(l => l.Item.Speaker)
                     .Distinct(StringComparer.OrdinalIgnoreCase)
                     .ToList();
@@ -172,9 +175,8 @@ namespace Read2Me.Services.Characters.Exchanges
             void Name(string key, string name)
             {
                 speakers[key] = name;
-                foreach (var line in lines[key].Where(l => inRun.Contains(l.K)))
-                    if (!ExchangePrompt.IsKnown(line.Item, inRun: true))
-                        chapter.Prompt.SetSpeaker(line.K, line.Ii, name);
+                foreach (var line in lines[key].Where(IsOpen))
+                    chapter.Prompt.SetSpeaker(line.K, line.Ii, name);
             }
         }
 
@@ -222,14 +224,18 @@ namespace Read2Me.Services.Characters.Exchanges
             return name;
         }
 
-        /// <summary>One paragraph's outcome: its lines' speakers, or the failure when one of them has no answer.</summary>
+        /// <summary>
+        /// One paragraph's outcome: the speakers of its lines that weren't known, or the failure when one
+        /// of them has no answer.
+        /// </summary>
         private static StepOutcome Outcome(
-            IReadOnlyList<ContextItem> items, Dictionary<string, string> speakers, StepOutcome? failure)
+            Chapter chapter, int k, Dictionary<string, string> speakers, StepOutcome? failure)
         {
+            var items = chapter.Snapshot[k].Items;
             var answered = new List<AttributedItem>();
             for (var ii = 0; ii < items.Count; ii++)
             {
-                if (!items[ii].IsDialog)
+                if (!items[ii].IsDialog || chapter.Prompt.IsKnown(k, items[ii]))
                     continue;
                 if (!speakers.TryGetValue(ScriptLabels.Key(items[ii].ScriptLabel!), out var speaker))
                     return failure!;

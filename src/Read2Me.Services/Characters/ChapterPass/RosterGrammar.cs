@@ -104,6 +104,9 @@ namespace Read2Me.Services.Characters.ChapterPass
                 : cue;
         }
 
+        /// <summary>Whether the answer got as far as the bar the cue stands behind.</summary>
+        public static bool HasBar(string raw) => raw.Contains(Bar, StringComparison.Ordinal);
+
         /// <summary>The answer split at its first <c>" |"</c>; no cue when there is no bar.</summary>
         private static (string Name, string? Cue) Split(string raw)
         {
