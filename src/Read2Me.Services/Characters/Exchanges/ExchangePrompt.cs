@@ -70,13 +70,9 @@ namespace Read2Me.Services.Characters.Exchanges
                 + "\n\n" + Question(exchange, labels);
         }
 
-        /// <summary>Trims the passage until the question about <paramref name="exchange"/> fits the budget.</summary>
-        public void Fit(Exchange exchange, IReadOnlyDictionary<string, string> labels)
-        {
-            while (ChapterPassBudget.NeedsTrim(SystemText.Length, UserMessage(exchange, labels).Length, 0) && Trim(exchange))
-            {
-            }
-        }
+        /// <summary>Whether the question about <paramref name="exchange"/> is over the budget.</summary>
+        public bool NeedsTrim(Exchange exchange, IReadOnlyDictionary<string, string> labels) =>
+            ChapterPassBudget.NeedsTrim(SystemText.Length, UserMessage(exchange, labels).Length, 0);
 
         /// <summary>
         /// Drops the oldest half of the lines before <paramref name="exchange"/>. False when none is left.

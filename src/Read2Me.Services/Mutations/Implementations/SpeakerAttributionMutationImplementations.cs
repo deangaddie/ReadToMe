@@ -113,7 +113,7 @@ public sealed class SetParagraphSpeakerMutationImplementation
 
         var stamped = new List<Guid>();
         var invalidatedAudio = false;
-        var cue = HandCue.Normalise(mutation.VoiceInstructions);
+        var cue = DeliveryCue.Normalise(mutation.VoiceInstructions);
         foreach (var item in sweeping)
         {
             var changed = false;
@@ -250,8 +250,8 @@ public sealed class WriteDeliveryCuesMutationImplementation
         {
             if (!items.TryGetValue(answer.ItemId, out var item) || !StillAsAsked(item, answer)) continue;
 
-            var cue = HandCue.Normalise(answer.Cue);
-            var respoken = HandCue.Normalise(item.VoiceInstructions) != cue;
+            var cue = DeliveryCue.Normalise(answer.Cue);
+            var respoken = DeliveryCue.Normalise(item.VoiceInstructions) != cue;
             if (!respoken && item.CueAsked) continue;
 
             item.CueAsked = true;
@@ -279,7 +279,7 @@ public sealed class WriteDeliveryCuesMutationImplementation
         && item.CharacterId is not null
         && item.CharacterId == answer.AskedSpeakerId
         && (item.Text ?? "") == answer.AskedText
-        && HandCue.Normalise(item.VoiceInstructions) == HandCue.Normalise(answer.AskedCue);
+        && DeliveryCue.Normalise(item.VoiceInstructions) == DeliveryCue.Normalise(answer.AskedCue);
 }
 
 /// <summary>

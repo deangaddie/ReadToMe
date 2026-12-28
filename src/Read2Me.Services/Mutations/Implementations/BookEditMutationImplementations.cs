@@ -210,11 +210,8 @@ public sealed class UpdateParagraphItemTextMutationImplementation
 /// </summary>
 internal static class HandCue
 {
-    /// <summary>Trimmed; blank is null, no cue.</summary>
-    public static string? Normalise(string? cue) => string.IsNullOrWhiteSpace(cue) ? null : cue.Trim();
-
     /// <summary>
-    /// Writes a <see cref="Normalise"/>d cue, and answers whether the item changed. Typing the cue a
+    /// Writes a <see cref="DeliveryCue.Normalise"/>d cue, and answers whether the item changed. Typing the cue a
     /// run already wrote changes only its protection. Removing a cue that isn't there changes
     /// nothing, so an item a run answered "plain" stays answered.
     /// </summary>
@@ -252,7 +249,7 @@ public sealed class SetItemDeliveryCueMutationImplementation
     public async Task<BookMutationEffects> ApplyAsync(
         SetItemDeliveryCueMutation mutation, ProjectDbContext db, CancellationToken ct)
     {
-        var cue = HandCue.Normalise(mutation.Cue);
+        var cue = DeliveryCue.Normalise(mutation.Cue);
         if (cue?.Length > MaxLength)
             throw new BookMutationRejectedException(BookMutationRejection.Validation,
                 $"A delivery cue is at most {MaxLength} characters; this one has {cue.Length}.");

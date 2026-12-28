@@ -383,7 +383,7 @@ public static partial class ScriptDetector
             };
         return block.Sources.Count == 1
             ? block.Sources[0]
-            : new ParagraphContent(block.Text) { Lines = block.Lines.Count > 1 ? block.Lines : null };
+            : ParagraphContent.FromLines(block.Lines);
     }
 
     private static List<ScriptPart> PartsOf(Label label, bool roundBracketsAreDirections)
@@ -396,8 +396,7 @@ public static partial class ScriptDetector
         foreach (Match direction in directions.Where(d => !IsPerformed(d)))
         {
             AddSpoken(label.Speech[at..direction.Index]);
-            parts.Add(new(parts.Exists(p => p.Kind is ScriptPartKind.Spoken)
-                ? ScriptPartKind.LaterDirection : ScriptPartKind.OpeningDirection, direction.Value));
+            parts.AddDirection(direction.Value);
             at = direction.Index + direction.Length;
         }
         AddSpoken(label.Speech[at..]);
@@ -414,16 +413,11 @@ public static partial class ScriptDetector
         void AddSpoken(string text)
         {
             if (text.Trim() is not { Length: > 0 } spoken) return;
-            // Sounds with no words around them have no text to stay in.
-            if (spoken.Any(char.IsLetterOrDigit) && !HasWords(spoken))
-            {
-                parts.AddRange(directions.Where(d => IsPerformed(d) && d.Index >= at && d.Index < at + text.Length)
-                    .Select(d => new ScriptPart(ScriptPartKind.LaterDirection, d.Value)));
-                return;
-            }
             var last = parts.FindLastIndex(p => p.Kind is ScriptPartKind.Spoken);
             if (last < 0 || spoken.Any(char.IsLetterOrDigit))
-                parts.Add(new(ScriptPartKind.Spoken, spoken));
+                parts.AddSpoken(spoken,
+                    [.. directions.Where(d => IsPerformed(d) && d.Index >= at && d.Index < at + text.Length).Select(d => d.Value)],
+                    HasWords(spoken));
             // The full stop of "all right [rising]." is no line to speak: it ends the words before the direction.
             else if (char.IsLetterOrDigit(parts[last].Text[^1]))
                 parts[last] = parts[last] with { Text = parts[last].Text + spoken };

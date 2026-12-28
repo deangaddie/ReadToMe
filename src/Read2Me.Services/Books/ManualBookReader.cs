@@ -36,14 +36,14 @@ namespace Read2Me.Services.Books
                         continue;
                     }
                     EndText();
-                    result.Add(p with { Text = line, Lines = null });
+                    result.Add(p.WithLines([line]));
                 }
                 EndText();
 
                 void EndText()
                 {
                     if (text.Count > 0)
-                        result.Add(p with { Text = string.Join(" ", text), Lines = text.Count > 1 ? [.. text] : null });
+                        result.Add(p.WithLines([.. text]));
                     text.Clear();
                 }
             }

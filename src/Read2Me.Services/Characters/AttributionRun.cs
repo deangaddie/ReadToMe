@@ -48,7 +48,7 @@ namespace Read2Me.Services.Characters
                 else
                     asks.Add(new CueRequest(item, item.CuesLeft?.Lines ?? Lines(items ?? [], i => item.Ask switch
                     {
-                        ParagraphAsk.ScriptCues => i.WaitsForCue && i.ScriptLabel is not null,
+                        ParagraphAsk.ScriptCues => i.WaitsForScriptCue,
                         ParagraphAsk.WaitingCues => i.WaitsForCue,
                         ParagraphAsk.EveryCue => i.HasSpeaker,
                         _ => i.IsSettled,
@@ -60,8 +60,7 @@ namespace Read2Me.Services.Characters
                 var lines = outcome.Answer is { } answer
                     && paragraphs.GetValueOrDefault((item.Folder, item.ParagraphId)) is { } items
                     ? Lines(items, i => i.IsSettled || WorkedOut(answer).Contains(i.ItemId)
-                        || (item.Ask == ParagraphAsk.MissingSpeakers && answer.SpeakersOnly
-                            && i.WaitsForCue && i.ScriptLabel is not null))
+                        || (item.Ask == ParagraphAsk.MissingSpeakers && answer.SpeakersOnly && i.WaitsForScriptCue))
                     : [];
                 if (lines.Count == 0)
                 {

@@ -92,10 +92,8 @@ namespace Read2Me.Services.Books
             {
                 var printed = _text.ToString();
                 _text.Clear();
-                var text = Normalise(printed.Replace(LineBreak, ' '));
-                if (text.Length == 0) return;
                 var lines = printed.Split(LineBreak).Select(Normalise).Where(l => l.Length > 0).ToList();
-                Paragraphs.Add(new ParagraphContent(text) { Lines = lines.Count > 1 ? lines : null });
+                if (lines.Count > 0) Paragraphs.Add(ParagraphContent.FromLines(lines));
             }
 
             private void RecordAnchor(string? id)

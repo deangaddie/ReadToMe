@@ -180,29 +180,21 @@ namespace Read2Me.Services.Characters.Exchanges
             }
         }
 
-        private async Task<LlmRunResult<IReadOnlyDictionary<string, string>>> AskAsync(
+        private Task<LlmRunResult<IReadOnlyDictionary<string, string>>> AskAsync(
             ExchangePrompt prompt, Exchange exchange, Dictionary<string, string> labels,
-            ChainStepOptions opts, CancellationToken ct)
-        {
-            prompt.Fit(exchange, labels);
-            var answer = await RunAsync();
-            // The character budget is an estimate of tokens; llama's 400 is the truth. One more trim.
-            if (answer.Outcome == LlmRunOutcome.Failed && ChapterPassBudget.IsContextOverflow(answer.Error)
-                && prompt.Trim(exchange))
-                answer = await RunAsync();
-            return answer;
-
-            Task<LlmRunResult<IReadOnlyDictionary<string, string>>> RunAsync() => runner.RunAsync(
-                new LlmRunRequest(
-                    opts.Config, prompt.UserMessage(exchange, labels),
-                    $"{exchange.Paragraphs.Count} script lines: who is {string.Join(" and ", labels.Values)}",
-                    Shape: CompletionShape.None, DisableThinking: true,
-                    Overrides: new LlmRunOverrides(
-                        MaxTokens: MaxTokensPerLabel * labels.Count, Temperature: opts.TemperatureOverride ?? 0),
-                    SystemPrompt: prompt.SystemText, Grammar: prompt.Grammar(labels.Keys),
-                    DisplayPrompt: prompt.DisplayTail(exchange, labels)),
-                ExchangePrompt.Parser(labels.Keys), ct);
-        }
+            ChainStepOptions opts, CancellationToken ct) =>
+            ChapterPassBudget.AskAsync(
+                () => prompt.NeedsTrim(exchange, labels), () => prompt.Trim(exchange),
+                () => runner.RunAsync(
+                    new LlmRunRequest(
+                        opts.Config, prompt.UserMessage(exchange, labels),
+                        $"{exchange.Paragraphs.Count} script lines: who is {string.Join(" and ", labels.Values)}",
+                        Shape: CompletionShape.None, DisableThinking: true,
+                        Overrides: new LlmRunOverrides(
+                            MaxTokens: MaxTokensPerLabel * labels.Count, Temperature: opts.TemperatureOverride ?? 0),
+                        SystemPrompt: prompt.SystemText, Grammar: prompt.Grammar(labels.Keys),
+                        DisplayPrompt: prompt.DisplayTail(exchange, labels)),
+                    ExchangePrompt.Parser(labels.Keys), ct));
 
         /// <summary>
         /// The Character's name for an answer, or null when it is unknown or fails the name check. A

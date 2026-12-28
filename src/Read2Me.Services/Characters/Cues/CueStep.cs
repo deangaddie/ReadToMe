@@ -141,14 +141,8 @@ namespace Read2Me.Services.Characters.Cues
         private async Task<LlmRunResult<string>> AskAsync(
             ICuePrompt prompt, int k, int ii, QueuedParagraph item, ChainStepOptions opts, CancellationToken ct)
         {
-            while (prompt.NeedsTrim(k, ii) && prompt.Trim(k))
-            {
-            }
-
-            var run = await RunAsync(temperature: 0);
-            // The character budget is an estimate of tokens; llama's 400 is the truth. One more trim.
-            if (run.Outcome == LlmRunOutcome.Failed && ChapterPassBudget.IsContextOverflow(run.Error) && prompt.Trim(k))
-                run = await RunAsync(temperature: 0);
+            var run = await ChapterPassBudget.AskAsync(
+                () => prompt.NeedsTrim(k, ii), () => prompt.Trim(k), () => RunAsync(temperature: 0));
             if (run.Outcome != LlmRunOutcome.ParseFailed)
                 return run;
 

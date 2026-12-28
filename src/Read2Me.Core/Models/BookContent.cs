@@ -27,6 +27,13 @@ namespace Read2Me.Core.Models
 
         /// <summary>What script detection found here, or null for a paragraph that isn't spoken under a label.</summary>
         public ScriptSpeech? Script { get; init; }
+
+        /// <summary>A paragraph of these printed lines, joined by spaces.</summary>
+        public static ParagraphContent FromLines(IReadOnlyList<string> lines) => new ParagraphContent("").WithLines(lines);
+
+        /// <summary>This paragraph with these printed lines in place of its own.</summary>
+        public ParagraphContent WithLines(IReadOnlyList<string> lines) =>
+            this with { Text = string.Join(" ", lines), Lines = lines.Count > 1 ? lines : null };
     }
 
     /// <summary>One speech of a script section.</summary>
