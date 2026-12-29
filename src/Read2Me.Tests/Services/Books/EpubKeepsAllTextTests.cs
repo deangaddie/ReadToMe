@@ -8,7 +8,7 @@ using Xunit;
 
 namespace Read2Me.Tests.Services.Books;
 
-/// <summary>An EPUB's text is all imported, wherever its contents list points (#681).</summary>
+/// <summary>An EPUB's text is all imported (#681), and only once (#682), wherever its contents list points.</summary>
 public sealed partial class EpubKeepsAllTextTests : IDisposable
 {
     private readonly string _path = Path.Combine(Path.GetTempPath(), $"Read2MeAllText_{Guid.NewGuid():N}.epub");
@@ -149,8 +149,7 @@ public sealed partial class EpubKeepsAllTextTests : IDisposable
             """<ol><li><a href="a.xhtml#one">One</a></li><li><a href="a.xhtml#gone">Two</a></li></ol>""",
             ("a.xhtml", """<p id="one">1</p>"""), ("b.xhtml", "<p>2</p>"));
 
-        // The whole file twice is today's repeat (#682).
-        Assert.Equal(["One: 1", "Two: 1, 2"], Shown(book));
+        Assert.Equal(["One: 1", "Two: 2"], Shown(book));
     }
 
     [Fact]
@@ -231,7 +230,183 @@ public sealed partial class EpubKeepsAllTextTests : IDisposable
         Assert.Equal(["a.xhtml: 1", "b.xhtml: 2"], Shown(book));
     }
 
+    // ── entries that share a file (#682) ─────────────────────────────────
+    // Under(n, list) puts n more levels above the list.
+
+    [Theory, InlineData(0), InlineData(1)]
+    public async Task AParentsIntroduction_StartsAtItsAnchor_AndEndsTheChapterBefore(int levels)
+    {
+        var book = await ReadAsync(
+            Under(levels, """
+                <ol><li><a href="a.xhtml#p1">Part 1</a><ol><li><a href="a.xhtml#one">One</a></li></ol></li>
+                  <li><a href="a.xhtml#p2">Part 2</a><ol><li><a href="b.xhtml#two">Two</a></li></ol></li></ol>
+                """),
+            ("a.xhtml", """<p id="p1"><span id="one">1</span></p><h1 id="p2">heading</h1><p>Intro</p>"""),
+            ("b.xhtml", """<p id="two">2</p>"""));
+
+        Assert.Equal(["One: 1", "Part 2: heading, Intro", "Two: 2"], Shown(book));
+        Assert.Equal(["Part 1", "Part 2"], Assert.Single(book.Volumes).Parts.Select(p => p.Title));
+    }
+
+    [Theory, InlineData(0), InlineData(1)]
+    public async Task AParentAloneInItsFile_KeepsTheTextBeforeItsAnchor(int levels)
+    {
+        var book = await ReadAsync(
+            Under(levels, """<ol><li><a href="a.xhtml#p">Part</a><ol><li><a href="b.xhtml#one">One</a></li></ol></li></ol>"""),
+            ("a.xhtml", """<p>Epigraph</p><p id="p">Intro</p>"""), ("b.xhtml", """<p id="one">1</p>"""));
+
+        Assert.Equal(["Part: Epigraph, Intro", "One: 1"], Shown(book));
+    }
+
+    [Theory, InlineData(0), InlineData(1)]
+    public async Task AParentWithNoAnchor_EndsWhereItsLaterChildStarts(int levels)
+    {
+        var book = await ReadAsync(
+            Under(levels, """
+                <ol><li><a href="a.xhtml">Part</a><ol>
+                  <li><a href="b.xhtml">One</a></li><li><a href="a.xhtml#two">Two</a></li></ol></li></ol>
+                """),
+            ("a.xhtml", """<p>Intro</p><p id="two">2</p>"""), ("b.xhtml", "<p>1</p>"));
+
+        Assert.Equal(["Part: Intro", "One: 1", "Two: 2"], Shown(book));
+    }
+
+    [Theory, InlineData(0), InlineData(1), InlineData(2)]
+    public async Task OfTwoEntriesWithTheSameLink_TheLaterGetsTheText(int levels)
+    {
+        var book = await ReadAsync(
+            Under(levels, """
+                <ol><li><a href="a.xhtml#one">One</a></li><li><a href="a.xhtml#one">One again</a></li>
+                  <li><a href="a.xhtml#two">Two</a></li></ol>
+                """),
+            ("a.xhtml", """<p id="one">1</p><p>1 more</p><p id="two">2</p>"""));
+
+        Assert.Equal(["One again: 1, 1 more", "Two: 2"], Shown(book));
+    }
+
+    [Theory, InlineData(0), InlineData(1)]
+    public async Task OfTwoFirstSubEntriesWithTheSameLink_TheLaterGetsTheHeadingToo(int levels)
+    {
+        var book = await ReadAsync(
+            Under(levels, """
+                <ol><li><a href="a.xhtml#p">Part</a><ol>
+                  <li><a href="a.xhtml#one">One</a></li><li><a href="a.xhtml#one">One again</a></li></ol></li></ol>
+                """),
+            ("a.xhtml", """<h1 id="p">heading</h1><p id="one">1</p>"""));
+
+        Assert.Equal(["One again: heading, 1"], Shown(book));
+    }
+
+    [Theory, InlineData(1), InlineData(2)]
+    public async Task EntriesWithNoAnchorForOneFile_TheLastGetsTheFile(int levels)
+    {
+        var book = await ReadAsync(
+            Under(levels, """
+                <ol><li><a href="a.xhtml">One</a></li><li><a href="a.xhtml">Two</a></li><li><a href="b.xhtml">Three</a></li></ol>
+                """),
+            ("a.xhtml", "<p>1</p><p>2</p>"), ("b.xhtml", "<p>3</p>"));
+
+        Assert.Equal(["Two: 1, 2", "Three: 3"], Shown(book));
+    }
+
+    [Theory, InlineData(0), InlineData(1), InlineData(2)]
+    public async Task AMissingAnchor_TakesNothingThatAnotherChapterHas(int levels)
+    {
+        var book = await ReadAsync(
+            Under(levels, """
+                <ol><li><a href="a.xhtml#one">One</a></li><li><a href="a.xhtml#gone">Gone</a></li>
+                  <li><a href="a.xhtml#two">Two</a></li></ol>
+                """),
+            ("a.xhtml", """<p id="one">1</p><p id="two">2</p>"""), ("b.xhtml", "<p>3</p>"));
+
+        // In a three-level list a file with no entry is a volume of its own.
+        Assert.Equal(levels == 2 ? ["One: 1", "Two: 2", "b.xhtml: 3"] : ["One: 1", "Two: 2, 3"], Shown(book));
+    }
+
+    [Theory, InlineData(0), InlineData(1), InlineData(2)]
+    public async Task AMissingAnchorListedFirst_StillGetsTheTextNoOtherChapterHas(int levels)
+    {
+        var book = await ReadAsync(
+            Under(levels, """<ol><li><a href="a.xhtml#gone">Gone</a></li><li><a href="a.xhtml#one">One</a></li></ol>"""),
+            ("a.xhtml", """<p>0</p><p id="one">1</p>"""));
+
+        Assert.Equal(["Gone: 0", "One: 1"], Shown(book));
+    }
+
+    [Theory, InlineData(0), InlineData(1), InlineData(2)]
+    public async Task OfTwoMissingAnchorsInOneFile_TheLaterGetsTheFile(int levels)
+    {
+        var book = await ReadAsync(
+            Under(levels, """<ol><li><a href="a.xhtml#gone">One</a></li><li><a href="a.xhtml#lost">Two</a></li></ol>"""),
+            ("a.xhtml", "<p>1</p><p>2</p>"));
+
+        Assert.Equal(["Two: 1, 2"], Shown(book));
+    }
+
+    [Fact]
+    public async Task ThirdLevelChaptersInOneFile_WithAFourthLevelUnderThem_EachGetTheirOwnText()
+    {
+        var book = await ReadAsync(
+            Under(2, """
+                <ol><li><a href="a.xhtml#one">One</a><ol><li><a href="a.xhtml#sub1">Sub 1</a></li></ol></li>
+                  <li><a href="a.xhtml#two">Two</a><ol><li><a href="a.xhtml#sub2">Sub 2</a></li></ol></li></ol>
+                """),
+            ("a.xhtml", """<p id="one">1</p><p id="sub1">1.1</p><p id="two">2</p><p id="sub2">2.1</p>"""));
+
+        Assert.Equal(["One: 1, 1.1", "Two: 2, 2.1"], Shown(book));
+    }
+
+    [Fact]
+    public async Task APartAndAVolumeLeftWithNoText_AreDropped()
+    {
+        var book = await ReadAsync(
+            """
+            <ol>
+              <li><span>Volume 1</span><ol><li><span>Part 1</span><ol><li><a href="a.xhtml">One</a></li></ol></li></ol></li>
+              <li><span>Volume 2</span><ol>
+                <li><span>Part 2</span><ol><li><a href="a.xhtml">Two</a></li></ol></li>
+                <li><span>Part 3</span><ol><li><a href="a.xhtml">Three</a></li></ol></li></ol></li>
+            </ol>
+            """,
+            ("a.xhtml", "<p>text</p>"));
+
+        Assert.Equal(["Three: text"], Shown(book));
+        var volume = Assert.Single(book.Volumes);
+        Assert.Equal("Volume 2", volume.Title);
+        Assert.Equal("Part 3", Assert.Single(volume.Parts).Title);
+    }
+
+    [Fact]
+    public async Task AParentAtTheVeryEndOfASharedFile_GetsTheTextOfTheNext()
+    {
+        var book = await ReadAsync(
+            """
+            <ol><li><a href="a.xhtml#p1">Part 1</a><ol><li><a href="a.xhtml#one">One</a></li></ol></li>
+              <li><a href="a.xhtml#p2">Part 2</a><ol><li><a href="b.xhtml#two">Two</a></li></ol></li></ol>
+            """,
+            ("a.xhtml", """<p id="p1"><span id="one">1</span></p><div id="p2"></div>"""),
+            ("b.xhtml", """<p>Intro</p><p id="two">2</p>"""));
+
+        Assert.Equal(["One: 1", "Part 2: Intro", "Two: 2"], Shown(book));
+    }
+
+    [Fact]
+    public async Task ANestedChapterThatNeverHadText_Stays()
+    {
+        var book = await ReadAsync(
+            Under(1, """
+                <ol><li><a href="a.xhtml#one">One</a></li><li><a href="a.xhtml#two">Two</a></li>
+                  <li><a href="b.xhtml">Three</a></li><li><a href="b.xhtml">Four</a></li></ol>
+                """),
+            ("a.xhtml", """<p id="one"><span id="two">1 and 2</span></p>"""), ("b.xhtml", "<p>4</p>"));
+
+        Assert.Equal(["One: ", "Two: 1 and 2", "Four: 4"], Shown(book));
+    }
+
     // ── helpers ──────────────────────────────────────────────────────────
+
+    private static string Under(int levels, string navList) =>
+        levels == 0 ? navList : Under(levels - 1, $"<ol><li><span>Level {levels}</span>{navList}</li></ol>");
 
     private static EpubFileReader Reader() =>
         new(Options.Create(new EpubImportOptions()), NullLogger<EpubFileReader>.Instance);

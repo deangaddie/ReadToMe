@@ -19,6 +19,13 @@ namespace Read2Me.Services.Books
         List<ParagraphContent> Paragraphs,
         IReadOnlyDictionary<string, int> Anchors)
     {
+        /// <summary>The paragraph a link to this file points at, the first without an anchor, or null when the anchor is missing.</summary>
+        internal int? ParagraphAt(string? anchor)
+        {
+            if (string.IsNullOrEmpty(anchor)) return 0;
+            return Anchors.TryGetValue(anchor, out var paragraph) ? paragraph : null;
+        }
+
         internal static ChapterHtml Parse(string html)
         {
             var document = new HtmlParser().ParseDocument(ToHtml(html));

@@ -98,8 +98,7 @@ namespace Read2Me.Services.Books
 
         private int PositionOf(EpubNavigationItemLink link, int start, ChapterHtml html)
         {
-            if (string.IsNullOrEmpty(link.Anchor)) return start;
-            if (html.Anchors.TryGetValue(link.Anchor, out var paragraph)) return start + paragraph;
+            if (html.ParagraphAt(link.Anchor) is { } paragraph) return start + paragraph;
 
             // The anchor is missing. The entry is somewhere in the file, after the one listed before it.
             return _entries is [.., var previous] && previous.Item.Link?.ContentFilePath == link.ContentFilePath
@@ -167,10 +166,15 @@ namespace Read2Me.Services.Books
         /// </summary>
         private void Open(int parent, List<int> text)
         {
-            var next = NextWithChapter(parent)!.Chapter!;
+            var nextEntry = NextWithChapter(parent)!;
+            var next = nextEntry.Chapter!;
             if (text.Count == 1 && _text[text[0]].Paragraph.Text.Length <= LongestHeading)
             {
-                next.Paragraphs.InsertRange(0, ParagraphsAt(text));
+                // Of entries with the same link, the last has the text (EpubSharedFiles), so the heading goes there too.
+                var withText = _entries.FindLast(e => e.Chapter is not null
+                    && e.Item.Link!.ContentFilePath == nextEntry.Item.Link!.ContentFilePath
+                    && e.Item.Link.Anchor == nextEntry.Item.Link.Anchor)!;
+                withText.Chapter!.Paragraphs.InsertRange(0, ParagraphsAt(text));
                 return;
             }
 

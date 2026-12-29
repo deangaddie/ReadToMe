@@ -33,11 +33,17 @@ namespace Read2Me.Services.Books
                     navPoints, contentByPath, anchoredContent, epub.Title ?? "Volume 1", readingOrder, chapterOf);
                 if (navContent is not null)
                 {
+                    var hadText = chapterOf.Values.Where(ch => ch.Paragraphs.Count > 0)
+                        .ToHashSet<ChapterContent>(ReferenceEqualityComparer.Instance);
+
+                    EpubSharedFiles.ShareOut(navPoints, chapterOf, htmlByPath);
                     if (HasAnchor(navPoints))
                         EpubTextRecovery.Apply(navContent, navPoints, chapterOf, chapterFiles);
                     // Only now: an entry at the end of its file may have got the text of the next.
                     if (navPoints.TrueForAll(p => p.NestedItems.Count == 0))
                         navContent.Volumes[0].Parts[0].Chapters.RemoveAll(ch => ch.Paragraphs.Count == 0);
+                    else
+                        DropEmptied(navContent, hadText);
 
                     logger.LogInformation("EPUB parsed: {Volumes} volume(s)", navContent.Volumes.Count);
                     return new EpubReadResult(navContent, epub.CoverImage);
@@ -59,8 +65,24 @@ namespace Read2Me.Services.Books
         public async Task<List<List<ParagraphContent>>> ReadFilesAsync(string filePath) =>
             [.. (await GuardedEpub.LoadAsync(filePath, limits.Value)).ChapterFiles.Select(f => f.Html.Paragraphs)];
 
+        /// <summary>
+        /// Drops the chapters that lost all their text, and the parts and volumes that leaves with no chapter.
+        /// A nested chapter that never had text stays.
+        /// </summary>
+        private static void DropEmptied(BookContent book, HashSet<ChapterContent> hadText)
+        {
+            foreach (var volume in book.Volumes)
+            {
+                foreach (var part in volume.Parts)
+                    part.Chapters.RemoveAll(ch => ch.Paragraphs.Count == 0 && hadText.Contains(ch));
+                volume.Parts.RemoveAll(p => p.Chapters.Count == 0);
+            }
+            book.Volumes.RemoveAll(v => v.Parts.Count == 0);
+        }
+
         // Builds a lookup keyed by "filePath#anchor" for TOC entries that share a file.
         // For files with no anchored entries the full ChapterContent is kept under plain "filePath".
+        // Entries can still repeat each other's text here: EpubSharedFiles settles that.
         internal static Dictionary<string, ChapterContent> BuildAnchoredContent(
             IReadOnlyList<EpubNavigationItem> navPoints,
             Dictionary<string, ChapterContent> contentByPath,
@@ -88,8 +110,7 @@ namespace Read2Me.Services.Books
                     .Select(n => (
                         anchor: n.Link!.Anchor ?? string.Empty,
                         title: n.Title ?? string.Empty,
-                        start: string.IsNullOrEmpty(n.Link.Anchor) ? 0
-                            : html.Anchors.TryGetValue(n.Link.Anchor, out var idx) ? idx : -1
+                        start: html.ParagraphAt(n.Link.Anchor) ?? -1
                     ))
                     .OrderBy(e => e.start)
                     .ToList();
