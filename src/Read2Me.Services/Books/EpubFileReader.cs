@@ -136,6 +136,7 @@ namespace Read2Me.Services.Books
             }
         }
 
+        /// <summary>The chapters the navigation gives, empty ones included, or null when a flat list of whole files will do.</summary>
         /// <param name="chapterOf">Filled with the chapter each navigation entry became.</param>
         internal static BookContent? TryBuildFromNav(
             IReadOnlyList<EpubNavigationItem> navPoints,

@@ -126,7 +126,7 @@ public static partial class ScriptDetector
 
     // Project Gutenberg's licence follows the END mark, and "START: FULL LICENSE" stands in it.
     [GeneratedRegex(@"^\*{3}\s*(?<mark>START|END) OF TH(?:E|IS) PROJECT GUTENBERG", RegexOptions.CultureInvariant)]
-    private static partial Regex GutenbergMark();
+    internal static partial Regex GutenbergMark();
 
     // ── printed paragraphs ───────────────────────────────────────────────
 

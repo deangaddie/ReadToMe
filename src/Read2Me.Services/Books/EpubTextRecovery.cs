@@ -20,6 +20,9 @@ namespace Read2Me.Services.Books
             public ChapterContent? Chapter { get; set; } = Chapter;
         }
 
+        // In characters. A heading with a subtitle fits; one long paragraph is an introduction.
+        private const int LongestHeading = 200;
+
         private readonly BookContent _book;
         private readonly IReadOnlyList<(EpubLocalTextContentFile File, ChapterHtml Html)> _files;
         private readonly Dictionary<string, (int Start, ChapterHtml Html)> _fileByPath = [];
@@ -110,17 +113,34 @@ namespace Read2Me.Services.Books
             var imported = Chapters().SelectMany(c => c.Chapter.Paragraphs)
                 .ToHashSet<ParagraphContent>(ReferenceEqualityComparer.Instance);
 
-            var start = _text.FindIndex(t => StartLine().IsMatch(t.Paragraph.Text));
-            var header = start < 0 ? 0 : _text.FindIndex(0, start + 1, t => HeaderLine().IsMatch(t.Paragraph.Text));
-            if (header < 0) header = start;
+            var gutenbergs = GutenbergsLines();
+            return [.. Enumerable.Range(0, _text.Count)
+                .Where(p => !imported.Contains(_text[p].Paragraph) && !gutenbergs.Contains(p))];
+        }
 
-            // The END lines run up to the licence, which is the next contents entry.
-            var end = _text.FindIndex(t => EndLine().IsMatch(t.Paragraph.Text));
-            if (end < 0) end = _text.Count;
-            var licence = _entries.Find(e => e.Position > end)?.Position ?? _text.Count;
+        /// <summary>The positions of Project Gutenberg's header, and of its END lines up to the licence.</summary>
+        private HashSet<int> GutenbergsLines()
+        {
+            var lines = new HashSet<int>();
+            var start = FindMark("START");
+            if (start >= 0)
+            {
+                var header = _text.FindIndex(0, start, t => HeaderLine().IsMatch(t.Paragraph.Text));
+                if (header < 0) header = start;
+                lines.UnionWith(Enumerable.Range(header, start + 1 - header));
+            }
 
-            return [.. Enumerable.Range(0, _text.Count).Where(p =>
-                !imported.Contains(_text[p].Paragraph) && !(p >= header && p <= start) && !(p >= end && p < licence))];
+            // The licence is the next contents entry. Without one it isn't imported, as before.
+            var end = FindMark("END");
+            if (end >= 0)
+            {
+                var licence = _entries.Find(e => e.Position > end)?.Position ?? _text.Count;
+                lines.UnionWith(Enumerable.Range(end, licence - end));
+            }
+            return lines;
+
+            int FindMark(string mark) => _text.FindIndex(t =>
+                ScriptDetector.GutenbergMark().Match(t.Paragraph.Text) is { Success: true } m && m.Groups["mark"].Value == mark);
         }
 
         private bool IsBeforeItsFirstSubEntry(int entry) =>
@@ -148,7 +168,7 @@ namespace Read2Me.Services.Books
         private void Open(int parent, List<int> text)
         {
             var next = NextWithChapter(parent)!.Chapter!;
-            if (text.Count == 1)
+            if (text.Count == 1 && _text[text[0]].Paragraph.Text.Length <= LongestHeading)
             {
                 next.Paragraphs.InsertRange(0, ParagraphsAt(text));
                 return;
@@ -199,11 +219,5 @@ namespace Read2Me.Services.Books
 
         [GeneratedRegex(@"^(The )?Project Gutenberg", RegexOptions.IgnoreCase)]
         private static partial Regex HeaderLine();
-
-        [GeneratedRegex(@"^\*\*\*\s*START OF (THE|THIS) PROJECT GUTENBERG", RegexOptions.IgnoreCase)]
-        private static partial Regex StartLine();
-
-        [GeneratedRegex(@"^\*\*\*\s*END OF (THE|THIS) PROJECT GUTENBERG", RegexOptions.IgnoreCase)]
-        private static partial Regex EndLine();
     }
 }

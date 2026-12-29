@@ -110,6 +110,17 @@ public sealed partial class EpubKeepsAllTextTests : IDisposable
     }
 
     [Fact]
+    public async Task OneLongParagraphBeforeTheFirstSubEntry_IsNotAHeading()
+    {
+        var introduction = string.Join(" ", Enumerable.Repeat("word", 100));
+        var book = await ReadAsync(
+            """<ol><li><a href="a.xhtml#p">Part</a><ol><li><a href="a.xhtml#one">One</a></li></ol></li></ol>""",
+            ("a.xhtml", $"""<p id="p">{introduction}</p><p id="one">1</p>"""));
+
+        Assert.Equal([$"Part: {introduction}", "One: 1"], Shown(book));
+    }
+
+    [Fact]
     public async Task TwoLevels_TextBeforeTheFirstEntry_IsNotPutInTheFirstPart()
     {
         var book = await ReadAsync(
