@@ -20,8 +20,9 @@ namespace Read2Me.Services.Books
                             ch.Paragraphs.Count > 0)
                 .Select(x =>
                 {
+                    // A paragraph list of its own: EpubTextRecovery may add to it.
                     var ch = contentByPath[x.f.FilePath];
-                    return (vol: new VolumeContent(ch.Title ?? string.Empty, [new PartContent(null, [ch])]),
+                    return (vol: new VolumeContent(ch.Title ?? string.Empty, [new PartContent(null, [ch with { Paragraphs = [.. ch.Paragraphs] }])]),
                             x.spineIndex);
                 })
                 .ToList();

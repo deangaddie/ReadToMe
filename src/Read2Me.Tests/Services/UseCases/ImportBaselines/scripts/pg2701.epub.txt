@@ -101,7 +101,7 @@ c8a71e82797da36c	5	5	CHAPTER 95. The Cassock.
 2c03bd2a02130536	4	4	CHAPTER 97. The Lamp.
 a40c98efe1587829	9	11	CHAPTER 98. Stowing Down and Clearing Up.
 a74981950ec6947d	23	27	CHAPTER 99. The Doubloon.
-f3594f4c6a72f8ba	43	100	The Pequod, of Nantucket, Meets the Samuel Enderby, of London.
+d8bc64514287b326	44	101	The Pequod, of Nantucket, Meets the Samuel Enderby, of London.
 e081d0d9e53f5948	14	30	CHAPTER 101. The Decanter.
 b33bb764a40c648b	15	23	CHAPTER 102. A Bower in the Arsacides.
 c03eaeb565cdb73e	12	12	CHAPTER 103. Measurement of The Whale’s Skeleton.
