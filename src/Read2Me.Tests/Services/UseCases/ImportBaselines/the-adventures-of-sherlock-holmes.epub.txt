@@ -1,7 +1,8 @@
-79f930fee76d8a73	0	0	(the book itself)
+8f832517bf7da4f0	0	0	(the book itself)
+efc08260f16a3f88	1	1	The Adventures of Sherlock Holmes | Project Gutenberg
 8f4286206071c890	2	2	The Adventures of Sherlock Holmes
 2471251bd1848f86	13	13	Contents
-9b243ccc45e2a3b0	121	206	I.
+14ac5247bfb8b4c5	122	207	I.
 dcb70b635edf28ae	96	126	II.
 1bd891048387b780	42	66	III.
 59239a22ee62c7cb	216	340	II. THE RED-HEADED LEAGUE

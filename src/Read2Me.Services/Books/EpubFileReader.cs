@@ -28,9 +28,17 @@ namespace Read2Me.Services.Books
             if (navPoints.Count > 0)
             {
                 var anchoredContent = BuildAnchoredContent(navPoints, contentByPath, htmlByPath);
-                var navContent = TryBuildFromNav(navPoints, contentByPath, anchoredContent, epub.Title ?? "Volume 1", readingOrder);
+                var chapterOf = new Dictionary<EpubNavigationItem, ChapterContent>(ReferenceEqualityComparer.Instance);
+                var navContent = TryBuildFromNav(
+                    navPoints, contentByPath, anchoredContent, epub.Title ?? "Volume 1", readingOrder, chapterOf);
                 if (navContent is not null)
                 {
+                    if (HasAnchor(navPoints))
+                        EpubTextRecovery.Apply(navContent, navPoints, chapterOf, chapterFiles);
+                    // Only now: an entry at the end of its file may have got the text of the next.
+                    if (navPoints.TrueForAll(p => p.NestedItems.Count == 0))
+                        navContent.Volumes[0].Parts[0].Chapters.RemoveAll(ch => ch.Paragraphs.Count == 0);
+
                     logger.LogInformation("EPUB parsed: {Volumes} volume(s)", navContent.Volumes.Count);
                     return new EpubReadResult(navContent, epub.CoverImage);
                 }
@@ -104,6 +112,9 @@ namespace Read2Me.Services.Books
             return result;
         }
 
+        private static bool HasAnchor(List<EpubNavigationItem> items) =>
+            items.Exists(i => !string.IsNullOrEmpty(i.Link?.Anchor) || HasAnchor(i.NestedItems));
+
         internal static List<EpubNavigationItem> GetLeafNavItems(IReadOnlyList<EpubNavigationItem> navPoints)
         {
             var leaves = new List<EpubNavigationItem>();
@@ -125,12 +136,14 @@ namespace Read2Me.Services.Books
             }
         }
 
+        /// <param name="chapterOf">Filled with the chapter each navigation entry became.</param>
         internal static BookContent? TryBuildFromNav(
             IReadOnlyList<EpubNavigationItem> navPoints,
             Dictionary<string, ChapterContent> contentByPath,
             Dictionary<string, ChapterContent> anchoredContent,
             string bookTitle,
-            IReadOnlyList<EpubLocalTextContentFile> readingOrder)
+            IReadOnlyList<EpubLocalTextContentFile> readingOrder,
+            Dictionary<EpubNavigationItem, ChapterContent> chapterOf)
         {
             var topHasChildren = navPoints.Any(p => p.NestedItems is { Count: > 0 });
 
@@ -142,8 +155,7 @@ namespace Read2Me.Services.Books
                 if (!hasAnchors) return null;
 
                 var chapters = flatLeaves
-                    .Select(p => ResolveChapter(p, anchoredContent))
-                    .Where(ch => ch.Paragraphs.Count > 0)
+                    .Select(p => ResolveChapter(p, anchoredContent, chapterOf))
                     .ToList();
                 return new BookContent([new VolumeContent(bookTitle, [new PartContent(null, chapters)])]);
             }
@@ -155,13 +167,13 @@ namespace Read2Me.Services.Books
             if (hasNestedSections)
             {
                 // 3-level nav: top=volume, mid=part, bottom=chapter
-                var navVolumes = navPoints.Select(p => BuildVolume(p, contentByPath, anchoredContent, true)).ToList();
+                var navVolumes = navPoints.Select(p => BuildVolume(p, contentByPath, anchoredContent, chapterOf, true)).ToList();
                 navVolumes = EpubOrphanPolicy.Apply(navVolumes, navPoints, contentByPath, readingOrder);
                 return new BookContent(navVolumes);
             }
 
             // 2-level nav: top=part, bottom=chapter — assign all parts to single volume
-            var parts = navPoints.Select(p => BuildPart(p, contentByPath, anchoredContent)).ToList();
+            var parts = navPoints.Select(p => BuildPart(p, contentByPath, anchoredContent, chapterOf)).ToList();
             return new BookContent([new VolumeContent(bookTitle, parts)]);
         }
 
@@ -169,6 +181,7 @@ namespace Read2Me.Services.Books
             EpubNavigationItem navPoint,
             Dictionary<string, ChapterContent> contentByPath,
             Dictionary<string, ChapterContent> anchoredContent,
+            Dictionary<EpubNavigationItem, ChapterContent> chapterOf,
             bool hasNestedSections)
         {
             var title = navPoint.Title ?? string.Empty;
@@ -176,14 +189,14 @@ namespace Read2Me.Services.Books
 
             if (hasNestedSections && nested is { Count: > 0 })
             {
-                var parts = nested.Select(c => BuildPart(c, contentByPath, anchoredContent)).ToList();
+                var parts = nested.Select(c => BuildPart(c, contentByPath, anchoredContent, chapterOf)).ToList();
                 return new VolumeContent(title, parts);
             }
 
             // Top-level items are directly chapters — wrap in single Part
             var chapters = (nested is { Count: > 0 }
-                ? nested.Select(c => ResolveChapter(c, anchoredContent))
-                : [ResolveChapter(navPoint, anchoredContent)]).ToList();
+                ? nested.Select(c => ResolveChapter(c, anchoredContent, chapterOf))
+                : [ResolveChapter(navPoint, anchoredContent, chapterOf)]).ToList();
 
             // Include section intro if nav point links to a different file than first child
             if (nested is { Count: > 0 })
@@ -192,7 +205,7 @@ namespace Read2Me.Services.Books
                 var firstChildLink = nested[0].Link?.ContentFilePath;
                 if (sectionLink is not null && sectionLink != firstChildLink &&
                     contentByPath.TryGetValue(sectionLink, out var intro) && intro.Paragraphs.Count > 0)
-                    chapters.Insert(0, intro with { Title = title });
+                    chapters.Insert(0, Record(navPoint, intro with { Title = title }, chapterOf));
             }
 
             return new VolumeContent(title, [new PartContent(null, chapters)]);
@@ -201,7 +214,8 @@ namespace Read2Me.Services.Books
         private static PartContent BuildPart(
             EpubNavigationItem navPoint,
             Dictionary<string, ChapterContent> contentByPath,
-            Dictionary<string, ChapterContent> anchoredContent)
+            Dictionary<string, ChapterContent> anchoredContent,
+            Dictionary<EpubNavigationItem, ChapterContent> chapterOf)
         {
             var title = navPoint.Title;
             var nested = navPoint.NestedItems;
@@ -209,17 +223,17 @@ namespace Read2Me.Services.Books
             List<ChapterContent> chapters;
             if (nested is { Count: > 0 })
             {
-                chapters = nested.Select(c => ResolveChapter(c, anchoredContent)).ToList();
+                chapters = nested.Select(c => ResolveChapter(c, anchoredContent, chapterOf)).ToList();
 
                 var sectionLink = navPoint.Link?.ContentFilePath;
                 var firstChildLink = nested[0].Link?.ContentFilePath;
                 if (sectionLink is not null && sectionLink != firstChildLink &&
                     contentByPath.TryGetValue(sectionLink, out var intro) && intro.Paragraphs.Count > 0)
-                    chapters.Insert(0, intro with { Title = title ?? intro.Title });
+                    chapters.Insert(0, Record(navPoint, intro with { Title = title ?? intro.Title }, chapterOf));
             }
             else
             {
-                chapters = [ResolveChapter(navPoint, anchoredContent)];
+                chapters = [ResolveChapter(navPoint, anchoredContent, chapterOf)];
             }
 
             return new PartContent(title, chapters);
@@ -227,7 +241,16 @@ namespace Read2Me.Services.Books
 
         private static ChapterContent ResolveChapter(
             EpubNavigationItem navPoint,
-            Dictionary<string, ChapterContent> anchoredContent)
+            Dictionary<string, ChapterContent> anchoredContent,
+            Dictionary<EpubNavigationItem, ChapterContent> chapterOf) =>
+            Record(navPoint, ContentOf(navPoint, anchoredContent), chapterOf);
+
+        // Gives the chapter a paragraph list of its own: recovered text is added to it.
+        private static ChapterContent Record(
+            EpubNavigationItem navPoint, ChapterContent chapter, Dictionary<EpubNavigationItem, ChapterContent> chapterOf) =>
+            chapterOf[navPoint] = chapter with { Paragraphs = [.. chapter.Paragraphs] };
+
+        private static ChapterContent ContentOf(EpubNavigationItem navPoint, Dictionary<string, ChapterContent> anchoredContent)
         {
             var link = navPoint.Link;
             if (link is null) return new ChapterContent(navPoint.Title ?? string.Empty, []);

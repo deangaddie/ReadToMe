@@ -119,7 +119,8 @@ public sealed partial class ScriptImportScoreTests
     }
 
     /// <summary>
-    /// The digests in <c>ImportBaselines/scripts</c> were made by the import from before scripts were detected.
+    /// The digests in <c>ImportBaselines/scripts</c> were made by the import from before scripts were detected. Three
+    /// chapters were redone since, for the text #681 put back.
     /// </summary>
     [Theory]
     [InlineData("pg2701.epub", "CHAPTER 40. Midnight, Forecastle.")]

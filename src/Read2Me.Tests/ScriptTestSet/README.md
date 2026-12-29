@@ -20,7 +20,7 @@ What `ScriptImportScoreTests` measures script import against (ADR 0020). Built i
 | `paradise-debutante` | 805, *This Side of Paradise*, Book Two, chapter 1 | EPUB, text |
 | `lighthouse`, `the-ferry-inquiry` | ours | text |
 
-The EPUBs of the two trials are left out: today's reader repeats part of the first and drops nearly all of the second (#681, #682).
+The EPUBs of the two trials are left out: today's reader repeats part of the first (#682), and it dropped nearly all of the second until #681.
 
 ## The expected files
 
