@@ -528,6 +528,23 @@ public sealed partial class EpubKeepsAllTextTests : IDisposable
         Assert.Equal(["One: 1, The end", "Licence: Licence text"], Shown(book));
     }
 
+    [Theory, InlineData(true), InlineData(false)]
+    public async Task ADeepEntry_DoesNotBringInGutenbergsEndLines(bool anchors)
+    {
+        var book = await ReadAsync(
+            Links(anchors, Under(2, """
+                <ol><li><a href="a.xhtml#x">One</a><ol><li><a href="b.xhtml#x">Section</a></li></ol></li>
+                  <li><a href="c.xhtml#x">Licence</a></li></ol>
+                """)),
+            ("a.xhtml", """<p id="x">1</p>"""),
+            ("b.xhtml", """
+                <p id="x">1.1</p><p>*** END OF THE PROJECT GUTENBERG EBOOK TEST ***</p><p>Updated editions</p>
+                """),
+            ("c.xhtml", """<p id="x">Licence text</p>"""));
+
+        Assert.Equal(["One: 1, 1.1", "Licence: Licence text"], Shown(book));
+    }
+
     // ── files with no entry in a three-level list (#721) ─────────────────
     // Each runs with an anchor on every link, and with none.
 

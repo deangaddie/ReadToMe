@@ -45,7 +45,12 @@ namespace Read2Me.Services.Books
         private readonly ChapterContent?[] _owner;
         private readonly HashSet<int> _gutenbergs;
 
-        /// <summary>In reading order. Of two at one paragraph, the one listed later comes later.</summary>
+        private readonly List<Entry> _listed;
+
+        /// <summary>
+        /// The entries in reading order, and later the files that are volumes. Of two at one paragraph, the one listed
+        /// later comes later.
+        /// </summary>
         private List<Entry> _entries;
 
         /// <param name="book">The chapters the contents list gives. Their text is replaced in place, and chapters are
@@ -76,15 +81,14 @@ namespace Read2Me.Services.Books
                 _text.AddRange(html.Paragraphs.Select(p => (p, index)));
             }
             _owner = new ChapterContent?[_text.Count];
-            _entries = EntriesInListOrder();
+            _listed = EntriesInListOrder();
+            _entries = [.. _listed.OrderBy(e => e.Position)]; // stable
             _gutenbergs = GutenbergsLines();
         }
 
         private void Run()
         {
-            foreach (var file in _entries.Where(e => e.Chapter is not null).GroupBy(e => e.File)) ShareOut([.. file]);
-
-            _entries = [.. _entries.OrderBy(e => e.Position)]; // stable
+            foreach (var file in _listed.Where(e => e.Chapter is not null).GroupBy(e => e.File)) ShareOut([.. file]);
             if (EpubFileReader.HasVolumes(_navPoints)) AddVolumesForFilesWithNoEntry();
             PutBackLostText();
 
@@ -129,11 +133,11 @@ namespace Read2Me.Services.Books
                 lines.UnionWith(Enumerable.Range(header, start + 1 - header));
             }
 
-            // The licence is the next contents entry. Without one it isn't imported, as before.
+            // The licence is the next contents entry. Without one it isn't imported.
             var end = FindMark("END");
             if (end >= 0)
             {
-                var licence = _entries.Where(e => e.Position > end).Select(e => e.Position).DefaultIfEmpty(_text.Count).Min();
+                var licence = _entries.Find(e => e.Position > end)?.Position ?? _text.Count;
                 lines.UnionWith(Enumerable.Range(end, licence - end));
             }
             return lines;
@@ -180,15 +184,20 @@ namespace Read2Me.Services.Books
             var placed = entries.Where(e => e.IsPlaced).OrderBy(e => e.Position).ToList(); // stable
             if (placed.Count == 0 || IsOneParentsIntroduction(entries))
             {
-                Give(Enumerable.Range(start, end - start), entries[^1].Chapter!);
+                GiveRange(entries[^1], start, end);
                 return;
             }
 
             foreach (var (i, entry) in placed.Index())
             {
                 var next = i + 1 < placed.Count ? placed[i + 1].Position : end;
-                Give(Enumerable.Range(entry.Position, next - entry.Position), entry.Chapter!);
+                GiveRange(entry, entry.Position, next);
             }
+
+            // Gutenberg's lines in a chapter's own part of a file are imported with it. A deeper entry doesn't add them.
+            void GiveRange(Entry entry, int from, int to) => Give(
+                Enumerable.Range(from, to - from).Where(p => _chapterOf.ContainsKey(entry.Item!) || !_gutenbergs.Contains(p)),
+                entry.Chapter!);
         }
 
         /// <summary>
@@ -223,6 +232,7 @@ namespace Read2Me.Services.Books
             }
             if (added.Count == 0) return;
 
+            // So far the book has one volume per top-level entry.
             var volumes = _book.Volumes.Zip(_navPoints, (volume, top) => (Volume: volume, File: _entries
                 .Where(e => ReferenceEquals(e.Top, top)).Select(e => e.File).DefaultIfEmpty(int.MaxValue).Min()));
             List<VolumeContent> inOrder = [.. volumes.Concat(added).OrderBy(v => v.File).Select(v => v.Volume)];
