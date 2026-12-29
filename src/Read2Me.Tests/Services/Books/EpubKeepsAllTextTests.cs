@@ -284,6 +284,19 @@ public sealed partial class EpubKeepsAllTextTests : IDisposable
         Assert.Equal(["One again: 1, 1 more", "Two: 2"], Shown(book));
     }
 
+    [Theory, InlineData(0), InlineData(1)]
+    public async Task OfTwoFirstSubEntriesWithTheSameLink_TheLaterGetsTheHeadingToo(int levels)
+    {
+        var book = await ReadAsync(
+            Under(levels, """
+                <ol><li><a href="a.xhtml#p">Part</a><ol>
+                  <li><a href="a.xhtml#one">One</a></li><li><a href="a.xhtml#one">One again</a></li></ol></li></ol>
+                """),
+            ("a.xhtml", """<h1 id="p">heading</h1><p id="one">1</p>"""));
+
+        Assert.Equal(["One again: heading, 1"], Shown(book));
+    }
+
     [Theory, InlineData(1), InlineData(2)]
     public async Task EntriesWithNoAnchorForOneFile_TheLastGetsTheFile(int levels)
     {

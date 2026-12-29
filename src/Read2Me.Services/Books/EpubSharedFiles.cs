@@ -26,7 +26,7 @@ namespace Read2Me.Services.Books
             {
                 // A chapter alone in its file has nothing to share, so it keeps the text before its anchor if it has it.
                 if (file.Count() > 1 && htmlByPath.TryGetValue(file.Key, out var html))
-                    ShareOut([.. file.Select(item => (chapterOf[item], StartOf(item.Link!, html)))], html.Paragraphs);
+                    ShareOut([.. file.Select(item => (chapterOf[item], html.ParagraphAt(item.Link!.Anchor)))], html.Paragraphs);
             }
         }
 
@@ -45,13 +45,6 @@ namespace Read2Me.Services.Books
                 var end = i + 1 < placed.Count ? placed[i + 1].Start!.Value : text.Count;
                 chapter.Paragraphs.AddRange(text[start!.Value..end]);
             }
-        }
-
-        /// <summary>The paragraph an entry points at, or null when its anchor is missing from the file.</summary>
-        private static int? StartOf(EpubNavigationItemLink link, ChapterHtml html)
-        {
-            if (string.IsNullOrEmpty(link.Anchor)) return 0;
-            return html.Anchors.TryGetValue(link.Anchor, out var paragraph) ? paragraph : null;
         }
 
         private static IEnumerable<EpubNavigationItem> InListOrder(IEnumerable<EpubNavigationItem> items) =>
