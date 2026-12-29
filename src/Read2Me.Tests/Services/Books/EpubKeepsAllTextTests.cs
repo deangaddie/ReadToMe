@@ -8,7 +8,7 @@ using Xunit;
 
 namespace Read2Me.Tests.Services.Books;
 
-/// <summary>An EPUB's text is all imported (#681), and only once (#682), wherever its contents list points.</summary>
+/// <summary>An EPUB's text is all imported (#681), and only once (#682), wherever and however deep its contents list points (#721, #723).</summary>
 public sealed partial class EpubKeepsAllTextTests : IDisposable
 {
     private readonly string _path = Path.Combine(Path.GetTempPath(), $"Read2MeAllText_{Guid.NewGuid():N}.epub");
@@ -179,7 +179,7 @@ public sealed partial class EpubKeepsAllTextTests : IDisposable
     }
 
     [Fact]
-    public async Task ThreeLevels_AFileWithNoEntryInsideAVolume_DoesNotTakeTheNextFilesText()
+    public async Task ThreeLevels_AFileWithNoEntryInsideAVolume_JoinsTheChapterBeforeWithTheTextAfterIt()
     {
         var book = await ReadAsync(
             """
@@ -188,8 +188,7 @@ public sealed partial class EpubKeepsAllTextTests : IDisposable
             """,
             ("a.xhtml", """<p id="one">1</p>"""), ("b.xhtml", "<p>Plate</p>"), ("c.xhtml", """<p>tail</p><p id="two">2</p>"""));
 
-        // The file with no entry goes after the volume it is inside, as before.
-        Assert.Equal(["One: 1, tail", "Two: 2", "b.xhtml: Plate"], Shown(book));
+        Assert.Equal(["One: 1, Plate, tail", "Two: 2"], Shown(book));
     }
 
     [Fact]
@@ -222,7 +221,7 @@ public sealed partial class EpubKeepsAllTextTests : IDisposable
     }
 
     [Fact]
-    public async Task AContentsListWithNoAnchors_ImportsAsBefore()
+    public async Task AFlatListWithNoAnchors_IsAChapterPerFile()
     {
         var book = await ReadAsync(
             """<ol><li><a href="a.xhtml">One</a></li></ol>""", ("a.xhtml", "<p>1</p>"), ("b.xhtml", "<p>2</p>"));
@@ -403,7 +402,247 @@ public sealed partial class EpubKeepsAllTextTests : IDisposable
         Assert.Equal(["One: ", "Two: 1 and 2", "Four: 4"], Shown(book));
     }
 
+    // ── entries below the third level (#723) ─────────────────────────────
+
+    [Theory]
+    [InlineData("""<a href="b.xhtml#sec">Section</a>""")]
+    [InlineData("""<span>Section</span><ol><li><a href="b.xhtml#sec">Subsection</a></li></ol>""")]
+    public async Task ADeepEntrysText_IsNotTakenByTheNextPartsIntroduction(string section)
+    {
+        var book = await ReadAllAsync(
+            Under(1, $"""
+                <ol><li><span>Part 1</span><ol><li><a href="a.xhtml#one">One</a><ol><li>{section}</li></ol></li></ol></li>
+                  <li><a href="b.xhtml#p2">Part 2</a><ol><li><a href="c.xhtml#two">Two</a></li></ol></li></ol>
+                """),
+            ("a.xhtml", """<p id="one">1</p>"""),
+            ("b.xhtml", """<p id="sec">1.1</p><h1 id="p2">heading</h1><p>Intro</p>"""), ("c.xhtml", """<p id="two">2</p>"""));
+
+        Assert.Equal(["One: 1, 1.1", "Part 2: heading, Intro", "Two: 2"], Shown(book));
+    }
+
+    [Theory]
+    [InlineData("""<a href="b.xhtml#sec">Section</a>""")]
+    [InlineData("""<span>Section</span><ol><li><a href="b.xhtml#sec">Subsection</a></li></ol>""")]
+    public async Task ADeepEntrysText_IsNotTakenByTheNextChapter(string section)
+    {
+        var book = await ReadAllAsync(
+            Under(2, $"""
+                <ol><li><a href="a.xhtml#one">One</a><ol><li>{section}</li></ol></li>
+                  <li><a href="b.xhtml#two">Two</a><ol><li><a href="b.xhtml#s2">Section 2</a></li></ol></li></ol>
+                """),
+            ("a.xhtml", """<p id="one">1</p>"""),
+            ("b.xhtml", """<p id="sec">1.1</p><p id="two">2</p><p id="s2">2.1</p>"""));
+
+        Assert.Equal(["One: 1, 1.1", "Two: 2, 2.1"], Shown(book));
+    }
+
+    [Fact]
+    public async Task ADeepEntryWithNoAnchor_LosesNothing()
+    {
+        var book = await ReadAllAsync(
+            Under(2, """
+                <ol><li><a href="a.xhtml">One</a><ol><li><a href="b.xhtml">Section</a></li></ol></li>
+                  <li><a href="c.xhtml">Two</a></li></ol>
+                """),
+            ("a.xhtml", "<p>1</p>"), ("b.xhtml", "<p>1.1</p>"), ("c.xhtml", "<p>2</p>"));
+
+        Assert.Equal(["One: 1, 1.1", "Two: 2"], Shown(book));
+    }
+
+    [Fact]
+    public async Task AChapterWithSections_DoesNotTakeTheTextBeforeItsAnchor()
+    {
+        var book = await ReadAllAsync(
+            Under(2, """
+                <ol><li><a href="a.xhtml#one">One</a></li>
+                  <li><a href="b.xhtml#two">Two</a><ol><li><a href="b.xhtml#s2">Section 2</a></li></ol></li></ol>
+                """),
+            ("a.xhtml", """<p id="one">1</p>"""), ("b.xhtml", """<p>tail</p><p id="two">2</p><p id="s2">2.1</p>"""));
+
+        Assert.Equal(["One: 1, tail", "Two: 2, 2.1"], Shown(book));
+    }
+
+    [Theory]
+    [InlineData("a", "One: 1, 1.1|Part 2: Epigraph, Intro|Two: 2")]
+    [InlineData("b", "One: 1, 1.1, Epigraph|Part 2: Intro|Two: 2")]
+    public async Task AParentsIntroduction_KeepsTheTextBeforeItsAnchor_UnlessAnEarlierChapterHasAnEntryInItsFile(
+        string sectionFile, string expected)
+    {
+        const string section = """<p id="sec">1.1</p>""";
+        var book = await ReadAllAsync(
+            Under(1, $"""
+                <ol><li><span>Part 1</span><ol><li><a href="a.xhtml#one">One</a><ol>
+                  <li><a href="{sectionFile}.xhtml#sec">Section</a></li></ol></li></ol></li>
+                  <li><a href="b.xhtml#p2">Part 2</a><ol><li><a href="c.xhtml#two">Two</a></li></ol></li></ol>
+                """),
+            ("a.xhtml", $"""<p id="one">1</p>{(sectionFile == "a" ? section : "")}"""),
+            ("b.xhtml", $"""{(sectionFile == "b" ? section : "")}<p>Epigraph</p><p id="p2">Intro</p>"""),
+            ("c.xhtml", """<p id="two">2</p>"""));
+
+        Assert.Equal(expected.Split('|'), Shown(book));
+    }
+
+    // ── nested lists with no anchors (#723) ──────────────────────────────
+
+    [Theory, InlineData(""), InlineData("#one")]
+    public async Task TwoLevels_FilesWithNoEntry_AreKept_WithOrWithoutAnAnchor(string anchor)
+    {
+        var book = await ReadAllAsync(
+            $"""
+            <ol><li><span>Part</span><ol><li><a href="a.xhtml{anchor}">One</a></li><li><a href="c.xhtml">Two</a></li></ol></li></ol>
+            """,
+            ("cover.xhtml", "<p>Front</p>"), ("a.xhtml", """<p id="one">1</p>"""), ("b.xhtml", "<p>1 cont</p>"),
+            ("c.xhtml", "<p>2</p>"), ("d.xhtml", "<p>2 cont</p>"));
+
+        Assert.Equal(["cover.xhtml: Front", "One: 1, 1 cont", "Two: 2, 2 cont"], Shown(book));
+    }
+
+    [Theory]
+    [InlineData("<h1>V1 title</h1><p>V1 intro</p>", "Volume 1: V1 title, V1 intro|Part: P title|One: 1")]
+    [InlineData("<h1>V1 title</h1>", "Part: V1 title, P title|One: 1")]
+    public async Task ThreeLevelsWithNoAnchors_AVolumesOwnFile_IsKept(string volumeFile, string expected)
+    {
+        var book = await ReadAllAsync(
+            """
+            <ol><li><a href="a.xhtml">Volume 1</a><ol><li><a href="b.xhtml">Part</a><ol>
+              <li><a href="c.xhtml">One</a></li></ol></li></ol></li></ol>
+            """,
+            ("a.xhtml", volumeFile), ("b.xhtml", "<p>P title</p>"), ("c.xhtml", "<p>1</p>"));
+
+        Assert.Equal(expected.Split('|'), Shown(book));
+        Assert.Equal("Volume 1", Assert.Single(book.Volumes).Title);
+    }
+
+    [Fact]
+    public async Task ANestedListWithNoAnchors_KeepsGutenbergsLinesOut()
+    {
+        var book = await ReadAsync(
+            Under(2, """<ol><li><a href="b.xhtml">One</a></li><li><a href="d.xhtml">Licence</a></li></ol>"""),
+            ("a.xhtml", """
+                <p>The Project Gutenberg eBook of Test</p><p>*** START OF THE PROJECT GUTENBERG EBOOK TEST ***</p>
+                """),
+            ("b.xhtml", "<p>1</p>"),
+            ("c.xhtml", "<p>The end</p><p>*** END OF THE PROJECT GUTENBERG EBOOK TEST ***</p>"),
+            ("d.xhtml", "<p>Licence text</p>"));
+
+        Assert.Equal(["One: 1, The end", "Licence: Licence text"], Shown(book));
+    }
+
+    [Theory, InlineData(true), InlineData(false)]
+    public async Task ADeepEntry_DoesNotBringInGutenbergsEndLines(bool anchors)
+    {
+        var book = await ReadAsync(
+            Links(anchors, Under(2, """
+                <ol><li><a href="a.xhtml#x">One</a><ol><li><a href="b.xhtml#x">Section</a></li></ol></li>
+                  <li><a href="c.xhtml#x">Licence</a></li></ol>
+                """)),
+            ("a.xhtml", """<p id="x">1</p>"""),
+            ("b.xhtml", """
+                <p id="x">1.1</p><p>*** END OF THE PROJECT GUTENBERG EBOOK TEST ***</p><p>Updated editions</p>
+                """),
+            ("c.xhtml", """<p id="x">Licence text</p>"""));
+
+        Assert.Equal(["One: 1, 1.1", "Licence: Licence text"], Shown(book));
+    }
+
+    // ── files with no entry in a three-level list (#721) ─────────────────
+    // Each runs with an anchor on every link, and with none.
+
+    [Theory, InlineData(true), InlineData(false)]
+    public async Task ThreeLevels_FilesWithNoEntryInsideAVolume_JoinTheChapterBefore(bool anchors)
+    {
+        var book = await ReadAllAsync(
+            Links(anchors, """
+                <ol><li><span>Volume</span><ol>
+                  <li><span>Part 1</span><ol><li><a href="a.xhtml#x">One</a></li><li><a href="d.xhtml#x">Two</a></li></ol></li>
+                  <li><span>Part 2</span><ol><li><a href="f.xhtml#x">Three</a></li></ol></li></ol></li></ol>
+                """),
+            ("a.xhtml", """<p id="x">1</p>"""), ("b.xhtml", "<p>1b</p>"), ("c.xhtml", "<p>1c</p>"),
+            ("d.xhtml", """<p id="x">2</p>"""), ("e.xhtml", "<p>2e</p>"), ("f.xhtml", """<p id="x">3</p>"""));
+
+        Assert.Equal(["One: 1, 1b, 1c", "Two: 2, 2e", "Three: 3"], Shown(book));
+        Assert.Equal(["Part 1", "Part 2"], Assert.Single(book.Volumes).Parts.Select(p => p.Title));
+    }
+
+    [Theory]
+    [InlineData(true, "", "Part: Plate, 1")]
+    [InlineData(false, "", "Part: Plate, 1")]
+    [InlineData(true, "<p>V</p>", "Volume: V, Plate|Part: 1")]
+    [InlineData(false, "<p>V</p>", "Volume: V, Plate|Part: 1")]
+    public async Task ThreeLevels_AFileWithNoEntryBetweenAVolumeAndItsFirstPart_OpensTheVolume(
+        bool anchors, string volumeText, string expected)
+    {
+        var book = await ReadAllAsync(
+            Links(anchors, """
+                <ol><li><a href="a.xhtml#x">Volume</a><ol><li><a href="c.xhtml#x">Part</a><ol>
+                  <li><a href="d.xhtml#x">Two</a></li></ol></li></ol></li></ol>
+                """),
+            ("a.xhtml", $"""<div id="x">{volumeText}</div>"""), ("b.xhtml", "<p>Plate</p>"),
+            ("c.xhtml", """<p id="x">1</p>"""), ("d.xhtml", """<p id="x">2</p>"""));
+
+        Assert.Equal([.. expected.Split('|'), "Two: 2"], Shown(book));
+        Assert.Equal("Volume", Assert.Single(book.Volumes).Title);
+    }
+
+    [Theory, InlineData(true), InlineData(false)]
+    public async Task ThreeLevels_FilesWithNoEntryOutsideTheVolumes_AreVolumesInReadingOrder(bool anchors)
+    {
+        var book = await ReadAllAsync(
+            Links(anchors, """
+                <ol>
+                  <li><span>Volume 1</span><ol><li><span>Part 1</span><ol><li><a href="b.xhtml#x">One</a></li></ol></li></ol></li>
+                  <li><span>Volume 2</span><ol><li><span>Part 2</span><ol><li><a href="e.xhtml#x">Two</a></li></ol></li></ol></li>
+                </ol>
+                """),
+            ("a.xhtml", "<p>before</p>"), ("b.xhtml", """<p id="x">1</p>"""), ("c.xhtml", "<p>between</p>"),
+            ("d.xhtml", "<p>between too</p>"), ("e.xhtml", """<p id="x">2</p>"""), ("f.xhtml", "<p>after</p>"));
+
+        Assert.Equal(["a.xhtml", "Volume 1", "c.xhtml", "d.xhtml", "Volume 2", "f.xhtml"], book.Volumes.Select(v => v.Title));
+        Assert.Equal(
+            ["a.xhtml: before", "One: 1", "c.xhtml: between", "d.xhtml: between too", "Two: 2", "f.xhtml: after"],
+            Shown(book));
+    }
+
+    [Theory, InlineData(true), InlineData(false)]
+    public async Task ThreeLevels_AFileWithNoEntryAroundATopLevelChapter_IsAVolume(bool anchors)
+    {
+        var book = await ReadAllAsync(
+            Links(anchors, """
+                <ol>
+                  <li><a href="a.xhtml#x">Preface</a></li>
+                  <li><span>Volume</span><ol><li><span>Part</span><ol><li><a href="c.xhtml#x">One</a></li></ol></li></ol></li>
+                </ol>
+                """),
+            ("a.xhtml", """<p id="x">0</p>"""), ("b.xhtml", "<p>Plate</p>"), ("c.xhtml", """<p id="x">1</p>"""));
+
+        Assert.Equal(["Preface", "b.xhtml", "Volume"], book.Volumes.Select(v => v.Title));
+        Assert.Equal(["Preface: 0", "b.xhtml: Plate", "One: 1"], Shown(book));
+    }
+
+    [Fact]
+    public async Task ThreeLevels_AVolumeOfAFileWithNoEntry_KeepsGutenbergsLinesOut()
+    {
+        var book = await ReadAsync(
+            Under(2, """<ol><li><a href="b.xhtml">One</a></li></ol>"""),
+            ("a.xhtml", """
+                <p>The Project Gutenberg eBook of Test</p><p>*** START OF THE PROJECT GUTENBERG EBOOK TEST ***</p><p>Front</p>
+                """),
+            ("b.xhtml", "<p>1</p>"), ("c.xhtml", "<p>*** END OF THE PROJECT GUTENBERG EBOOK TEST ***</p><p>Licence</p>"));
+
+        Assert.Equal(["a.xhtml: Front", "One: 1"], Shown(book));
+    }
+
     // ── helpers ──────────────────────────────────────────────────────────
+
+    private static string Links(bool anchors, string navList) => anchors ? navList : navList.Replace("#x", "", StringComparison.Ordinal);
+
+    /// <summary>Reads a book of the given files, and checks that each paragraph is in it once, in reading order.</summary>
+    private async Task<BookContent> ReadAllAsync(string navList, params (string, string)[] files)
+    {
+        var book = await ReadAsync(navList, files);
+        Assert.Equal((await Reader().ReadFilesAsync(_path)).SelectMany(f => f).Select(p => p.Text), Texts(book));
+        return book;
+    }
 
     private static string Under(int levels, string navList) =>
         levels == 0 ? navList : Under(levels - 1, $"<ol><li><span>Level {levels}</span>{navList}</li></ol>");

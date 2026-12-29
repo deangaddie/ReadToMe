@@ -24,8 +24,6 @@ public class EpubNavStructureTests
             p => p,
             p => new ChapterContent(p, [new ParagraphContent("text")]));
 
-    private static readonly IReadOnlyList<EpubLocalTextContentFile> NoReadingOrder = [];
-
     // ---------------------------------------------------------------
     // TryBuildFromNav — flat nav (no children)
     // ---------------------------------------------------------------
@@ -40,7 +38,7 @@ public class EpubNavStructureTests
         };
         var content = Content("ch1.html", "ch2.html");
 
-        var result = EpubFileReader.TryBuildFromNav(nav, content, content, "My Book", NoReadingOrder, []);
+        var result = EpubFileReader.TryBuildFromNav(nav, content, content, "My Book", []);
 
         Assert.Null(result);
     }
@@ -49,7 +47,7 @@ public class EpubNavStructureTests
     public void EmptyNav_ReturnsNull()
     {
         var empty = new Dictionary<string, ChapterContent>();
-        var result = EpubFileReader.TryBuildFromNav([], empty, empty, "My Book", NoReadingOrder, []);
+        var result = EpubFileReader.TryBuildFromNav([], empty, empty, "My Book", []);
 
         Assert.Null(result);
     }
@@ -71,7 +69,7 @@ public class EpubNavStructureTests
             ["book.html#ch2"] = ch2,
         };
 
-        var result = EpubFileReader.TryBuildFromNav(nav, anchored, anchored, "Pride and Prejudice", NoReadingOrder, []);
+        var result = EpubFileReader.TryBuildFromNav(nav, anchored, anchored, "Pride and Prejudice", []);
 
         Assert.NotNull(result);
         Assert.Single(result.Volumes);
@@ -95,7 +93,7 @@ public class EpubNavStructureTests
         };
         var content = Content("ch1.html", "ch2.html", "ch3.html");
 
-        var result = EpubFileReader.TryBuildFromNav(nav, content, content, "My Book", NoReadingOrder, []);
+        var result = EpubFileReader.TryBuildFromNav(nav, content, content, "My Book", []);
 
         Assert.NotNull(result);
         Assert.Single(result.Volumes);
@@ -110,7 +108,7 @@ public class EpubNavStructureTests
         };
         var content = Content("ch1.html");
 
-        var result = EpubFileReader.TryBuildFromNav(nav, content, content, "A Tale of Two Cities", NoReadingOrder, []);
+        var result = EpubFileReader.TryBuildFromNav(nav, content, content, "A Tale of Two Cities", []);
 
         Assert.Equal("A Tale of Two Cities", result!.Volumes[0].Title);
     }
@@ -126,7 +124,7 @@ public class EpubNavStructureTests
         };
         var content = Content("ch0.html", "ch1.html", "ch2.html", "ch3.html");
 
-        var result = EpubFileReader.TryBuildFromNav(nav, content, content, "A Tale of Two Cities", NoReadingOrder, []);
+        var result = EpubFileReader.TryBuildFromNav(nav, content, content, "A Tale of Two Cities", []);
 
         Assert.NotNull(result);
         Assert.Equal(3, result.Volumes[0].Parts.Count);
@@ -144,7 +142,7 @@ public class EpubNavStructureTests
         };
         var content = Content("ch1.html", "ch2.html");
 
-        var result = EpubFileReader.TryBuildFromNav(nav, content, content, "Book", NoReadingOrder, []);
+        var result = EpubFileReader.TryBuildFromNav(nav, content, content, "Book", []);
 
         var chapters = result!.Volumes[0].Parts[0].Chapters;
         Assert.Equal(2, chapters.Count);
@@ -161,7 +159,7 @@ public class EpubNavStructureTests
         };
         var content = Content("title.html", "ch1.html");
 
-        var result = EpubFileReader.TryBuildFromNav(nav, content, content, "Book", NoReadingOrder, []);
+        var result = EpubFileReader.TryBuildFromNav(nav, content, content, "Book", []);
 
         Assert.NotNull(result);
         Assert.Single(result.Volumes);
@@ -187,7 +185,7 @@ public class EpubNavStructureTests
         };
         var content = Content("ch1.html", "ch2.html", "ch3.html");
 
-        var result = EpubFileReader.TryBuildFromNav(nav, content, content, "Series", NoReadingOrder, []);
+        var result = EpubFileReader.TryBuildFromNav(nav, content, content, "Series", []);
 
         Assert.NotNull(result);
         Assert.Equal(2, result.Volumes.Count);
@@ -207,7 +205,7 @@ public class EpubNavStructureTests
         };
         var content = Content("ch1.html", "ch2.html");
 
-        var result = EpubFileReader.TryBuildFromNav(nav, content, content, "Series", NoReadingOrder, []);
+        var result = EpubFileReader.TryBuildFromNav(nav, content, content, "Series", []);
 
         Assert.Equal("Volume One", result!.Volumes[0].Title);
         Assert.Equal("Volume Two", result.Volumes[1].Title);
@@ -225,7 +223,7 @@ public class EpubNavStructureTests
         };
         var content = Content("ch1.html", "ch2.html");
 
-        var result = EpubFileReader.TryBuildFromNav(nav, content, content, "Book", NoReadingOrder, []);
+        var result = EpubFileReader.TryBuildFromNav(nav, content, content, "Book", []);
 
         Assert.Equal(2, result!.Volumes[0].Parts.Count);
         Assert.Equal("Part A", result.Volumes[0].Parts[0].Title);
