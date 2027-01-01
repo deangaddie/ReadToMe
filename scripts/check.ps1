@@ -16,6 +16,10 @@ Stages, in order (each one is a separate named step in .github/workflows/ci.yml)
   6. E2E in Firefox            the browser tests only (Tests/Web) with R2M_E2E_BROWSER=firefox; the API and
                                host tests never open a browser, so Chromium's pass already covers them
 
+Both E2E stages start the built test app itself (scripts/e2e-stage.ps1), not `dotnet test`, whose link to the app is
+where the gate used to hang (#725). CI, the unit tests and the API contract still use `dotnet test`. The console shows
+the totals and any failed tests; the app's full output, host log lines included, goes to a file.
+
 Before any stage it compares the working tree and branch with main's merge base and, when a dependency file changed
 (package.json, a lockfile, bunfig.toml, .npmrc, nuget.config, Directory.Packages.props, requirements.txt, uv.lock, a
 Dockerfile or compose digest; the list is in scripts/dependency-files.ps1), prints a prominent warning to run
@@ -36,13 +40,12 @@ Pass -SkipInstall to skip `bun install` when node_modules is already current (lo
 When an E2E stage fails, the traces and screenshots its failing tests left under the test bin's
 artifacts/ folder are copied to .artifacts/e2e/<yyyyMMdd-HHmmss>-<browser>/ at the repo root (git-ignored), and
 the path is printed. The copies outlive later test runs and builds; only the newest 10 run folders are kept.
-Each E2E stage also writes the dotnet test SDK's own trace (DOTNET_CLI_TEST_TRACEFILE) to artifacts/dotnet-test-trace.txt,
-so a failed stage keeps it with the rest.
+A failed stage also keeps the app's full output and xunit's results, in run/.
 
-An E2E stage still running after -E2eTimeoutMinutes (default 10; a stage takes well under a minute) is a hang: the
-gate saves the process table, and with dotnet-dump installed (dotnet tool install -g dotnet-dump) a dump of dotnet test
-and of every test app still alive, into artifacts/hang/; then it kills them and fails the stage. See
-.scratch/e2e-gate-hang.
+An E2E stage still running after -E2eTimeoutMinutes (default 3; a stage takes about half a minute) is a hang: the
+gate saves the process table, and with dotnet-dump installed a dump of the test app, into hang/ beside them; then it
+kills the app and its child processes and fails the stage (#725). When dotnet-dump is missing, the gate says so before
+the first stage and carries on.
 
 .EXAMPLE
 pwsh scripts/check.ps1                 # before opening a PR
@@ -57,7 +60,7 @@ param(
     [ValidateSet('Debug', 'Release')]
     [string]$Configuration = 'Debug',
     [ValidateRange(1, 120)]
-    [int]$E2eTimeoutMinutes = 10
+    [int]$E2eTimeoutMinutes = 3
 )
 
 $ErrorActionPreference = 'Stop'
@@ -66,6 +69,7 @@ $solution = Join-Path $repoRoot 'src/Read2Me.slnx'
 $unitTests = Join-Path $repoRoot 'src/Read2Me.Tests'
 $e2eTests = Join-Path $repoRoot 'src/Read2Me.E2eTests'
 $e2eBin = Join-Path $e2eTests "bin/$Configuration/net11.0"
+$e2eApp = Join-Path $e2eBin "Read2Me.E2eTests$($IsWindows ? '.exe' : '')"
 $playwrightDriver = Join-Path $e2eBin 'playwright.ps1'
 $browsersManifest = Join-Path $e2eBin '.playwright/package/browsers.json'
 $e2eBinArtifacts = Join-Path $e2eBin 'artifacts'
@@ -144,87 +148,36 @@ function Save-E2eArtifacts {
     foreach ($file in $runFiles) {
         $target = Join-Path $run ([System.IO.Path]::GetRelativePath($e2eBinArtifacts, $file.FullName))
         New-Item -ItemType Directory -Force (Split-Path -Parent $target) | Out-Null
-        Copy-Item $file.FullName $target -Force
+        # One file still locked by a process that outlived the app must not lose the rest.
+        try { Copy-Item $file.FullName $target -Force }
+        catch { Write-Host "Could not keep $($file.FullName): $($_.Exception.Message)" -ForegroundColor Yellow }
     }
-    Write-Host "E2E failure artifacts (trace/screenshot) kept in: $run" -ForegroundColor Yellow
+    Write-Host "E2E failure artifacts (app output, traces, screenshots) kept in: $run" -ForegroundColor Yellow
     # Run folders are named by start time, so name order is age order. Anything else in there is left alone.
     Get-ChildItem $keptE2eRuns -Directory | Where-Object Name -match '^\d{8}-\d{6}-' |
         Sort-Object Name -Descending | Select-Object -Skip $keptRunLimit | Remove-Item -Recurse -Force
 }
 
-# What a hung E2E run leaves for diagnosis, in artifacts/hang/ (so Save-E2eArtifacts keeps it): the whole process
-# table, not just the tree, since a grandchild whose parent died is no longer anyone's child; and, when dotnet-dump
-# is installed, a dump of dotnet test and of every test app started since the run began.
-function Save-HungE2eRun {
-    param([System.Diagnostics.Process]$DotnetTest, [datetime]$Since)
-    $hang = Join-Path $e2eBinArtifacts 'hang'
-    New-Item -ItemType Directory -Force $hang | Out-Null
-    $table = if ($IsWindows) {
-        Get-CimInstance Win32_Process | Select-Object ProcessId, ParentProcessId, Name, CreationDate,
-            @{ n = 'CpuSeconds'; e = { [math]::Round(($_.KernelModeTime + $_.UserModeTime) / 1e7, 1) } }, CommandLine
-    }
-    else {
-        Get-Process | Select-Object Id, ProcessName, StartTime, CPU, Path
-    }
-    $table | Format-Table -AutoSize -Wrap | Out-String -Width 400 | Set-Content (Join-Path $hang 'processes.txt')
+. (Join-Path $PSScriptRoot 'e2e-stage.ps1')
 
-    $testApps = @(Get-Process Read2Me.E2eTests -ErrorAction SilentlyContinue | Where-Object StartTime -ge $Since)
-    if (-not (Get-Command dotnet-dump -ErrorAction SilentlyContinue)) {
-        Write-Host 'No dumps: dotnet-dump is not installed (dotnet tool install -g dotnet-dump).' -ForegroundColor Yellow
-    }
-    else {
-        foreach ($p in @($DotnetTest) + $testApps) {
-            # Heap, not Mini: the managed stacks are what show what dotnet test was waiting on.
-            dotnet-dump collect -p $p.Id --type Heap -o (Join-Path $hang "$($p.ProcessName)-$($p.Id).dmp") | Out-Host
-        }
-    }
-    $DotnetTest.Kill($true)
-    $testApps | ForEach-Object { try { $_.Kill($true) } catch { } }
-    Write-Host "Hung E2E run: process table$(if (Get-Command dotnet-dump -ErrorAction SilentlyContinue) { ' and dumps' }) in $hang" -ForegroundColor Yellow
-}
-
-# Runs the E2E suite in one browser; with -Namespace (xunit's --filter-namespace, * wildcard), only the tests it selects.
-# dotnet test shares the console, so its output streams as it runs; the stage fails if it outlives -E2eTimeoutMinutes.
+# Runs the E2E suite in one browser; with -Namespace (xunit's -namespace, * wildcard), only the tests it selects.
 function Invoke-E2e {
     param([string]$Browser, [string]$Namespace)
     $previous = $env:R2M_E2E_BROWSER
-    $previousTrace = $env:DOTNET_CLI_TEST_TRACEFILE
     $started = Get-Date
-    $exitCode = 0
-    $hung = $false
     try {
         $env:R2M_E2E_BROWSER = $Browser
-        New-Item -ItemType Directory -Force $e2eBinArtifacts | Out-Null
-        # A hang's dumps are hundreds of MB; once kept under .artifacts/e2e they needn't stay in bin too.
-        Remove-Item (Join-Path $e2eBinArtifacts 'hang') -Recurse -Force -ErrorAction SilentlyContinue
-        $trace = Join-Path $e2eBinArtifacts 'dotnet-test-trace.txt'
-        Remove-Item $trace -ErrorAction SilentlyContinue
-        $env:DOTNET_CLI_TEST_TRACEFILE = $trace
-
-        $start = [System.Diagnostics.ProcessStartInfo]::new('dotnet')
-        foreach ($arg in @('test', $e2eTests, '--configuration', $Configuration, '--no-build')) { $start.ArgumentList.Add($arg) }
-        if ($Namespace) { $start.ArgumentList.Add('--filter-namespace'); $start.ArgumentList.Add($Namespace) }
-        $start.UseShellExecute = $false
-        $dotnetTest = [System.Diagnostics.Process]::Start($start)
-        if ($dotnetTest.WaitForExit([timespan]::FromMinutes($E2eTimeoutMinutes))) {
-            $exitCode = $dotnetTest.ExitCode
-        }
-        else {
-            $hung = $true
-            $exitCode = 1
-            Save-HungE2eRun -DotnetTest $dotnetTest -Since $started
-        }
+        $arguments = @(if ($Namespace) { '-namespace', $Namespace })
+        Invoke-E2eApp -App $e2eApp -Arguments $arguments -ArtifactsDir $e2eBinArtifacts -Timeout ([timespan]::FromMinutes($E2eTimeoutMinutes))
+    }
+    catch {
+        # A failed save only warns, so the stage still fails for the run's own reason, not for the copy.
+        try { Save-E2eArtifacts -Browser $Browser -Since $started }
+        catch { Write-Host "Could not keep the E2E artifacts: $($_.Exception.Message)" -ForegroundColor Yellow }
+        throw
     }
     finally {
         $env:R2M_E2E_BROWSER = $previous
-        $env:DOTNET_CLI_TEST_TRACEFILE = $previousTrace
-    }
-    if ($exitCode -ne 0) {
-        # A failed save only warns, so the stage still fails on the test exit code, not on the copy.
-        try { Save-E2eArtifacts -Browser $Browser -Since $started }
-        catch { Write-Host "Could not keep the E2E artifacts: $($_.Exception.Message)" -ForegroundColor Yellow }
-        if ($hung) { throw "dotnet test was still running after $E2eTimeoutMinutes min, so it was killed (a hang: .scratch/e2e-gate-hang)" }
-        $global:LASTEXITCODE = $exitCode
     }
 }
 
@@ -233,6 +186,9 @@ function Invoke-E2e {
 # cannot run prints a note and never fails the gate.
 . (Join-Path $PSScriptRoot 'dependency-files.ps1')
 Write-DependencyFileWarning -RepoRoot $repoRoot
+
+# Warns when a hung E2E stage would leave no dump (#725).
+Write-DotnetDumpWarning
 
 # Removes from this process's environment, and so from every stage it starts, each variable whose name looks like
 # a credential. The gate runs third-party code (NuGet .targets, Bun and npm packages, test and app code) as the
