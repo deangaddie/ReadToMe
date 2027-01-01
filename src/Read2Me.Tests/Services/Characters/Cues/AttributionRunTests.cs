@@ -230,7 +230,7 @@ namespace Read2Me.Tests.Services.Characters.Cues
                 Passage:
                 NARRATOR: The jetty creaked.
                 Ada Crane: ⟦Mind the rope.⟧
-                (unknown): Which?
+                (unknown): Q. Which?
 
                 How does Ada Crane say the line marked ⟦ ⟧?
                 """.ReplaceLineEndings("\n"), full.Prompt);
