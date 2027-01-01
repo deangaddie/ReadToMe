@@ -30,7 +30,7 @@ namespace Read2Me.Tests.Services.Characters.Cues
         }
 
         [Fact]
-        public void A_nearby_line_nobody_speaks_shows_its_printed_label()
+        public void A_nearby_line_nobody_speaks_shows_its_Script_label()
         {
             var prompt = UserMessage(
                 Line("Where were you when it sank?", AttributionWire.Unknown, "Q."),
@@ -49,7 +49,7 @@ namespace Read2Me.Tests.Services.Characters.Cues
         }
 
         [Fact]
-        public void Lines_with_a_speaker_or_without_a_label_are_written_as_before()
+        public void Lines_with_a_speaker_or_without_a_label_that_is_not_a_name_show_just_their_text()
         {
             var prompt = UserMessage(
                 Line("Where were you when it sank?", "Toby Finch", "Q."),
