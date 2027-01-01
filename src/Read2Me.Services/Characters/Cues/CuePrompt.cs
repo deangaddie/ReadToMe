@@ -60,10 +60,18 @@ namespace Read2Me.Services.Characters.Cues
             return sb.Append($"\nHow does {chapter[k].Items[ii].Speaker} say the line marked ⟦ ⟧?").ToString();
         }
 
+        /// <summary>
+        /// One row of the passage. A spoken line nobody is stored as speaking shows its printed label
+        /// when that label is not a name (<see cref="ContextItem.PromptText"/>), so a question can be
+        /// told from its answer (#718). A line with a speaker keeps just its text: the name says more.
+        /// </summary>
         private static string Row(ContextItem item, bool asked)
         {
-            var speaker = !item.IsDialog ? NarratorRow : item.HasSpeaker ? item.Speaker : "(unknown)";
-            return asked ? $"{speaker}: ⟦{item.Text}⟧" : $"{speaker}: {item.Text}";
+            if (!item.IsDialog)
+                return $"{NarratorRow}: {item.Text}";
+            if (!item.HasSpeaker)
+                return $"(unknown): {item.PromptText}";
+            return asked ? $"{item.Speaker}: ⟦{item.Text}⟧" : $"{item.Speaker}: {item.Text}";
         }
 
         /// <summary>
