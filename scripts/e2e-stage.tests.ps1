@@ -106,6 +106,13 @@ Test-Case 'the selection reaches the app as given' @{ Exit = 0; Results = $passi
     if ($seen[0] -ne '-namespace' -or $seen[1] -ne 'Tests.Web*') { throw "the app got: $seen" }
 }
 
+# What an empty `if` branch in the caller yields is null, which must not reach the app as an empty argument.
+Test-Case 'a run with no selection passes the app only the results option' @{ Exit = 0; Results = $passingRun } -Arguments $null -Check {
+    param($root)
+    $seen = @(Get-Content -Raw (Join-Path $root 'args.json') | ConvertFrom-Json)
+    if ($seen.Count -ne 2 -or $seen[0] -ne '-result-xml') { throw "the app got $($seen.Count) argument(s): $($seen -join ' | ')" }
+}
+
 Test-Case 'a failed test fails the run and shows its name, message and stack trace' @{ Exit = 1; Results = $failingRun } `
     -Throws '1 test(s) failed' -Hides 'host log line', 'Closes_the_book' `
     -Prints 'Books.Opens_the_book', 'Expected: "a <b>"', 'at Books.Opens_the_book() in Books.cs:line 4'

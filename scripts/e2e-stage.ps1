@@ -8,7 +8,7 @@ Everything a run leaves goes under -ArtifactsDir, where the gate finds it with t
   hang/                                    only after a hang: the process table, and a dump with dotnet-dump installed
 #>
 
-$dotnetDumpInstall = 'dotnet tool install -g dotnet-dump'
+$script:dotnetDumpInstall = 'dotnet tool install -g dotnet-dump'
 
 # Warns, before any stage, that a hang would leave no dump. Installing it is the developer's call.
 function Write-DotnetDumpWarning {
@@ -46,7 +46,8 @@ function Stop-HungE2eApp {
         Write-Host "Could not save everything about the hung run: $($_.Exception.Message)" -ForegroundColor Yellow
     }
     finally {
-        $App.Kill($true)
+        try { $App.Kill($true) }
+        catch { Write-Host "Could not kill all of the hung run: $($_.Exception.Message)" -ForegroundColor Yellow }
         # Its output files stay locked until it is gone, and the gate copies them next.
         $App.WaitForExit(10000) | Out-Null
     }
@@ -89,14 +90,16 @@ function Invoke-E2eApp {
     Write-Host "Running $App $($Arguments -join ' ')"
     Write-Host "Its output goes to $output"
     # Start-Process joins the arguments with spaces, so each is quoted here.
-    $quoted = @($Arguments) + @('-result-xml', $resultsFile) | ForEach-Object { "`"$_`"" }
+    $quoted = @($Arguments) + @('-result-xml', $resultsFile) | Where-Object { $_ } | ForEach-Object { "`"$_`"" }
     $process = Start-Process $App -ArgumentList $quoted -WorkingDirectory (Split-Path -Parent $App) -NoNewWindow -PassThru `
         -RedirectStandardOutput $output -RedirectStandardError $errors
     $null = $process.Handle    # held, or ExitCode is unreadable once the process is gone
 
     $finished = $false
     try {
-        $finished = $process.WaitForExit($Timeout)
+        # Short waits, since Ctrl+C only takes effect between them.
+        $clock = [System.Diagnostics.Stopwatch]::StartNew()
+        while (-not ($finished = $process.WaitForExit(500)) -and $clock.Elapsed -lt $Timeout) { }
         if (-not $finished) {
             Stop-HungE2eApp -App $process -HangDir $hang
             throw "the E2E test app was still running after $($Timeout.TotalMinutes) min, so it was killed (a hang: #725)"

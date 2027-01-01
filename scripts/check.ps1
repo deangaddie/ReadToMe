@@ -158,15 +158,16 @@ function Save-E2eArtifacts {
         Sort-Object Name -Descending | Select-Object -Skip $keptRunLimit | Remove-Item -Recurse -Force
 }
 
-# Runs the E2E suite in one browser; with -Namespace (xunit's -namespace, * wildcard), only the tests it selects.
 . (Join-Path $PSScriptRoot 'e2e-stage.ps1')
+
+# Runs the E2E suite in one browser; with -Namespace (xunit's -namespace, * wildcard), only the tests it selects.
 function Invoke-E2e {
     param([string]$Browser, [string]$Namespace)
     $previous = $env:R2M_E2E_BROWSER
     $started = Get-Date
     try {
         $env:R2M_E2E_BROWSER = $Browser
-        $arguments = if ($Namespace) { '-namespace', $Namespace } else { @() }
+        $arguments = @(if ($Namespace) { '-namespace', $Namespace })
         Invoke-E2eApp -App $e2eApp -Arguments $arguments -ArtifactsDir $e2eBinArtifacts -Timeout ([timespan]::FromMinutes($E2eTimeoutMinutes))
     }
     catch {
@@ -185,6 +186,8 @@ function Invoke-E2e {
 # cannot run prints a note and never fails the gate.
 . (Join-Path $PSScriptRoot 'dependency-files.ps1')
 Write-DependencyFileWarning -RepoRoot $repoRoot
+
+# Warns when a hung E2E stage would leave no dump (#725).
 Write-DotnetDumpWarning
 
 # Removes from this process's environment, and so from every stage it starts, each variable whose name looks like
