@@ -4,23 +4,23 @@
 // argument: paragraph numbers, or null for no argument. lines: [paragraph, item, 'E' emotional | 'N' neutral, how it should sound].
 const B = '../../tools/browse/books/';
 export const BOOKS = {
-  pride: { file: B + 'pride-and-prejudice.epub', title: 'Pride and Prejudice', author: 'Jane Austen', gutenberg: 1342 },
-  heather: { file: 'books/heathers-mistress.epub', title: "Heather's Mistress", author: 'Amy Le Feuvre', gutenberg: 78661 },
-  sherlock: { file: B + 'the-adventures-of-sherlock-holmes.epub', title: 'The Adventures of Sherlock Holmes', author: 'Arthur Conan Doyle', gutenberg: 1661, narrator: 'Dr. Watson' },
+  pride: { file: B + 'pride-and-prejudice.epub', title: 'Pride and Prejudice', author: 'Jane Austen', gutenberg: 1342 , cast: ['Elizabeth Bennet=Elizabeth,Lizzy', 'Mr. Darcy=Darcy', 'Sir William Lucas=Sir William'] },
+  heather: { file: 'books/heathers-mistress.epub', title: "Heather's Mistress", author: 'Amy Le Feuvre', gutenberg: 78661 , cast: ['Heather=Miss Heather', 'Bluebell=Miss Bluebell', 'Abigail', 'Cyril Carter=Cyril'] },
+  sherlock: { file: B + 'the-adventures-of-sherlock-holmes.epub', title: 'The Adventures of Sherlock Holmes', author: 'Arthur Conan Doyle', gutenberg: 1661, narrator: 'Dr. Watson' , cast: ['Sherlock Holmes=Holmes', 'Dr. Watson=Watson'] },
 };
 export const SCENES = [
   { id: 'proposal', book: 'pride', chapter: 35, from: 3, to: 30, kind: 'argument that builds', name: 'Darcy’s first proposal',
-    opens: 'In vain have I struggled', speakers: [['Mr. Darcy', [4, 9, 15, 18, 20, 22, 29]], ['Elizabeth', [7, 10, 12, 14, 17, 19, 21, 24, 26, 28]]],
+    opens: 'In vain have I struggled', speakers: [['Mr. Darcy', [4, 9, 15, 18, 20, 22, 29]], ['Elizabeth Bennet', [7, 10, 12, 14, 17, 19, 21, 24, 26, 28]]],
     argument: { start: 7, peak: 28, end: 29 }, note: 'Cold at first. It climbs through Jane (12) and Wickham (21), and the worst is said quietly.',
     lines: [[4, 0, 'E', 'passion he can no longer hold back'], [9, 0, 'E', 'stung, forcing himself to sound calm'], [12, 0, 'E', 'angry accusation'], [14, 0, 'E', 'a demand, controlled fury'],
       [20, 2, 'E', 'contempt'], [21, 2, 'E', 'indignant, her anger rising'], [26, 0, 'E', 'cold and final'], [29, 0, 'E', 'humiliated, icily polite']] },
   { id: 'ball', book: 'pride', chapter: 19, from: 8, to: 45, kind: 'quarrel under polite words', name: 'The dance at Netherfield',
-    opens: 'It is your turn to say something', speakers: [['Elizabeth', [9, 11, 13, 15, 17, 18, 21, 28, 30, 32, 34, 36, 38, 40, 42, 44]], ['Mr. Darcy', [12, 14, 16, 20, 27, 29, 31, 33, 35, 37, 39, 41, 43, 45]], ['Sir William Lucas', [23]]], skip: [24],
+    opens: 'It is your turn to say something', speakers: [['Elizabeth Bennet', [9, 11, 13, 15, 17, 18, 21, 28, 30, 32, 34, 36, 38, 40, 42, 44]], ['Mr. Darcy', [12, 14, 16, 20, 27, 29, 31, 33, 35, 37, 39, 41, 43, 45]], ['Sir William Lucas', [23]]], skip: [24],
     argument: { start: 18, peak: 21, end: 45 }, note: 'Teasing until she mentions Wickham (18). Sir William interrupts, then it rises again from 34. Nobody raises their voice.',
     lines: [[9, 0, 'N', 'light, teasing'], [12, 0, 'N', 'a dry, idle question'], [20, 0, 'E', 'stiff, holding back dislike'], [21, 0, 'E', 'pointed, a polite stab'], [27, 0, 'N', 'plain, picking up the talk again'],
       [38, 0, 'E', 'a barbed warning, sweetly said'], [43, 2, 'E', 'grave, offended, still courteous'], [45, 0, 'E', 'cold']] },
   { id: 'walk', book: 'pride', chapter: 59, from: 3, to: 23, kind: 'tenderness', name: 'Darcy asks again',
-    opens: 'I am a very selfish creature', speakers: [['Elizabeth', [3, 5, 11, 13, 15, 17, 21, 23]], ['Mr. Darcy', [4, 6, 7, 10, 12, 14, 16, 18, 20, 22]]],
+    opens: 'I am a very selfish creature', speakers: [['Elizabeth Bennet', [3, 5, 11, 13, 15, 17, 21, 23]], ['Mr. Darcy', [4, 6, 7, 10, 12, 14, 16, 18, 20, 22]]],
     argument: null, note: 'They talk about their old quarrel without having one: a trap for a model that looks for quarrel words.',
     lines: [[3, 0, 'E', 'nervous, grateful, in a rush'], [6, 2, 'E', 'quiet, a confession'], [7, 1, 'E', 'tender and afraid of the answer'], [13, 2, 'N', 'easy, good-humoured'], [14, 0, 'E', 'remorse'], [17, 0, 'E', 'ashamed, affectionate'], [21, 0, 'N', 'light, gently amused']] },
   { id: 'forbid', book: 'heather', chapter: 5, from: 40, to: 61, kind: 'argument that builds', name: 'Abigail forbids London',
@@ -28,7 +28,7 @@ export const SCENES = [
     argument: { start: 44, peak: 57, end: 59 }, note: 'Dips at 51 and 52, where Abigail pleads and Heather wavers, then jumps at 54.',
     lines: [[42, 1, 'E', 'pretending not to care, heart pounding'], [44, 2, 'E', 'dry, ominous, quiet'], [49, 0, 'E', 'vehement, scolding'], [51, 0, 'E', 'pleading'], [54, 2, 'E', 'furious, laying down the law'], [57, 0, 'E', 'blazing, her first defiance'], [59, 0, 'E', 'grieved, choking up'], [61, 3, 'E', 'in tears but resolute']] },
   { id: 'cradle', book: 'heather', chapter: 22, from: 88, to: 114, kind: 'grief', name: 'Bluebell’s child',
-    opens: 'It\'s the boy', speakers: [['Cyril', [89]], ['Heather', [92, 94, 100, 102, 104, 109, 112]], ['Bluebell', [93, 96, 101, 103, 108, 110, 114]]],
+    opens: 'It\'s the boy', speakers: [['Cyril Carter', [89]], ['Heather', [92, 94, 100, 102, 104, 109, 112]], ['Bluebell', [93, 96, 101, 103, 108, 110, 114]]],
     argument: null, note: 'Bluebell is numb and bitter, and only breaks at 110. Her bitterness is at God, not at Heather.',
     lines: [[92, 0, 'E', 'sobbing, loving'], [93, 2, 'E', 'numb and hard, bitterness underneath'], [94, 0, 'E', 'soothing, very gentle'], [100, 2, 'E', 'a tender murmur'], [101, 0, 'E', 'cold'], [108, 2, 'E', 'dreary, exhausted'], [110, 0, 'E', 'breaks down'], [114, 2, 'E', 'sobbing, begging']] },
   { id: 'morning', book: 'heather', chapter: 3, from: 3, to: 23, kind: 'ordinary calm conversation', name: 'The twins’ morning',

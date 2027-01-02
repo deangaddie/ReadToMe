@@ -33,7 +33,7 @@
     "i": 0,
     "kind": "emotional",
     "sound": "angry accusation",
-    "speaker": "Elizabeth",
+    "speaker": "Elizabeth Bennet",
     "text": "“I have every reason in the world to think ill of you. No motive can excuse the unjust and ungenerous part you acted there. You dare not, you cannot deny that you have been the principal, if not the only means of dividing them from each other, of exposing one to the censure of the world for caprice and instability, the other to its derision for disappointed hopes, and involving them both in misery of the acutest kind.”"
    },
    {
@@ -41,7 +41,7 @@
     "i": 0,
     "kind": "emotional",
     "sound": "a demand, controlled fury",
-    "speaker": "Elizabeth",
+    "speaker": "Elizabeth Bennet",
     "text": "“Can you deny that you have done it?”"
    },
    {
@@ -57,7 +57,7 @@
     "i": 2,
     "kind": "emotional",
     "sound": "indignant, her anger rising",
-    "speaker": "Elizabeth",
+    "speaker": "Elizabeth Bennet",
     "text": "“You have reduced him to his present state of poverty—comparative poverty. You have withheld the advantages which you must know to have been designed for him. You have deprived the best years of his life of that independence which was no less his due than his desert. You have done all this! and yet you can treat the mention of his misfortunes with contempt and ridicule.”"
    },
    {
@@ -65,7 +65,7 @@
     "i": 0,
     "kind": "emotional",
     "sound": "cold and final",
-    "speaker": "Elizabeth",
+    "speaker": "Elizabeth Bennet",
     "text": "“You could not have made me the offer of your hand in any possible way that would have tempted me to accept it.”"
    },
    {
@@ -123,7 +123,7 @@
     "items": [
      {
       "i": 0,
-      "speaker": "Elizabeth",
+      "speaker": "Elizabeth Bennet",
       "text": "“In such cases as this, it is, I believe, the established mode to express a sense of obligation for the sentiments avowed, however unequally they may be returned. It is natural that obligation should be felt, and if I could feel gratitude, I would now thank you. But I cannot—I have never desired your good opinion, and you have certainly bestowed it most unwillingly. I am sorry to have occasioned pain to anyone. It has been most unconsciously done, however, and I hope will be of short duration. The feelings which you tell me have long prevented the acknowledgment of your regard can have little difficulty in overcoming it after this explanation.”"
      }
     ]
@@ -153,7 +153,7 @@
     "items": [
      {
       "i": 0,
-      "speaker": "Elizabeth",
+      "speaker": "Elizabeth Bennet",
       "text": "“I might as well inquire,”"
      },
      {
@@ -163,7 +163,7 @@
      },
      {
       "i": 2,
-      "speaker": "Elizabeth",
+      "speaker": "Elizabeth Bennet",
       "text": "“why, with so evident a design of offending and insulting me, you chose to tell me that you liked me against your will, against your reason, and even against your character? Was not this some excuse for incivility, if I was uncivil? But I have other provocations. You know I have. Had not my own feelings decided against you, had they been indifferent, or had they even been favourable, do you think that any consideration would tempt me to accept the man who has been the means of ruining, perhaps for ever, the happiness of a most beloved sister?”"
      }
     ]
@@ -183,7 +183,7 @@
     "items": [
      {
       "i": 0,
-      "speaker": "Elizabeth",
+      "speaker": "Elizabeth Bennet",
       "text": "“I have every reason in the world to think ill of you. No motive can excuse the unjust and ungenerous part you acted there. You dare not, you cannot deny that you have been the principal, if not the only means of dividing them from each other, of exposing one to the censure of the world for caprice and instability, the other to its derision for disappointed hopes, and involving them both in misery of the acutest kind.”"
      }
     ]
@@ -203,7 +203,7 @@
     "items": [
      {
       "i": 0,
-      "speaker": "Elizabeth",
+      "speaker": "Elizabeth Bennet",
       "text": "“Can you deny that you have done it?”"
      },
      {
@@ -243,7 +243,7 @@
     "items": [
      {
       "i": 0,
-      "speaker": "Elizabeth",
+      "speaker": "Elizabeth Bennet",
       "text": "“But it is not merely this affair,”"
      },
      {
@@ -253,7 +253,7 @@
      },
      {
       "i": 2,
-      "speaker": "Elizabeth",
+      "speaker": "Elizabeth Bennet",
       "text": "“on which my dislike is founded. Long before it had taken place, my opinion of you was decided. Your character was unfolded in the recital which I received many months ago from Mr. Wickham. On this subject, what can you have to say? In what imaginary act of friendship can you here defend yourself? or under what misrepresentation can you here impose upon others?”"
      }
     ]
@@ -278,7 +278,7 @@
     "items": [
      {
       "i": 0,
-      "speaker": "Elizabeth",
+      "speaker": "Elizabeth Bennet",
       "text": "“Who that knows what his misfortunes have been can help feeling an interest in him?”"
      }
     ]
@@ -308,7 +308,7 @@
     "items": [
      {
       "i": 0,
-      "speaker": "Elizabeth",
+      "speaker": "Elizabeth Bennet",
       "text": "“And of your infliction,”"
      },
      {
@@ -318,7 +318,7 @@
      },
      {
       "i": 2,
-      "speaker": "Elizabeth",
+      "speaker": "Elizabeth Bennet",
       "text": "“You have reduced him to his present state of poverty—comparative poverty. You have withheld the advantages which you must know to have been designed for him. You have deprived the best years of his life of that independence which was no less his due than his desert. You have done all this! and yet you can treat the mention of his misfortunes with contempt and ridicule.”"
      }
     ]
@@ -368,7 +368,7 @@
     "items": [
      {
       "i": 0,
-      "speaker": "Elizabeth",
+      "speaker": "Elizabeth Bennet",
       "text": "“You are mistaken, Mr. Darcy, if you suppose that the mode of your declaration affected me in any other way than as it spared me the concern which I might have felt in refusing you, had you behaved in a more gentlemanlike manner.”"
      }
     ]
@@ -388,7 +388,7 @@
     "items": [
      {
       "i": 0,
-      "speaker": "Elizabeth",
+      "speaker": "Elizabeth Bennet",
       "text": "“You could not have made me the offer of your hand in any possible way that would have tempted me to accept it.”"
      }
     ]
@@ -408,7 +408,7 @@
     "items": [
      {
       "i": 0,
-      "speaker": "Elizabeth",
+      "speaker": "Elizabeth Bennet",
       "text": "“From the very beginning, from the first moment, I may almost say, of my acquaintance with you, your manners impressing me with the fullest belief of your arrogance, your conceit, and your selfish disdain of the feelings of others, were such as to form that groundwork of disapprobation, on which succeeding events have built so immovable a dislike; and I had not known you a month before I felt that you were the last man in the world whom I could ever be prevailed on to marry.”"
      }
     ]
@@ -453,7 +453,7 @@
     "i": 0,
     "kind": "neutral",
     "sound": "light, teasing",
-    "speaker": "Elizabeth",
+    "speaker": "Elizabeth Bennet",
     "text": "“It is your turn to say something now, Mr. Darcy. I talked about the dance, and you ought to make some kind of remark on the size of the room, or the number of couples.”"
    },
    {
@@ -477,7 +477,7 @@
     "i": 0,
     "kind": "emotional",
     "sound": "pointed, a polite stab",
-    "speaker": "Elizabeth",
+    "speaker": "Elizabeth Bennet",
     "text": "“He has been so unlucky as to lose your friendship,”"
    },
    {
@@ -493,7 +493,7 @@
     "i": 0,
     "kind": "emotional",
     "sound": "a barbed warning, sweetly said",
-    "speaker": "Elizabeth",
+    "speaker": "Elizabeth Bennet",
     "text": "“It is particularly incumbent on those who never change their opinion, to be secure of judging properly at first.”"
    },
    {
@@ -529,7 +529,7 @@
     "items": [
      {
       "i": 0,
-      "speaker": "Elizabeth",
+      "speaker": "Elizabeth Bennet",
       "text": "“It is your turn to say something now, Mr. Darcy. I talked about the dance, and you ought to make some kind of remark on the size of the room, or the number of couples.”"
      }
     ]
@@ -549,7 +549,7 @@
     "items": [
      {
       "i": 0,
-      "speaker": "Elizabeth",
+      "speaker": "Elizabeth Bennet",
       "text": "“Very well; that reply will do for the present. Perhaps, by-and-by, I may observe that private balls are much pleasanter than public ones; but now we may be silent.”"
      }
     ]
@@ -569,7 +569,7 @@
     "items": [
      {
       "i": 0,
-      "speaker": "Elizabeth",
+      "speaker": "Elizabeth Bennet",
       "text": "“Sometimes. One must speak a little, you know. It would look odd to be entirely silent for half an hour together; and yet, for the advantage of some, conversation ought to be so arranged as that they may have the trouble of saying as little as possible.”"
      }
     ]
@@ -589,7 +589,7 @@
     "items": [
      {
       "i": 0,
-      "speaker": "Elizabeth",
+      "speaker": "Elizabeth Bennet",
       "text": "“Both,”"
      },
      {
@@ -599,7 +599,7 @@
      },
      {
       "i": 2,
-      "speaker": "Elizabeth",
+      "speaker": "Elizabeth Bennet",
       "text": "“for I have always seen a great similarity in the turn of our minds. We are each of an unsocial, taciturn disposition, unwilling to speak, unless we expect to say something that will amaze the whole room, and be handed down to posterity with all the éclat of a proverb.”"
      }
     ]
@@ -629,7 +629,7 @@
     "items": [
      {
       "i": 0,
-      "speaker": "Elizabeth",
+      "speaker": "Elizabeth Bennet",
       "text": "“I must not decide on my own performance.”"
      }
     ]
@@ -644,7 +644,7 @@
      },
      {
       "i": 1,
-      "speaker": "Elizabeth",
+      "speaker": "Elizabeth Bennet",
       "text": "“When you met us there the other day, we had just been forming a new acquaintance.”"
      }
     ]
@@ -674,7 +674,7 @@
     "items": [
      {
       "i": 0,
-      "speaker": "Elizabeth",
+      "speaker": "Elizabeth Bennet",
       "text": "“He has been so unlucky as to lose your friendship,”"
      },
      {
@@ -684,7 +684,7 @@
      },
      {
       "i": 2,
-      "speaker": "Elizabeth",
+      "speaker": "Elizabeth Bennet",
       "text": "“and in a manner which he is likely to suffer from all his life.”"
      }
     ]
@@ -754,7 +754,7 @@
     "items": [
      {
       "i": 0,
-      "speaker": "Elizabeth",
+      "speaker": "Elizabeth Bennet",
       "text": "“I do not think we were speaking at all. Sir William could not have interrupted any two people in the room who had less to say for themselves. We have tried two or three subjects already without success, and what we are to talk of next I cannot imagine.”"
      }
     ]
@@ -779,7 +779,7 @@
     "items": [
      {
       "i": 0,
-      "speaker": "Elizabeth",
+      "speaker": "Elizabeth Bennet",
       "text": "“Books—oh no!—I am sure we never read the same, or not with the same feelings.”"
      }
     ]
@@ -799,7 +799,7 @@
     "items": [
      {
       "i": 0,
-      "speaker": "Elizabeth",
+      "speaker": "Elizabeth Bennet",
       "text": "“No—I cannot talk of books in a ball-room; my head is always full of something else.”"
      }
     ]
@@ -824,7 +824,7 @@
     "items": [
      {
       "i": 0,
-      "speaker": "Elizabeth",
+      "speaker": "Elizabeth Bennet",
       "text": "“Yes, always,”"
      },
      {
@@ -834,7 +834,7 @@
      },
      {
       "i": 2,
-      "speaker": "Elizabeth",
+      "speaker": "Elizabeth Bennet",
       "text": "“I remember hearing you once say, Mr. Darcy, that you hardly ever forgave;—that your resentment, once created, was unappeasable. You are very cautious, I suppose, as to its being created?”"
      }
     ]
@@ -859,7 +859,7 @@
     "items": [
      {
       "i": 0,
-      "speaker": "Elizabeth",
+      "speaker": "Elizabeth Bennet",
       "text": "“And never allow yourself to be blinded by prejudice?”"
      }
     ]
@@ -879,7 +879,7 @@
     "items": [
      {
       "i": 0,
-      "speaker": "Elizabeth",
+      "speaker": "Elizabeth Bennet",
       "text": "“It is particularly incumbent on those who never change their opinion, to be secure of judging properly at first.”"
      }
     ]
@@ -899,7 +899,7 @@
     "items": [
      {
       "i": 0,
-      "speaker": "Elizabeth",
+      "speaker": "Elizabeth Bennet",
       "text": "“Merely to the illustration of your character,”"
      },
      {
@@ -909,7 +909,7 @@
      },
      {
       "i": 2,
-      "speaker": "Elizabeth",
+      "speaker": "Elizabeth Bennet",
       "text": "“I am trying to make it out.”"
      }
     ]
@@ -934,7 +934,7 @@
      },
      {
       "i": 1,
-      "speaker": "Elizabeth",
+      "speaker": "Elizabeth Bennet",
       "text": "“I do not get on at all. I hear such different accounts of you as puzzle me exceedingly.”"
      }
     ]
@@ -964,7 +964,7 @@
     "items": [
      {
       "i": 0,
-      "speaker": "Elizabeth",
+      "speaker": "Elizabeth Bennet",
       "text": "“But if I do not take your likeness now, I may never have another opportunity.”"
      }
     ]
@@ -1000,7 +1000,7 @@
     "i": 0,
     "kind": "emotional",
     "sound": "nervous, grateful, in a rush",
-    "speaker": "Elizabeth",
+    "speaker": "Elizabeth Bennet",
     "text": "“Mr. Darcy, I am a very selfish creature, and for the sake of giving relief to my own feelings care not how much I may be wounding yours. I can no longer help thanking you for your unexampled kindness to my poor sister. Ever since I have known it I have been most anxious to acknowledge to you how gratefully I feel it. Were it known to the rest of my family I should not have merely my own gratitude to express.”"
    },
    {
@@ -1024,7 +1024,7 @@
     "i": 2,
     "kind": "neutral",
     "sound": "easy, good-humoured",
-    "speaker": "Elizabeth",
+    "speaker": "Elizabeth Bennet",
     "text": "“The conduct of neither, if strictly examined, will be irreproachable; but since then we have both, I hope, improved in civility.”"
    },
    {
@@ -1040,7 +1040,7 @@
     "i": 0,
     "kind": "emotional",
     "sound": "ashamed, affectionate",
-    "speaker": "Elizabeth",
+    "speaker": "Elizabeth Bennet",
     "text": "“Oh, do not repeat what I then said. These recollections will not do at all. I assure you that I have long been most heartily ashamed of it.”"
    },
    {
@@ -1048,7 +1048,7 @@
     "i": 0,
     "kind": "neutral",
     "sound": "light, gently amused",
-    "speaker": "Elizabeth",
+    "speaker": "Elizabeth Bennet",
     "text": "“The letter shall certainly be burnt, if you believe it essential to the preservation of my regard; but, though we have both reason to think my opinions not entirely unalterable, they are not, I hope, quite so easily changed as that implies.”"
    }
   ],
@@ -1058,7 +1058,7 @@
     "items": [
      {
       "i": 0,
-      "speaker": "Elizabeth",
+      "speaker": "Elizabeth Bennet",
       "text": "“Mr. Darcy, I am a very selfish creature, and for the sake of giving relief to my own feelings care not how much I may be wounding yours. I can no longer help thanking you for your unexampled kindness to my poor sister. Ever since I have known it I have been most anxious to acknowledge to you how gratefully I feel it. Were it known to the rest of my family I should not have merely my own gratitude to express.”"
      }
     ]
@@ -1088,7 +1088,7 @@
     "items": [
      {
       "i": 0,
-      "speaker": "Elizabeth",
+      "speaker": "Elizabeth Bennet",
       "text": "“You must not blame my aunt. Lydia’s thoughtlessness first betrayed to me that you had been concerned in the matter; and, of course, I could not rest till I knew the particulars. Let me thank you again and again, in the name of all my family, for that generous compassion which induced you to take so much trouble, and bear so many mortifications, for the sake of discovering them.”"
      }
     ]
@@ -1178,7 +1178,7 @@
      },
      {
       "i": 1,
-      "speaker": "Elizabeth",
+      "speaker": "Elizabeth Bennet",
       "text": "“Yes, you know enough of my frankness to believe me capable of that. After abusing you so abominably to your face, I could have no scruple in abusing you to all your relations.”"
      }
     ]
@@ -1198,7 +1198,7 @@
     "items": [
      {
       "i": 0,
-      "speaker": "Elizabeth",
+      "speaker": "Elizabeth Bennet",
       "text": "“We will not quarrel for the greater share of blame annexed to that evening,”"
      },
      {
@@ -1208,7 +1208,7 @@
      },
      {
       "i": 2,
-      "speaker": "Elizabeth",
+      "speaker": "Elizabeth Bennet",
       "text": "“The conduct of neither, if strictly examined, will be irreproachable; but since then we have both, I hope, improved in civility.”"
      }
     ]
@@ -1228,7 +1228,7 @@
     "items": [
      {
       "i": 0,
-      "speaker": "Elizabeth",
+      "speaker": "Elizabeth Bennet",
       "text": "“I was certainly very far from expecting them to make so strong an impression. I had not the smallest idea of their being ever felt in such a way.”"
      }
     ]
@@ -1248,7 +1248,7 @@
     "items": [
      {
       "i": 0,
-      "speaker": "Elizabeth",
+      "speaker": "Elizabeth Bennet",
       "text": "“Oh, do not repeat what I then said. These recollections will not do at all. I assure you that I have long been most heartily ashamed of it.”"
      }
     ]
@@ -1313,7 +1313,7 @@
     "items": [
      {
       "i": 0,
-      "speaker": "Elizabeth",
+      "speaker": "Elizabeth Bennet",
       "text": "“The letter shall certainly be burnt, if you believe it essential to the preservation of my regard; but, though we have both reason to think my opinions not entirely unalterable, they are not, I hope, quite so easily changed as that implies.”"
      }
     ]
@@ -1343,7 +1343,7 @@
     "items": [
      {
       "i": 0,
-      "speaker": "Elizabeth",
+      "speaker": "Elizabeth Bennet",
       "text": "“The letter, perhaps, began in bitterness, but it did not end so. The adieu is charity itself. But think no more of the letter. The feelings of the person who wrote and the person who received it are now so widely different from what they were then, that every unpleasant circumstance attending it ought to be forgotten. You must learn some of my philosophy. Think only of the past as its remembrance gives you pleasure.”"
      }
     ]
@@ -1816,7 +1816,7 @@
     "items": [
      {
       "i": 0,
-      "speaker": "Cyril",
+      "speaker": "Cyril Carter",
       "text": "\"It's the boy,\""
      },
      {
@@ -1826,7 +1826,7 @@
      },
      {
       "i": 2,
-      "speaker": "Cyril",
+      "speaker": "Cyril Carter",
       "text": "\"he has been taken from us. Go to his mother, and get her to eat something if you can; she has touched nothing for twenty-four hours.\""
      }
     ]
