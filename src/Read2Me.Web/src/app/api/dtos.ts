@@ -19,14 +19,10 @@ import type {
   AudioReviewDto,
   components,
   ItemVoiceDto,
-  ParagraphTtsServiceType,
   ParagraphTtsSettingsSchema,
   paths,
-  SemanticSimilarityServiceType,
   SemanticSimilaritySettingsSchema,
-  TranscriptionServiceType,
   TranscriptionSettingsSchema,
-  VoiceDesignServiceType,
   VoiceDesignSettingsSchema,
 } from './schema';
 
@@ -38,19 +34,15 @@ export type Guid = string;
 
 // ---- Settings areas -------------------------------------------------------------------------------
 
-/** Any provider settings area's type: what the shared provider page, store and editor carry. */
-export type ProviderType =
-  | ParagraphTtsServiceType
-  | VoiceDesignServiceType
-  | TranscriptionServiceType
-  | SemanticSimilarityServiceType;
-
 /** Any provider area's settings schema: what the shared provider page, store and editor carry. */
 export type ProviderSettingsSchema =
   | ParagraphTtsSettingsSchema
   | VoiceDesignSettingsSchema
   | TranscriptionSettingsSchema
   | SemanticSimilaritySettingsSchema;
+
+/** Any provider settings area's type. */
+export type ProviderType = ProviderSettingsSchema['type'];
 
 /** What every config entity the generic settings areas serve has in common; routes key on `id`. */
 export interface SettingsConfig {

@@ -19,18 +19,26 @@ import {
 
 const FIELDS: SettingsField[] = [
   { key: 'maxChunkChars', label: 'Max chunk chars', kind: 'number', min: 1, step: 1, default: 500 },
-  { key: 'cfg_value', label: 'CFG Value', kind: 'number', min: 1, max: 5, step: 0.1, default: 2 },
+  {
+    key: 'temperature',
+    label: 'Temperature',
+    kind: 'number',
+    min: 1,
+    max: 5,
+    step: 0.1,
+    default: 2,
+  },
   { key: 'normalize', label: 'Text Normalization', kind: 'boolean', default: false },
-  { key: 'top_k', label: 'Top K', kind: 'number', min: 1, step: 1, default: null, nullable: true },
+  { key: 'topK', label: 'Top K', kind: 'number', min: 1, step: 1, default: null, nullable: true },
   { key: 'apiKey', label: 'API key', kind: 'string', default: null },
 ];
 
 function ttsConfig(overrides: Partial<ProviderConfig> = {}): ProviderConfig {
   return {
     id: 4,
-    name: 'Vox',
-    type: 'VoxCpm2',
-    settingsJson: '{"baseUrl":"http://tts:8003","cfg_value":3.5,"maxChunkChars":400}',
+    name: 'Main',
+    type: 'Breeze',
+    settingsJson: '{"baseUrl":"http://tts:8003","temperature":3.5,"maxChunkChars":400}',
     enabledStepIds: ['to-sentence-case', 's1'],
     substitutionSteps: [
       { id: 's2', paragraphTtsServiceConfigId: 4, fromText: 'Mr.', toText: 'Mister', order: 1 },
@@ -92,16 +100,13 @@ describe('provider form', () => {
 
   describe('schema → form values', () => {
     it('reads stored values by field key, ignoring case, and leaves the rest to defaults', () => {
-      const values = fieldValues(FIELDS, { cfg_value: 3.5, maxchunkchars: 400 });
-      expect(values).toEqual({ cfg_value: 3.5, maxChunkChars: 400 });
+      const values = fieldValues(FIELDS, { temperature: 3.5, maxchunkchars: 400 });
+      expect(values).toEqual({ temperature: 3.5, maxChunkChars: 400 });
     });
 
     it('merges what the settings form emits back without losing hidden keys', () => {
-      const merged = mergeFieldValues(
-        { carriermaxtargetchars: 30 },
-        { cfg_value: 4, Normalize: true },
-      );
-      expect(merged).toEqual({ carriermaxtargetchars: 30, cfg_value: 4, normalize: true });
+      const merged = mergeFieldValues({ language: 'en' }, { temperature: 4, Normalize: true });
+      expect(merged).toEqual({ language: 'en', temperature: 4, normalize: true });
     });
   });
 
@@ -121,8 +126,8 @@ describe('provider form', () => {
     });
 
     it('names the first tuning field out of range', () => {
-      expect(validate(form({ settings: { cfg_value: 9 } }))).toBe(
-        'CFG Value must be between 1 and 5.',
+      expect(validate(form({ settings: { temperature: 9 } }))).toBe(
+        'Temperature must be between 1 and 5.',
       );
       expect(validate(form({ settings: { maxchunkchars: 0 } }))).toBe(
         'Max chunk chars must be 1 or more.',
@@ -130,8 +135,8 @@ describe('provider form', () => {
     });
 
     it('wants whole numbers where the step is 1, and lets a nullable one stay blank', () => {
-      expect(validate(form({ settings: { top_k: 2.5 } }))).toBe('Top K must be a whole number.');
-      expect(validate(form({ settings: { top_k: null } }))).toBeNull();
+      expect(validate(form({ settings: { topk: 2.5 } }))).toBe('Top K must be a whole number.');
+      expect(validate(form({ settings: { topk: null } }))).toBeNull();
       expect(validate(form({ settings: { maxchunkchars: null } }))).toBe(
         'Max chunk chars must be 1 or more.',
       );
@@ -154,17 +159,17 @@ describe('provider form', () => {
   describe('buildProviderConfig', () => {
     it('writes the base URL and every field’s effective value into settingsJson', () => {
       const built = buildProviderConfig(
-        form({ name: ' Vox ', baseUrl: ' http://tts:8003 ' }),
+        form({ name: ' Main ', baseUrl: ' http://tts:8003 ' }),
         4,
         FIELDS,
       );
-      expect(built.name).toBe('Vox');
+      expect(built.name).toBe('Main');
       expect(JSON.parse(built.settingsJson)).toEqual({
         baseUrl: 'http://tts:8003',
         maxChunkChars: 400,
-        cfg_value: 3.5,
+        temperature: 3.5,
         normalize: false,
-        top_k: null,
+        topK: null,
         apiKey: null,
       });
     });
@@ -246,22 +251,22 @@ describe('provider form', () => {
   describe('duplicateProviderForm', () => {
     it('renames the copy and gives its substitutions fresh ids, still enabled', () => {
       let n = 0;
-      const copy = duplicateProviderForm(form(), ['Vox'], () => `fresh-${++n}`);
-      expect(copy.name).toBe('Vox (copy)');
+      const copy = duplicateProviderForm(form(), ['Main'], () => `fresh-${++n}`);
+      expect(copy.name).toBe('Main (copy)');
       expect(copy.text!.substitutions.map((s) => s.id)).toEqual(['fresh-1', 'fresh-2']);
       expect(copy.text!.enabledStepIds).toEqual(['to-sentence-case', 'fresh-1']);
     });
   });
 
   it('starts a new config empty, with text processing only where the area has it', () => {
-    expect(emptyProviderForm('VoxCpm2', true).text).toEqual({
+    expect(emptyProviderForm('Breeze', true).text).toEqual({
       enabledStepIds: [],
       substitutions: [],
       toSentenceCase: { paragraphEnabled: true, wordEnabled: true, wordMinLength: '5' },
     });
-    expect(emptyProviderForm('Chatterbox', false)).toEqual({
+    expect(emptyProviderForm('MiniLmL6', false)).toEqual({
       name: '',
-      type: 'Chatterbox',
+      type: 'MiniLmL6',
       baseUrl: '',
       settings: {},
       text: null,

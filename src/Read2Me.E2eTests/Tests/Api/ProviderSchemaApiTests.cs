@@ -5,8 +5,8 @@ using Read2Me.E2eTests.Infrastructure;
 namespace Read2Me.E2eTests.Tests.Api;
 
 /// <summary>
-/// Provider settings schemas: the wire shape of one descriptor. Its 400s (an unknown type, the removed
-/// Chatterbox Turbo) are asserted once, in <c>ProviderSettingsApiTests</c>.
+/// Provider settings schemas: the wire shape of one descriptor. Its 400s (an unknown type, a removed
+/// one) are asserted once, in <c>ProviderSettingsApiTests</c>.
 /// </summary>
 public class ProviderSchemaApiTests(E2eAppFixture app) : IClassFixture<E2eAppFixture>
 {
@@ -19,7 +19,7 @@ public class ProviderSchemaApiTests(E2eAppFixture app) : IClassFixture<E2eAppFix
     [Fact]
     public async Task Schema_describes_a_provider_type()
     {
-        const string type = "VoxCpm2";
+        const string type = "Breeze";
         var response = await Http.GetAsync($"{app.BaseUrl}/api/settings/paragraph-tts/schema?type={type}");
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
 
@@ -28,7 +28,7 @@ public class ProviderSchemaApiTests(E2eAppFixture app) : IClassFixture<E2eAppFix
         var fields = schema.GetProperty("fields").EnumerateArray().ToList();
         Assert.NotEmpty(fields);
         var keys = fields.Select(f => f.GetProperty("key").GetString()).ToList();
-        Assert.Contains("cfg_value", keys);
+        Assert.Contains("plainGuidanceScale", keys);
         foreach (var field in fields)
         {
             Assert.False(string.IsNullOrEmpty(field.GetProperty("label").GetString()));

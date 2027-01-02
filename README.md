@@ -114,8 +114,8 @@ After `dotnet run`, open <https://localhost:5001>. Configure the AI services und
 | **Setup check** | Read-only check of the workspace, ffmpeg and each AI service's container, with what to fix | — |
 | **LLM** | LLM server URL + model preset for character attribution, and the attribution chain | `read2me-llama` |
 | **Prompts** | Prompt templates for extraction / attribution | — |
-| **Paragraph TTS** | TTS service(s) used to synthesise paragraph audio (Breeze / VoxCPM2 / Chatterbox / Qwen3 Base) | `read2me-audiocpp` |
-| **Voice design** | Service for generating voices from a text description (Breeze / VoxCPM2 / Qwen3) | `read2me-audiocpp` |
+| **Paragraph TTS** | TTS service(s) used to synthesise paragraph audio (Breeze) | `read2me-audiocpp` |
+| **Voice design** | Service for generating voices from a text description (Breeze) | `read2me-audiocpp` |
 | **Transcription** | Whisper endpoint for accuracy scoring | `read2me-whisper` |
 | **Similarity** | Embedding endpoint + pass threshold for Semantic Rescue | `read2me-minilm-l6` / `read2me-mpnet-base-v2` |
 | **Audio processing** | WER threshold, retry attempts, pause durations, sentence chunking, post-processing (consonant softening, silence trim), **ffmpeg path** | — |
@@ -165,8 +165,8 @@ The four long operations (attribution, audio, voice batch, assembly) return `202
 | Service              | Container                  | Use for                                                                                                                             |
 | -------------------- | -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
 | **llama.cpp**        | `read2me-llama`            | Character extraction and dialog attribution. Run this during the script-processing stage.                                           |
-| **audio.cpp**        | `read2me-audiocpp`         | Every TTS model, one loaded at a time: voice cloning for paragraph audio (Breeze TTS 2 — follows delivery cues — VoxCPM2, Chatterbox, Qwen3 Base) and voice design from a text description (Breeze, VoxCPM2, Qwen3 VoiceDesign). Breeze is research/non-commercial: personal use only. |
-| **Whisper.CPP**      | `read2me-whisper`          | CPU-only transcription of generated audio for accuracy scoring (WER) and word-level alignment. Run alongside the active TTS container. |
+| **audio.cpp**        | `read2me-audiocpp`         | Breeze TTS 2, the only TTS model: voice cloning for paragraph audio, following delivery cues, and voice design from a text description. Breeze is research/non-commercial: personal use only. |
+| **Whisper.CPP**      | `read2me-whisper`          | CPU-only transcription of generated audio for accuracy scoring (WER). Run alongside the active TTS container. |
 | **MiniLM-L6**        | `read2me-minilm-l6`        | Semantic similarity check — rescues clips that fail WER but are semantically correct. CPU-only.                                     |
 | **MPNet-Base-v2**    | `read2me-mpnet-base-v2`    | Same as MiniLM-L6 but a larger model with a different score scale. CPU-only.                                                        |
 
@@ -183,7 +183,7 @@ If the app is killed in the middle of a migration, its lock is cleared once it i
 Stored in the workspace root (`{Workspace.FolderPath}/app.db`). Shared across all projects. Holds:
 
 - LLM server configs and prompt settings, **including any LLM API key, unencrypted** (see the warning under [First-time setup](#first-time-setup-in-the-app))
-- TTS service configs (Breeze, VoxCPM2, Chatterbox, Qwen3 Base)
+- TTS service configs (Breeze)
 - Voice design service configs
 - Transcription service configs (Whisper)
 - Semantic similarity service configs

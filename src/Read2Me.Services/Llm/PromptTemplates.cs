@@ -676,7 +676,7 @@ namespace Read2Me.Services.Llm
     /// <para>
     /// Two sentences, 29 words, so a designed take lands within the Reference Limit: measured on
     /// audio.cpp (2026-09-28) at 9–11 s for a neutral narrator, ~7.5 s for a fast voice and 12–16 s
-    /// for one prompted to speak slowly, across Breeze and VoxCPM2 design.
+    /// for one prompted to speak slowly.
     /// </para>
     /// </summary>
     public const string VoiceDesignSampleSentence =

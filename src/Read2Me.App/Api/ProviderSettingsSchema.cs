@@ -59,47 +59,35 @@ namespace Read2Me.App.Api
     /// <summary>
     /// One static descriptor per TTS / voice-design provider (Angular ticket 16): the tunable fields
     /// of the provider's settings record, each with its allowed range and the <c>Recommended</c>
-    /// record's default. Connection settings (<c>baseUrl</c>) and the app-level chunking / carrier knobs are not here —
-    /// they are per-config, never per-voice.
+    /// record's default. Connection settings (<c>baseUrl</c>) and the app-level chunk size are not here —
+    /// they are per-config, never per-voice. <c>modelId</c> is here for the config form, but is
+    /// per-config too: a per-voice override that carries it is ignored.
     /// </summary>
     public static class ProviderSettingsSchema
     {
-        private static readonly IReadOnlyList<SettingsOptionDto> Qwen3Languages =
-            new[] { "auto", "en", "zh", "ja", "ko", "de", "fr", "ru", "pt", "es", "it" }
-                .Select(l => new SettingsOptionDto(l, null)).ToList();
+        /// <summary>
+        /// What one TTS or voice-design type stores: its settings record with nothing set, and the
+        /// fields a form shows for it. A new provider type is one more of these.
+        /// </summary>
+        internal sealed record ProviderShape(object Blank, IReadOnlyList<SettingsFieldDto> Fields);
 
-        public static ParagraphTtsSettingsSchema ParagraphTts(ParagraphTtsServiceType type) => type switch
+        /// <exception cref="NotSupportedException">No provider has this type.</exception>
+        internal static ProviderShape ShapeOf(ParagraphTtsServiceType type) => type switch
         {
-            ParagraphTtsServiceType.VoxCpm2 => new(type, VoxCpm2Fields(
-                VoxCpm2ParagraphTtsSettings.Recommended.ModelId,
-                VoxCpm2ParagraphTtsSettings.Recommended.CfgValue,
-                VoxCpm2ParagraphTtsSettings.Recommended.InferenceTimesteps,
-                VoxCpm2ParagraphTtsSettings.Recommended.MinLen,
-                VoxCpm2ParagraphTtsSettings.Recommended.MaxLen,
-                VoxCpm2ParagraphTtsSettings.Recommended.RetryBadcase,
-                VoxCpm2ParagraphTtsSettings.Recommended.RetryBadcaseMaxTimes,
-                VoxCpm2ParagraphTtsSettings.Recommended.RetryBadcaseRatioThreshold)),
-            ParagraphTtsServiceType.Chatterbox => new(type, ChatterboxFields()),
-            ParagraphTtsServiceType.Qwen3Base => new(type, Qwen3BaseFields()),
-            ParagraphTtsServiceType.Breeze => new(type, BreezeFields()),
-            _ => throw new ArgumentOutOfRangeException(nameof(type), type, "No settings schema for this TTS provider."),
+            ParagraphTtsServiceType.Breeze => new(BreezeParagraphTtsSettings.Recommended, BreezeFields()),
+            _ => throw new NotSupportedException($"'{type}' is not a paragraph-TTS provider type."),
         };
 
-        public static VoiceDesignSettingsSchema VoiceDesign(VoiceDesignServiceType type) => type switch
+        /// <inheritdoc cref="ShapeOf(ParagraphTtsServiceType)"/>
+        internal static ProviderShape ShapeOf(VoiceDesignServiceType type) => type switch
         {
-            VoiceDesignServiceType.VoxCpm2 => new(type, VoxCpm2Fields(
-                VoxCpm2VoiceDesignSettings.Recommended.ModelId,
-                VoxCpm2VoiceDesignSettings.Recommended.CfgValue,
-                VoxCpm2VoiceDesignSettings.Recommended.InferenceTimesteps,
-                VoxCpm2VoiceDesignSettings.Recommended.MinLen,
-                VoxCpm2VoiceDesignSettings.Recommended.MaxLen,
-                VoxCpm2VoiceDesignSettings.Recommended.RetryBadcase,
-                VoxCpm2VoiceDesignSettings.Recommended.RetryBadcaseMaxTimes,
-                VoxCpm2VoiceDesignSettings.Recommended.RetryBadcaseRatioThreshold)),
-            VoiceDesignServiceType.Qwen3 => new(type, Qwen3VoiceDesignFields()),
-            VoiceDesignServiceType.Breeze => new(type, BreezeVoiceDesignFields()),
-            _ => throw new ArgumentOutOfRangeException(nameof(type), type, "No settings schema for this voice-design provider."),
+            VoiceDesignServiceType.Breeze => new(BreezeVoiceDesignSettings.Recommended, BreezeVoiceDesignFields()),
+            _ => throw new NotSupportedException($"'{type}' is not a voice-design provider type."),
         };
+
+        public static ParagraphTtsSettingsSchema ParagraphTts(ParagraphTtsServiceType type) => new(type, ShapeOf(type).Fields);
+
+        public static VoiceDesignSettingsSchema VoiceDesign(VoiceDesignServiceType type) => new(type, ShapeOf(type).Fields);
 
         /// <summary>A Whisper server is its base URL and nothing else.</summary>
         public static TranscriptionSettingsSchema Transcription(TranscriptionServiceType type) => new(type, []);
@@ -111,62 +99,6 @@ namespace Read2Me.App.Api
                 Default: new SemanticSimilaritySettings().PassThreshold,
                 Help: "Similarity at or above this passes the semantic accuracy check. (0–1, exclusive)"),
         ]);
-
-        /// <summary>
-        /// Shared by the VoxCPM2 TTS and voice-design records: same JSON names, same ranges. The keys are
-        /// the native server's; the client maps them onto audio.cpp's options. A blank seed draws a random one per request.
-        /// </summary>
-        private static IReadOnlyList<SettingsFieldDto> VoxCpm2Fields(
-            string modelId, double cfgValue, int inferenceTimesteps, int minLen, int maxLen,
-            bool retryBadcase, int retryBadcaseMaxTimes, double retryBadcaseRatioThreshold) =>
-        [
-            Field("modelId", "Model", "string", Default: modelId,
-                Help: "The audio.cpp server.json model entry."),
-            Field("cfg_value", "CFG Value", "number", Min: 1.0, Max: 5.0, Step: 0.1, Default: cfgValue,
-                Help: "Guidance scale — higher = closer to design prompt. (1.0–5.0)"),
-            Field("inference_timesteps", "LocDiT Steps", "number", Min: 1, Max: 50, Step: 1, Default: inferenceTimesteps,
-                Help: "Flow-matching diffusion steps — speed vs quality. (1–50)"),
-            Field("min_len", "Min Length (tokens)", "number", Min: 1, Max: 100, Step: 1, Default: minLen,
-                Help: "Minimum output length in tokens."),
-            Field("max_len", "Max Length (tokens)", "number", Min: 10, Max: 8192, Step: 1, Default: maxLen,
-                Help: "Maximum output length in tokens (server caps at 8192)."),
-            Field("retry_badcase", "Retry Bad Cases", "boolean", Default: retryBadcase,
-                Help: "Re-synthesize when a bad result is detected."),
-            Field("retry_badcase_max_times", "Max Retries", "number", Min: 1, Max: 10, Step: 1, Default: retryBadcaseMaxTimes,
-                Help: "Maximum retry attempts."),
-            Field("retry_badcase_ratio_threshold", "Ratio Threshold", "number", Min: 1.0, Step: 0.1, Default: retryBadcaseRatioThreshold,
-                Help: "Bad-case detection ratio threshold."),
-            Field("seed", "Seed", "number", Min: 0, Step: 1, Default: null, Nullable: true,
-                Help: "Pin a seed for repeatable output. Leave blank for a random seed per request, so retries differ."),
-        ];
-
-        /// <summary>
-        /// Chatterbox on audio.cpp. The keys are the native server's; the client maps them onto
-        /// audio.cpp's options (cfg_weight → guidance_scale). A blank seed draws a random one per request.
-        /// </summary>
-        private static IReadOnlyList<SettingsFieldDto> ChatterboxFields()
-        {
-            var r = ChatterboxParagraphTtsSettings.Recommended;
-            return
-            [
-                Field("modelId", "Model", "string", Default: r.ModelId,
-                    Help: "The audio.cpp server.json model entry."),
-                Field("exaggeration", "Exaggeration", "number", Min: 0.0, Max: 2.0, Step: 0.05, Default: r.Exaggeration,
-                    Help: "Emotional intensity. (0.0–2.0)"),
-                Field("cfg_weight", "CFG Weight", "number", Min: 0.0, Max: 1.0, Step: 0.05, Default: r.CfgWeight,
-                    Help: "Pace/guidance weight. (0.0–1.0)"),
-                Field("temperature", "Temperature", "number", Min: 0.0, Max: 2.0, Step: 0.05, Default: r.Temperature,
-                    Help: "Sampling randomness. (0.0–2.0)"),
-                Field("min_p", "Min P", "number", Min: 0.0, Max: 1.0, Step: 0.01, Default: r.MinP,
-                    Help: "Nucleus sampling floor."),
-                Field("top_p", "Top P", "number", Min: 0.0, Max: 1.0, Step: 0.01, Default: r.TopP,
-                    Help: "Nucleus sampling ceiling."),
-                Field("repetition_penalty", "Repetition Penalty", "number", Min: 1.0, Max: 2.0, Step: 0.05, Default: r.RepetitionPenalty,
-                    Help: "Penalizes repeated tokens."),
-                Field("seed", "Seed", "number", Min: 0, Step: 1, Default: null, Nullable: true,
-                    Help: "Pin a seed for repeatable output. Leave blank for a random seed per request, so retries differ."),
-            ];
-        }
 
         /// <summary>Breeze TTS 2 on audio.cpp: camelCase JSON names; a blank seed draws a random one per request.</summary>
         private static IReadOnlyList<SettingsFieldDto> BreezeFields()
@@ -193,44 +125,6 @@ namespace Read2Me.App.Api
             ];
         }
 
-        /// <summary>
-        /// Qwen3-Base TTS on audio.cpp: snake_case JSON names, sampling knobs nullable ("server default").
-        /// The keys are the native server's; the client maps them onto audio.cpp's (max_new_tokens →
-        /// max_tokens). A blank seed draws a random one per request.
-        /// </summary>
-        private static IReadOnlyList<SettingsFieldDto> Qwen3BaseFields()
-        {
-            var r = Qwen3ParagraphTtsSettings.Recommended;
-            return
-            [
-                Field("modelId", "Model", "string", Default: r.ModelId,
-                    Help: "The audio.cpp server.json model entry."),
-                Field("language", "Language", "enum", Options: Qwen3Languages, Default: r.Language),
-                ..Qwen3SamplingFields("temperature", "top_p", "top_k", "repetition_penalty", "max_new_tokens"),
-                Field("seed", "Seed", "number", Min: 0, Step: 1, Default: null, Nullable: true,
-                    Help: "Pin a seed for repeatable output. Leave blank for a random seed per request, so retries differ."),
-            ];
-        }
-
-        /// <summary>
-        /// Qwen3 voice design on audio.cpp: the record has no JSON names, so the web-default camelCase
-        /// keys apply. The client maps the knobs onto audio.cpp's (maxNewTokens → max_tokens). A blank
-        /// seed draws a random one per request.
-        /// </summary>
-        private static IReadOnlyList<SettingsFieldDto> Qwen3VoiceDesignFields()
-        {
-            var r = Qwen3VoiceDesignSettings.Recommended;
-            return
-            [
-                Field("modelId", "Model", "string", Default: r.ModelId,
-                    Help: "The audio.cpp server.json model entry."),
-                Field("language", "Language", "enum", Options: Qwen3Languages, Default: r.Language),
-                ..Qwen3SamplingFields("temperature", "topP", "topK", "repetitionPenalty", "maxNewTokens"),
-                Field("seed", "Seed", "number", Min: 0, Step: 1, Default: r.Seed, Nullable: true,
-                    Help: "Pin a seed for repeatable output. Leave blank for a random seed per request, so regenerating differs."),
-            ];
-        }
-
         /// <summary>Breeze TTS 2 voice design on audio.cpp: camelCase JSON names; a blank seed draws a random one per request.</summary>
         private static IReadOnlyList<SettingsFieldDto> BreezeVoiceDesignFields()
         {
@@ -245,20 +139,5 @@ namespace Read2Me.App.Api
                     Help: "Pin a seed for repeatable output. Leave blank for a random seed per request, so regenerating differs."),
             ];
         }
-
-        private static IEnumerable<SettingsFieldDto> Qwen3SamplingFields(
-            string temperature, string topP, string topK, string repetitionPenalty, string maxNewTokens) =>
-        [
-            Field(temperature, "Temperature", "number", Min: 0.0, Max: 2.0, Step: 0.05, Nullable: true,
-                Help: "Sampling randomness. Leave blank to use server default."),
-            Field(topP, "Top P", "number", Min: 0.0, Max: 1.0, Step: 0.01, Nullable: true,
-                Help: "Nucleus sampling ceiling. Leave blank to use server default."),
-            Field(topK, "Top K", "number", Min: 1, Step: 1, Nullable: true,
-                Help: "Top-K sampling cutoff. Leave blank to use server default."),
-            Field(repetitionPenalty, "Repetition Penalty", "number", Min: 1.0, Max: 2.0, Step: 0.05, Nullable: true,
-                Help: "Penalizes repeated tokens. Leave blank to use server default."),
-            Field(maxNewTokens, "Max New Tokens", "number", Min: 1, Step: 1, Nullable: true,
-                Help: "Caps generated token count. Leave blank to use server default."),
-        ];
     }
 }

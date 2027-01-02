@@ -26,7 +26,7 @@ namespace Read2Me.Tests.Services.Audio
 
         private static readonly ParagraphTtsServiceConfig TtsConfig = new()
         {
-            Id = 1, Name = "Test", Type = ParagraphTtsServiceType.VoxCpm2, SettingsJson = "{}"
+            Id = 1, Name = "Test", Type = ParagraphTtsServiceType.Breeze, SettingsJson = "{}"
         };
 
         private sealed class ThrowingTtsClient(Exception ex) : IParagraphTtsClient

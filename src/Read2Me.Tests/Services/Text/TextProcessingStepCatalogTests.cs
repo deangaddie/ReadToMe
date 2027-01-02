@@ -35,7 +35,7 @@ namespace Read2Me.Tests.Services.Text
             var config = new ParagraphTtsServiceConfig
             {
                 Name = "Test",
-                Type = ParagraphTtsServiceType.VoxCpm2,
+                Type = ParagraphTtsServiceType.Breeze,
                 SettingsJson = "{}",
                 SubstitutionSteps =
                 [
@@ -63,7 +63,7 @@ namespace Read2Me.Tests.Services.Text
             var config = new ParagraphTtsServiceConfig
             {
                 Name = "Merge",
-                Type = ParagraphTtsServiceType.VoxCpm2,
+                Type = ParagraphTtsServiceType.Breeze,
                 SettingsJson = "{}",
                 SubstitutionSteps =
                 [

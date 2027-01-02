@@ -7,7 +7,7 @@ import {
   VoiceDesignSettingsApi,
 } from '@app/api';
 import type { IconName } from '@app/ui/icons';
-import type { SettingsField, SettingsValues } from '@app/ui/settings-form';
+import type { SettingsField } from '@app/ui/settings-form';
 import type { ProviderConfig, ProviderForm } from './provider-form';
 
 export type ProviderAreaKey =
@@ -51,12 +51,11 @@ export interface ProviderArea {
   /** Only a TTS config has text-processing steps and substitutions. */
   hasTextProcessing: boolean;
   /**
-   * Fields the provider schema leaves out because they are per-config, never per-voice (chunking,
-   * carrier prefix, credentials); edited ahead of the schema's tuning fields.
+   * Fields the provider schema leaves out because they are per-config, never per-voice (chunking);
+   * edited ahead of the schema's tuning fields. Every type of the area shares them, so a Type change
+   * keeps them.
    */
-  configFields(type: ProviderType, settings: SettingsValues): SettingsField[];
-  /** Lower-cased keys of the `configFields` every type of the area shares: a Type change keeps them. */
-  perConfigKeys: readonly string[];
+  configFields: readonly SettingsField[];
   /** A problem the field ranges cannot express; null when there is none. */
   validate?(form: ProviderForm): string | null;
   /** Extra list-row detail after the type and base URL. */
@@ -72,21 +71,6 @@ const MAX_CHUNK_CHARS: SettingsField = {
   default: 500,
   help: 'Soft cap on characters per TTS chunk. Larger = more coherent but heavier for the provider.',
 };
-const CARRIER_PREFIX: SettingsField = {
-  key: 'carrierPrefixEnabled',
-  label: 'Carrier prefix for short text',
-  kind: 'boolean',
-  default: false,
-};
-const CARRIER_MAX_TARGET_CHARS: SettingsField = {
-  key: 'carrierMaxTargetChars',
-  label: 'Carrier max target chars',
-  kind: 'number',
-  min: 1,
-  step: 1,
-  default: 30,
-  help: "Text at or below this length gets the voice's reference transcript prepended, then trimmed off the audio.",
-};
 
 const PASS_THRESHOLD_KEY = 'passthreshold';
 
@@ -97,32 +81,9 @@ export const PARAGRAPH_TTS_AREA: ProviderArea = {
   icon: 'record_voice_over',
   noun: 'TTS',
   api: ParagraphTtsSettingsApi,
-  types: [
-    {
-      value: 'VoxCpm2',
-      label: 'VoxCpm2',
-      urlExample: 'http://localhost:8004',
-    },
-    {
-      value: 'Chatterbox',
-      label: 'Chatterbox',
-      urlExample: 'http://localhost:8004',
-    },
-    {
-      value: 'Qwen3Base',
-      label: 'Qwen3Base',
-      urlExample: 'http://localhost:8004',
-    },
-    { value: 'Breeze', label: 'Breeze', urlExample: 'http://localhost:8004' },
-  ],
+  types: [{ value: 'Breeze', label: 'Breeze', urlExample: 'http://localhost:8004' }],
   hasTextProcessing: true,
-  perConfigKeys: [MAX_CHUNK_CHARS, CARRIER_PREFIX, CARRIER_MAX_TARGET_CHARS].map((f) =>
-    f.key.toLowerCase(),
-  ),
-  configFields: (_type, settings) =>
-    settings[CARRIER_PREFIX.key.toLowerCase()] === true
-      ? [MAX_CHUNK_CHARS, CARRIER_PREFIX, CARRIER_MAX_TARGET_CHARS]
-      : [MAX_CHUNK_CHARS, CARRIER_PREFIX],
+  configFields: [MAX_CHUNK_CHARS],
 };
 
 export const VOICE_DESIGN_AREA: ProviderArea = {
@@ -132,18 +93,9 @@ export const VOICE_DESIGN_AREA: ProviderArea = {
   icon: 'graphic_eq',
   noun: 'voice design',
   api: VoiceDesignSettingsApi,
-  types: [
-    {
-      value: 'VoxCpm2',
-      label: 'VoxCpm2',
-      urlExample: 'http://localhost:8004',
-    },
-    { value: 'Qwen3', label: 'Qwen3', urlExample: 'http://localhost:8004' },
-    { value: 'Breeze', label: 'Breeze', urlExample: 'http://localhost:8004' },
-  ],
+  types: [{ value: 'Breeze', label: 'Breeze', urlExample: 'http://localhost:8004' }],
   hasTextProcessing: false,
-  perConfigKeys: [],
-  configFields: () => [],
+  configFields: [],
 };
 
 export const TRANSCRIPTION_AREA: ProviderArea = {
@@ -161,8 +113,7 @@ export const TRANSCRIPTION_AREA: ProviderArea = {
     },
   ],
   hasTextProcessing: false,
-  perConfigKeys: [],
-  configFields: () => [],
+  configFields: [],
 };
 
 export const SIMILARITY_AREA: ProviderArea = {
@@ -185,8 +136,7 @@ export const SIMILARITY_AREA: ProviderArea = {
     },
   ],
   hasTextProcessing: false,
-  perConfigKeys: [],
-  configFields: () => [],
+  configFields: [],
   // The schema's 0–1 range is inclusive; a threshold of exactly 0 or 1 passes everything or nothing.
   validate: (form) => {
     const threshold = form.settings[PASS_THRESHOLD_KEY];

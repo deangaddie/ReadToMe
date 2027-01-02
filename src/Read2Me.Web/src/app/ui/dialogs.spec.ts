@@ -252,9 +252,9 @@ describe('PromptService', () => {
   });
 
   it('a hint shows under the field and describes the input', async () => {
-    const { input } = await openPrompt({ title: 'Cue', hint: 'Followed by Breeze.' });
+    const { input } = await openPrompt({ title: 'Cue', hint: 'Leave it empty to remove it.' });
     const hint = document.querySelector('.r2m-field__hint')!;
-    expect(hint.textContent).toBe('Followed by Breeze.');
+    expect(hint.textContent).toBe('Leave it empty to remove it.');
     expect(input.getAttribute('aria-describedby')).toBe(hint.id);
   });
 

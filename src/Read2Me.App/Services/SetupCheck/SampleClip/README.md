@@ -9,8 +9,8 @@ transcription input, the similarity check's known text and the paragraph TTS ref
 - The text is the opening sentence of Jane Austen's *Pride and Prejudice*, Project Gutenberg
   eBook #1342 (<https://www.gutenberg.org/ebooks/1342>), public domain.
 - Made locally on 2026-10-30 with the audio.cpp container (`Infra/audiocpp/server.json`), in
-  two steps, both on Apache-2.0 Qwen3-TTS models (`Infra/README.md`, "Licences"; not Breeze,
-  whose licence covers its output):
+  two steps, both on Apache-2.0 Qwen3-TTS models, which the app no longer has (ADR 0021). Not Breeze,
+  whose licence covers its output (`Infra/README.md`, "Licences"):
   1. **Voice design** with `qwen3-design`: the instruction "A clear, warm adult female narrator
      with a neutral British accent, reading a novel aloud at a calm, even pace, close to the
      microphone in a quiet studio.", speaking the book's second sentence ("However little known

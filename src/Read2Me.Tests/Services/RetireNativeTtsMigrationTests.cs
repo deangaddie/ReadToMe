@@ -117,7 +117,7 @@ namespace Read2Me.Tests.Services
                 """INSERT INTO ParagraphTtsServiceConfigs (Id, Name, Type, SettingsJson) VALUES (1, 'bad', 'VoxCpm2', 'not json')""",
                 """INSERT INTO ParagraphTtsServiceConfigs (Id, Name, Type, SettingsJson) VALUES (2, 'vox', 'VoxCpm2', '{"baseUrl":"http://localhost:8003"}')""");
 
-            await using var db = await OpenDbAsync();
+            await using var db = await OpenDbAtAsync(nameof(RetireNativeTtsServices));
 
             Assert.Equal("not json", await ScalarAsync(db, "SELECT SettingsJson FROM ParagraphTtsServiceConfigs WHERE Id = 1"));
             var repointed = JsonNode.Parse((string)(await ScalarAsync(db, "SELECT SettingsJson FROM ParagraphTtsServiceConfigs WHERE Id = 2"))!)!;
@@ -163,11 +163,13 @@ namespace Read2Me.Tests.Services
                 await ExecAsync(before, "INSERT INTO TextSubstitutionSteps (Id, ParagraphTtsServiceConfigId, FromText, ToText, \"Order\") VALUES ('s1', 1, 'a', 'b', 0)");
                 await ExecAsync(before, "INSERT INTO TextSubstitutionSteps (Id, ParagraphTtsServiceConfigId, FromText, ToText, \"Order\") VALUES ('s3', 3, 'a', 'b', 0)");
                 await ExecAsync(before, "INSERT INTO ToSentenceCaseConfigs (ParagraphTtsServiceConfigId, ParagraphEnabled, WordEnabled, WordMinLength) VALUES (1, 1, 0, 4)");
-                before.Settings.Add(new() { ActiveParagraphTtsConfigId = activeId });
-                await before.SaveChangesAsync();
+                await ExecAsync(before,
+                    "INSERT INTO Settings (Id, ActiveParagraphTtsConfigId, WerThreshold, ChunkPauseMs, SentenceSplitEnabled, FollowSystemPreference, " +
+                    "AttributionSelfConsistency, AudioMaxAttempts, VolumePauseMs, PartPauseMs, ChapterPauseMs, ParagraphPauseMs, PauseMs) " +
+                    $"VALUES (1, {activeId}, 0.15, 300, 0, 0, 0, 1, 4000, 3000, 2500, 800, 500)");
             }
 
-            await using var db = await OpenDbAsync();
+            await using var db = await OpenDbAtAsync(nameof(RetireNativeTtsServices));
 
             Assert.Equal("3", await ScalarAsync(db, "SELECT group_concat(Id) FROM ParagraphTtsServiceConfigs"));
             Assert.Equal("s3", await ScalarAsync(db, "SELECT group_concat(Id) FROM TextSubstitutionSteps"));
@@ -188,7 +190,7 @@ namespace Read2Me.Tests.Services
 
         private async Task<JsonObject> MigrateAndReadAsync(string table, int id)
         {
-            await using var db = await OpenDbAsync();
+            await using var db = await OpenDbAtAsync(nameof(RetireNativeTtsServices));
             var json = await ScalarAsync(db, $"SELECT SettingsJson FROM {table} WHERE Id = {id}");
             Assert.NotNull(json);
             return JsonNode.Parse((string)json!)!.AsObject();

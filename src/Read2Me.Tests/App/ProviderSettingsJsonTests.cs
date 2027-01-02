@@ -1,8 +1,7 @@
-using System.Text.Json;
 using System.Text.Json.Nodes;
 using Read2Me.App.Api;
 using Read2Me.AppData.Entities;
-using Read2Me.Services.Audio.ParagraphTts.Settings;
+using Read2Me.Services.Audio;
 using Xunit;
 
 namespace Read2Me.Tests.App
@@ -14,12 +13,12 @@ namespace Read2Me.Tests.App
     public class ProviderSettingsJsonTests
     {
         [Fact]
-        public void A_Breeze_tts_write_is_canonicalised_to_the_record_with_the_chunk_and_carrier_keys_the_wrappers_read()
+        public void A_Breeze_tts_write_is_canonicalised_to_the_record_with_the_chunk_size_the_chunker_reads()
         {
             var config = new ParagraphTtsServiceConfig
             {
                 Type = ParagraphTtsServiceType.Breeze,
-                SettingsJson = """{"BASEURL":"http://localhost:8004","seed":7}""",
+                SettingsJson = """{"BASEURL":"http://localhost:8004","seed":7,"carrierPrefixEnabled":true}""",
             };
 
             ProviderSettingsJson.Canonicalize(config);
@@ -28,10 +27,8 @@ namespace Read2Me.Tests.App
             Assert.Equal("http://localhost:8004", stored["baseUrl"]!.GetValue<string>());
             Assert.Equal(7, stored["seed"]!.GetValue<int>());
             Assert.Equal("breeze-q8", stored["modelId"]!.GetValue<string>());
-            // The chunking and carrier wrappers read these as VoxCpm2ParagraphTtsSettings, case-sensitively.
-            var shared = JsonSerializer.Deserialize<VoxCpm2ParagraphTtsSettings>(config.SettingsJson)!;
-            Assert.Equal(500, shared.MaxChunkChars);
-            Assert.Equal(30, shared.CarrierMaxTargetChars);
+            Assert.Equal(500, SharedTtsSettings.Read(config.SettingsJson).MaxChunkChars);
+            Assert.DoesNotContain("carrier", config.SettingsJson);
         }
 
         [Fact]

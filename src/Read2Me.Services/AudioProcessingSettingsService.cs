@@ -18,7 +18,6 @@ namespace Read2Me.Services
     public readonly record struct AudioProcessingSettings(
         string? FfmpegPath,
         double WerThreshold,
-        bool SentenceSplitEnabled,
         int ChunkPauseMs,
         int VolumePauseMs,
         int PartPauseMs,
@@ -46,7 +45,6 @@ namespace Read2Me.Services
     public class AudioProcessingSettingsService
     {
         public const double DefaultWerThreshold = 0.15;
-        public const bool DefaultSentenceSplitEnabled = false;
         public const int DefaultChunkPauseMs = 300;
         public const int DefaultVolumePauseMs = 4000;
         public const int DefaultPartPauseMs = 3000;
@@ -97,7 +95,6 @@ namespace Read2Me.Services
             return new AudioProcessingSettings(
                 saved ?? configured,
                 settings?.WerThreshold ?? DefaultWerThreshold,
-                settings?.SentenceSplitEnabled ?? DefaultSentenceSplitEnabled,
                 settings?.ChunkPauseMs ?? DefaultChunkPauseMs,
                 settings?.VolumePauseMs ?? DefaultVolumePauseMs,
                 settings?.PartPauseMs ?? DefaultPartPauseMs,

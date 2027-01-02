@@ -8,9 +8,17 @@ import './voice-overrides';
 import { blockedWith, isOff } from '../../../../testing/description';
 
 const SCHEMA: SettingsSchema = {
-  type: 'VoxCpm2',
+  type: 'Breeze',
   fields: [
-    { key: 'cfg_value', label: 'CFG', kind: 'number', min: 1, max: 5, step: 0.1, default: 2 },
+    {
+      key: 'guidanceScale',
+      label: 'Guidance Scale',
+      kind: 'number',
+      min: 1,
+      max: 5,
+      step: 0.1,
+      default: 2,
+    },
     { key: 'denoise', label: 'Denoise', kind: 'boolean', default: false },
   ],
 };
@@ -49,22 +57,24 @@ const field = (editor: Element, key: string) =>
 
 describe('r2m-voice-override-editor', () => {
   it('loads the active schema, names the provider and seeds the form from the stored column', async () => {
-    const { editor } = await mount('voice-design', '{"cfg_value":3.5}');
+    const { editor } = await mount('voice-design', '{"guidanceScale":3.5}');
     expect(editor.getAttribute('data-area')).toBe('voice-design');
     expect(editor.querySelector('.voice-override__note')?.textContent).toContain(
-      'Overriding the active voice design provider (VoxCpm2)',
+      'Overriding the active voice design provider (Breeze)',
     );
-    expect(field(editor, 'cfg_value').querySelector('.r2m-settings-form__dot--on')).not.toBeNull();
     expect(
-      field(editor, 'cfg_value').querySelector<HTMLInputElement>('.r2m-settings-form__number')
+      field(editor, 'guidanceScale').querySelector('.r2m-settings-form__dot--on'),
+    ).not.toBeNull();
+    expect(
+      field(editor, 'guidanceScale').querySelector<HTMLInputElement>('.r2m-settings-form__number')
         ?.value,
     ).toBe('3.5');
     expect(save(editor).disabled).toBe(true);
   });
 
   it('Save is dirty-gated and emits the sparse patch; reset to default emits null', async () => {
-    const { editor, saves } = await mount('voice-design', '{"cfg_value":3.5}');
-    const number = field(editor, 'cfg_value').querySelector<HTMLInputElement>(
+    const { editor, saves } = await mount('voice-design', '{"guidanceScale":3.5}');
+    const number = field(editor, 'guidanceScale').querySelector<HTMLInputElement>(
       '.r2m-settings-form__number',
     )!;
     number.value = '4';
@@ -72,9 +82,9 @@ describe('r2m-voice-override-editor', () => {
     await editor.rendered();
     expect(isOff(save(editor)!)).toBe(false);
     save(editor).click();
-    expect(saves).toEqual([{ area: 'voice-design', json: '{"cfg_value":4}' }]);
+    expect(saves).toEqual([{ area: 'voice-design', json: '{"guidanceScale":4}' }]);
 
-    field(editor, 'cfg_value')
+    field(editor, 'guidanceScale')
       .querySelector<HTMLButtonElement>('.r2m-settings-form__reset')!
       .click();
     await editor.rendered();
@@ -88,7 +98,7 @@ describe('r2m-voice-override-editor', () => {
   });
 
   it('a read-only reason turns the form and Save off, each showing the reason', async () => {
-    const { editor } = await mount('voice-design', '{"cfg_value":3.5}');
+    const { editor } = await mount('voice-design', '{"guidanceScale":3.5}');
     editor.block = { reason: 'Viewing a past step' };
     await editor.rendered();
 
@@ -100,7 +110,7 @@ describe('r2m-voice-override-editor', () => {
 
   it('an invalid field blocks Save', async () => {
     const { editor } = await mount('voice-design');
-    const number = field(editor, 'cfg_value').querySelector<HTMLInputElement>(
+    const number = field(editor, 'guidanceScale').querySelector<HTMLInputElement>(
       '.r2m-settings-form__number',
     )!;
     number.value = '99';

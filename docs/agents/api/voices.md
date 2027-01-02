@@ -33,10 +33,11 @@ curl -s -X POST http://localhost:5000/api/projects/{folder}/characters/{characte
   -H 'content-type: application/json' -d '{ "prompt": "<rendered or edited>" }'
 
 # per-voice settings overrides are sparse patches keyed by the provider's settingsJson names;
-# the schema per provider type (ranges, defaults) drives an editor:
-curl -s 'http://localhost:5000/api/settings/paragraph-tts/schema?type=VoxCpm2'   # VoxCpm2|Chatterbox|Qwen3Base|Breeze
-curl -s 'http://localhost:5000/api/settings/voice-design/schema?type=Qwen3'      # VoxCpm2|Qwen3|Breeze
-# an option's null label shows its value; then: SetVoiceTtsSettingsOverride / SetVoiceSettingsOverride commands with json = '{"cfg_value":3.5}' (null clears)
+# modelId is the config's alone: one in an override is ignored. The schema per provider type (ranges,
+# defaults) drives an editor; a removed type is 400 like any unknown name:
+curl -s 'http://localhost:5000/api/settings/paragraph-tts/schema?type=Breeze'
+curl -s 'http://localhost:5000/api/settings/voice-design/schema?type=Breeze'
+# an option's null label shows its value; then: SetVoiceTtsSettingsOverride / SetVoiceSettingsOverride commands with json = '{"plainGuidanceScale":1.5}' (null clears)
 
 # voice audio editor: clean up a voice's reference audio with post-process steps. The catalog lists
 # the voice-scope steps in chain order with their dials (settings-form fields) and defaults; preview

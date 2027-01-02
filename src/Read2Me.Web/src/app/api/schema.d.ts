@@ -6980,7 +6980,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** The editable fields of one TTS provider type (?type=VoxCpm2|Chatterbox|Qwen3Base|Breeze, member name) with ranges and recommended defaults. Keys are the settingsJson property names, so a sparse object of them is a valid per-voice override. */
+        /** The editable fields of one TTS provider type (?type=Breeze, member name) with ranges and recommended defaults. Keys are the settingsJson property names, so a sparse object of them is a valid per-voice override, except modelId, which an override can't change. */
         get: {
             parameters: {
                 query?: {
@@ -8608,7 +8608,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** The editable fields of one voice-design provider type (?type=VoxCpm2|Qwen3|Breeze, member name) with ranges and recommended defaults. Keys are the settingsJson property names, so a sparse object of them is a valid per-voice override. */
+        /** The editable fields of one voice-design provider type (?type=Breeze, member name) with ranges and recommended defaults. Keys are the settingsJson property names, so a sparse object of them is a valid per-voice override, except modelId, which an override can't change. */
         get: {
             parameters: {
                 query?: {
@@ -9456,7 +9456,6 @@ export interface components {
             configuredFfmpegPath: null | string;
             ffmpegPath: null | string;
             pauses: components["schemas"]["PauseDurationsDto"];
-            sentenceSplitEnabled: boolean;
             steps: components["schemas"]["AudioPostProcessStepConfig"][];
             /** Format: double */
             werThreshold: number;
@@ -9483,7 +9482,6 @@ export interface components {
             /** Format: int32 */
             pauseMs: number;
             savedFfmpegPath: null | string;
-            sentenceSplitEnabled: boolean;
             /** Format: int32 */
             volumePauseMs: number;
             /** Format: double */
@@ -10751,7 +10749,7 @@ export interface components {
          * @description Selects the paragraph-TTS backend and its settings shape.
          * @enum {unknown}
          */
-        ParagraphTtsServiceType: "VoxCpm2" | "Chatterbox" | "Qwen3Base" | "Breeze";
+        ParagraphTtsServiceType: "Breeze";
         /** @description The fields a TTS provider type exposes, with the recommended default per field. */
         ParagraphTtsSettingsSchema: {
             fields: components["schemas"]["SettingsFieldDto"][];
@@ -12363,7 +12361,7 @@ export interface components {
          * @description Selects the voice-design backend and its settings shape.
          * @enum {unknown}
          */
-        VoiceDesignServiceType: "VoxCpm2" | "Qwen3" | "Breeze";
+        VoiceDesignServiceType: "Breeze";
         /** @description The fields a voice-design provider type exposes, with the recommended default per field. */
         VoiceDesignSettingsSchema: {
             fields: components["schemas"]["SettingsFieldDto"][];

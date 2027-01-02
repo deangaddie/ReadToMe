@@ -225,7 +225,7 @@ describe('deriveJobs', () => {
       inputs({
         watchdog: {
           llama: 'RecoveryStarted',
-          chatterbox: 'ContainerRestarted',
+          audiocpp: 'ContainerRestarted',
           whisper: 'ServiceDown',
           minilm: 'ServiceHealthy',
         },
@@ -233,7 +233,7 @@ describe('deriveJobs', () => {
     );
     expect(jobs.map((j) => [j.id, j.state, j.label])).toEqual([
       ['watchdog:llama', 'running', 'Recovering llama'],
-      ['watchdog:chatterbox', 'running', 'Recovering chatterbox'],
+      ['watchdog:audiocpp', 'running', 'Recovering audiocpp'],
       ['watchdog:whisper', 'failed', 'whisper down'],
     ]);
     expect(jobs[0]?.cancellable).toBe(false);

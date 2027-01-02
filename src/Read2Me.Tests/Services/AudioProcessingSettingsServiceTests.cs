@@ -91,7 +91,6 @@ namespace Read2Me.Tests.Services
 
             var settings = await svc.GetAsync();
 
-            Assert.False(settings.SentenceSplitEnabled);
             Assert.Equal(300, settings.ChunkPauseMs);
         }
 

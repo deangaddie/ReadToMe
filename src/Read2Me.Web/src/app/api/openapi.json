@@ -998,9 +998,6 @@
           "pauses": {
             "$ref": "#/components/schemas/PauseDurationsDto"
           },
-          "sentenceSplitEnabled": {
-            "type": "boolean"
-          },
           "steps": {
             "items": {
               "$ref": "#/components/schemas/AudioPostProcessStepConfig"
@@ -1015,7 +1012,6 @@
         "required": [
           "ffmpegPath",
           "werThreshold",
-          "sentenceSplitEnabled",
           "chunkPauseMs",
           "audioMaxAttempts",
           "pauses",
@@ -1069,9 +1065,6 @@
               "string"
             ]
           },
-          "sentenceSplitEnabled": {
-            "type": "boolean"
-          },
           "volumePauseMs": {
             "format": "int32",
             "type": "integer"
@@ -1084,7 +1077,6 @@
         "required": [
           "ffmpegPath",
           "werThreshold",
-          "sentenceSplitEnabled",
           "chunkPauseMs",
           "volumePauseMs",
           "partPauseMs",
@@ -4800,9 +4792,6 @@
       "ParagraphTtsServiceType": {
         "description": "Selects the paragraph-TTS backend and its settings shape.",
         "enum": [
-          "VoxCpm2",
-          "Chatterbox",
-          "Qwen3Base",
           "Breeze"
         ]
       },
@@ -9277,8 +9266,6 @@
       "VoiceDesignServiceType": {
         "description": "Selects the voice-design backend and its settings shape.",
         "enum": [
-          "VoxCpm2",
-          "Qwen3",
           "Breeze"
         ]
       },
@@ -16386,7 +16373,7 @@
             "description": "A problem: any non-2xx answer."
           }
         },
-        "summary": "The editable fields of one TTS provider type (?type=VoxCpm2|Chatterbox|Qwen3Base|Breeze, member name) with ranges and recommended defaults. Keys are the settingsJson property names, so a sparse object of them is a valid per-voice override.",
+        "summary": "The editable fields of one TTS provider type (?type=Breeze, member name) with ranges and recommended defaults. Keys are the settingsJson property names, so a sparse object of them is a valid per-voice override, except modelId, which an override can't change.",
         "tags": [
           "Read2Me.App"
         ]
@@ -17809,7 +17796,7 @@
             "description": "A problem: any non-2xx answer."
           }
         },
-        "summary": "The editable fields of one voice-design provider type (?type=VoxCpm2|Qwen3|Breeze, member name) with ranges and recommended defaults. Keys are the settingsJson property names, so a sparse object of them is a valid per-voice override.",
+        "summary": "The editable fields of one voice-design provider type (?type=Breeze, member name) with ranges and recommended defaults. Keys are the settingsJson property names, so a sparse object of them is a valid per-voice override, except modelId, which an override can't change.",
         "tags": [
           "Read2Me.App"
         ]

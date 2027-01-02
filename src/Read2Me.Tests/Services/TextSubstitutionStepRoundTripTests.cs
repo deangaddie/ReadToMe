@@ -15,7 +15,7 @@ namespace Read2Me.Tests.Services
             var config = new ParagraphTtsServiceConfig
             {
                 Name = "Test",
-                Type = ParagraphTtsServiceType.VoxCpm2,
+                Type = ParagraphTtsServiceType.Breeze,
                 SettingsJson = "{}",
                 SubstitutionSteps =
                 [
@@ -50,7 +50,7 @@ namespace Read2Me.Tests.Services
             var config = new ParagraphTtsServiceConfig
             {
                 Name = "Delete",
-                Type = ParagraphTtsServiceType.VoxCpm2,
+                Type = ParagraphTtsServiceType.Breeze,
                 SettingsJson = "{}",
                 SubstitutionSteps =
                 [
@@ -78,7 +78,7 @@ namespace Read2Me.Tests.Services
             var config = new ParagraphTtsServiceConfig
             {
                 Name = "Cascade",
-                Type = ParagraphTtsServiceType.VoxCpm2,
+                Type = ParagraphTtsServiceType.Breeze,
                 SettingsJson = "{}",
                 SubstitutionSteps =
                 [

@@ -17,7 +17,7 @@ import { preflightMessage } from '../../testing/live-messages';
 const COLD: PreflightPlanDto = {
   ready: false,
   toStart: [{ name: 'llama', status: 'Stopped' }],
-  conflicts: [{ name: 'chatterbox', reason: 'GPU: one model at a time' }],
+  conflicts: [{ name: 'audiocpp', reason: 'GPU: one model at a time' }],
 };
 
 let api: { plan: ReturnType<typeof mock>; run: ReturnType<typeof mock> };
@@ -108,7 +108,7 @@ describe('r2m-preflight-sheet', () => {
 
   it('orders the rows conflicts first', () => {
     expect(initialProgress(COLD)).toEqual([
-      { name: 'chatterbox', stage: 'WaitingToStop' },
+      { name: 'audiocpp', stage: 'WaitingToStop' },
       { name: 'llama', stage: 'WaitingToStart' },
     ]);
   });
@@ -116,7 +116,7 @@ describe('r2m-preflight-sheet', () => {
   it('plan phase lists conflicts and services to start with Cancel / Start', async () => {
     const { sheet, buttons, texts } = await mount();
     expect(sheet.querySelector('h2')?.textContent).toBe('Attribution needs AI services');
-    expect(texts('.r2m-preflight-sheet__name')).toEqual(['chatterbox', 'llama']);
+    expect(texts('.r2m-preflight-sheet__name')).toEqual(['audiocpp', 'llama']);
     expect(sheet.querySelector('.r2m-preflight-sheet__reason')?.textContent).toBe(
       'GPU: one model at a time',
     );
@@ -139,7 +139,7 @@ describe('r2m-preflight-sheet', () => {
     expect(sheet.classList.contains('r2m-preflight-sheet--running')).toBe(true);
 
     preflight$.emit(
-      preflightMessage({ kind: 'Stage', run: 'r1', name: 'chatterbox', stage: 'Stopping' }),
+      preflightMessage({ kind: 'Stage', run: 'r1', name: 'audiocpp', stage: 'Stopping' }),
     );
     preflight$.emit(
       preflightMessage({ kind: 'Stage', run: 'other', name: 'llama', stage: 'Failed', error: 'x' }),
@@ -152,7 +152,7 @@ describe('r2m-preflight-sheet', () => {
     expect(rows[1]?.querySelector('.r2m-icon')?.textContent).toBe('schedule');
 
     preflight$.emit(
-      preflightMessage({ kind: 'Stage', run: 'r1', name: 'chatterbox', stage: 'Stopped' }),
+      preflightMessage({ kind: 'Stage', run: 'r1', name: 'audiocpp', stage: 'Stopped' }),
     );
     preflight$.emit(
       preflightMessage({ kind: 'Stage', run: 'r1', name: 'llama', stage: 'Starting' }),
@@ -174,7 +174,7 @@ describe('r2m-preflight-sheet', () => {
     const { sheet, buttons } = await mount();
     buttons()[1]!.click();
     preflight$.emit(
-      preflightMessage({ kind: 'Stage', run: 'r2', name: 'chatterbox', stage: 'Stopping' }),
+      preflightMessage({ kind: 'Stage', run: 'r2', name: 'audiocpp', stage: 'Stopping' }),
     );
     answer({ run: 'r2' });
     await settleMicrotasks();

@@ -620,14 +620,14 @@ namespace Read2Me.Tests.App.SetupCheck
         public async Task Audiocpp_fails_naming_a_model_id_it_does_not_list()
         {
             await AddTtsAsync(AudioCpp, "breeze-q8");
-            await AddVoiceDesignAsync(AudioCpp, "qwen3-design");
+            await AddVoiceDesignAsync(AudioCpp, "breeze-desing");
             _services.StatusByName["audiocpp"] = AiServiceStatus.Ready;
             _http.Models(AudioCpp, "breeze-q8", "breeze-design");
 
             var row = await RowAsync(Container("audiocpp"));
 
             Assert.Equal(SetupCheckResult.Failed, row.Result);
-            Assert.Equal("audiocpp doesn't list qwen3-design", row.Found);
+            Assert.Equal("audiocpp doesn't list breeze-desing", row.Found);
             Assert.Equal("Infra/audiocpp/server.json", row.Fix.Copy);
         }
 
@@ -637,7 +637,7 @@ namespace Read2Me.Tests.App.SetupCheck
             await AddTtsAsync(AudioCpp, "breeze-q8");
             await AddVoiceDesignAsync(AudioCpp, "breeze-design");
             _services.StatusByName["audiocpp"] = AiServiceStatus.Ready;
-            _http.Models(AudioCpp, "breeze-q8", "breeze-design", "voxcpm2");
+            _http.Models(AudioCpp, "breeze-q8", "breeze-design", "another-model");
 
             var row = await RowAsync(Container("audiocpp"));
 

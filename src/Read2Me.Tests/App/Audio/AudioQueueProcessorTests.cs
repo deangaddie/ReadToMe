@@ -43,7 +43,7 @@ namespace Read2Me.Tests.App.Audio
             Speaker: "Jim",
             VoiceInstructions: "whispered",
             RefAudioPath: "/voices/jim/voice.wav",
-            TtsConfig: new ParagraphTtsServiceConfig { Id = 1, Name = "Test", Type = ParagraphTtsServiceType.VoxCpm2, SettingsJson = "{}" },
+            TtsConfig: new ParagraphTtsServiceConfig { Id = 1, Name = "Test", Type = ParagraphTtsServiceType.Breeze, SettingsJson = "{}" },
             TtsSettingsOverrideJson: null,
             MaxAttempts: 1,
             WerThreshold: 0.15,

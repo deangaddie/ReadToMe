@@ -478,17 +478,13 @@ const AUDIOCPP_MODELS_ROUTE = "/proxy/audiocpp/v1/models";
 export const AUDIOCPP_REFERENCE_LIMIT_BYTES = 5 * 1_024 * 1_024;
 const SEED_MAX = 2_147_483_647;
 
-export type AudioCppModelId = "breeze-q8" | "breeze-design" | "voxcpm2" | "chatterbox" | "qwen3-base" | "qwen3-design";
+export type AudioCppModelId = "breeze-q8" | "breeze-design";
 export interface AudioCppModel { readonly id: AudioCppModelId; readonly family: string; readonly task: string; readonly role: string }
 
 /** The default entries of Infra/audiocpp/server.json. Each id fixes the request shape the dashboard sends. */
 export const AUDIOCPP_MODELS: readonly AudioCppModel[] = Object.freeze([
   Object.freeze({ id: "breeze-q8", family: "breeze_tts", task: "clon", role: "Breeze paragraph TTS" }),
-  Object.freeze({ id: "breeze-design", family: "breeze_tts", task: "tts", role: "Breeze voice design" }),
-  Object.freeze({ id: "voxcpm2", family: "voxcpm2", task: "tts", role: "VoxCPM2 paragraph TTS and voice design" }),
-  Object.freeze({ id: "chatterbox", family: "chatterbox", task: "clon", role: "Chatterbox paragraph TTS" }),
-  Object.freeze({ id: "qwen3-base", family: "qwen3_tts", task: "tts", role: "Qwen3 Base paragraph TTS" }),
-  Object.freeze({ id: "qwen3-design", family: "qwen3_tts", task: "vdes", role: "Qwen3 voice design" })
+  Object.freeze({ id: "breeze-design", family: "breeze_tts", task: "tts", role: "Breeze voice design" })
 ] satisfies readonly AudioCppModel[]);
 
 function audioCppModel(id: string | undefined): AudioCppModel | undefined {
@@ -523,10 +519,6 @@ export function parseAudioCppModels(payload: unknown): readonly LlamaModelOption
   return Object.freeze(models);
 }
 
-const AUDIOCPP_LANGUAGES: readonly string[] = Object.freeze([
-  "auto", "english", "chinese", "japanese", "korean", "german", "french", "russian", "portuguese", "spanish", "italian"
-]);
-
 const audioCppFields = Object.freeze([
   Object.freeze({
     key: "model", wireKey: "model", label: "Model", control: "select", group: "common", required: true, initialValue: "",
@@ -535,31 +527,25 @@ const audioCppFields = Object.freeze([
   Object.freeze({ key: "text", wireKey: "input", label: "Text to speak", control: "textarea", group: "common", required: true, initialValue: "", example: SPEECH_EXAMPLE }),
   Object.freeze({
     key: "design_prompt", wireKey: "options.instruction", label: "Design prompt", control: "textarea", group: "common", required: true, initialValue: "",
-    models: Object.freeze(["breeze-design", "qwen3-design"]),
+    models: Object.freeze(["breeze-design"]),
     help: "Describes the voice to design. Sent as options.instruction, with no reference audio.",
     example: "A calm middle-aged British narrator with a warm, measured delivery."
   }),
   Object.freeze({
     key: "instruction", wireKey: "options.instruction", label: "Instruction", control: "text", group: "common", required: false, initialValue: "",
-    models: Object.freeze(["breeze-q8", "voxcpm2"]),
-    help: "Optional. Breeze sends it as options.instruction with guidance_scale 3 (1 without); VoxCPM2 prepends it to the text as (instruction)text.",
+    models: Object.freeze(["breeze-q8"]),
+    help: "Optional. Sent as options.instruction with guidance_scale 3 (1 without).",
     example: "whispering"
   }),
   Object.freeze({
     key: "reference_audio", wireKey: "voice_ref", label: "Reference audio", control: "file", group: "common", required: false, initialValue: null,
-    models: Object.freeze(["breeze-q8", "chatterbox", "qwen3-base", "voxcpm2"]), accept: AUDIO_ACCEPT,
-    help: "Voice-cloning clip, sent inline as base64, up to 5 MiB. Required except for voxcpm2, where it is optional."
+    models: Object.freeze(["breeze-q8"]), accept: AUDIO_ACCEPT,
+    help: "Voice-cloning clip, sent inline as base64, up to 5 MiB."
   }),
   Object.freeze({
     key: "reference_text", wireKey: "reference_text", label: "Reference transcript", control: "textarea", group: "common", required: true, initialValue: "",
-    models: Object.freeze(["breeze-q8", "qwen3-base"]),
+    models: Object.freeze(["breeze-q8"]),
     help: "The exact words spoken in the reference clip.", example: "The quick brown fox jumps over the lazy dog."
-  }),
-  Object.freeze({
-    key: "language", wireKey: "language", label: "Language", control: "select", group: "common", required: true, initialValue: "auto",
-    models: Object.freeze(["qwen3-base", "qwen3-design"]),
-    help: "Sent top-level as a language name; audio.cpp ignores options.language.",
-    options: Object.freeze(AUDIOCPP_LANGUAGES.map((value) => Object.freeze({ value, label: value })))
   }),
   Object.freeze({
     key: "seed", wireKey: "options.seed", label: "Seed", control: "number", group: "advanced", required: false, initialValue: "", min: "0", step: "1",
@@ -576,23 +562,10 @@ function trimmed(values: FormValues, key: string): string {
 }
 
 /** The values the app sends that this console fixes rather than exposes; they mirror the app's setting defaults. */
-export function audioCppFixedValues(model: AudioCppModelId, instructed: boolean): { readonly language?: string; readonly options: Readonly<Record<string, string>> } {
+export function audioCppFixedOptions(model: AudioCppModelId, instructed: boolean): Readonly<Record<string, string>> {
   switch (model) {
-    case "breeze-q8": return { options: { guidance_scale: instructed ? "3" : "1", temperature: "0.9", top_k: "50", top_p: "1" } };
-    case "breeze-design": return { options: { guidance_scale: "3" } };
-    case "voxcpm2": return {
-      options: {
-        guidance_scale: "2", num_inference_steps: "10", min_tokens: "2", max_tokens: "4096",
-        retry_badcase: "true", retry_badcase_max_times: "3", retry_badcase_ratio_threshold: "6"
-      }
-    };
-    // audio.cpp's documented Chatterbox defaults differ from its code, so every knob is explicit.
-    case "chatterbox": return {
-      language: "en",
-      options: { exaggeration: "0.5", guidance_scale: "0.5", temperature: "0.8", min_p: "0.05", top_p: "1", repetition_penalty: "1.2" }
-    };
-    case "qwen3-base":
-    case "qwen3-design": return { options: {} };
+    case "breeze-q8": return { guidance_scale: instructed ? "3" : "1", temperature: "0.9", top_k: "50", top_p: "1" };
+    case "breeze-design": return { guidance_scale: "3" };
   }
 }
 
@@ -601,27 +574,22 @@ export interface AudioCppSpeechRequest {
   readonly input: string;
   readonly voice_ref?: { readonly type: "base64"; readonly data: string };
   readonly reference_text?: string;
-  readonly language?: string;
   readonly options: Readonly<Record<string, string>>;
 }
 
-/** Builds the per-family request shape documented in Infra/README.md, "audio.cpp (TTS)". */
+/** Builds the per-model request shape documented in Infra/README.md, "audio.cpp (TTS)". */
 export function buildAudioCppRequest(model: AudioCppModelId, values: FormValues, voiceRef: string | undefined, seed: string): AudioCppSpeechRequest {
   const text = stringValue(values, "text") ?? "";
-  const instruction = model === "breeze-design" || model === "qwen3-design" ? trimmed(values, "design_prompt")
-    : model === "breeze-q8" || model === "voxcpm2" ? trimmed(values, "instruction") : "";
-  const fixed = audioCppFixedValues(model, instruction !== "");
-  const options: Record<string, string> = { ...fixed.options };
-  if (instruction !== "" && model !== "voxcpm2") options.instruction = instruction;
+  const instruction = trimmed(values, model === "breeze-design" ? "design_prompt" : "instruction");
+  const options: Record<string, string> = { ...audioCppFixedOptions(model, instruction !== "") };
+  if (instruction !== "") options.instruction = instruction;
   options.seed = seed;
-  const language = model === "qwen3-base" || model === "qwen3-design" ? stringValue(values, "language") : fixed.language;
-  const referenceText = model === "breeze-q8" || model === "qwen3-base" ? stringValue(values, "reference_text") : undefined;
+  const referenceText = model === "breeze-q8" ? stringValue(values, "reference_text") : undefined;
   return {
     model,
-    input: model === "voxcpm2" && instruction !== "" ? `(${instruction})${text}` : text,
+    input: text,
     ...(voiceRef === undefined ? {} : { voice_ref: { type: "base64" as const, data: voiceRef } }),
     ...(referenceText === undefined ? {} : { reference_text: referenceText }),
-    ...(language === undefined ? {} : { language }),
     options
   };
 }
@@ -636,7 +604,7 @@ function validateAudioCpp(values: FormValues): ValidationResult {
     const value = values[field.key] ?? null;
     if (field.control === "file") {
       if (!(value instanceof File) || value.size === 0) {
-        if (model !== "voxcpm2") errors[field.key] = "Choose a reference audio file.";
+        errors[field.key] = "Choose a reference audio file.";
       } else if (value.size > AUDIOCPP_REFERENCE_LIMIT_BYTES) {
         errors[field.key] = "Choose a reference audio file of 5 MiB or less.";
       } else if (!isDocumentedAudioFile(value)) {
@@ -659,9 +627,8 @@ function summarizeAudioCpp(values: FormValues): readonly InputSummaryItem[] {
   }));
   if (model !== undefined) {
     const instructed = model === "breeze-q8" && trimmed(values, "instruction") !== "";
-    const fixed = audioCppFixedValues(model, instructed);
-    const shown = [...(fixed.language === undefined ? [] : [`language: ${fixed.language}`]), ...Object.entries(fixed.options).map(([key, value]) => `${key}: ${value}`)];
-    items.push(Object.freeze({ label: "Fixed request values", value: shown.length === 0 ? "None" : shown.join(" · ") }));
+    const fixed = Object.entries(audioCppFixedOptions(model, instructed)).map(([key, value]) => `${key}: ${value}`);
+    items.push(Object.freeze({ label: "Fixed request values", value: fixed.join(" · ") }));
   }
   return Object.freeze(items);
 }

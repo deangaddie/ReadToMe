@@ -31,7 +31,7 @@ namespace Read2Me.Tests.Services.Audio
         {
             Id = 1,
             Name = "Test",
-            Type = ParagraphTtsServiceType.VoxCpm2,
+            Type = ParagraphTtsServiceType.Breeze,
             SettingsJson = "{}"
         };
 
@@ -500,7 +500,7 @@ namespace Read2Me.Tests.Services.Audio
             public override Task<AudioProcessingSettings> GetAsync() =>
                 Task.FromResult(new AudioProcessingSettings(
                     _ffmpegPath, _werThreshold,
-                    SentenceSplitEnabled: false, ChunkPauseMs: 300,
+                    ChunkPauseMs: 300,
                     VolumePauseMs: 4000, PartPauseMs: 3000, ChapterPauseMs: 2500,
                     ParagraphPauseMs: 800, PauseMs: 500, AudioMaxAttempts: _audioMaxAttempts));
         }

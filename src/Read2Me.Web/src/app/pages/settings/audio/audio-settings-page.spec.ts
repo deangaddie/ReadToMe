@@ -31,7 +31,6 @@ function full(overrides: Partial<AudioProcessingFullResponse> = {}): AudioProces
   return {
     ffmpegPath: 'D:\\ffmpeg\\bin\\ffmpeg.exe',
     werThreshold: 0.15,
-    sentenceSplitEnabled: false,
     chunkPauseMs: 300,
     audioMaxAttempts: 1,
     pauses: { volumeMs: 4000, partMs: 3000, chapterMs: 2500, paragraphMs: 800, pauseMs: 500 },

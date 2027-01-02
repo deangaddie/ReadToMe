@@ -12,7 +12,7 @@ import { FakeTimers } from '../../testing/fake-timers';
 import { ERROR_ANNOUNCE_DELAY_MS } from './field';
 
 const SCHEMA: SettingsSchema = {
-  type: 'VoxCpm2',
+  type: 'Breeze',
   fields: [
     {
       key: 'cfg',

@@ -76,15 +76,7 @@ namespace Read2Me.Services
 
             var breezeTts = NewParagraphTts("Breeze (audio.cpp)", ParagraphTtsServiceType.Breeze,
                 BreezeParagraphTtsSettings.Recommended with { BaseUrl = AudioCppUrl });
-            var voxCpm2Tts = NewParagraphTts("VoxCPM2 (audio.cpp)", ParagraphTtsServiceType.VoxCpm2,
-                VoxCpm2ParagraphTtsSettings.Recommended with
-                {
-                    BaseUrl = AudioCppUrl,
-                    MaxChunkChars = 1500,
-                    CarrierPrefixEnabled = true,
-                    CarrierMaxTargetChars = 20,
-                });
-            db.ParagraphTtsServiceConfigs.AddRange(breezeTts, voxCpm2Tts);
+            db.ParagraphTtsServiceConfigs.Add(breezeTts);
 
             var breezeDesign = new VoiceDesignServiceConfig
             {
@@ -93,14 +85,7 @@ namespace Read2Me.Services
                 SettingsJson = JsonSerializer.Serialize(
                     BreezeVoiceDesignSettings.Recommended with { BaseUrl = AudioCppUrl }),
             };
-            var voxCpm2Design = new VoiceDesignServiceConfig
-            {
-                Name = "VoxCPM2 (audio.cpp)",
-                Type = VoiceDesignServiceType.VoxCpm2,
-                SettingsJson = JsonSerializer.Serialize(
-                    VoxCpm2VoiceDesignSettings.Recommended with { BaseUrl = AudioCppUrl }),
-            };
-            db.VoiceDesignServiceConfigs.AddRange(breezeDesign, voxCpm2Design);
+            db.VoiceDesignServiceConfigs.Add(breezeDesign);
 
             var whisper = new TranscriptionServiceConfig
             {

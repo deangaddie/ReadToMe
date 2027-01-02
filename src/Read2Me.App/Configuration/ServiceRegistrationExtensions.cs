@@ -190,8 +190,6 @@ public static class ServiceRegistrationExtensions
         services.AddScoped<IVoiceDesignClientResolver, VoiceDesignClientResolver>();
         services.AddScoped<VoiceAudioGenerator>();
         services.AddScoped<IVoiceAudioGenerator>(sp => sp.GetRequiredService<VoiceAudioGenerator>());
-        services.AddKeyedScoped<IVoiceDesignClient, VoxCpm2VoiceDesignClient>(Read2Me.AppData.Entities.VoiceDesignServiceType.VoxCpm2);
-        services.AddKeyedScoped<IVoiceDesignClient, Qwen3VoiceDesignClient>(Read2Me.AppData.Entities.VoiceDesignServiceType.Qwen3);
         services.AddKeyedScoped<IVoiceDesignClient, BreezeVoiceDesignClient>(Read2Me.AppData.Entities.VoiceDesignServiceType.Breeze);
         services.AddScoped<Read2Me.Core.Audio.IAudioPipeline, FileAudioPipeline>();
         // The arriving half of the Voice audio ordering rule: it needs the pipeline above, which is
@@ -202,9 +200,6 @@ public static class ServiceRegistrationExtensions
         services.AddScoped<IAudioResultRecorder, AudioResultRecorder>();
         services.AddScoped<VoiceDesignPromptService>();
         services.AddScoped<IParagraphTtsClientResolver, ParagraphTtsClientResolver>();
-        services.AddKeyedScoped<IParagraphTtsClient, VoxCpm2ParagraphTtsClient>(Read2Me.AppData.Entities.ParagraphTtsServiceType.VoxCpm2);
-        services.AddKeyedScoped<IParagraphTtsClient, ChatterboxParagraphTtsClient>(Read2Me.AppData.Entities.ParagraphTtsServiceType.Chatterbox);
-        services.AddKeyedScoped<IParagraphTtsClient, Qwen3ParagraphTtsClient>(Read2Me.AppData.Entities.ParagraphTtsServiceType.Qwen3Base);
         services.AddKeyedScoped<IParagraphTtsClient, BreezeParagraphTtsClient>(Read2Me.AppData.Entities.ParagraphTtsServiceType.Breeze);
         // audio.cpp TTS runtime: the gate is a singleton so its per-endpoint locks span every scope.
         services.AddHttpClient(AudioCppClient.HttpClientName, c => c.Timeout = AudioCppClient.HttpTimeout);

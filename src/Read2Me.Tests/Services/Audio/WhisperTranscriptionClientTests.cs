@@ -66,121 +66,6 @@ namespace Read2Me.Tests.Services.Audio
             AssertWhisperCppControls(strContent, "test.wav");
         }
 
-        [Fact]
-        public async Task TranscribeWithWordTimestamps_PostsWhisperCppContract_NormalizesWords()
-        {
-            _httpFactory.Response = new HttpResponseMessage(HttpStatusCode.OK)
-            {
-                Content = new StringContent("""
-                    {
-                      "text": "hello world again",
-                      "segments": [
-                        { "words": [
-                            { "word": " hello", "start": 0.0, "end": 0.4 },
-                            { "word": " ,", "start": 0.41, "end": 0.45 },
-                            { "word": " world", "start": 0.5, "end": 0.9 }
-                        ] },
-                        { "words": [
-                            { "word": " again", "start": 1.2, "end": 1.6 }
-                        ] }
-                      ]
-                    }
-                    """)
-            };
-
-            var config = new TranscriptionServiceConfig { SettingsJson = "{\"BaseUrl\":\"http://test\"}" };
-            var words = await _sut.TranscribeWithWordTimestampsAsync(config, new MemoryStream([1]), "test.wav");
-
-            Assert.EndsWith("/inference", _httpFactory.LastRequest?.RequestUri?.ToString() ?? "");
-            Assert.IsType<MultipartFormDataContent>(_httpFactory.LastRequest?.Content);
-            AssertWhisperCppControls(_httpFactory.LastRequestContent ?? "", "test.wav");
-
-            Assert.Equal(3, words.Count);
-            Assert.Equal(new TranscribedWord("hello,", 0.0, 0.45), words[0]);
-            Assert.Equal(new TranscribedWord("world", 0.5, 0.9), words[1]);
-            Assert.Equal(new TranscribedWord("again", 1.2, 1.6), words[2]);
-        }
-
-        [Fact]
-        public async Task TranscribeWithWordTimestamps_EmptyTranscriptWithoutWords_ReturnsEmpty()
-        {
-            _httpFactory.Response = new HttpResponseMessage(HttpStatusCode.OK)
-            {
-                Content = new StringContent("""
-                    { "text": "", "segments": [ { "text": "no words here" }, { "words": [] } ] }
-                    """)
-            };
-
-            var config = new TranscriptionServiceConfig { SettingsJson = "{\"BaseUrl\":\"http://test\"}" };
-            var words = await _sut.TranscribeWithWordTimestampsAsync(config, new MemoryStream([1]), "test.wav");
-
-            Assert.Empty(words);
-        }
-
-        [Fact]
-        public async Task TranscribeWithWordTimestamps_NonEmptyTranscriptWithoutWords_Throws()
-        {
-            _httpFactory.Response = new HttpResponseMessage(HttpStatusCode.OK)
-            {
-                Content = new StringContent("""{ "text": "hello" }""")
-            };
-
-            var config = new TranscriptionServiceConfig { SettingsJson = "{\"BaseUrl\":\"http://test\"}" };
-            await Assert.ThrowsAsync<InvalidDataException>(
-                () => _sut.TranscribeWithWordTimestampsAsync(config, new MemoryStream([1]), "test.wav"));
-        }
-
-        [Theory]
-        [InlineData("{ \"text\": \"hello\", \"segments\": [{ \"words\": [{ \"word\": \"hello\", \"start\": 1.0, \"end\": 0.5 }] }] }")]
-        [InlineData("{ \"text\": \"hello world\", \"segments\": [{ \"words\": [{ \"word\": \"hello\", \"start\": 1.0, \"end\": 1.5 }, { \"word\": \"world\", \"start\": 0.9, \"end\": 1.2 }] }] }")]
-        [InlineData("{ \"text\": \"hello\", \"segments\": [{ \"words\": [{ \"word\": \"hello\", \"start\": 0.0 }] }] }")]
-        public async Task TranscribeWithWordTimestamps_InvalidOrDescendingTiming_Throws(string responseBody)
-        {
-            _httpFactory.Response = new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(responseBody) };
-            var config = new TranscriptionServiceConfig { SettingsJson = "{\"BaseUrl\":\"http://test\"}" };
-
-            await Assert.ThrowsAsync<InvalidDataException>(
-                () => _sut.TranscribeWithWordTimestampsAsync(config, new MemoryStream([1]), "test.wav"));
-        }
-
-        [Fact]
-        public async Task TranscribeWithWordTimestamps_LeadingPunctuation_Throws()
-        {
-            _httpFactory.Response = new HttpResponseMessage(HttpStatusCode.OK)
-            {
-                Content = new StringContent("""{ "text": "hello", "segments": [{ "words": [{ "word": "!", "start": 0, "end": 0.1 }] }] }""")
-            };
-            var config = new TranscriptionServiceConfig { SettingsJson = "{\"BaseUrl\":\"http://test\"}" };
-
-            await Assert.ThrowsAsync<InvalidDataException>(
-                () => _sut.TranscribeWithWordTimestampsAsync(config, new MemoryStream([1]), "test.wav"));
-        }
-
-        [Fact]
-        public async Task TranscribeWithWordTimestamps_WhitespaceOnlyTokenWithoutTiming_IsOmitted()
-        {
-            _httpFactory.Response = new HttpResponseMessage(HttpStatusCode.OK)
-            {
-                Content = new StringContent("""{ "text": "hello", "segments": [{ "words": [{ "word": "   " }, { "word": " hello", "start": 0, "end": 0.4 }] }] }""")
-            };
-            var config = new TranscriptionServiceConfig { SettingsJson = "{\"BaseUrl\":\"http://test\"}" };
-
-            var words = await _sut.TranscribeWithWordTimestampsAsync(config, new MemoryStream([1]), "test.wav");
-
-            Assert.Equal([new TranscribedWord("hello", 0, 0.4)], words);
-        }
-
-        [Fact]
-        public async Task TranscribeWithWordTimestamps_ManagedServiceFailure_ThrowsServiceUnavailable()
-        {
-            _reporter.Managed = true;
-            _httpFactory.Response = new HttpResponseMessage(HttpStatusCode.InternalServerError);
-            var config = new TranscriptionServiceConfig { SettingsJson = "{\"BaseUrl\":\"http://localhost:9000\"}" };
-
-            await Assert.ThrowsAsync<Read2Me.Services.Health.AiServiceUnavailableException>(
-                () => _sut.TranscribeWithWordTimestampsAsync(config, new MemoryStream([1]), "a.wav"));
-        }
-
         private class FakeHttpClientFactory : IHttpClientFactory
         {
             public HttpResponseMessage? Response { get; set; }
@@ -210,11 +95,10 @@ namespace Read2Me.Tests.Services.Audio
             Assert.Contains("verbose_json", content);
             Assert.Contains("name=language", content);
             Assert.Contains("en", content);
-            Assert.Contains("name=token_timestamps", content);
-            Assert.Contains("true", content);
-            Assert.Contains("name=max_len", content);
-            Assert.Contains("1", content);
-            Assert.Contains("name=split_on_word", content);
+            // Word timing split the transcript into one-word segments; nothing reads it.
+            Assert.DoesNotContain("token_timestamps", content);
+            Assert.DoesNotContain("max_len", content);
+            Assert.DoesNotContain("split_on_word", content);
         }
     }
 }

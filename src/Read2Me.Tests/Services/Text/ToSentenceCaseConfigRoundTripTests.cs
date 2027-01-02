@@ -15,7 +15,7 @@ namespace Read2Me.Tests.Services.Text
             var config = new ParagraphTtsServiceConfig
             {
                 Name = "Test",
-                Type = ParagraphTtsServiceType.VoxCpm2,
+                Type = ParagraphTtsServiceType.Breeze,
                 SettingsJson = "{}",
                 ToSentenceCaseConfig = new ToSentenceCaseConfig
                 {
@@ -49,7 +49,7 @@ namespace Read2Me.Tests.Services.Text
             var config = new ParagraphTtsServiceConfig
             {
                 Name = "Cascade",
-                Type = ParagraphTtsServiceType.VoxCpm2,
+                Type = ParagraphTtsServiceType.Breeze,
                 SettingsJson = "{}",
                 ToSentenceCaseConfig = new ToSentenceCaseConfig
                 {

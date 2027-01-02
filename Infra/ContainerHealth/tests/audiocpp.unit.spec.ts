@@ -51,7 +51,7 @@ async function run(formValues: FormValues, options: { loaded?: string; speech?: 
 }
 
 async function failure(formValues: FormValues, speech: () => Response): Promise<ServiceFailure> {
-  const error = await run(formValues, { loaded: "chatterbox", speech }).then(() => undefined, (caught: unknown) => caught);
+  const error = await run(formValues, { loaded: "breeze-q8", speech }).then(() => undefined, (caught: unknown) => caught);
   if (!(error instanceof ServiceFailure)) throw new Error(`Expected a ServiceFailure, got ${String(error)}`);
   return error;
 }
@@ -64,37 +64,35 @@ test("one model select drives which fields each model takes", () => {
   expect(adapter.fields.map(({ key, group, models }) => [key, group, models ?? "all"])).toEqual([
     ["model", "common", "all"],
     ["text", "common", "all"],
-    ["design_prompt", "common", ["breeze-design", "qwen3-design"]],
-    ["instruction", "common", ["breeze-q8", "voxcpm2"]],
-    ["reference_audio", "common", ["breeze-q8", "chatterbox", "qwen3-base", "voxcpm2"]],
-    ["reference_text", "common", ["breeze-q8", "qwen3-base"]],
-    ["language", "common", ["qwen3-base", "qwen3-design"]],
+    ["design_prompt", "common", ["breeze-design"]],
+    ["instruction", "common", ["breeze-q8"]],
+    ["reference_audio", "common", ["breeze-q8"]],
+    ["reference_text", "common", ["breeze-q8"]],
     ["seed", "advanced", "all"]
   ]);
-  expect(AUDIOCPP_MODELS.map(({ id }) => id)).toEqual(["breeze-q8", "breeze-design", "voxcpm2", "chatterbox", "qwen3-base", "qwen3-design"]);
-  expect(adapter.fields.find(({ key }) => key === "language")?.options?.map(({ value }) => value))
-    .toEqual(["auto", "english", "chinese", "japanese", "korean", "german", "french", "russian", "portuguese", "spanish", "italian"]);
+  expect(AUDIOCPP_MODELS.map(({ id }) => id)).toEqual(["breeze-q8", "breeze-design"]);
 });
 
 test("the live model list is cross-checked against the fixed table", () => {
   const options = parseAudioCppModels({ object: "list", data: [
     { id: "breeze-q8", family: "breeze_tts", task: "clon", loaded: true },
-    { id: "voxcpm2", family: "voxcpm2", task: "tts", loaded: false },
-    { id: "chatterbox", family: "qwen3_tts", task: "tts", loaded: false },
     { id: "kokoro", family: "kokoro", task: "tts", loaded: false }
   ] });
   expect(options?.map(({ id, state, runnable }) => [id, state, runnable])).toEqual([
     ["breeze-q8", "loaded", true],
     ["breeze-design", "unconfigured", false],
-    ["voxcpm2", "unloaded", true],
-    ["chatterbox", "unknown", false],
-    ["qwen3-base", "unconfigured", false],
-    ["qwen3-design", "unconfigured", false],
     ["kokoro", "unknown", false]
   ]);
   expect(options?.[0]?.label).toBe("breeze-q8 — Loaded · Breeze paragraph TTS");
   expect(options?.[1]?.label).toBe("breeze-design — Not configured");
-  expect(options?.[3]?.label).toBe("chatterbox — Unexpected qwen3_tts/tts");
+  const other = parseAudioCppModels({ object: "list", data: [
+    { id: "breeze-q8", family: "breeze_tts", task: "clon", loaded: false },
+    { id: "breeze-design", family: "kokoro", task: "tts", loaded: false }
+  ] });
+  expect(other?.map(({ state, runnable, label }) => [state, runnable, label])).toEqual([
+    ["unloaded", true, "breeze-q8 — Not loaded · Breeze paragraph TTS"],
+    ["unknown", false, "breeze-design — Unexpected kokoro/tts"]
+  ]);
   for (const malformed of [{}, { object: "list", data: [{ id: "breeze-q8" }] }, { object: "list", data: [{ id: "", loaded: true }] }]) {
     expect(parseAudioCppModels(malformed)).toBeUndefined();
   }
@@ -105,22 +103,20 @@ test("validation follows the selected model and ignores fields it does not take"
   const errorsFor = (overrides: Record<string, string>) => Object.fromEntries(Object.entries(adapter.validate(values(overrides)).errors).filter(([, message]) => message !== undefined));
   expect(errorsFor({ model: "breeze-q8" })).toEqual({ text: "Enter text to speak.", reference_audio: "Choose a reference audio file.", reference_text: "Enter reference transcript." });
   expect(errorsFor({ model: "breeze-design", text: "hi" })).toEqual({ design_prompt: "Enter design prompt." });
-  expect(errorsFor({ model: "chatterbox", text: "hi" })).toEqual({ reference_audio: "Choose a reference audio file." });
-  expect(Object.values(adapter.validate(values({ model: "voxcpm2", text: "hi" })).errors).filter(Boolean)).toEqual([]);
-  expect(Object.values(adapter.validate(values({ model: "qwen3-design", text: "hi", design_prompt: "calm" })).errors).filter(Boolean)).toEqual([]);
+  expect(Object.values(adapter.validate(values({ model: "breeze-design", text: "hi", design_prompt: "calm" })).errors).filter(Boolean)).toEqual([]);
 
   const oversized = reference("big.wav", "audio/wav", new Uint8Array(AUDIOCPP_REFERENCE_LIMIT_BYTES + 1));
-  expect(adapter.validate(values({ model: "voxcpm2", text: "hi", reference_audio: oversized })).errors.reference_audio).toBe("Choose a reference audio file of 5 MiB or less.");
-  const flac = adapter.validate(values({ model: "chatterbox", text: "hi", reference_audio: reference("voice.flac", "audio/flac") }));
+  expect(adapter.validate(values({ model: "breeze-q8", text: "hi", reference_audio: oversized })).errors.reference_audio).toBe("Choose a reference audio file of 5 MiB or less.");
+  const flac = adapter.validate(values({ model: "breeze-q8", text: "hi", reference_audio: reference("voice.flac", "audio/flac") }));
   expect(flac.errors.reference_audio).toBeUndefined();
   expect(flac.warnings.reference_audio).toMatch(/WAV and MP3 are the documented inputs/u);
 
-  expect(adapter.validate(values({ model: "voxcpm2", text: "hi", seed: "1.5" })).errors.seed).toBe("Enter a whole number.");
-  expect(adapter.validate(values({ model: "voxcpm2", text: "hi", seed: "2147483648" })).errors.seed).toBe("Enter a seed from 0 to 2147483647.");
-  expect(adapter.validate(values({ model: "voxcpm2", text: "hi", seed: "42" })).errors.seed).toBeUndefined();
+  expect(adapter.validate(values({ model: "breeze-design", text: "hi", seed: "1.5" })).errors.seed).toBe("Enter a whole number.");
+  expect(adapter.validate(values({ model: "breeze-design", text: "hi", seed: "2147483648" })).errors.seed).toBe("Enter a seed from 0 to 2147483647.");
+  expect(adapter.validate(values({ model: "breeze-design", text: "hi", seed: "42" })).errors.seed).toBeUndefined();
 });
 
-test("each model sends its family's request shape with the app's fixed values", async () => {
+test("each model sends its request shape with the app's fixed values", async () => {
   const random = String(Math.floor(0.5 * 2_147_483_647));
   const clone = { reference_audio: reference(), reference_text: "spoken words" };
 
@@ -134,30 +130,18 @@ test("each model sends its family's request shape with the app's fixed values", 
   expect((await run(values({ model: "breeze-design", text: "Sample.", design_prompt: "A calm narrator", ...clone }))).body).toEqual({
     model: "breeze-design", input: "Sample.", options: { guidance_scale: "3", instruction: "A calm narrator", seed: random }
   });
-  const vox = { guidance_scale: "2", num_inference_steps: "10", min_tokens: "2", max_tokens: "4096", retry_badcase: "true", retry_badcase_max_times: "3", retry_badcase_ratio_threshold: "6", seed: "7" };
-  expect((await run(values({ model: "voxcpm2", text: "Hello.", instruction: "whispering", seed: "7" }))).body).toEqual({ model: "voxcpm2", input: "(whispering)Hello.", options: vox });
-  expect((await run(values({ model: "voxcpm2", text: "Hello.", reference_audio: reference(), seed: "7" }))).body).toEqual({
-    model: "voxcpm2", input: "Hello.", voice_ref: { type: "base64", data: REFERENCE_BASE64 }, options: vox
-  });
-  expect((await run(values({ model: "chatterbox", text: "Hello.", ...clone, instruction: "ignored" }))).body).toEqual({
-    model: "chatterbox", input: "Hello.", voice_ref: { type: "base64", data: REFERENCE_BASE64 }, language: "en",
-    options: { exaggeration: "0.5", guidance_scale: "0.5", temperature: "0.8", min_p: "0.05", top_p: "1", repetition_penalty: "1.2", seed: random }
-  });
-  expect((await run(values({ model: "qwen3-base", text: "Hello.", language: "english", ...clone }))).body).toEqual({
-    model: "qwen3-base", input: "Hello.", voice_ref: { type: "base64", data: REFERENCE_BASE64 }, reference_text: "spoken words", language: "english",
-    options: { seed: random }
-  });
-  expect((await run(values({ model: "qwen3-design", text: "Sample.", design_prompt: "A bright voice", ...clone }))).body).toEqual({
-    model: "qwen3-design", input: "Sample.", language: "auto", options: { instruction: "A bright voice", seed: random }
+  // A field the model does not show is never sent, whatever it still holds.
+  expect((await run(values({ model: "breeze-q8", text: "Hello.", design_prompt: "ignored", seed: "7", ...clone }))).body.options).toEqual({
+    guidance_scale: "1", temperature: "0.9", top_k: "50", top_p: "1", seed: "7"
   });
 });
 
 test("a model that is not loaded runs as a switch, a loaded one as a plain request", async () => {
-  const form = values({ model: "voxcpm2", text: "Hello." });
+  const form = values({ model: "breeze-design", text: "Hello.", design_prompt: "calm" });
   const switched = await run(form, { loaded: "breeze-q8" });
-  expect(switched.progress[0]).toEqual({ kind: "phase", phase: "switch", status: "started", message: "Switching audio.cpp to voxcpm2 and generating; the first request after a switch takes 9–31 s." });
-  expect(switched.execution.diagnostic).toContain("Loaded check: voxcpm2 not loaded");
-  const resident = await run(form, { loaded: "voxcpm2" });
+  expect(switched.progress[0]).toEqual({ kind: "phase", phase: "switch", status: "started", message: "Switching audio.cpp to breeze-design and generating; the first request after a switch takes 9–31 s." });
+  expect(switched.execution.diagnostic).toContain("Loaded check: breeze-design not loaded");
+  const resident = await run(form, { loaded: "breeze-design" });
   expect(resident.progress[0]).toMatchObject({ phase: "request", status: "started", message: "Sending the speech request." });
   expect(resident.execution.result).toMatchObject({ kind: "audio", mediaType: "audio/wav", filename: expect.stringMatching(/^read2me-audiocpp-\d{8}T\d{6}Z\.wav$/u) });
 
@@ -168,13 +152,13 @@ test("a model that is not loaded runs as a switch, a loaded one as a plain reque
 });
 
 test("the reference clip never enters the diagnostic", async () => {
-  const { execution } = await run(values({ model: "chatterbox", text: "Hello.", reference_audio: reference("clip.wav") }), { loaded: "chatterbox" });
+  const { execution } = await run(values({ model: "breeze-q8", text: "Hello.", reference_text: "spoken words", reference_audio: reference("clip.wav") }), { loaded: "breeze-q8" });
   expect(execution.diagnostic).not.toContain(REFERENCE_BASE64);
   expect(execution.diagnostic).toContain(`[clip.wav · ${buildWav().byteLength} bytes]`);
 });
 
 test("503 server_busy is Busy, not a failure, and other errors keep their categories", async () => {
-  const form = values({ model: "chatterbox", text: "Hello.", reference_audio: reference() });
+  const form = values({ model: "breeze-q8", text: "Hello.", reference_text: "spoken words", reference_audio: reference() });
   const busy = await failure(form, () => json({ error: { message: "every loaded model is busy; retry later", type: "server_busy" } }, 503));
   expect(busy).toMatchObject({ category: "busy", status: 503, serviceMessage: "every loaded model is busy; retry later" });
 
@@ -189,15 +173,14 @@ test("503 server_busy is Busy, not a failure, and other errors keep their catego
 test("a Busy run settles as its own neutral outcome", async () => {
   const busyAdapter = { ...adapter, execute: async () => { throw new ServiceFailure({ category: "busy", message: "audio.cpp is generating with another model; run again when it finishes.", status: 503, diagnostic: "503" }); } };
   const controller = new DetailRunController(busyAdapter);
-  await controller.submit(values({ model: "voxcpm2", text: "Hello." }));
+  await controller.submit(values({ model: "breeze-design", text: "Hello.", design_prompt: "calm" }));
   expect(controller.snapshot.status).toBe("busy");
   expect(controller.snapshot.history[0]).toMatchObject({ outcome: "busy", title: "Busy", failureCategory: "busy", message: "audio.cpp is generating with another model; run again when it finishes." });
 });
 
 test("the input summary shows only the model's fields, a random seed, and the fixed values", () => {
-  const summary = adapter.summarizeInput(values({ model: "chatterbox", text: "Hello.", reference_audio: reference("clip.wav"), design_prompt: "hidden" }));
-  expect(summary.map(({ label }) => label)).toEqual(["Model", "Text to speak", "Reference audio", "Seed", "Fixed request values"]);
+  const summary = adapter.summarizeInput(values({ model: "breeze-q8", text: "Hello.", reference_text: "spoken words", reference_audio: reference("clip.wav"), design_prompt: "hidden" }));
+  expect(summary.map(({ label }) => label)).toEqual(["Model", "Text to speak", "Instruction", "Reference audio", "Reference transcript", "Seed", "Fixed request values"]);
   expect(summary.find(({ label }) => label === "Seed")?.value).toBe("Random for this run");
-  expect(summary.at(-1)?.value).toBe("language: en · exaggeration: 0.5 · guidance_scale: 0.5 · temperature: 0.8 · min_p: 0.05 · top_p: 1 · repetition_penalty: 1.2");
-  expect(adapter.summarizeInput(values({ model: "qwen3-base", seed: "9" })).find(({ label }) => label === "Fixed request values")?.value).toBe("None");
+  expect(summary.at(-1)?.value).toBe("guidance_scale: 1 · temperature: 0.9 · top_k: 50 · top_p: 1");
 });

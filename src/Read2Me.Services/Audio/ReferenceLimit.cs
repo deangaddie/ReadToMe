@@ -16,10 +16,8 @@ namespace Read2Me.Services.Audio
 
     /// <summary>
     /// The <b>Reference Limit</b> (glossary <c>context/voice-rules.md</c>): the one app-wide bound on a
-    /// Voice's reference audio, the tightest across every supported TTS provider. It is not per
-    /// provider, because a Voice outlives the active provider. The hard limit pairs with the VoxCPM2
-    /// session option <c>voxcpm2.audiovae_encoder_sample_capacity</c> (30 s) in audio.cpp's
-    /// <c>server.json</c>; raise one and the other must follow.
+    /// Voice's reference audio. It is not per provider, because a Voice outlives the active provider.
+    /// The 5 MiB bound is audio.cpp's cap on audio sent inline in a request; the 30 s is our own choice.
     /// <para>
     /// Enforced where a reference is made — upload and voice design, both of which store through
     /// <see cref="FileAudioPipeline.StoreAsync"/> — and never by trimming, because trimming the audio

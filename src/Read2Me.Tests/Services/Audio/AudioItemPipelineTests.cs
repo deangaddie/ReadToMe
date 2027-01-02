@@ -123,11 +123,6 @@ namespace Read2Me.Tests.Services.Audio
                 if (ThrowMessage is not null) throw new InvalidOperationException(ThrowMessage);
                 return Task.FromResult(Transcript);
             }
-
-            public Task<IReadOnlyList<TranscribedWord>> TranscribeWithWordTimestampsAsync(
-                TranscriptionServiceConfig config, Stream audio, string fileName,
-                CancellationToken ct = default) =>
-                Task.FromResult<IReadOnlyList<TranscribedWord>>([]);
         }
 
         private sealed class FakeTranscriptionResolver(ITranscriptionClient client) : ITranscriptionClientResolver
@@ -166,7 +161,7 @@ namespace Read2Me.Tests.Services.Audio
 
         private static readonly ParagraphTtsServiceConfig TtsConfig = new()
         {
-            Id = 1, Name = "Test", Type = ParagraphTtsServiceType.VoxCpm2, SettingsJson = "{}"
+            Id = 1, Name = "Test", Type = ParagraphTtsServiceType.Breeze, SettingsJson = "{}"
         };
 
         private static readonly TranscriptionServiceConfig TranscriptionConfig = new()
