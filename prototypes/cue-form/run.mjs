@@ -16,6 +16,7 @@ for (const [id, f] of Object.entries(WHISPER)) for (const k in f) for (const g o
 for (const [id, c] of Object.entries(NEUTRAL)) { add('neutral', id, 'nothing', null, 1, S); add('neutral', id, 'nothing', null, 0, S); add('neutral', id, 'light', c, 2, S); add('neutral', id, 'light', c, 3, S); }
 for (const [id, t] of Object.entries(TURNS)) for (const k of ['one', 'turn']) add('turn', id, k, t[k], 3, S);
 for (const [id, f] of Object.entries(FORMS)) for (const k of ['voice', 'asif', 'scene']) for (const g of [2, 2.5, 4]) add('guidance', id, k, f[k], g, S);
+for (const [id, f] of Object.entries(FORMS)) add('guidance', id, 'sentence', f.sentence, 4, S); // added after round 1
 const base = (await api('/api/settings/paragraph-tts'))[0], pin = o => api(`/api/settings/paragraph-tts/${base.id}`, { ...base, settingsJson: JSON.stringify({ ...JSON.parse(base.settingsJson), ...o }) }, 'PUT');
 const done = existsSync(OUT + 'clips.json') ? JSON.parse(readFileSync(OUT + 'clips.json', 'utf8')) : [];
 const batches = {}; for (const j of jobs) { j.file = `${j.id}-${j.form}-g${j.g}-${j.seed}.wav`; if (!done.some(d => d.file === j.file)) (batches[[j.round, j.form, j.g, j.seed]] ??= []).push(j); }
