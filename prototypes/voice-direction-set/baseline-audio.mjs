@@ -8,7 +8,7 @@ const pin = async (area, seed) => { const c = (await api(`/api/settings/${area}`
 await pin('voice-design', VOICE_SEED);
 const wanted = new Set(set.flatMap(s => s.lines.map(l => l.speaker))), voices = [];
 for (const b of books) for (const c of await api(`/api/projects/${b}/characters`)) { if (!wanted.has(c.name)) continue;
-  for (const v of await api(`/api/projects/${b}/characters/${c.id}/voices`)) { let d = v;
+  for (const v of (await api(`/api/projects/${b}/characters/${c.id}/voices`)).voices) { let d = v;
     if (!d.audioFileName) d = await api(`/api/projects/${b}/characters/${c.id}/voices/${v.id}/generate-audio`, {}).then(() => api(`/api/projects/${b}/voices/${v.id}`));
     const f = `voices/${c.name.replace(/\W+/g, '-')}-${v.name.replace(/\W+/g, '-')}.wav`; copyFileSync(`${WS}/${b}/${d.audioFileName}`, OUT + f);
     voices.push({ book: b, character: c.name, voice: v.name, description: d.description, designPrompt: d.designPrompt, seconds: d.referenceSeconds, seed: VOICE_SEED, file: f }); say('voice', c.name, v.name, d.referenceSeconds); } }

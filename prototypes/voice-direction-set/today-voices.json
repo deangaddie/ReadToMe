@@ -1,0 +1,72 @@
+[
+ {
+  "book": "pride",
+  "character": "Elizabeth Bennet",
+  "voice": "Elizabeth Bennet",
+  "description": "Covers the whole book. A consistent voice for Elizabeth from her introduction as a lively seventeen-year-old through to her resolution in her early twenties, requiring no temporal or disguise-based splits.",
+  "designPrompt": "A young English woman in her late teens to early twenties, speaking with a clear, educated Received Pronunciation accent. Her voice is bright and articulate with a natural, spirited timbre that conveys intelligence and wit. Pace is moderate and precise, quickening slightly during moments of sarcasm or excitement but remaining measured and controlled. Emotional default is perceptive and principled, balancing dry humor with underlying earnestness.",
+  "seconds": 8.5,
+  "seed": 733,
+  "file": "voices/Elizabeth-Bennet-Elizabeth-Bennet.wav"
+ },
+ {
+  "book": "pride",
+  "character": "Mr. Darcy",
+  "voice": "Mr. Darcy",
+  "description": "A single adult voice used throughout the entire book, as Mr. Darcy remains a gentleman in his late twenties with no significant time skips, aging, disguise, or physical transformation.",
+  "designPrompt": "A mature English male voice in his late twenties, upper-class Regency accent. Deep baritone timbre with a clear, resonant quality and precise articulation. Pace is measured and deliberate, reflecting dignity and intellectual restraint. Emotional default is composed and dignified, carrying an undercurrent of quiet intensity and sincerity. Stable pitch and refined delivery suitable for a wealthy landowner.",
+  "seconds": 9.7,
+  "seed": 733,
+  "file": "voices/Mr-Darcy-Mr-Darcy.wav"
+ },
+ {
+  "book": "heather",
+  "character": "Abigail",
+  "voice": "Abigail",
+  "description": "A mature, authoritative female voice that covers the whole book.",
+  "designPrompt": "A mature woman in her late 30s to early 40s, confident and poised, with a rich, resonant contralto timbre. Speaks at a measured, deliberate pace with clear articulation. Neutral to slightly British accent. Emotionally controlled default with underlying warmth and authority.",
+  "seconds": 9.6,
+  "seed": 733,
+  "file": "voices/Abigail-Abigail.wav"
+ },
+ {
+  "book": "heather",
+  "character": "Bluebell",
+  "voice": "Bluebell",
+  "description": "A single consistent voice covering the whole book for the character Bluebell, as she does not undergo any significant aging, disguise, or timeline shifts.",
+  "designPrompt": "A young adult British woman in her mid-twenties with a light, clear mezzo-soprano pitch and warm, rounded timbre. Delivered in a soft Southern English accent at a moderate, conversational pace. The vocal baseline is calm and earnest, with natural breathiness and relaxed jaw tension, avoiding exaggerated affectation.",
+  "seconds": 9.8,
+  "seed": 733,
+  "file": "voices/Bluebell-Bluebell.wav"
+ },
+ {
+  "book": "heather",
+  "character": "Heather",
+  "voice": "Heather",
+  "description": "The primary narrative voice for the character Heather throughout the entire book. This voice portrays her as a young adult woman, maintaining consistency across the story's timeline.",
+  "designPrompt": "A young adult female voice, approximately 20 to 25 years old. Soft and intimate timbre with a clear, articulate delivery. The tone is earnest, emotional, and slightly vulnerable, suitable for a contemporary dramatic or romantic narrative. A neutral to soft modern accent. Pace is moderate and fluid, conveying intelligence and sensitivity.",
+  "seconds": 10.2,
+  "seed": 733,
+  "file": "voices/Heather-Heather.wav"
+ },
+ {
+  "book": "sherlock",
+  "character": "Dr. Watson",
+  "voice": "Mature Dr. Watson",
+  "description": "A single consistent voice covering the whole book. This narration handles all prose and dialogue without requiring vocal shifts, as Dr. Watson remains a stable, mature narrator throughout the collection of stories.",
+  "designPrompt": "A mature British gentleman's voice, male, approximately 50 to 60 years old. Accent is refined Received Pronunciation with a classic late Victorian/Edwardian cadence. Timbre is warm, resonant, and authoritative with a slight gravelly texture for depth and warmth. Pace is steady, measured, and optimized for high sustainability over long listening sessions. Emotional default is calm, observant, and professionally composed, naturally conveying loyalty and intellectual curiosity, with subtle undertones of wry amusement or gentle exasperation when recounting Holmes's eccentricities.",
+  "seconds": 9.6,
+  "seed": 733,
+  "file": "voices/Dr-Watson-Mature-Dr-Watson.wav"
+ },
+ {
+  "book": "sherlock",
+  "character": "Sherlock Holmes",
+  "voice": "Sherlock Holmes",
+  "description": "The primary voice for Sherlock Holmes throughout the entire book, covering his career as a consulting detective from his prime years in London to his later investigations. No distinct vocal shift is required across the canon as disguises are temporary and theatrical rather than permanent transformations.",
+  "designPrompt": "A mature British male voice in his late 30s, speaking with crisp Received Pronunciation and a refined late-Victorian cadence. The timbre is a clear, resonant baritone that remains tightly controlled even when the character's intellect accelerates. Pace is naturally brisk and articulate during deduction, slowing deliberately for emphasis or observation. Emotional default is calm, detached, and intellectually sharp, with underlying currents of restless energy and occasional impatience.",
+  "seconds": 7.8,
+  "seed": 733,
+  "file": "voices/Sherlock-Holmes-Sherlock-Holmes.wav"
+ }
+]
