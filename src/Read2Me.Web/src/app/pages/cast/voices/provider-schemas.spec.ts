@@ -80,7 +80,7 @@ describe('toFormSchema', () => {
       key: 'modelId',
       label: 'Model',
       kind: 'string',
-      default: 'breeze-design',
+      default: 'breeze',
       nullable: false,
     };
     const schema = toFormSchema({ ...WIRE, fields: [model, ...WIRE.fields] }, '{"modelId":"mine"}');

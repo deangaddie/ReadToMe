@@ -106,10 +106,10 @@ function speechWavFixture(sampleRate = 24_000, seconds = 0.5) {
 }
 
 const AUDIOCPP_MODELS = [
-  ["breeze-q8", "breeze_tts", "clon"], ["breeze-design", "breeze_tts", "tts"]
+  ["breeze", "breeze_tts", "tts"], ["other-model", "other", "tts"]
 ];
 const ttsRequests = [];
-let audioCppLoaded = "breeze-q8";
+let audioCppLoaded = "breeze";
 let audioCppModelCalls = 0;
 
 function audioCppModelList() {
@@ -305,7 +305,7 @@ async function handle(service, request, response, server) {
     return;
   }
   if (url.pathname === "/tts-events") {
-    if (url.searchParams.get("reset") === "1") { ttsRequests.splice(0); audioCppLoaded = url.searchParams.get("loaded") ?? "breeze-q8"; audioCppModelCalls = 0; abortObserved = false; }
+    if (url.searchParams.get("reset") === "1") { ttsRequests.splice(0); audioCppLoaded = url.searchParams.get("loaded") ?? "breeze"; audioCppModelCalls = 0; abortObserved = false; }
     response.setHeader("content-type", "application/json");
     response.end(JSON.stringify({ requests: ttsRequests, loaded: audioCppLoaded, modelCalls: audioCppModelCalls }));
     return;

@@ -6,8 +6,8 @@ using Read2Me.Services.Audio.VoiceDesign.Settings;
 namespace Read2Me.Services.Audio.VoiceDesign
 {
     /// <summary>
-    /// Voice-design client for Breeze TTS 2 on audio.cpp (task <c>tts</c>): the sample text is
-    /// spoken, the DesignPrompt is <c>options.instruction</c>, and there is no reference audio.
+    /// Voice-design client for Breeze TTS 2 on audio.cpp: the sample text is
+    /// spoken, the DesignPrompt is <c>options.instruct</c>, and there is no reference audio.
     /// Goes through the shared audio.cpp client, so it queues behind the audio queue at the TTS
     /// gate and throws <see cref="TtsBusyException"/> when another model holds the endpoint.
     /// </summary>
@@ -25,7 +25,7 @@ namespace Read2Me.Services.Audio.VoiceDesign
 
             var options = new Dictionary<string, string>
             {
-                ["instruction"] = prompt,
+                ["instruct"] = prompt,
                 ["guidance_scale"] = cfg.GuidanceScale.ToString(CultureInfo.InvariantCulture),
                 ["seed"] = AudioCppSeed.For(cfg.Seed),
             };

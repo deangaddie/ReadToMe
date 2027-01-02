@@ -7,6 +7,8 @@ serves every TTS and voice-design model.
 
 ## audio.cpp pass (2026-10-15)
 
+Since this pass, `breeze-q8` and `breeze-design` became one model, `breeze`, with a Task select (#729).
+
 - Tested dashboard source: branch `container-health-audiocpp`, the commit that adds this section
 - Host: Windows, NVIDIA GeForce RTX 3070 (8,192 MiB), driver 610.88
 - Runtime: Node 24.18.0, npm 11.16.0 (supported)

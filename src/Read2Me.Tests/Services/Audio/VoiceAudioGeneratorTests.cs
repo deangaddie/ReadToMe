@@ -36,7 +36,7 @@ namespace Read2Me.Tests.Services.Audio
         private class BusyVoiceDesignClient : IVoiceDesignClient
         {
             public Task<Stream> DesignVoiceAsync(VoiceDesignServiceConfig config, string prompt, string sampleText, string? settingsOverrideJson, CancellationToken ct = default) =>
-                throw new TtsBusyException("http://localhost:8004", "breeze-design");
+                throw new TtsBusyException("http://localhost:8004", "breeze");
         }
 
         private class FakeClientResolver(IVoiceDesignClient client) : IVoiceDesignClientResolver

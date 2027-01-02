@@ -25,12 +25,13 @@ Infra/
 │   └── config/
 │       └── models.ini          # Model preset definitions
 ├── audiocpp/
-│   └── server.json             # audio.cpp model entries (Breeze)
+│   ├── server.json             # audio.cpp model entries (Breeze)
+│   └── app-options.json        # The options the app sends each entry (see audio.cpp, Options check)
 ├── minilm-l6/, mpnet-base-v2/  # Similarity servers (app.py + locked requirements)
 ├── scan-accepted.yaml          # Accepted scan findings (see Security sweep)
 ├── proxy/
 │   └── nginx.conf              # read2me-proxy: the published ports (see Container egress)
-├── scripts/                    # lock.ps1 (requirements locks; wheel-pth.ps1 fails it on a new .pth), refresh-pins.ps1 (base-image digests), scan-images.ps1 (image scan), egress-check.ps1 (no service egress)
+├── scripts/                    # lock.ps1 (requirements locks; wheel-pth.ps1 fails it on a new .pth), refresh-pins.ps1 (base-image digests), scan-images.ps1 (image scan), egress-check.ps1 (no service egress), audiocpp-options.ps1 (audio.cpp declares the options the app sends)
 ├── ContainerHealth/            # Standalone service dashboard (see its README)
 ├── models/                     # GGUF files unless GGUF_MODELS_DIR is set, Whisper model + its sha256 manifest
 ├── cache/                      # Similarity model caches, filled by warm-up (git-ignored)
@@ -444,22 +445,22 @@ Port `8080`.
 
 `read2me-audiocpp` runs [audio.cpp](https://github.com/0xShug0/audio.cpp), a C++/ggml runtime, and serves Breeze TTS 2, the only model the app uses for paragraph TTS and voice design (ADR 0010, ADR 0021). Port `8004` on the host, `8080` in the container.
 
-The upstream image `ghcr.io/0xshug0/audio.cpp:full-cuda12` runs unchanged — no Dockerfile of our own — pinned by its amd64 digest on the `image:` line in `docker-compose.yml`. `scripts/refresh-pins.ps1` covers the python, CUDA and ubuntu Dockerfile bases but not this image, so bump this pin by hand: resolve the tag (`docker buildx imagetools inspect ghcr.io/0xshug0/audio.cpp:full-cuda12`), rewrite the digest, and check each model still generates.
+The upstream image `ghcr.io/0xshug0/audio.cpp:full-cuda12` runs unchanged — no Dockerfile of our own — pinned by its amd64 digest on the `image:` line in `docker-compose.yml`. `scripts/refresh-pins.ps1` covers the python, CUDA and ubuntu Dockerfile bases but not this image, so bump this pin by hand: resolve the tag (`docker buildx imagetools inspect ghcr.io/0xshug0/audio.cpp:full-cuda12`), rewrite the digest, restart, run the [options check](#options-check), and check each model still generates.
 
 ### Models — `audiocpp/server.json`
 
 | Model id | Family | Task | Used by | GGUF under `GGUF_MODELS_DIR` |
 | --- | --- | --- | --- | --- |
-| `breeze-q8` | `breeze_tts` | `clon` | Breeze paragraph TTS | `Breeze-TTS-2-GGUF/breeze-tts-2-q8_0.gguf` |
-| `breeze-design` | `breeze_tts` | `tts` | Breeze voice design | same file as `breeze-q8` |
+| `breeze` | `breeze_tts` | `tts` | Breeze paragraph TTS and voice design | `Breeze-TTS-2-GGUF/breeze-tts-2-q8_0.gguf` |
 
-Each provider config's `ModelId` names its entry; the ids above are the defaults. The Q8_0 GGUFs come from the Hugging Face repo `audio-cpp/audio.cpp-gguf`, one folder per model — keep the folder when downloading:
+Each provider config's `ModelId` names its entry; the id above is the default in both areas. Task `tts` also clones: with the same request and seed, its output was byte-identical to a `clon` entry's (#729), and one entry means no reload between speech and voice design. The Q8_0 GGUFs come from the Hugging Face repo `audio-cpp/audio.cpp-gguf`, one folder per model — keep the folder when downloading:
 
 ```bash
 huggingface-cli download audio-cpp/audio.cpp-gguf --include "Breeze-TTS-2-GGUF/*q8_0.gguf" --local-dir <GGUF_MODELS_DIR>
 ```
 
 - **Read at startup.** An added or edited entry goes live only after `docker compose restart audiocpp`.
+- **Updating from `breeze-q8` and `breeze-design`.** Those two entries became `breeze` (#729). Run `docker compose restart audiocpp` after updating. The app renames the id itself in configs on `localhost:8004` or `127.0.0.1:8004`. For an audio.cpp server elsewhere, change its `server.json` and the config together.
 - **Lazy load, one resident** (`lazy_load: true`, `max_loaded_models: 1`, no idle unload). A request naming another model loads it and evicts the current one; that first request takes 9–31 s. Probe with `GET /v1/models`: each `data[]` item carries a `loaded` boolean (not llama's `status.value`).
 - **A missing GGUF does not fail startup.** `/v1/models` still lists the entry with `loaded: false`, and a request for it returns 500 `model path does not exist`.
 - **Busy.** A request for a *different* model while one is generating gets an immediate 503 `server_busy`; requests for the same model queue. The app's TTS gate sends one request per endpoint at a time; within it, the client retries a 503 after 2, 4 and 8 s before reporting Busy.
@@ -469,8 +470,29 @@ huggingface-cli download audio-cpp/audio.cpp-gguf --include "Breeze-TTS-2-GGUF/*
 
 `POST /v1/audio/speech`, JSON `{ model, input, voice_ref?: { type: "base64", data }, reference_text?, options: { … } }`. Every `options` value is a **string**. The response is a WAV at the model's native rate; the app normalises it to Canonical WAV.
 
-- **Breeze** clone sends the voice transcript as `reference_text` and the item's voice instructions as `options.instruction` (omitted when empty), with `guidance_scale` 3 when instructed and 1 when not. Breeze design sends the design prompt as `options.instruction` and no reference.
+- **Breeze** clone sends the voice transcript as `reference_text` and the item's voice instructions as `options.instruct` (omitted when empty), with `guidance_scale` 3 when instructed and 1 when not. Breeze design sends the design prompt as `options.instruct` and no reference. Upstream still accepts the old name `instruction`, with identical output.
+- **The transcript is required.** With reference audio and no `reference_text`, Breeze answers 500 ("BreezeTTS clone requires reference_text"). The app falls back to the voice-design sample text, and with neither it sends nothing and tells the user to add the voice's transcript.
 - Every request carries a random `seed` unless the config pins one — audio.cpp's default is a fixed 0, which would make a WER retry repeat the same take.
+
+### Options check
+
+```bash
+pwsh scripts/audiocpp-options.ps1         # exit 1 names any option the running server doesn't declare
+pwsh scripts/audiocpp-options.tests.ps1   # its tests, offline
+```
+
+It compares `audiocpp/app-options.json`, the options the app sends each `server.json` model, with `GET /v1/models?include_params=true`. It only reads: no audio, no model load. Run it when adding a model or moving the audio.cpp pin. A unit test (`AudioCppAppOptionsTests`) fails when `app-options.json` and the clients disagree.
+
+### Adding a TTS model
+
+The model must follow delivery cues and perform sounds in brackets (ADR 0021), so try both by hand first, and check its licence.
+
+1. Put its GGUF in its own folder under `GGUF_MODELS_DIR`.
+2. Add its entry to `audiocpp/server.json`, one per GGUF, and restart `audiocpp`.
+3. In the app, for each area it serves (paragraph TTS, voice design): a service type, a settings record whose `ModelId` defaults to the entry, a client registered under the type, and its schema in `ProviderSettingsSchema.cs`. `DefaultServiceConfigSeeder` if new installs should get it.
+4. List the options its clients send in `audiocpp/app-options.json`, extend `AudioCppAppOptionsTests` to its clients, and run the options check.
+5. Add the model to `AUDIOCPP_MODELS` in `ContainerHealth/src/service-adapter.ts`, and its request shape if it differs.
+6. Generate a paragraph with and without a cue, one with a bracketed sound, and a voice design. Update the table above, and [VRAM](#vram) if it peaks higher.
 
 ### VRAM
 

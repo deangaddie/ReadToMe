@@ -184,7 +184,7 @@ public sealed class FakeAiRoutingHandler : HttpMessageHandler
     {
         if (path == "/v1/models")
         {
-            var models = new[] { "breeze-q8", "breeze-design" }
+            var models = new[] { "breeze" }
                 .Select(id => new { id, loaded = id == _audioCppLoaded });
             return Json(JsonSerializer.Serialize(new { @object = "list", data = models }));
         }

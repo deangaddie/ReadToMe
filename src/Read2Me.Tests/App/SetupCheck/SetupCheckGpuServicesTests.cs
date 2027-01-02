@@ -122,7 +122,7 @@ namespace Read2Me.Tests.App.SetupCheck
                 if (request.Method == HttpMethod.Get && path == "/v1/models")
                     return baseUrl == Llama
                         ? Json(new { data = new[] { "qwen-28b", "gemma-12b" }.Select(id => new { id, status = new { value = id == LoadedLlama ? "loaded" : "unloaded" } }) })
-                        : Json(new { data = new[] { "breeze-q8", "breeze-design" }.Select(id => new { id, loaded = false }) });
+                        : Json(new { data = new[] { "breeze" }.Select(id => new { id, loaded = false }) });
 
                 Posts.Add($"POST {baseUrl}{path}");
                 if (baseUrl == Whisper && path == "/inference")
@@ -230,7 +230,7 @@ namespace Read2Me.Tests.App.SetupCheck
         private Task ChainAsync(params LlmServerConfig[] configs) =>
             LlmSettings.SetAttributionChainEntriesAsync([.. configs.Select((c, i) => new AttributionChainEntry(c.Id, Thinking: i > 0))]);
 
-        private Task AddTtsAsync(string model = "breeze-q8") =>
+        private Task AddTtsAsync(string model = "breeze") =>
             new ParagraphTtsSettingsService(Factory, NullLogger<ParagraphTtsSettingsService>.Instance).CreateConfigAsync(
                 new ParagraphTtsServiceConfig
                 {
@@ -239,7 +239,7 @@ namespace Read2Me.Tests.App.SetupCheck
                     SettingsJson = $$"""{"baseUrl":"{{AudioCpp}}","modelId":"{{model}}"}""",
                 });
 
-        private Task AddVoiceDesignAsync(string model = "breeze-design") =>
+        private Task AddVoiceDesignAsync(string model = "breeze") =>
             new VoiceDesignSettingsService(Factory, NullLogger<VoiceDesignSettingsService>.Instance).CreateConfigAsync(
                 new VoiceDesignServiceConfig
                 {
@@ -272,7 +272,7 @@ namespace Read2Me.Tests.App.SetupCheck
             Assert.Equal(SetupCheckTier.Full, row.Tier);
             Assert.Equal("Spoke 1.5 s of audio", row.Found);
             var body = Assert.Single(_http.SpeechBodies);
-            Assert.Equal("breeze-q8", body["model"]!.GetValue<string>());
+            Assert.Equal("breeze", body["model"]!.GetValue<string>());
             Assert.Equal("It is a truth universally acknowledged.", body["input"]!.GetValue<string>());
             Assert.Equal(SampleClip.Text, body["reference_text"]!.GetValue<string>());
             using var clip = new MemoryStream();
@@ -318,9 +318,9 @@ namespace Read2Me.Tests.App.SetupCheck
             Assert.Equal(SetupCheckTier.Full, row.Tier);
             Assert.Equal("Designed 1.5 s of audio", row.Found);
             var body = Assert.Single(_http.SpeechBodies);
-            Assert.Equal("breeze-design", body["model"]!.GetValue<string>());
+            Assert.Equal("breeze", body["model"]!.GetValue<string>());
             Assert.Equal(SampleClip.Text, body["input"]!.GetValue<string>());
-            Assert.False(string.IsNullOrWhiteSpace(body["options"]!["instruction"]!.GetValue<string>()));
+            Assert.False(string.IsNullOrWhiteSpace(body["options"]!["instruct"]!.GetValue<string>()));
             Assert.Null(body["voice_ref"]);
         }
 
@@ -406,8 +406,10 @@ namespace Read2Me.Tests.App.SetupCheck
                     $"POST {Llama}/v1/chat/completions",
                 ],
                 _http.Posts);
-            Assert.Equal(["breeze-q8", "breeze-design"], _http.SpeechBodies.Select(b => b["model"]!.GetValue<string>()));
-            // ffmpeg, read2me-proxy, whisper, then audiocpp's two models and llama's.
+            // One model serves both: the first request clones the sample clip, the second designs a voice.
+            Assert.Equal([("breeze", true), ("breeze", false)],
+                _http.SpeechBodies.Select(b => (b["model"]!.GetValue<string>(), b.ContainsKey("voice_ref"))));
+            // ffmpeg, read2me-proxy, whisper, then audiocpp's two requests and llama's.
             Assert.Equal(6, start.Report.FullRun?.Total);
         }
 
@@ -450,7 +452,7 @@ namespace Read2Me.Tests.App.SetupCheck
         public async Task A_failed_container_is_left_as_it_was_found()
         {
             await AddTtsAsync();
-            _http.Unanswered.Add("breeze-q8");
+            _http.Unanswered.Add("breeze");
 
             var report = await FullCheckAsync();
 
@@ -497,7 +499,7 @@ namespace Read2Me.Tests.App.SetupCheck
         {
             await AddTtsAsync();
             await AddLlmAsync("Qwen", "qwen-28b", active: true);
-            _http.Unanswered.Add("breeze-q8");
+            _http.Unanswered.Add("breeze");
 
             var report = await FullCheckAsync();
 
@@ -524,7 +526,7 @@ namespace Read2Me.Tests.App.SetupCheck
         {
             await AddTtsAsync();
             _services.Status["llama"] = AiServiceStatus.Ready;
-            _http.Unanswered.Add("breeze-q8");
+            _http.Unanswered.Add("breeze");
 
             var report = await FullCheckAsync();
 
@@ -541,7 +543,7 @@ namespace Read2Me.Tests.App.SetupCheck
         {
             const string path = "/models/Breeze-TTS-2-GGUF/breeze-tts-2-q8_0.gguf";
             await AddTtsAsync();
-            _http.SpeechErrors["breeze-q8"] = $$$"""{"error":{"message":"model path does not exist: {{{path}}}"}}""";
+            _http.SpeechErrors["breeze"] = $$$"""{"error":{"message":"model path does not exist: {{{path}}}"}}""";
 
             var report = await FullCheckAsync();
 

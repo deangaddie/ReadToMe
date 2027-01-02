@@ -40,7 +40,7 @@ namespace Read2Me.Tests.Services.Audio
 
         private static Sut Build(FakeAudioCppHandler? handler = null, bool managed = false)
         {
-            handler ??= new FakeAudioCppHandler { LoadedModel = "breeze-q8" };
+            handler ??= new FakeAudioCppHandler { LoadedModel = "breeze" };
             var factory = new SingleHandlerHttpClientFactory(handler);
             var reporter = new FakeAiServiceReporter { Managed = managed };
             var gate = new AudioCppGate(factory, new EventBroadcaster<AudioGenEvent>());
@@ -80,7 +80,7 @@ namespace Read2Me.Tests.Services.Audio
             var spoken = new PronunciationMatcher([
                 new() { WrittenForm = "coughs", SpokenForm = "KOFFS" }, new() { WrittenForm = "sighs", SpokenForm = "SIZE" }]).SpokenTextOf(text);
 
-            await client.GenerateAsync(spoken, null, new MemoryStream(RefAudio), config, null);
+            await client.GenerateAsync(spoken, null, new MemoryStream(RefAudio), config, null, "the reference transcript");
 
             Assert.Equal(input, sut.Handler.SpeechBodies.Single()["input"]!.GetValue<string>());
         }
@@ -93,7 +93,7 @@ namespace Read2Me.Tests.Services.Audio
             var wav = await Generate(sut, null);
 
             var body = sut.Handler.SpeechBodies.Single();
-            Assert.Equal("breeze-q8", body["model"]!.GetValue<string>());
+            Assert.Equal("breeze", body["model"]!.GetValue<string>());
             Assert.Equal("Hello there.", body["input"]!.GetValue<string>());
             Assert.Equal("base64", body["voice_ref"]!["type"]!.GetValue<string>());
             Assert.Equal(Convert.ToBase64String(RefAudio), body["voice_ref"]!["data"]!.GetValue<string>());
@@ -110,7 +110,7 @@ namespace Read2Me.Tests.Services.Audio
             await Generate(sut, "angry, shouting");
 
             var options = Options(sut);
-            Assert.Equal("angry, shouting", options.GetProperty("instruction").GetString());
+            Assert.Equal("angry, shouting", options.GetProperty("instruct").GetString());
             Assert.Equal("3", options.GetProperty("guidance_scale").GetString());
         }
 
@@ -125,6 +125,7 @@ namespace Read2Me.Tests.Services.Audio
             await Generate(sut, instructions);
 
             var options = Options(sut);
+            Assert.False(options.TryGetProperty("instruct", out _));
             Assert.False(options.TryGetProperty("instruction", out _));
             Assert.Equal("1", options.GetProperty("guidance_scale").GetString());
         }
@@ -180,14 +181,22 @@ namespace Read2Me.Tests.Services.Audio
             Assert.True(seeds.Distinct().Count() > 1);
         }
 
-        [Fact]
-        public async Task A_blank_transcript_is_omitted()
+        /// <summary>Breeze can't clone without it: the server would answer 500, which reads as an outage.</summary>
+        [Theory]
+        [InlineData(null)]
+        [InlineData("")]
+        [InlineData("   ")]
+        public async Task A_missing_transcript_fails_before_sending_and_is_no_service_failure(string? transcript)
         {
-            var sut = Build();
+            var sut = Build(managed: true);
 
-            await Generate(sut, null, transcript: null);
+            var ex = await Assert.ThrowsAsync<MissingReferenceTranscriptException>(
+                () => Generate(sut, null, transcript: transcript));
 
-            Assert.False(sut.Handler.SpeechBodies.Single().ContainsKey("reference_text"));
+            Assert.Equal("This voice has no transcript, and Breeze needs one to clone it. On the Cast page, add what its "
+                + "reference audio says under Transcript, then try again.", ex.Message);
+            Assert.Empty(sut.Handler.Paths);
+            Assert.Empty(sut.Reporter.Failures);
         }
 
         [Fact]
@@ -207,16 +216,16 @@ namespace Read2Me.Tests.Services.Audio
             var sut = Build();
 
             await sut.Client.GenerateAsync("Hello there.", null, new MemoryStream(RefAudio), Config(),
-                """{"plainGuidanceScale":1.5,"modelId":"voxcpm2"}""");
+                """{"plainGuidanceScale":1.5,"modelId":"voxcpm2"}""", "the reference transcript");
 
-            Assert.Equal("breeze-q8", sut.Handler.SpeechBodies.Single()["model"]!.GetValue<string>());
+            Assert.Equal("breeze", sut.Handler.SpeechBodies.Single()["model"]!.GetValue<string>());
             Assert.Equal("1.5", Options(sut).GetProperty("guidance_scale").GetString());
         }
 
         [Fact]
         public async Task A_503_is_retried_and_then_succeeds()
         {
-            var sut = Build(new FakeAudioCppHandler { LoadedModel = "breeze-q8", BusyResponses = 2 });
+            var sut = Build(new FakeAudioCppHandler { LoadedModel = "breeze", BusyResponses = 2 });
 
             await Generate(sut, null);
 
@@ -227,19 +236,19 @@ namespace Read2Me.Tests.Services.Audio
         [Fact]
         public async Task A_503_that_outlasts_the_retries_throws_tts_busy_without_reporting_an_outage()
         {
-            var sut = Build(new FakeAudioCppHandler { LoadedModel = "breeze-q8", BusyResponses = 99 }, managed: true);
+            var sut = Build(new FakeAudioCppHandler { LoadedModel = "breeze", BusyResponses = 99 }, managed: true);
 
             var ex = await Assert.ThrowsAsync<TtsBusyException>(() => Generate(sut, null));
 
             Assert.Equal(4, sut.Handler.SpeechBodies.Count); // first try + 3 retries
-            Assert.Equal("breeze-q8", ex.ModelId);
+            Assert.Equal("breeze", ex.ModelId);
             Assert.Empty(sut.Reporter.Failures);
         }
 
         [Fact]
         public async Task A_hard_failure_on_a_managed_service_reports_it_and_throws_unavailable()
         {
-            var sut = Build(new FakeAudioCppHandler { LoadedModel = "breeze-q8", FailWith = HttpStatusCode.InternalServerError }, managed: true);
+            var sut = Build(new FakeAudioCppHandler { LoadedModel = "breeze", FailWith = HttpStatusCode.InternalServerError }, managed: true);
 
             await Assert.ThrowsAsync<AiServiceUnavailableException>(() => Generate(sut, null));
 
@@ -249,7 +258,7 @@ namespace Read2Me.Tests.Services.Audio
         [Fact]
         public async Task A_hard_failure_on_an_unmanaged_service_rethrows_the_original()
         {
-            var sut = Build(new FakeAudioCppHandler { LoadedModel = "breeze-q8", FailWith = HttpStatusCode.InternalServerError });
+            var sut = Build(new FakeAudioCppHandler { LoadedModel = "breeze", FailWith = HttpStatusCode.InternalServerError });
 
             await Assert.ThrowsAsync<HttpRequestException>(() => Generate(sut, null));
         }

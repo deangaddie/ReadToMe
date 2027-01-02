@@ -30,8 +30,8 @@ export interface FieldDefinition {
   readonly min?: string;
   readonly max?: string;
   readonly step?: string;
-  /** Shown only while the form's model select names one of these; absent means always shown. */
-  readonly models?: readonly string[];
+  /** Shown only while the form's task select names one of these; absent means always shown. */
+  readonly tasks?: readonly string[];
 }
 
 export interface ValidationResult {
@@ -478,13 +478,14 @@ const AUDIOCPP_MODELS_ROUTE = "/proxy/audiocpp/v1/models";
 export const AUDIOCPP_REFERENCE_LIMIT_BYTES = 5 * 1_024 * 1_024;
 const SEED_MAX = 2_147_483_647;
 
-export type AudioCppModelId = "breeze-q8" | "breeze-design";
+export type AudioCppModelId = "breeze";
+/** What the operator runs, which fixes the request shape. Not audio.cpp's own task, `tts` for both. */
+export type AudioCppTask = "clone" | "design";
 export interface AudioCppModel { readonly id: AudioCppModelId; readonly family: string; readonly task: string; readonly role: string }
 
-/** The default entries of Infra/audiocpp/server.json. Each id fixes the request shape the dashboard sends. */
+/** The default entries of Infra/audiocpp/server.json. */
 export const AUDIOCPP_MODELS: readonly AudioCppModel[] = Object.freeze([
-  Object.freeze({ id: "breeze-q8", family: "breeze_tts", task: "clon", role: "Breeze paragraph TTS" }),
-  Object.freeze({ id: "breeze-design", family: "breeze_tts", task: "tts", role: "Breeze voice design" })
+  Object.freeze({ id: "breeze", family: "breeze_tts", task: "tts", role: "Breeze speech and voice design" })
 ] satisfies readonly AudioCppModel[]);
 
 function audioCppModel(id: string | undefined): AudioCppModel | undefined {
@@ -493,7 +494,7 @@ function audioCppModel(id: string | undefined): AudioCppModel | undefined {
 
 /**
  * Cross-checks the live list against the table: a table id audio.cpp does not list, or lists under another
- * family or task, cannot be run with the shape the table fixes, and a live id outside the table has no shape.
+ * family or task, cannot be run with the shapes the dashboard knows, and a live id outside the table has no shape.
  */
 export function parseAudioCppModels(payload: unknown): readonly LlamaModelOption[] | undefined {
   if (!isRecord(payload) || payload.object !== "list" || !Array.isArray(payload.data)) return undefined;
@@ -524,27 +525,35 @@ const audioCppFields = Object.freeze([
     key: "model", wireKey: "model", label: "Model", control: "select", group: "common", required: true, initialValue: "",
     help: "Prepared from audio.cpp's model list. A model that is not loaded is switched in on Run, which takes 9–31 s."
   }),
+  Object.freeze({
+    key: "task", wireKey: "", label: "Task", control: "select", group: "common", required: true, initialValue: "clone",
+    options: Object.freeze([
+      Object.freeze({ value: "clone", label: "Clone a voice from reference audio" }),
+      Object.freeze({ value: "design", label: "Design a voice from a description" })
+    ]),
+    help: "Picks the request shape: what the app sends for paragraph speech, or for voice design. It is not sent."
+  }),
   Object.freeze({ key: "text", wireKey: "input", label: "Text to speak", control: "textarea", group: "common", required: true, initialValue: "", example: SPEECH_EXAMPLE }),
   Object.freeze({
-    key: "design_prompt", wireKey: "options.instruction", label: "Design prompt", control: "textarea", group: "common", required: true, initialValue: "",
-    models: Object.freeze(["breeze-design"]),
-    help: "Describes the voice to design. Sent as options.instruction, with no reference audio.",
+    key: "design_prompt", wireKey: "options.instruct", label: "Design prompt", control: "textarea", group: "common", required: true, initialValue: "",
+    tasks: Object.freeze(["design"]),
+    help: "Describes the voice to design. Sent as options.instruct, with no reference audio.",
     example: "A calm middle-aged British narrator with a warm, measured delivery."
   }),
   Object.freeze({
-    key: "instruction", wireKey: "options.instruction", label: "Instruction", control: "text", group: "common", required: false, initialValue: "",
-    models: Object.freeze(["breeze-q8"]),
-    help: "Optional. Sent as options.instruction with guidance_scale 3 (1 without).",
+    key: "instruction", wireKey: "options.instruct", label: "Instruction", control: "text", group: "common", required: false, initialValue: "",
+    tasks: Object.freeze(["clone"]),
+    help: "Optional. Sent as options.instruct with guidance_scale 3 (1 without).",
     example: "whispering"
   }),
   Object.freeze({
     key: "reference_audio", wireKey: "voice_ref", label: "Reference audio", control: "file", group: "common", required: true, initialValue: null,
-    models: Object.freeze(["breeze-q8"]), accept: AUDIO_ACCEPT,
+    tasks: Object.freeze(["clone"]), accept: AUDIO_ACCEPT,
     help: "Voice-cloning clip, sent inline as base64, up to 5 MiB."
   }),
   Object.freeze({
     key: "reference_text", wireKey: "reference_text", label: "Reference transcript", control: "textarea", group: "common", required: true, initialValue: "",
-    models: Object.freeze(["breeze-q8"]),
+    tasks: Object.freeze(["clone"]),
     help: "The exact words spoken in the reference clip.", example: "The quick brown fox jumps over the lazy dog."
   }),
   Object.freeze({
@@ -553,8 +562,13 @@ const audioCppFields = Object.freeze([
   })
 ] satisfies readonly FieldDefinition[]);
 
-function shownFor(field: FieldDefinition, model: string | undefined): boolean {
-  return field.models === undefined || (model !== undefined && field.models.includes(model));
+function shownFor(field: FieldDefinition, task: AudioCppTask | undefined): boolean {
+  return field.tasks === undefined || (task !== undefined && field.tasks.includes(task));
+}
+
+function audioCppTask(values: FormValues): AudioCppTask | undefined {
+  const task = stringValue(values, "task");
+  return task === "clone" || task === "design" ? task : undefined;
 }
 
 function trimmed(values: FormValues, key: string): string {
@@ -562,10 +576,10 @@ function trimmed(values: FormValues, key: string): string {
 }
 
 /** The values the app sends that this console fixes rather than exposes; they mirror the app's setting defaults. */
-export function audioCppFixedOptions(model: AudioCppModelId, instructed: boolean): Readonly<Record<string, string>> {
-  switch (model) {
-    case "breeze-q8": return { guidance_scale: instructed ? "3" : "1", temperature: "0.9", top_k: "50", top_p: "1" };
-    case "breeze-design": return { guidance_scale: "3" };
+export function audioCppFixedOptions(task: AudioCppTask, instructed: boolean): Readonly<Record<string, string>> {
+  switch (task) {
+    case "clone": return { guidance_scale: instructed ? "3" : "1", temperature: "0.9", top_k: "50", top_p: "1" };
+    case "design": return { guidance_scale: "3" };
   }
 }
 
@@ -577,14 +591,14 @@ export interface AudioCppSpeechRequest {
   readonly options: Readonly<Record<string, string>>;
 }
 
-/** Builds the per-model request shape documented in Infra/README.md, "audio.cpp (TTS)". */
-export function buildAudioCppRequest(model: AudioCppModelId, values: FormValues, voiceRef: string | undefined, seed: string): AudioCppSpeechRequest {
+/** Builds the task's request shape documented in Infra/README.md, "audio.cpp (TTS)". */
+export function buildAudioCppRequest(model: AudioCppModelId, task: AudioCppTask, values: FormValues, voiceRef: string | undefined, seed: string): AudioCppSpeechRequest {
   const text = stringValue(values, "text") ?? "";
-  const instruction = trimmed(values, model === "breeze-design" ? "design_prompt" : "instruction");
-  const options: Record<string, string> = { ...audioCppFixedOptions(model, instruction !== "") };
-  if (instruction !== "") options.instruction = instruction;
+  const instruction = trimmed(values, task === "design" ? "design_prompt" : "instruction");
+  const options: Record<string, string> = { ...audioCppFixedOptions(task, instruction !== "") };
+  if (instruction !== "") options.instruct = instruction;
   options.seed = seed;
-  const referenceText = model === "breeze-q8" ? stringValue(values, "reference_text") : undefined;
+  const referenceText = task === "clone" ? stringValue(values, "reference_text") : undefined;
   return {
     model,
     input: text,
@@ -598,9 +612,10 @@ function validateAudioCpp(values: FormValues): ValidationResult {
   const errors: Record<string, string | undefined> = {};
   const warnings: Record<string, string | undefined> = {};
   const model = audioCppModel(stringValue(values, "model"))?.id;
+  const task = audioCppTask(values);
   errors.model = model === undefined ? "Choose a prepared model." : undefined;
   for (const field of audioCppFields) {
-    if (field.key === "model" || !shownFor(field, model)) continue;
+    if (field.key === "model" || !shownFor(field, task)) continue;
     const value = values[field.key] ?? null;
     if (field.control === "file") {
       if (!(value instanceof File) || value.size === 0) {
@@ -620,14 +635,14 @@ function validateAudioCpp(values: FormValues): ValidationResult {
 }
 
 function summarizeAudioCpp(values: FormValues): readonly InputSummaryItem[] {
-  const model = audioCppModel(stringValue(values, "model"))?.id;
-  const items: InputSummaryItem[] = audioCppFields.filter((field) => shownFor(field, model)).map((field) => Object.freeze({
+  const task = audioCppTask(values);
+  const items: InputSummaryItem[] = audioCppFields.filter((field) => shownFor(field, task)).map((field) => Object.freeze({
     label: field.label,
     value: field.key === "seed" && trimmed(values, "seed") === "" ? "Random for this run" : summaryValue(values[field.key] ?? null)
   }));
-  if (model !== undefined) {
-    const instructed = model === "breeze-q8" && trimmed(values, "instruction") !== "";
-    const fixed = Object.entries(audioCppFixedOptions(model, instructed)).map(([key, value]) => `${key}: ${value}`);
+  if (task !== undefined) {
+    const instructed = task === "clone" && trimmed(values, "instruction") !== "";
+    const fixed = Object.entries(audioCppFixedOptions(task, instructed)).map(([key, value]) => `${key}: ${value}`);
     items.push(Object.freeze({ label: "Fixed request values", value: fixed.join(" · ") }));
   }
   return Object.freeze(items);
@@ -672,8 +687,10 @@ export function createAudioCppAdapter(random: () => number = Math.random): Servi
     async execute(values, signal, progress, fetcher = fetch): Promise<AdapterExecution> {
       const model = audioCppModel(stringValue(values, "model"))?.id;
       if (model === undefined) throw new Error("audio.cpp execution received an unknown model.");
+      const task = audioCppTask(values);
+      if (task === undefined) throw new Error("audio.cpp execution received an unknown task.");
       const field = audioCppFields.find(({ key }) => key === "reference_audio")!;
-      const file = shownFor(field, model) && values.reference_audio instanceof File && values.reference_audio.size > 0 ? values.reference_audio : undefined;
+      const file = shownFor(field, task) && values.reference_audio instanceof File && values.reference_audio.size > 0 ? values.reference_audio : undefined;
       let voiceRef: string | undefined;
       if (file !== undefined) {
         progress({ kind: "phase", phase: "upload", status: "started", message: "Encoding the reference audio." });
@@ -683,7 +700,7 @@ export function createAudioCppAdapter(random: () => number = Math.random): Servi
       }
       const seedText = trimmed(values, "seed");
       const seed = seedText === "" ? String(Math.floor(random() * SEED_MAX)) : String(Number(seedText));
-      const request = buildAudioCppRequest(model, values, voiceRef, seed);
+      const request = buildAudioCppRequest(model, task, values, voiceRef, seed);
       // The reference clip never enters diagnostics: only its name and size.
       const shown = file === undefined ? request : { ...request, voice_ref: { type: "base64", data: `[${file.name} · ${file.size} bytes]` } };
       const loadedCheck = await audioCppSwitches(model, signal, fetcher);

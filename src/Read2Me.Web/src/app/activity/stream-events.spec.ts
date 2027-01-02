@@ -110,9 +110,9 @@ describe('mapAudioGenMessage', () => {
           kind: 'ModelLoading',
           id: '00000000-0000-0000-0000-000000000000',
           attempt: 0,
-          model: 'breeze-q8',
+          model: 'breeze',
         }),
-        { kind: 'modelLoading', model: 'breeze-q8' },
+        { kind: 'modelLoading', model: 'breeze' },
       ],
     ];
     for (const [wire, expected] of cases) {

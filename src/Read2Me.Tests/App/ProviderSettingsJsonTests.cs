@@ -26,7 +26,7 @@ namespace Read2Me.Tests.App
             var stored = JsonNode.Parse(config.SettingsJson)!.AsObject();
             Assert.Equal("http://localhost:8004", stored["baseUrl"]!.GetValue<string>());
             Assert.Equal(7, stored["seed"]!.GetValue<int>());
-            Assert.Equal("breeze-q8", stored["modelId"]!.GetValue<string>());
+            Assert.Equal("breeze", stored["modelId"]!.GetValue<string>());
             Assert.Equal(500, SharedTtsSettings.Read(config.SettingsJson).MaxChunkChars);
             Assert.DoesNotContain("carrier", config.SettingsJson);
         }
@@ -45,7 +45,7 @@ namespace Read2Me.Tests.App
             var stored = JsonNode.Parse(config.SettingsJson)!.AsObject();
             Assert.Equal("http://localhost:8004", stored["baseUrl"]!.GetValue<string>());
             Assert.Equal(7, stored["seed"]!.GetValue<int>());
-            Assert.Equal("breeze-design", stored["modelId"]!.GetValue<string>());
+            Assert.Equal("breeze", stored["modelId"]!.GetValue<string>());
             Assert.Equal(3.0, stored["guidanceScale"]!.GetValue<double>());
         }
     }

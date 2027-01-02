@@ -35,7 +35,7 @@ namespace Read2Me.Tests.Fakes
             if (request.Method == HttpMethod.Get && path == "/v1/models")
             {
                 ModelsGets++;
-                var models = new[] { "breeze-q8", "breeze-design" }
+                var models = new[] { "breeze", "another-model" }
                     .Select(id => new { id, loaded = id == LoadedModel });
                 return new HttpResponseMessage(HttpStatusCode.OK)
                 {

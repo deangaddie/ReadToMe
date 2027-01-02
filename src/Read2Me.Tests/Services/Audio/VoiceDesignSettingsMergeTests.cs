@@ -10,7 +10,7 @@ namespace Read2Me.Tests.Services.Audio
             => VoiceDesignSettingsMerge.Merge<BreezeParagraphTtsSettings>(defaults, overrideJson);
 
         private const string Defaults =
-            """{"baseUrl":"http://localhost:8004","modelId":"breeze-q8","temperature":0.7,"topK":40,"maxChunkChars":350}""";
+            """{"baseUrl":"http://localhost:8004","modelId":"breeze","temperature":0.7,"topK":40,"maxChunkChars":350}""";
 
         [Theory]
         [InlineData(null)]
@@ -21,7 +21,7 @@ namespace Read2Me.Tests.Services.Audio
             var r = Merge(Defaults, overrideJson);
 
             Assert.Equal("http://localhost:8004", r.BaseUrl);
-            Assert.Equal("breeze-q8", r.ModelId);
+            Assert.Equal("breeze", r.ModelId);
             Assert.Equal(0.7, r.Temperature);
             Assert.Equal(40, r.TopK);
             Assert.Equal(350, r.MaxChunkChars);
@@ -54,7 +54,7 @@ namespace Read2Me.Tests.Services.Audio
         {
             var r = Merge(Defaults, $$"""{"{{key}}":"voxcpm2","temperature":1.1}""");
 
-            Assert.Equal("breeze-q8", r.ModelId);
+            Assert.Equal("breeze", r.ModelId);
             Assert.Equal(1.1, r.Temperature);
         }
 

@@ -9,14 +9,7 @@
   "busy_timeout_ms": 300000,
   "models": [
     {
-      "id": "breeze-q8",
-      "family": "breeze_tts",
-      "path": "/models/Breeze-TTS-2-GGUF/breeze-tts-2-q8_0.gguf",
-      "task": "clon",
-      "mode": "offline"
-    },
-    {
-      "id": "breeze-design",
+      "id": "breeze",
       "family": "breeze_tts",
       "path": "/models/Breeze-TTS-2-GGUF/breeze-tts-2-q8_0.gguf",
       "task": "tts",

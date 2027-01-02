@@ -37,7 +37,8 @@ curl -s -X POST http://localhost:5000/api/projects/{folder}/pronunciations/try -
 # resolved voice). Active TTS config and the item's delivery cue, as for its take. Nothing stored, no step.
 # 400 no sentence starts there / bad draft or voice; 404 unknown item or voice; 409 "Can't play while
 # Attribution is running: it has the GPU." while attribution, audio generation or a voice batch is queued or
-# running in any project; 422 no voice resolves, it has no audio or no TTS config is active; 503 TTS busy or down.
+# running in any project; 422 no voice resolves, it has no audio, no TTS config is active, or neither the voice nor the
+# voice-design sample text gives a transcript of its audio; 503 TTS busy or down.
 ```
 
 Any change to the list discards the audio (WAV reference and audio review) of every item that has

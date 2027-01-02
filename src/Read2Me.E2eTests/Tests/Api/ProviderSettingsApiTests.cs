@@ -108,9 +108,9 @@ public class ProviderSettingsApiTests(E2eAppFixture app) : IClassFixture<E2eAppF
     /// </summary>
     [Theory]
     [InlineData("paragraph-tts", "Breeze", """{"baseUrl":"http://x","temperature":0.7,"maxChunkChars":350}""",
-        """{"baseUrl":"http://x","modelId":"breeze-q8","instructedGuidanceScale":3,"plainGuidanceScale":1,"temperature":0.7,"topK":50,"topP":1,"seed":null,"maxChunkChars":350}""")]
+        """{"baseUrl":"http://x","modelId":"breeze","instructedGuidanceScale":3,"plainGuidanceScale":1,"temperature":0.7,"topK":50,"topP":1,"seed":null,"maxChunkChars":350}""")]
     [InlineData("voice-design", "Breeze", """{"baseUrl":"http://x","guidanceScale":2.5}""",
-        """{"baseUrl":"http://x","modelId":"breeze-design","guidanceScale":2.5,"seed":null}""")]
+        """{"baseUrl":"http://x","modelId":"breeze","guidanceScale":2.5,"seed":null}""")]
     // A stored design config as the web settings form re-sends it on a rename: base URL first, then
     // every schema field under its schema key, the unset seed as an explicit null.
     [InlineData("voice-design", "Breeze", """{"baseUrl":"http://example-breeze:8004","modelId":"my-breeze","guidanceScale":4,"seed":null}""",

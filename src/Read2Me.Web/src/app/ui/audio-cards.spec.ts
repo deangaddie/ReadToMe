@@ -29,14 +29,14 @@ describe('foldAudioCards', () => {
       started('a'),
       { kind: 'audioGenerated', id: 'a', attempt: 1 },
       started('b'),
-      { kind: 'modelLoading', model: 'breeze-q8' },
+      { kind: 'modelLoading', model: 'breeze' },
     ]);
     expect(done?.phases[0]?.lines).toEqual([]);
-    expect(generating?.phases[0]?.lines).toEqual(['Loading TTS model breeze-q8…']);
+    expect(generating?.phases[0]?.lines).toEqual(['Loading TTS model breeze…']);
   });
 
   it('drops a TTS model load when no card is generating', () => {
-    const cards = foldAudioCards([{ kind: 'modelLoading', model: 'breeze-q8' }]);
+    const cards = foldAudioCards([{ kind: 'modelLoading', model: 'breeze' }]);
     expect(cards).toEqual([]);
   });
 

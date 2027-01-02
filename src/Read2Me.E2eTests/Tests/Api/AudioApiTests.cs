@@ -86,7 +86,7 @@ public class AudioApiTests(E2eAppFixture app) : IClassFixture<E2eAppFixture>
         List<JsonObject> bodies;
         lock (app.FakeAi.AudioCppSpeechBodies) bodies = [.. app.FakeAi.AudioCppSpeechBodies];
         Assert.NotEmpty(bodies);
-        Assert.All(bodies, b => Assert.Equal("breeze-q8", b["model"]!.GetValue<string>()));
+        Assert.All(bodies, b => Assert.Equal("breeze", b["model"]!.GetValue<string>()));
 
         AudioGenEvent[] captured;
         lock (events) captured = [.. events];

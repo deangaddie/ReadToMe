@@ -150,7 +150,7 @@ namespace Read2Me.Tests.App.SetupCheck
             await new LlmSettingsService(Factory, NullLogger<LlmSettingsService>.Instance)
                 .SetAttributionChainEntriesAsync([.. configs.Select(c => new AttributionChainEntry(c.Id, Thinking: false))]);
 
-        private Task AddTtsAsync(string baseUrl, string modelId = "breeze-q8") =>
+        private Task AddTtsAsync(string baseUrl, string modelId = "breeze") =>
             new ParagraphTtsSettingsService(Factory, NullLogger<ParagraphTtsSettingsService>.Instance).CreateConfigAsync(
                 new ParagraphTtsServiceConfig
                 {
@@ -159,7 +159,7 @@ namespace Read2Me.Tests.App.SetupCheck
                     SettingsJson = $$"""{"baseUrl":"{{baseUrl}}","modelId":"{{modelId}}"}""",
                 });
 
-        private Task AddVoiceDesignAsync(string baseUrl, string modelId = "breeze-design") =>
+        private Task AddVoiceDesignAsync(string baseUrl, string modelId = "breeze") =>
             new VoiceDesignSettingsService(Factory, NullLogger<VoiceDesignSettingsService>.Instance).CreateConfigAsync(
                 new VoiceDesignServiceConfig
                 {
@@ -256,7 +256,7 @@ namespace Read2Me.Tests.App.SetupCheck
             Assert.Equal(SetupCheckResult.Passed, llm.Result);
             Assert.Equal($"Qwen · {Llama} · qwen-28b", llm.Found);
             Assert.Null(llm.Note);
-            Assert.Equal($"Breeze · {AudioCpp} · breeze-q8",
+            Assert.Equal($"Breeze · {AudioCpp} · breeze",
                 report.Rows.Single(r => r.Id == SetupCheckIds.ParagraphTts).Found);
             Assert.All(
                 report.Rows.Where(r => r.Group == SetupCheckGroup.AiConfigs),
@@ -558,7 +558,7 @@ namespace Read2Me.Tests.App.SetupCheck
             await AddTtsAsync("http://tts-box:8004");
             await AddVoiceDesignAsync(AudioCpp);
             _http.Models("http://gpu-box:8080", "qwen-28b");
-            _http.Models("http://tts-box:8004", "breeze-q8");
+            _http.Models("http://tts-box:8004", "breeze");
 
             var report = await CheckAsync();
 
@@ -619,25 +619,25 @@ namespace Read2Me.Tests.App.SetupCheck
         [Fact]
         public async Task Audiocpp_fails_naming_a_model_id_it_does_not_list()
         {
-            await AddTtsAsync(AudioCpp, "breeze-q8");
-            await AddVoiceDesignAsync(AudioCpp, "breeze-desing");
+            await AddTtsAsync(AudioCpp);
+            await AddVoiceDesignAsync(AudioCpp, "breeez");
             _services.StatusByName["audiocpp"] = AiServiceStatus.Ready;
-            _http.Models(AudioCpp, "breeze-q8", "breeze-design");
+            _http.Models(AudioCpp, "breeze");
 
             var row = await RowAsync(Container("audiocpp"));
 
             Assert.Equal(SetupCheckResult.Failed, row.Result);
-            Assert.Equal("audiocpp doesn't list breeze-desing", row.Found);
+            Assert.Equal("audiocpp doesn't list breeez", row.Found);
             Assert.Equal("Infra/audiocpp/server.json", row.Fix.Copy);
         }
 
         [Fact]
         public async Task Audiocpp_passes_when_it_lists_every_tts_and_voice_design_model()
         {
-            await AddTtsAsync(AudioCpp, "breeze-q8");
-            await AddVoiceDesignAsync(AudioCpp, "breeze-design");
+            await AddTtsAsync(AudioCpp);
+            await AddVoiceDesignAsync(AudioCpp);
             _services.StatusByName["audiocpp"] = AiServiceStatus.Ready;
-            _http.Models(AudioCpp, "breeze-q8", "breeze-design", "another-model");
+            _http.Models(AudioCpp, "breeze", "another-model");
 
             var row = await RowAsync(Container("audiocpp"));
 

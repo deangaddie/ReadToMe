@@ -15,7 +15,7 @@ namespace Read2Me.Tests.Services
     /// </summary>
     public class RemoveTtsModelsMigrationTests : AppDbMigrationTestBase
     {
-        private const string Breeze = """{"baseUrl":"http://localhost:8004","modelId":"breeze-q8","carrierPrefixEnabled":true,"maxChunkChars":350}""";
+        private const string Breeze = """{"baseUrl":"http://localhost:8004","modelId":"breeze","carrierPrefixEnabled":true,"maxChunkChars":350}""";
 
         [Theory]
         [InlineData(1, 3)]       // a removed type was active -> the Breeze config with the lowest id
