@@ -1,8 +1,6 @@
 using System.Diagnostics;
-using System.Text.Json;
 using Microsoft.Extensions.Logging;
 using Read2Me.AppData.Entities;
-using Read2Me.Services.Audio.ParagraphTts.Settings;
 
 namespace Read2Me.Services.Audio.ParagraphTts
 {
@@ -11,10 +9,6 @@ namespace Read2Me.Services.Audio.ParagraphTts
     /// sentences, packs them into chunks up to the provider's <c>MaxChunkChars</c>, synthesises
     /// each chunk with the inner client, and stitches the per-chunk WAVs with <c>ChunkPauseMs</c>
     /// of silence between them.
-    ///
-    /// Default path (SentenceSplitEnabled=false): chunking.
-    /// Legacy path (SentenceSplitEnabled=true): per-sentence synthesis (dormant; preserved for
-    /// rollback only — not the active code path).
     ///
     /// Single-chunk paragraphs return a byte-identical passthrough. If any chunk's inner call
     /// throws, the decorator throws — no partial audio is produced.
@@ -35,25 +29,7 @@ namespace Read2Me.Services.Audio.ParagraphTts
         {
             var audioSettings = await settings.GetAsync();
 
-            if (audioSettings.SentenceSplitEnabled)
-            {
-                // Legacy per-sentence path — dormant, kept for rollback.
-                var sentences = SentenceSplitter.Split(text);
-                var refBytesLegacy = await ReadAllAsync(referenceAudioStream, ct);
-                var wavsLegacy = new List<Stream>(sentences.Count);
-                foreach (var sentence in sentences)
-                {
-                    using var refCopy = new MemoryStream(refBytesLegacy, writable: false);
-                    wavsLegacy.Add(await inner.GenerateAsync(sentence, voiceInstructions, refCopy, config, settingsOverrideJson, referenceTranscript, ct));
-                }
-                return WavStitcher.Stitch(wavsLegacy, audioSettings.ChunkPauseMs);
-            }
-
-            // Default: chunking path.
-            var providerSettings = JsonSerializer.Deserialize<VoxCpm2ParagraphTtsSettings>(config.SettingsJson)
-                ?? new VoxCpm2ParagraphTtsSettings();
-            int maxChunkChars = providerSettings.MaxChunkChars;
-
+            var maxChunkChars = SharedTtsSettings.Read(config.SettingsJson).MaxChunkChars;
             var splitSentences = SentenceSplitter.Split(text);
             var chunks = SentenceChunker.Chunk(splitSentences, maxChunkChars);
 

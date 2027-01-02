@@ -36,9 +36,9 @@ test("media types are audio-compatible only for audio subtypes", () => {
 });
 
 test("filenames are safe UTC service-id names and never derive from input", () => {
-  expect(audioFilename("chatterbox", new Date("2026-07-16T09:08:07.123Z"))).toBe("read2me-chatterbox-20260716T090807Z.wav");
-  expect(audioFilename("qwen3-tts-base", new Date("2026-01-02T00:00:00.000Z"))).toBe("read2me-qwen3-tts-base-20260102T000000Z.wav");
-  expect(audioFilename("chatterbox")).toMatch(/^read2me-chatterbox-\d{8}T\d{6}Z\.wav$/u);
+  expect(audioFilename("audiocpp", new Date("2026-07-16T09:08:07.123Z"))).toBe("read2me-audiocpp-20260716T090807Z.wav");
+  expect(audioFilename("mpnet-base-v2", new Date("2026-01-02T00:00:00.000Z"))).toBe("read2me-mpnet-base-v2-20260102T000000Z.wav");
+  expect(audioFilename("audiocpp")).toMatch(/^read2me-audiocpp-\d{8}T\d{6}Z\.wav$/u);
 });
 
 test("documented audio inputs are recognised by extension or MIME type", () => {

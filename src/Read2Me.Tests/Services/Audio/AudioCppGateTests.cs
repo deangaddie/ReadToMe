@@ -35,7 +35,7 @@ namespace Read2Me.Tests.Services.Audio
 
         [Theory]
         [InlineData(null)]
-        [InlineData("voxcpm2")]
+        [InlineData("another-model")]
         public async Task A_model_that_is_not_loaded_publishes_a_loading_status_then_sends(string? loaded)
         {
             var (gate, handler, events) = Build(loaded);

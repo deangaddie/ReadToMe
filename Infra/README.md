@@ -25,7 +25,7 @@ Infra/
 │   └── config/
 │       └── models.ini          # Model preset definitions
 ├── audiocpp/
-│   └── server.json             # audio.cpp model entries (every TTS model)
+│   └── server.json             # audio.cpp model entries (Breeze)
 ├── minilm-l6/, mpnet-base-v2/  # Similarity servers (app.py + locked requirements)
 ├── scan-accepted.yaml          # Accepted scan findings (see Security sweep)
 ├── proxy/
@@ -42,12 +42,12 @@ Infra/
 | Service              | Container                   | Port | Purpose                                                          |
 | -------------------- | --------------------------- | ---- | ---------------------------------------------------------------- |
 | llama.cpp            | `read2me-llama`             | 8080 | LLM — character extraction, script classification                |
-| audio.cpp            | `read2me-audiocpp`          | 8004 | TTS + voice design — every TTS model, one loaded at a time (ADR 0010) |
-| Whisper.CPP          | `read2me-whisper`           | 9000 | CPU-only transcription for WER and word-level alignment          |
+| audio.cpp            | `read2me-audiocpp`          | 8004 | TTS + voice design — Breeze (ADR 0010, ADR 0021)                 |
+| Whisper.CPP          | `read2me-whisper`           | 9000 | CPU-only transcription for WER                                   |
 | MiniLM-L6            | `read2me-minilm-l6`         | 8200 | Semantic similarity — MiniLM-L6-v2                               |
 | MPNet-Base-v2        | `read2me-mpnet-base-v2`     | 8201 | Semantic similarity — all-mpnet-base-v2                          |
 
-On first run against a new workspace (no `app.db` yet) the app seeds configs at these ports and makes one per service active. The LLM configs are two qwen-28b configs (attribution and thinking) and the gemma-12b Chapter config, with `[gemma-12b · Chapter]` as the attribution chain. TTS and voice design get Breeze (active) and VoxCPM2, transcription gets Whisper, and similarity gets MPNet (no MiniLM config is seeded). Edit them under Settings afterwards. An existing `app.db` is never touched (`DefaultServiceConfigSeeder`).
+On first run against a new workspace (no `app.db` yet) the app seeds configs at these ports and makes one per service active. The LLM configs are two qwen-28b configs (attribution and thinking) and the gemma-12b Chapter config, with `[gemma-12b · Chapter]` as the attribution chain. TTS and voice design get Breeze, transcription gets Whisper, and similarity gets MPNet (no MiniLM config is seeded). Edit them under Settings afterwards. An existing `app.db` is never touched (`DefaultServiceConfigSeeder`).
 
 ### Health checks
 
@@ -79,8 +79,8 @@ Configured for RTX 3070 (8 GB VRAM). GPU-resident services cannot generally run 
 | Container                   | When to run                                      |
 | --------------------------- | ------------------------------------------------ |
 | `read2me-llama`             | LLM tasks (script processing)                    |
-| `read2me-audiocpp`          | Paragraph TTS and voice design (all TTS models)  |
-| `read2me-whisper`           | CPU transcription for WER and word-level alignment |
+| `read2me-audiocpp`          | Paragraph TTS and voice design                   |
+| `read2me-whisper`           | CPU transcription for WER                        |
 | `read2me-minilm-l6`         | Semantic similarity (no GPU — CPU only)          |
 | `read2me-mpnet-base-v2`     | Semantic similarity (no GPU — CPU only)          |
 
@@ -442,7 +442,7 @@ Port `8080`.
 
 ## audio.cpp (TTS)
 
-`read2me-audiocpp` runs [audio.cpp](https://github.com/0xShug0/audio.cpp), a C++/ggml runtime, and serves every paragraph-TTS and voice-design model the app uses (ADR 0010). Port `8004` on the host, `8080` in the container.
+`read2me-audiocpp` runs [audio.cpp](https://github.com/0xShug0/audio.cpp), a C++/ggml runtime, and serves Breeze TTS 2, the only model the app uses for paragraph TTS and voice design (ADR 0010, ADR 0021). Port `8004` on the host, `8080` in the container.
 
 The upstream image `ghcr.io/0xshug0/audio.cpp:full-cuda12` runs unchanged — no Dockerfile of our own — pinned by its amd64 digest on the `image:` line in `docker-compose.yml`. `scripts/refresh-pins.ps1` covers the python, CUDA and ubuntu Dockerfile bases but not this image, so bump this pin by hand: resolve the tag (`docker buildx imagetools inspect ghcr.io/0xshug0/audio.cpp:full-cuda12`), rewrite the digest, and check each model still generates.
 
@@ -452,10 +452,6 @@ The upstream image `ghcr.io/0xshug0/audio.cpp:full-cuda12` runs unchanged — no
 | --- | --- | --- | --- | --- |
 | `breeze-q8` | `breeze_tts` | `clon` | Breeze paragraph TTS | `Breeze-TTS-2-GGUF/breeze-tts-2-q8_0.gguf` |
 | `breeze-design` | `breeze_tts` | `tts` | Breeze voice design | same file as `breeze-q8` |
-| `voxcpm2` | `voxcpm2` | `tts` | VoxCPM2 paragraph TTS and voice design | `VoxCPM2-GGUF/voxcpm2-q8_0.gguf` |
-| `chatterbox` | `chatterbox` | `clon` | Chatterbox paragraph TTS | `Chatterbox-GGUF/chatterbox-q8_0.gguf` |
-| `qwen3-base` | `qwen3_tts` | `tts` | Qwen3 Base paragraph TTS | `Qwen3-TTS-12Hz-1.7B-Base-GGUF/qwen3-tts-12hz-1.7b-base-q8_0_v2.gguf` |
-| `qwen3-design` | `qwen3_tts` | `vdes` | Qwen3 voice design | `Qwen3-TTS-12Hz-1.7B-VoiceDesign-GGUF/qwen3-tts-12hz-1.7b-voicedesign-q8_0.gguf` |
 
 Each provider config's `ModelId` names its entry; the ids above are the defaults. The Q8_0 GGUFs come from the Hugging Face repo `audio-cpp/audio.cpp-gguf`, one folder per model — keep the folder when downloading:
 
@@ -467,25 +463,33 @@ huggingface-cli download audio-cpp/audio.cpp-gguf --include "Breeze-TTS-2-GGUF/*
 - **Lazy load, one resident** (`lazy_load: true`, `max_loaded_models: 1`, no idle unload). A request naming another model loads it and evicts the current one; that first request takes 9–31 s. Probe with `GET /v1/models`: each `data[]` item carries a `loaded` boolean (not llama's `status.value`).
 - **A missing GGUF does not fail startup.** `/v1/models` still lists the entry with `loaded: false`, and a request for it returns 500 `model path does not exist`.
 - **Busy.** A request for a *different* model while one is generating gets an immediate 503 `server_busy`; requests for the same model queue. The app's TTS gate sends one request per endpoint at a time; within it, the client retries a 503 after 2, 4 and 8 s before reporting Busy.
-- **VoxCPM2 reference capacity.** `voxcpm2.audiovae_encoder_sample_capacity: "480000"` raises VoxCPM2's reference-audio cap from 15 s to 30 s. It pairs with the app's 30 s hard Reference Limit (`ReferenceLimit` in `Read2Me.Services.Audio`); raise one and the other must follow. audio.cpp also caps an inline reference at 5 MiB, which is the limit's byte bound.
+- **Inline reference cap.** audio.cpp refuses an inline reference over 5 MiB, which is the byte bound of the app's Reference Limit (`ReferenceLimit` in `Read2Me.Services.Audio`).
 
 ### Request
 
-`POST /v1/audio/speech`, JSON `{ model, input, voice_ref?: { type: "base64", data }, reference_text?, language?, options: { … } }`. Every `options` value is a **string**. The response is a WAV at the model's native rate; the app normalises it to Canonical WAV.
+`POST /v1/audio/speech`, JSON `{ model, input, voice_ref?: { type: "base64", data }, reference_text?, options: { … } }`. Every `options` value is a **string**. The response is a WAV at the model's native rate; the app normalises it to Canonical WAV.
 
 - **Breeze** clone sends the voice transcript as `reference_text` and the item's voice instructions as `options.instruction` (omitted when empty), with `guidance_scale` 3 when instructed and 1 when not. Breeze design sends the design prompt as `options.instruction` and no reference.
-- **VoxCPM2** takes the instruction in `input` as `(instruction)text` and no `reference_text`.
-- **Qwen3** takes `language` top-level as a name (`english`, `auto`, …); audio.cpp ignores `options.language`. Base sends the voice transcript as `reference_text`.
-- **Chatterbox** sends `language: "en"` and every knob explicitly, because audio.cpp's documented defaults differ from its code.
 - Every request carries a random `seed` unless the config pins one — audio.cpp's default is a fixed 0, which would make a WER retry repeat the same take.
 
 ### VRAM
 
-VoxCPM2 and Qwen3 peak near 7.75 GB on paragraph-sized requests — the 8 GB card has no room for llama beside them, and requests should stay paragraph-sized.
+With Breeze generating paragraph-sized requests, GPU memory in use peaked at 5.9 GB on the RTX 3070 (the whole card), so the 8 GB card has no room for llama beside it. Keep requests paragraph-sized.
 
 ### Licences
 
-The audio.cpp runtime is Apache-2.0; VoxCPM2 and Qwen3 are Apache-2.0 and Chatterbox is MIT. **Breeze TTS 2 weights are BreezeBlue research/non-commercial, and the licence covers the audio they produce: personal use only.** Cloning a real person's voice needs their consent.
+The audio.cpp runtime is Apache-2.0. **Breeze TTS 2 weights are BreezeBlue research/non-commercial, and the licence covers the audio they produce: personal use only.** No model is left for commercial use (ADR 0021). Cloning a real person's voice needs their consent.
+
+### Removing the GGUFs of removed models
+
+The app used VoxCPM2, Chatterbox and Qwen3 TTS until ADR 0021. Nothing reads these folders under `GGUF_MODELS_DIR` any more:
+
+- `VoxCPM2-GGUF`
+- `Chatterbox-GGUF`
+- `Qwen3-TTS-12Hz-1.7B-Base-GGUF`
+- `Qwen3-TTS-12Hz-1.7B-VoiceDesign-GGUF`
+
+You can delete them to free the disk space. Check first that no other project uses them, because `GGUF_MODELS_DIR` may be shared. No script deletes them. Keep `Breeze-TTS-2-GGUF`.
 
 ### Removing the native TTS containers
 
@@ -516,8 +520,7 @@ that one file read-only, runs as uid/gid 10001, has a read-only root filesystem
 with writable `/tmp`, and deliberately has no model cache, runtime download
 path, GPU reservation, or outbound DNS route. It becomes healthy only after the
 model loads; use its upstream `POST /inference` endpoint with the Read2Me
-Canonical WAV protocol. Its verbose-JSON response includes the word-level
-timings used wherever precise text-to-audio alignment is required.
+Canonical WAV protocol.
 
 ## Semantic Similarity — MiniLM-L6 and MPNet-Base-v2
 

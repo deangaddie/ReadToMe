@@ -17,7 +17,7 @@ namespace Read2Me.Tests.Services.Health;
 public class AiServiceHealthMonitorTests
 {
     private static readonly DockerAiService Llama = new("llama", "read2me-llama", "http://localhost:8080", "/health");
-    private static readonly DockerAiService Tts = new("voxcpm2", "read2me-voxcpm2", "http://localhost:8003", "/docs");
+    private static readonly DockerAiService Tts = new("audiocpp", "read2me-audiocpp", "http://localhost:8004", "/docs");
 
     // ---- Fakes ------------------------------------------------------------
 
@@ -244,10 +244,10 @@ public class AiServiceHealthMonitorTests
 
         await h.AwaitRecovery(() => h.Monitor.ReportFailure(Llama, "boom"));
         Assert.Equal(1, h.Gates["llama"].CloseCount);
-        Assert.Equal(0, h.Gates["voxcpm2"].CloseCount);
+        Assert.Equal(0, h.Gates["audiocpp"].CloseCount);
 
         await h.AwaitRecovery(() => h.Monitor.ReportFailure(Tts, "boom"));
-        Assert.Equal(1, h.Gates["voxcpm2"].CloseCount);
+        Assert.Equal(1, h.Gates["audiocpp"].CloseCount);
         Assert.Equal(1, h.Gates["llama"].CloseCount); // unchanged
     }
 
@@ -333,7 +333,7 @@ public class AiServiceHealthMonitorTests
         // llama holds the single-flight lock; trip TTS now — it must wait, not restart in parallel.
         h.Monitor.ReportFailure(Tts, "boom");
         await Task.Delay(50);
-        Assert.DoesNotContain("read2me-voxcpm2", h.Controller.RestartedContainers);
+        Assert.DoesNotContain("read2me-audiocpp", h.Controller.RestartedContainers);
 
         release.SetResult();
 
@@ -344,7 +344,7 @@ public class AiServiceHealthMonitorTests
 
         Assert.Equal(AiServiceState.Healthy, h.Monitor.GetState(Tts));
         Assert.Equal(1, h.Controller.MaxConcurrency); // never two restarts at once
-        Assert.Contains("read2me-voxcpm2", h.Controller.RestartedContainers);
+        Assert.Contains("read2me-audiocpp", h.Controller.RestartedContainers);
     }
 
     [Fact]

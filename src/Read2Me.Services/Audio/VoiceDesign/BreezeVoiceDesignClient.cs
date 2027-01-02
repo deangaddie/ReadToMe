@@ -20,7 +20,8 @@ namespace Read2Me.Services.Audio.VoiceDesign
             string? settingsOverrideJson,
             CancellationToken ct = default)
         {
-            var cfg = BreezeVoiceDesignSettingsDiff.Apply(config.SettingsJson, settingsOverrideJson);
+            var cfg = VoiceDesignSettingsMerge.Merge<BreezeVoiceDesignSettings>(
+                config.SettingsJson, settingsOverrideJson);
 
             var options = new Dictionary<string, string>
             {

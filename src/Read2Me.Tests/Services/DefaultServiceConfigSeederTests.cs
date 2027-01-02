@@ -23,7 +23,8 @@ namespace Read2Me.Tests.Services
 
             var tts = await db.ParagraphTtsServiceConfigs
                 .Include(c => c.SubstitutionSteps).Include(c => c.ToSentenceCaseConfig)
-                .SingleAsync(c => c.Id == settings.ActiveParagraphTtsConfigId);
+                .SingleAsync();
+            Assert.Equal(settings.ActiveParagraphTtsConfigId, tts.Id);
             Assert.Equal(ParagraphTtsServiceType.Breeze, tts.Type);
             Assert.Contains(DefaultServiceConfigSeeder.AudioCppUrl, tts.SettingsJson);
             Assert.Equal(4, tts.SubstitutionSteps.Count);
@@ -31,8 +32,8 @@ namespace Read2Me.Tests.Services
                 tts.EnabledStepIds);
             Assert.NotNull(tts.ToSentenceCaseConfig);
 
-            Assert.Equal(VoiceDesignServiceType.Breeze,
-                (await db.VoiceDesignServiceConfigs.FindAsync(settings.ActiveVoiceDesignConfigId))!.Type);
+            var design = await db.VoiceDesignServiceConfigs.SingleAsync();
+            Assert.Equal((settings.ActiveVoiceDesignConfigId, VoiceDesignServiceType.Breeze), (design.Id, design.Type));
             Assert.NotNull(settings.ActiveTranscriptionConfigId);
             Assert.NotNull(settings.ActiveSemanticConfigId);
         }

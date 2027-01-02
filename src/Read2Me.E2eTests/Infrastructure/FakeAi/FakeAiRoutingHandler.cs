@@ -184,7 +184,7 @@ public sealed class FakeAiRoutingHandler : HttpMessageHandler
     {
         if (path == "/v1/models")
         {
-            var models = new[] { "breeze-q8", "breeze-design", "voxcpm2", "chatterbox", "qwen3-base", "qwen3-design" }
+            var models = new[] { "breeze-q8", "breeze-design" }
                 .Select(id => new { id, loaded = id == _audioCppLoaded });
             return Json(JsonSerializer.Serialize(new { @object = "list", data = models }));
         }
@@ -193,7 +193,7 @@ public sealed class FakeAiRoutingHandler : HttpMessageHandler
         {
             var body = JsonNode.Parse(await request.Content!.ReadAsStringAsync(ct))!.AsObject();
             lock (AudioCppSpeechBodies) AudioCppSpeechBodies.Add(body);
-            _lastTtsText = SpokenText(body);
+            _lastTtsText = body["input"]?.GetValue<string>() ?? "";
             _audioCppLoaded = body["model"]?.GetValue<string>();
             if (HoldSpeech is { } hold) await hold.Task.WaitAsync(ct);
             return new HttpResponseMessage(HttpStatusCode.OK)
@@ -203,19 +203,6 @@ public sealed class FakeAiRoutingHandler : HttpMessageHandler
         }
 
         throw new InvalidOperationException($"fake-audiocpp: unexpected path {path}");
-    }
-
-    /// <summary>
-    /// What a real model would say: VoxCPM2 reads a leading <c>(control)</c> as direction, not
-    /// words, so fake-whisper must not hear it either.
-    /// </summary>
-    private static string SpokenText(JsonObject body)
-    {
-        var input = body["input"]?.GetValue<string>() ?? "";
-        if (body["model"]?.GetValue<string>() == "voxcpm2" && input.StartsWith('(')
-            && input.IndexOf(')') is var close and > 0)
-            return input[(close + 1)..];
-        return input;
     }
 
     private static string? ExtractModel(string requestBody)

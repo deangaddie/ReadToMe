@@ -215,10 +215,10 @@ namespace Read2Me.App.Api
         {
             endpoints.MapGet("/api/settings/paragraph-tts/schema", (string? type) =>
                     SchemaFor<ParagraphTtsServiceType, ParagraphTtsSettingsSchema>(type, ProviderSettingsSchema.ParagraphTts))
-                .WithSummary("The editable fields of one TTS provider type (?type=VoxCpm2|Chatterbox|Qwen3Base|Breeze, member name) with ranges and recommended defaults. Keys are the settingsJson property names, so a sparse object of them is a valid per-voice override.");
+                .WithSummary("The editable fields of one TTS provider type (?type=Breeze, member name) with ranges and recommended defaults. Keys are the settingsJson property names, so a sparse object of them is a valid per-voice override, except modelId, which an override can't change.");
             endpoints.MapGet("/api/settings/voice-design/schema", (string? type) =>
                     SchemaFor<VoiceDesignServiceType, VoiceDesignSettingsSchema>(type, ProviderSettingsSchema.VoiceDesign))
-                .WithSummary("The editable fields of one voice-design provider type (?type=VoxCpm2|Qwen3|Breeze, member name) with ranges and recommended defaults. Keys are the settingsJson property names, so a sparse object of them is a valid per-voice override.");
+                .WithSummary("The editable fields of one voice-design provider type (?type=Breeze, member name) with ranges and recommended defaults. Keys are the settingsJson property names, so a sparse object of them is a valid per-voice override, except modelId, which an override can't change.");
             endpoints.MapGet("/api/settings/transcription/schema", (string? type) =>
                     SchemaFor<TranscriptionServiceType, TranscriptionSettingsSchema>(type, ProviderSettingsSchema.Transcription))
                 .WithSummary("The editable fields of one transcription provider type (?type=LocalWhisper, member name) beyond its base URL — none today.");

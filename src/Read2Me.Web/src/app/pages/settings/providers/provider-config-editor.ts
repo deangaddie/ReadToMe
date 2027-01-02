@@ -63,7 +63,7 @@ export class ProviderConfigEditor extends R2mElement {
   }
 
   // A placeholder until a target arrives; opening one resets the form to its type.
-  readonly form = signal<ProviderForm>(emptyProviderForm('VoxCpm2', false));
+  readonly form = signal<ProviderForm>(emptyProviderForm('Breeze', false));
   readonly error = signal<string | null>(null);
   readonly schemaError = signal<string | null>(null);
   readonly saving = signal(false);
@@ -82,7 +82,7 @@ export class ProviderConfigEditor extends R2mElement {
     const area = this.#area();
     const tuning = this.schemas().get(this.form().type);
     if (!area || !tuning) return null;
-    return [...area.configFields(this.form().type, this.form().settings), ...tuning];
+    return [...area.configFields, ...tuning];
   });
   readonly schema = computed<SettingsSchema | null>(() => {
     const fields = this.fields();
@@ -161,10 +161,10 @@ export class ProviderConfigEditor extends R2mElement {
 
   /**
    * Another provider type is another settings record: its tuning starts from that type's defaults.
-   * What the area holds per config (chunking, carrier prefix) stays.
+   * What the area holds per config (chunking) stays.
    */
   setType(type: ProviderType): void {
-    const kept = this.#area()?.perConfigKeys ?? [];
+    const kept = (this.#area()?.configFields ?? []).map((f) => f.key.toLowerCase());
     this.form.update((f) =>
       f.type === type
         ? f
@@ -220,25 +220,7 @@ export class ProviderConfigEditor extends R2mElement {
       ${field({ id: 'provider-name', label: 'Name' }, (a) =>
         this.textInput(a, 'name', form.name, { required: true }),
       )}
-      ${field(
-        { id: 'provider-type', label: 'Type' },
-        (a) =>
-          html`<select
-            id=${a.id}
-            aria-describedby=${a.describedBy}
-            aria-invalid=${a.invalid}
-            data-field="type"
-            .value=${form.type}
-            @change=${(e: Event) => this.setType(controlValue(e) as ProviderType)}
-          >
-            ${area.types.map(
-              (t) =>
-                html`<option value=${t.value} ?selected=${t.value === form.type}>
-                  ${t.label}
-                </option>`,
-            )}
-          </select>`,
-      )}
+      ${this.typeField(area, form.type)}
       ${field({ id: 'provider-base-url', label: 'Base URL' }, (a) =>
         this.textInput(a, 'baseUrl', form.baseUrl, {
           identifier: true,
@@ -274,6 +256,33 @@ export class ProviderConfigEditor extends R2mElement {
       }
       ${problem ? html`<p class="provider-editor__error" role="alert">${problem}</p>` : nothing}
     </div>`;
+  }
+
+  /**
+   * The provider type, where there is a choice. An area with one type hides it, unless the stored
+   * config has a type the area no longer lists: that one shows as unknown, beside what can replace it.
+   */
+  private typeField(area: ProviderArea, selected: ProviderType) {
+    const known = area.types.some((t) => t.value === selected);
+    if (known && area.types.length === 1) return nothing;
+    const options = known ? area.types : [providerType(area, selected), ...area.types];
+    return field(
+      { id: 'provider-type', label: 'Type' },
+      (a) =>
+        html`<select
+          id=${a.id}
+          aria-describedby=${a.describedBy}
+          aria-invalid=${a.invalid}
+          data-field="type"
+          .value=${selected}
+          @change=${(e: Event) => this.setType(controlValue(e) as ProviderType)}
+        >
+          ${options.map(
+            (t) =>
+              html`<option value=${t.value} ?selected=${t.value === selected}>${t.label}</option>`,
+          )}
+        </select>`,
+    );
   }
 
   /** `identifier`: the value is an id (the base URL), not prose, so text correction is off (forms 3). */

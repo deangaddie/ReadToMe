@@ -29,11 +29,6 @@ namespace Read2Me.AppData.Entities
         public double WerThreshold { get; set; } = 0.15;
 
         /// <summary>
-        /// Legacy sentence-split path. Off by default; hidden from UI. Kept until chunking is proven.
-        /// </summary>
-        public bool SentenceSplitEnabled { get; set; } = false;
-
-        /// <summary>
         /// Silence inserted between stitched chunks, in milliseconds. Defaults to 300.
         /// </summary>
         public int ChunkPauseMs { get; set; } = 300;

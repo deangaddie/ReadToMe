@@ -14,7 +14,7 @@ namespace Read2Me.Tests.Services
         private static ParagraphTtsServiceConfig Config(string name) => new()
         {
             Name = name,
-            Type = ParagraphTtsServiceType.VoxCpm2,
+            Type = ParagraphTtsServiceType.Breeze,
             SettingsJson = "{}",
         };
 
@@ -107,15 +107,15 @@ namespace Read2Me.Tests.Services
             var svc = NewService();
             await svc.CreateConfigAsync(new ParagraphTtsServiceConfig
             {
-                Name = "VoxCpm2 Local",
-                Type = ParagraphTtsServiceType.VoxCpm2,
+                Name = "Breeze Local",
+                Type = ParagraphTtsServiceType.Breeze,
                 SettingsJson = """{"BaseUrl":"http://localhost:8000","MaxLen":2048}""",
             });
 
             var active = await svc.GetActiveConfigAsync();
 
             Assert.NotNull(active);
-            Assert.Equal(ParagraphTtsServiceType.VoxCpm2, active!.Type);
+            Assert.Equal(ParagraphTtsServiceType.Breeze, active!.Type);
             Assert.Contains("localhost:8000", active.SettingsJson);
         }
 

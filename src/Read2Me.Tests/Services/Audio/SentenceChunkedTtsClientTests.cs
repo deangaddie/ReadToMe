@@ -84,7 +84,7 @@ namespace Read2Me.Tests.Services.Audio
             private readonly AudioProcessingSettings _settings;
             public FakeSettings(int pauseMs)
                 : base(null!, null!, NullLogger<AudioProcessingSettingsService>.Instance) =>
-                _settings = new AudioProcessingSettings(null, 0.15, SentenceSplitEnabled: false,
+                _settings = new AudioProcessingSettings(null, 0.15,
                     ChunkPauseMs: pauseMs, VolumePauseMs: 4000, PartPauseMs: 3000,
                     ChapterPauseMs: 2500, ParagraphPauseMs: 800, PauseMs: 500,
                     AudioMaxAttempts: 1);
@@ -93,7 +93,7 @@ namespace Read2Me.Tests.Services.Audio
         }
 
         private static ParagraphTtsServiceConfig ConfigWithMaxChunkChars(int maxChunkChars) =>
-            new() { SettingsJson = JsonSerializer.Serialize(new VoxCpm2ParagraphTtsSettings { MaxChunkChars = maxChunkChars }) };
+            new() { SettingsJson = JsonSerializer.Serialize(new BreezeParagraphTtsSettings { MaxChunkChars = maxChunkChars }) };
 
         private static SentenceChunkedTtsClient NewClient(
             IParagraphTtsClient inner, AudioProcessingSettingsService settings) =>
@@ -155,6 +155,20 @@ namespace Read2Me.Tests.Services.Audio
             Assert.Equal(3 * pcmPerChunk + 2 * silenceBytes, ReadDataLength(result));
         }
 
+        [Theory]
+        [InlineData("maxChunkChars")]
+        [InlineData("MaxChunkChars")]
+        public async Task TheCapIsRead_WhateverTheKeysCase(string key)
+        {
+            var inner = new FakeInnerClient();
+            var client = NewClient(inner, new FakeSettings(pauseMs: 200));
+
+            await Generate(client, "The sun rose over the hills today. Birds began to sing so very loudly.",
+                new ParagraphTtsServiceConfig { SettingsJson = $$"""{"{{key}}":40}""" });
+
+            Assert.Equal(2, inner.Texts.Count);
+        }
+
         [Fact]
         public async Task ChunkThrows_DecoratorThrows_NoPartialAudio()
         {
@@ -178,7 +192,7 @@ namespace Read2Me.Tests.Services.Audio
             var inner = new FakeInnerClient { WavFor = _ => BuildWav(100, 0x11) };
             var client = NewClient(inner, new FakeSettings(pauseMs: 200));
 
-            const string overrideJson = """{"cfg_value":3.5}""";
+            const string overrideJson = """{"temperature":0.5}""";
             // Cap=40 forces 3 chunks; override must reach every inner call unchanged.
             var text = "The sun rose over the hills today. Birds began to sing so very loudly. A bright new day had finally started.";
             await Generate(client, text, ConfigWithMaxChunkChars(40), overrideJson);

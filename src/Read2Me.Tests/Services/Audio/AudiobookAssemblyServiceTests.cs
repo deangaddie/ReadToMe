@@ -63,7 +63,6 @@ namespace Read2Me.Tests.Services.Audio
         private static AudioProcessingSettings DefaultSettings() => new(
             FfmpegPath: null,
             WerThreshold: 0.15,
-            SentenceSplitEnabled: false,
             ChunkPauseMs: 300,
             VolumePauseMs: 4000,
             PartPauseMs: 3000,
@@ -738,7 +737,6 @@ namespace Read2Me.Tests.Services.Audio
             private static AudioProcessingSettings DefaultSettings() => new(
                 FfmpegPath: null,
                 WerThreshold: 0.15,
-                SentenceSplitEnabled: false,
                 ChunkPauseMs: 300,
                 VolumePauseMs: 4000,
                 PartPauseMs: 3000,

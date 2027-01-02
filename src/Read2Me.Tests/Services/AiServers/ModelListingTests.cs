@@ -52,7 +52,7 @@ namespace Read2Me.Tests.Services.AiServers
             var listing = Parse("""{"data":[{"id":"breeze","loaded":false}]}""");
 
             Assert.Equal(new ListedModel("breeze", false), listing.Find("breeze"));
-            Assert.Null(listing.Find("voxcpm2"));
+            Assert.Null(listing.Find("another-model"));
         }
 
         [Fact]

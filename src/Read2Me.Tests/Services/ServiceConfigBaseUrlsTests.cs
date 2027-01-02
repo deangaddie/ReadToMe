@@ -22,42 +22,20 @@ namespace Read2Me.Tests.Services
             Assert.Null(ServiceConfigBaseUrls.For(new LlmServerConfig { BaseUrl = " " }));
         }
 
-        [Fact]
-        public void ParagraphTts_VoxCpm2_ReadsBaseUrlFromSettingsJson()
-        {
-            var config = new ParagraphTtsServiceConfig
-            {
-                Type = ParagraphTtsServiceType.VoxCpm2,
-                // VoxCpm2ParagraphTtsSettings maps BaseUrl via [JsonPropertyName("baseUrl")].
-                SettingsJson = """{"baseUrl":"http://localhost:8004"}""",
-            };
-            Assert.Equal("http://localhost:8004", ServiceConfigBaseUrls.For(config));
-        }
-
         [Theory]
-        [InlineData("""{"BaseUrl":"http://localhost:8004"}""")]
-        [InlineData("""{"baseUrl":"http://localhost:8004"}""")]
-        public void ParagraphTts_Chatterbox_ReadsBaseUrlFromSettingsJson(string settingsJson)
+        [InlineData("""{"BaseUrl":"http://localhost:8004","ModelId":"m"}""")]
+        [InlineData("""{"baseUrl":"http://localhost:8004","modelId":"m"}""")]
+        public void Tts_and_voice_design_read_the_url_and_model_whatever_the_keys_case(string settingsJson)
         {
-            var config = new ParagraphTtsServiceConfig
-            {
-                Type = ParagraphTtsServiceType.Chatterbox,
-                SettingsJson = settingsJson,
-            };
-            Assert.Equal("http://localhost:8004", ServiceConfigBaseUrls.For(config));
-        }
+            // Config forms have stored both cases. A case-sensitive read made pre-flight treat the
+            // endpoint as unmanaged, so the GPU-swap dialog never appeared.
+            var tts = new ParagraphTtsServiceConfig { Type = ParagraphTtsServiceType.Breeze, SettingsJson = settingsJson };
+            var design = new VoiceDesignServiceConfig { Type = VoiceDesignServiceType.Breeze, SettingsJson = settingsJson };
 
-        [Theory]
-        [InlineData("""{"BaseUrl":"http://localhost:8004"}""")]
-        [InlineData("""{"baseUrl":"http://localhost:8004"}""")]
-        public void ParagraphTts_Qwen3Base_ReadsBaseUrlFromSettingsJson(string settingsJson)
-        {
-            var config = new ParagraphTtsServiceConfig
-            {
-                Type = ParagraphTtsServiceType.Qwen3Base,
-                SettingsJson = settingsJson,
-            };
-            Assert.Equal("http://localhost:8004", ServiceConfigBaseUrls.For(config));
+            Assert.Equal("http://localhost:8004", ServiceConfigBaseUrls.For(tts));
+            Assert.Equal("http://localhost:8004", ServiceConfigBaseUrls.For(design));
+            Assert.Equal("m", ServiceConfigModelIds.For(tts));
+            Assert.Equal("m", ServiceConfigModelIds.For(design));
         }
 
         [Fact]
@@ -93,35 +71,6 @@ namespace Read2Me.Tests.Services
             Assert.Equal("http://localhost:9000", ServiceConfigBaseUrls.For(config));
         }
 
-        [Theory]
-        [InlineData(VoiceDesignServiceType.VoxCpm2, "http://localhost:8004")]
-        [InlineData(VoiceDesignServiceType.Qwen3, "http://localhost:8004")]
-        public void VoiceDesign_ReadsBaseUrlPerType(VoiceDesignServiceType type, string url)
-        {
-            var config = new VoiceDesignServiceConfig
-            {
-                Type = type,
-                SettingsJson = $$"""{"BaseUrl":"{{url}}"}""",
-            };
-            Assert.Equal(url, ServiceConfigBaseUrls.For(config));
-        }
-
-        [Theory]
-        [InlineData(VoiceDesignServiceType.VoxCpm2)]
-        [InlineData(VoiceDesignServiceType.Qwen3)]
-        public void VoiceDesign_CamelCaseSettingsJson_StillResolves(VoiceDesignServiceType type)
-        {
-            // The VoxCpm2 voice-design form serializes SettingsJson with Web options — "baseUrl",
-            // not "BaseUrl". A case-sensitive parse here made pre-flight treat the endpoint as
-            // unmanaged, so the GPU-swap dialog (stop llama → start voxcpm2) never appeared.
-            var config = new VoiceDesignServiceConfig
-            {
-                Type = type,
-                SettingsJson = """{"baseUrl":"http://localhost:8004"}""",
-            };
-            Assert.Equal("http://localhost:8004", ServiceConfigBaseUrls.For(config));
-        }
-
         [Fact]
         public void SemanticSimilarity_ReadsBaseUrlFromSettingsJson()
         {
@@ -137,7 +86,7 @@ namespace Read2Me.Tests.Services
         {
             var config = new ParagraphTtsServiceConfig
             {
-                Type = ParagraphTtsServiceType.VoxCpm2,
+                Type = ParagraphTtsServiceType.Breeze,
                 SettingsJson = "{not json",
             };
             Assert.Null(ServiceConfigBaseUrls.For(config));

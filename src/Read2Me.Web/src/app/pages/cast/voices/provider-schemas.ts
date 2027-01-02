@@ -63,10 +63,13 @@ export class ProviderSchemas {
   }
 }
 
+const MODEL_ID = 'modelId';
+
 /**
  * The wire schema as the form component's schema: nulls become absent optionals, and each field's
  * default is the active config's value when its `settingsJson` names the key (else the schema's
- * recommended default).
+ * recommended default). The model is left out: it belongs to the config, and the host ignores one in
+ * an override.
  */
 export function toFormSchema(
   schema: ProviderSettingsSchema,
@@ -75,11 +78,13 @@ export function toFormSchema(
   const configured = overrideValues(configSettingsJson);
   return {
     type: schema.type,
-    fields: schema.fields.map((f) =>
-      toFormField(
-        f,
-        Object.prototype.hasOwnProperty.call(configured, f.key) ? configured[f.key] : f.default,
+    fields: schema.fields
+      .filter((f) => f.key !== MODEL_ID)
+      .map((f) =>
+        toFormField(
+          f,
+          Object.prototype.hasOwnProperty.call(configured, f.key) ? configured[f.key] : f.default,
+        ),
       ),
-    ),
   };
 }

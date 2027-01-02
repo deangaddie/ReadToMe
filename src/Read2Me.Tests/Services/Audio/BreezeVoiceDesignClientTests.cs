@@ -93,13 +93,13 @@ namespace Read2Me.Tests.Services.Audio
         }
 
         [Fact]
-        public async Task A_per_voice_override_replaces_the_config_defaults()
+        public async Task A_per_voice_override_replaces_the_config_defaults_but_never_the_model()
         {
             var sut = Build();
 
-            await Design(sut, overrideJson: """{"guidanceScale":2.5,"modelId":"breeze-design-alt"}""");
+            await Design(sut, overrideJson: """{"guidanceScale":2.5,"modelId":"voxcpm2"}""");
 
-            Assert.Equal("breeze-design-alt", sut.Handler.SpeechBodies.Single()["model"]!.GetValue<string>());
+            Assert.Equal("breeze-design", sut.Handler.SpeechBodies.Single()["model"]!.GetValue<string>());
             Assert.Equal("2.5", Options(sut).GetProperty("guidance_scale").GetString());
         }
 

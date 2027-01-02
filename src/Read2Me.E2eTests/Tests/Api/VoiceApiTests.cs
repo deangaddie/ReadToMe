@@ -59,25 +59,10 @@ public class VoiceApiTests(E2eAppFixture app) : IClassFixture<E2eAppFixture>
         Assert.True(File.Exists(Path.Combine(app.WorkspaceDir, folder,
             audioFileName!.Replace('/', Path.DirectorySeparatorChar))));
 
-        // The seeded VoxCPM2 config is the one that designed; the body it sends is its client tests.
+        // The seeded Breeze config is the one that designed; the body it sends is its client tests.
         JsonObject body;
         lock (app.FakeAi.AudioCppSpeechBodies) body = app.FakeAi.AudioCppSpeechBodies[^1];
-        Assert.Equal("voxcpm2", body["model"]!.GetValue<string>());
-    }
-
-    /// <summary>
-    /// The wiring for a design provider other than the default: with the Qwen3 config active,
-    /// generating a voice's audio goes to fake-audiocpp as a <c>qwen3-design</c> request. Every
-    /// design provider's client and body are unit
-    /// tests (ProviderClientRegistrationTests and each *VoiceDesignClientTests class), so one
-    /// provider stands for the rest here.
-    /// </summary>
-    [Fact]
-    public async Task An_active_design_provider_config_designs_through_its_own_audiocpp_client()
-    {
-        var body = await DesignOneVoiceAsync(WorkspaceSeeder.Qwen3DesignConfigName);
-
-        Assert.Equal("qwen3-design", body["model"]!.GetValue<string>());
+        Assert.Equal("breeze-design", body["model"]!.GetValue<string>());
     }
 
     /// <summary>
@@ -99,7 +84,7 @@ public class VoiceApiTests(E2eAppFixture app) : IClassFixture<E2eAppFixture>
         // The endpoint hands the sent prompt to the design, not the stored one.
         JsonObject body;
         lock (app.FakeAi.AudioCppSpeechBodies) body = Assert.Single(app.FakeAi.AudioCppSpeechBodies);
-        Assert.StartsWith("(A gravelly old voice.)", body["input"]!.GetValue<string>());
+        Assert.Equal("A gravelly old voice.", body["options"]!["instruction"]!.GetValue<string>());
 
         var voice = JsonElement.Parse(await Http.GetStringAsync(
             $"{app.BaseUrl}/api/projects/{folder}/voices/{voiceId}"));
@@ -119,40 +104,6 @@ public class VoiceApiTests(E2eAppFixture app) : IClassFixture<E2eAppFixture>
 
         Assert.Equal(HttpStatusCode.BadRequest, gen.StatusCode);
         lock (app.FakeAi.AudioCppSpeechBodies) Assert.Empty(app.FakeAi.AudioCppSpeechBodies);
-    }
-
-    /// <summary>
-    /// Plans one voice for a fresh project's Alice, then generates its audio with the named seeded
-    /// voice-design config active (restoring the previous one after). Asserts the take lands and
-    /// returns the one audio.cpp speech body it sent.
-    /// </summary>
-    private async Task<JsonObject> DesignOneVoiceAsync(string configName)
-    {
-        var (folder, aliceId, voiceId) = await PlanOneVoiceAsync();
-
-        app.FakeAi.Reset();
-        using var scope = app.Services.CreateScope();
-        var design = scope.ServiceProvider.GetRequiredService<VoiceDesignSettingsService>();
-        var previous = await design.GetActiveConfigIdAsync();
-        var config = (await design.GetAllConfigsAsync()).Single(c => c.Name == configName);
-        await design.SetActiveConfigAsync(config.Id);
-        try
-        {
-            var gen = await Http.PostAsync(
-                $"{app.BaseUrl}/api/projects/{folder}/characters/{aliceId}/voices/{voiceId}/generate-audio", null);
-
-            Assert.Equal(HttpStatusCode.OK, gen.StatusCode);
-            var audioFileName = JsonElement.Parse(await gen.Content.ReadAsStringAsync())
-                .GetProperty("audioFileName").GetString();
-            Assert.True(File.Exists(Path.Combine(app.WorkspaceDir, folder,
-                audioFileName!.Replace('/', Path.DirectorySeparatorChar))));
-
-            lock (app.FakeAi.AudioCppSpeechBodies) return Assert.Single(app.FakeAi.AudioCppSpeechBodies);
-        }
-        finally
-        {
-            if (previous is { } id) await design.SetActiveConfigAsync(id);
-        }
     }
 
     /// <summary>A fresh project whose Alice has one planned (prompt-only) designed voice.</summary>

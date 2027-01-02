@@ -1,15 +1,15 @@
 import { describe, expect, it } from 'bun:test';
-import type { ProviderSettingsSchema } from '@app/api';
+import type { ProviderSettingsSchema, SettingsFieldDto } from '@app/api';
 import { FIELD_UNSET } from '../../../../testing/settings-fields';
 import { toFormSchema } from './provider-schemas';
 
 const WIRE: ProviderSettingsSchema = {
-  type: 'VoxCpm2',
+  type: 'Breeze',
   fields: [
     {
       ...FIELD_UNSET,
-      key: 'cfg_value',
-      label: 'CFG Value',
+      key: 'guidanceScale',
+      label: 'Guidance Scale',
       kind: 'number',
       min: 1,
       max: 5,
@@ -28,7 +28,7 @@ const WIRE: ProviderSettingsSchema = {
     },
     {
       ...FIELD_UNSET,
-      key: 'top_k',
+      key: 'topK',
       label: 'Top K',
       kind: 'number',
       min: 1,
@@ -46,8 +46,8 @@ describe('toFormSchema', () => {
   it('drops null optionals and keeps nullable only when set', () => {
     const schema = toFormSchema(WIRE);
     expect(schema.fields[0]).toEqual({
-      key: 'cfg_value',
-      label: 'CFG Value',
+      key: 'guidanceScale',
+      label: 'Guidance Scale',
       kind: 'number',
       min: 1,
       max: 5,
@@ -56,7 +56,7 @@ describe('toFormSchema', () => {
       help: 'Guidance',
     });
     expect(schema.fields[2]).toEqual({
-      key: 'top_k',
+      key: 'topK',
       label: 'Top K',
       kind: 'number',
       min: 1,
@@ -66,12 +66,25 @@ describe('toFormSchema', () => {
   });
 
   it("seeds each default from the active config's settingsJson when it names the key", () => {
-    const schema = toFormSchema(WIRE, '{"baseUrl":"http://x","cfg_value":3.5,"denoise":true}');
+    const schema = toFormSchema(WIRE, '{"baseUrl":"http://x","guidanceScale":3.5,"denoise":true}');
     expect(schema.fields.map((f) => [f.key, f.default])).toEqual([
-      ['cfg_value', 3.5],
+      ['guidanceScale', 3.5],
       ['denoise', true],
-      ['top_k', null],
+      ['topK', null],
     ]);
+  });
+
+  it('leaves the model out: it belongs to the config, not to a voice', () => {
+    const model: SettingsFieldDto = {
+      ...FIELD_UNSET,
+      key: 'modelId',
+      label: 'Model',
+      kind: 'string',
+      default: 'breeze-design',
+      nullable: false,
+    };
+    const schema = toFormSchema({ ...WIRE, fields: [model, ...WIRE.fields] }, '{"modelId":"mine"}');
+    expect(schema.fields.map((f) => f.key)).toEqual(['guidanceScale', 'denoise', 'topK']);
   });
 
   it('falls back to the recommended defaults on a blank or broken settingsJson', () => {

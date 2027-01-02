@@ -19,22 +19,25 @@ import './provider-settings-page';
 const num = (key: string, label: string, extra: Partial<SettingsFieldDto> = {}) =>
   ({ key, label, kind: 'number', default: 1, nullable: false, ...extra }) as SettingsFieldDto;
 
+const model = (id: string) =>
+  ({
+    key: 'modelId',
+    label: 'Model',
+    kind: 'string',
+    default: id,
+    nullable: false,
+  }) as SettingsFieldDto;
+
 /** A cut of what the host's schema endpoints answer per provider type. */
 const SCHEMAS: Record<string, SettingsFieldDto[]> = {
-  'paragraph-tts:VoxCpm2': [
-    num('cfg_value', 'CFG Value', { min: 1, max: 5, step: 0.1, default: 2 }),
-  ],
-  'paragraph-tts:Chatterbox': [
-    num('exaggeration', 'Exaggeration', { min: 0, max: 2, default: 0.5 }),
-  ],
-  'paragraph-tts:Qwen3Base': [num('temperature', 'Temperature', { min: 0, max: 2, default: 0.8 })],
   'paragraph-tts:Breeze': [
-    num('top_k', 'Top K', { min: 1, step: 1, default: null, nullable: true }),
+    model('breeze-q8'),
+    num('temperature', 'Temperature', { min: 0, max: 2, default: 0.9 }),
   ],
-  'voice-design:VoxCpm2': [
-    num('inference_timesteps', 'LocDiT Steps', { min: 1, max: 50, step: 1 }),
+  'voice-design:Breeze': [
+    model('breeze-design'),
+    num('guidanceScale', 'Guidance Scale', { min: 1, max: 5, default: 3 }),
   ],
-  'voice-design:Qwen3': [num('topK', 'Top K', { min: 1, step: 1, default: null, nullable: true })],
   'transcription:LocalWhisper': [],
   'semantic-similarity:MiniLmL6': [
     num('PassThreshold', 'Pass Threshold', { min: 0, max: 1, step: 0.01, default: 0.85 }),
@@ -43,6 +46,9 @@ const SCHEMAS: Record<string, SettingsFieldDto[]> = {
     num('PassThreshold', 'Pass Threshold', { min: 0, max: 1, step: 0.01, default: 0.85 }),
   ],
 };
+
+/** A type an older version stored and no area lists any more (ADR 0021). */
+const RETIRED = 'VoxCpm2' as ProviderType;
 
 const STEPS: TextStepDto[] = [
   {
@@ -170,12 +176,8 @@ const error = (el: Element) => el.querySelector('.provider-editor__error')?.text
 describe('r2m-provider-settings-page', () => {
   describe('schema → form', () => {
     const cases: [ProviderAreaKey, ProviderType, string[]][] = [
-      ['paragraph-tts', 'VoxCpm2', ['maxChunkChars', 'carrierPrefixEnabled', 'cfg_value']],
-      ['paragraph-tts', 'Chatterbox', ['maxChunkChars', 'carrierPrefixEnabled', 'exaggeration']],
-      ['paragraph-tts', 'Qwen3Base', ['maxChunkChars', 'carrierPrefixEnabled', 'temperature']],
-      ['paragraph-tts', 'Breeze', ['maxChunkChars', 'carrierPrefixEnabled', 'top_k']],
-      ['voice-design', 'VoxCpm2', ['inference_timesteps']],
-      ['voice-design', 'Qwen3', ['topK']],
+      ['paragraph-tts', 'Breeze', ['maxChunkChars', 'modelId', 'temperature']],
+      ['voice-design', 'Breeze', ['modelId', 'guidanceScale']],
       ['transcription', 'LocalWhisper', []],
       ['semantic-similarity', 'MiniLmL6', ['PassThreshold']],
       ['semantic-similarity', 'MpnetBaseV2', ['PassThreshold']],
@@ -216,68 +218,77 @@ describe('r2m-provider-settings-page', () => {
     });
 
     it('asks for the new type’s schema and starts its tuning from that type’s defaults', async () => {
-      const { page } = await render('voice-design', 'VoxCpm2', { inference_timesteps: 30 });
+      const { page } = await render('semantic-similarity', 'MiniLmL6', { PassThreshold: 0.6 });
 
-      await setType(page, 'Qwen3');
+      await setType(page, 'MpnetBaseV2');
 
-      expect(fieldKeys(page)).toEqual(['topK']);
-      expect(page.querySelector<HTMLInputElement>('[data-key="topK"] input')?.value).toBe('');
+      expect(
+        page.querySelector<HTMLInputElement>('[data-key="PassThreshold"] input[type=number]')
+          ?.value,
+      ).toBe('0.85');
       expect(page.hasUnsavedChanges()).toBe(true);
     });
   });
 
-  describe('type change', () => {
-    it('keeps what the area holds per config and drops the old type’s tuning', async () => {
-      const { page } = await render('paragraph-tts', 'VoxCpm2', {
+  describe('type field', () => {
+    const typeOptions = (page: Element) =>
+      Array.from(page.querySelectorAll('select[data-field="type"] option'), (o) => o.textContent);
+
+    for (const [area, providerType] of [
+      ['paragraph-tts', 'Breeze'],
+      ['voice-design', 'Breeze'],
+      ['transcription', 'LocalWhisper'],
+    ] as [ProviderAreaKey, ProviderType][])
+      it(`${area} has one type, so it shows no Type field`, async () => {
+        const { page } = await render(area, providerType);
+
+        expect(page.querySelector('[data-field="type"]')).toBeNull();
+      });
+
+    it('similarity has a choice, so it shows one', async () => {
+      const { page } = await render('semantic-similarity', 'MiniLmL6');
+
+      expect(typeOptions(page)).toEqual(['MiniLmL6', 'MpnetBaseV2']);
+    });
+
+    it('a stored type the area no longer lists shows as unknown and can be replaced', async () => {
+      const { page } = await render('paragraph-tts', RETIRED, {
         maxChunkChars: 350,
         cfg_value: 4,
       });
-
-      await setType(page, 'Chatterbox');
-
-      expect(page.querySelector<HTMLInputElement>('[data-key="maxChunkChars"] input')?.value).toBe(
-        '350',
+      expect(typeOptions(page)).toEqual(['Unknown type VoxCpm2', 'Breeze']);
+      expect(page.querySelector<HTMLSelectElement>('select[data-field="type"]')?.value).toBe(
+        RETIRED,
       );
+
+      await setType(page, 'Breeze');
+
+      // What the area holds per config (chunking) stays; the old type's tuning goes.
       api.on('PUT', '/api/settings/paragraph-tts/1', (body: unknown) => body);
       button(page, 'Save').click();
       await flush(page);
-      const put = api.calls('PUT', '/api/settings/paragraph-tts/1')[0]!;
-      expect(JSON.parse((put.body as ProviderConfig).settingsJson)).toEqual({
+      const put = api.calls('PUT', '/api/settings/paragraph-tts/1')[0]!.body as ProviderConfig;
+      expect(put.type).toBe('Breeze');
+      expect(JSON.parse(put.settingsJson)).toEqual({
         baseUrl: 'http://svc:1',
         maxChunkChars: 350,
-        carrierPrefixEnabled: false,
-        exaggeration: 0.5,
+        modelId: 'breeze-q8',
+        temperature: 0.9,
       });
     });
 
     it('a schema that fails does not leave its message on a type that loaded', async () => {
-      const { page } = await render('voice-design', 'VoxCpm2');
-      api.on('GET', '/api/settings/voice-design/schema', (_body: unknown, url: URL) =>
-        url.searchParams.get('type') === 'Qwen3'
-          ? problem(500, 'no schema')
-          : { type: 'VoxCpm2', fields: SCHEMAS['voice-design:VoxCpm2'] },
-      );
-
-      await setType(page, 'Qwen3');
+      const { page } = await render('paragraph-tts', RETIRED);
       expect(error(page)).toContain('could not be loaded');
 
-      await setType(page, 'VoxCpm2');
+      await setType(page, 'Breeze');
       expect(error(page)).toBeUndefined();
     });
   });
 
   describe('TTS', () => {
-    it('offers the carrier length only while the carrier prefix is on', async () => {
-      const { page } = await render('paragraph-tts', 'VoxCpm2');
-      expect(fieldKeys(page)).not.toContain('carrierMaxTargetChars');
-
-      await check(page, '[data-key="carrierPrefixEnabled"] input[role=switch]');
-
-      expect(fieldKeys(page)).toContain('carrierMaxTargetChars');
-    });
-
     it('saves text-processing options and edited substitution rows', async () => {
-      const { page, saved } = await render('paragraph-tts', 'VoxCpm2');
+      const { page, saved } = await render('paragraph-tts', 'Breeze');
 
       await check(page, '[data-step="to-sentence-case"] input');
       page.querySelector<HTMLButtonElement>('[data-action="add-substitution"]')!.click();
@@ -306,8 +317,8 @@ describe('r2m-provider-settings-page', () => {
       expect(JSON.parse(body.settingsJson)).toEqual({
         baseUrl: 'http://svc:1',
         maxChunkChars: 500,
-        carrierPrefixEnabled: false,
-        cfg_value: 2,
+        modelId: 'breeze-q8',
+        temperature: 0.9,
       });
 
       expect(page.hasUnsavedChanges()).toBe(false);
@@ -315,7 +326,7 @@ describe('r2m-provider-settings-page', () => {
     });
 
     it('removing a substitution row drops it from the draft', async () => {
-      const { page } = await render('paragraph-tts', 'VoxCpm2');
+      const { page } = await render('paragraph-tts', 'Breeze');
       page.querySelector<HTMLButtonElement>('[data-action="add-substitution"]')!.click();
       await flush(page);
       expect(page.querySelectorAll('[data-role="substitution"]').length).toBe(1);
@@ -328,7 +339,7 @@ describe('r2m-provider-settings-page', () => {
     });
 
     it('refuses a chunk size below 1', async () => {
-      const { page } = await render('paragraph-tts', 'VoxCpm2');
+      const { page } = await render('paragraph-tts', 'Breeze');
 
       await type(page, '[data-key="maxChunkChars"] input', '0');
       button(page, 'Save').click();
@@ -448,14 +459,9 @@ describe('r2m-provider-settings-page', () => {
   describe('stored settings', () => {
     it('renaming a stored config PUTs every key it holds, edited or not', async () => {
       const stored = {
-        BaseUrl: 'http://example-qwen:8004',
-        ModelId: 'qwen3-design-bf16',
-        Language: 'en',
-        Temperature: null,
-        TopP: null,
-        TopK: 40,
-        RepetitionPenalty: null,
-        MaxNewTokens: null,
+        BaseUrl: 'http://example-breeze:8004',
+        ModelId: 'my-breeze',
+        GuidanceScale: 4,
         Seed: null,
       };
       api.on('GET', '/api/settings/voice-design/sample-text', {
@@ -463,14 +469,17 @@ describe('r2m-provider-settings-page', () => {
         default: 'The default sentence.',
         maxLength: 40,
       });
-      routeLoad('voice-design', [config(1, 'stored', 'Qwen3', JSON.stringify(stored))]);
+      routeLoad('voice-design', [config(1, 'stored', 'Breeze', JSON.stringify(stored))]);
       routeSchemas('voice-design');
       const page = document.createElement(
         PROVIDER_PAGE_TAGS['voice-design'],
       ) as ProviderSettingsPage;
       document.body.append(page);
       await flush(page);
-      expect(page.querySelector<HTMLInputElement>('[data-key="topK"] input')?.value).toBe('40');
+      expect(
+        page.querySelector<HTMLInputElement>('[data-key="guidanceScale"] input[type=number]')
+          ?.value,
+      ).toBe('4');
 
       await type(page, '[data-field="name"]', 'renamed');
       api.on('PUT', '/api/settings/voice-design/1', (body: unknown) => body);
@@ -479,7 +488,7 @@ describe('r2m-provider-settings-page', () => {
       await flush(page);
 
       const body = api.calls('PUT', '/api/settings/voice-design/1')[0]!.body as ProviderConfig;
-      expect(body).toMatchObject({ id: 1, name: 'renamed', type: 'Qwen3' });
+      expect(body).toMatchObject({ id: 1, name: 'renamed', type: 'Breeze' });
       // The host rewrites key case; every stored key and value must reach it.
       const lowered = (o: object) =>
         Object.fromEntries(Object.entries(o).map(([k, v]) => [k.toLowerCase(), v]));
@@ -545,7 +554,7 @@ describe('r2m-provider-settings-page', () => {
     });
 
     it('reports a provider that is down with its reason', async () => {
-      const { page } = await render('voice-design', 'VoxCpm2');
+      const { page } = await render('voice-design', 'Breeze');
       api.on('POST', '/api/settings/voice-design/1/test', problem(422, 'Connection refused'));
 
       await type(page, '[data-field="prompt"]', 'A warm old man');
@@ -558,7 +567,7 @@ describe('r2m-provider-settings-page', () => {
     });
 
     it('voice design plays the designed audio', async () => {
-      const { page } = await render('voice-design', 'VoxCpm2');
+      const { page } = await render('voice-design', 'Breeze');
       api.on('POST', '/api/settings/voice-design/1/test', {
         audioBase64: 'UklGRg==',
         contentType: 'audio/wav',
@@ -590,7 +599,7 @@ describe('r2m-provider-settings-page', () => {
     });
 
     it('TTS has no test action', async () => {
-      const { page } = await render('paragraph-tts', 'VoxCpm2');
+      const { page } = await render('paragraph-tts', 'Breeze');
 
       expect(page.querySelector('[data-action="test"]')).toBeNull();
     });
@@ -598,7 +607,7 @@ describe('r2m-provider-settings-page', () => {
 
   describe('voice-design sample text', () => {
     it('Save is dirty-gated and Reset to default refills the draft', async () => {
-      const { page } = await render('voice-design', 'VoxCpm2');
+      const { page } = await render('voice-design', 'Breeze');
       const save = page.querySelector<HTMLButtonElement>('[data-action="save-sample-text"]')!;
       expect(save.disabled).toBe(true);
 
@@ -626,7 +635,7 @@ describe('r2m-provider-settings-page', () => {
     });
 
     it('is busy while a save is in flight and settles when it lands', async () => {
-      const { page } = await render('voice-design', 'VoxCpm2');
+      const { page } = await render('voice-design', 'Breeze');
       const card = page.querySelector('r2m-voice-design-sample-text')!;
       expect(card.hasAttribute('aria-busy')).toBe(false);
 
@@ -655,7 +664,7 @@ describe('r2m-provider-settings-page', () => {
     });
 
     it('counts the draft against the host’s cap and will not save past it', async () => {
-      const { page } = await render('voice-design', 'VoxCpm2');
+      const { page } = await render('voice-design', 'Breeze');
       const save = page.querySelector<HTMLButtonElement>('[data-action="save-sample-text"]')!;
       const count = () =>
         page.querySelector('[data-testid="sample-text-count"]')?.textContent?.trim();

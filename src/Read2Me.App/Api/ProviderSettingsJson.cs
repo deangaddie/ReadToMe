@@ -1,9 +1,7 @@
 using System.Text.Json;
 using Read2Me.AppData.Entities;
-using Read2Me.Services.Audio.ParagraphTts.Settings;
 using Read2Me.Services.Audio.SemanticSimilarity.Settings;
 using Read2Me.Services.Audio.Transcription.Settings;
-using Read2Me.Services.Audio.VoiceDesign.Settings;
 
 namespace Read2Me.App.Api
 {
@@ -18,30 +16,14 @@ namespace Read2Me.App.Api
     {
         private static readonly JsonSerializerOptions Lenient = new() { PropertyNameCaseInsensitive = true };
 
-        // The VoxCPM2 voice-design record is stored with the web defaults; every other record uses the plain ones.
-        private static readonly JsonSerializerOptions Web = new(JsonSerializerDefaults.Web);
-
         /// <exception cref="JsonException">The text is not a JSON object of the provider's shape.</exception>
-        public static void Canonicalize(ParagraphTtsServiceConfig config) => config.SettingsJson = config.Type switch
-        {
-            ParagraphTtsServiceType.VoxCpm2 => Rewrite(config.SettingsJson, VoxCpm2ParagraphTtsSettings.Recommended),
-            ParagraphTtsServiceType.Chatterbox => Rewrite(config.SettingsJson, ChatterboxParagraphTtsSettings.Recommended),
-            ParagraphTtsServiceType.Qwen3Base => Rewrite(config.SettingsJson, Qwen3ParagraphTtsSettings.Recommended),
-            ParagraphTtsServiceType.Breeze => Rewrite(config.SettingsJson, BreezeParagraphTtsSettings.Recommended),
-            // No provider has these types: refuse the write (SettingsEndpoints turns it into a 400).
-            RetiredParagraphTtsServiceTypes.ChatterboxTurbo =>
-                throw new NotSupportedException(RetiredParagraphTtsServiceTypes.ChatterboxTurboRemoved),
-            _ => throw new NotSupportedException($"'{config.Type}' is not a paragraph-TTS provider type."),
-        };
+        /// <exception cref="NotSupportedException">No provider has the config's type.</exception>
+        public static void Canonicalize(ParagraphTtsServiceConfig config) =>
+            config.SettingsJson = Rewrite(config.SettingsJson, ProviderSettingsSchema.ShapeOf(config.Type).Blank);
 
         /// <inheritdoc cref="Canonicalize(ParagraphTtsServiceConfig)"/>
-        public static void Canonicalize(VoiceDesignServiceConfig config) => config.SettingsJson = config.Type switch
-        {
-            VoiceDesignServiceType.VoxCpm2 => Rewrite(config.SettingsJson, VoxCpm2VoiceDesignSettings.Recommended, Web),
-            VoiceDesignServiceType.Qwen3 => Rewrite(config.SettingsJson, Qwen3VoiceDesignSettings.Recommended),
-            VoiceDesignServiceType.Breeze => Rewrite(config.SettingsJson, BreezeVoiceDesignSettings.Recommended),
-            _ => config.SettingsJson,
-        };
+        public static void Canonicalize(VoiceDesignServiceConfig config) =>
+            config.SettingsJson = Rewrite(config.SettingsJson, ProviderSettingsSchema.ShapeOf(config.Type).Blank);
 
         /// <inheritdoc cref="Canonicalize(ParagraphTtsServiceConfig)"/>
         public static void Canonicalize(TranscriptionServiceConfig config) => config.SettingsJson = config.Type switch
@@ -59,13 +41,12 @@ namespace Read2Me.App.Api
             Read(config.SettingsJson, new SemanticSimilaritySettings());
 
         /// <param name="blank">What a blank blob means — the provider's settings record with nothing set.</param>
-        private static string Rewrite<TSettings>(string json, TSettings blank, JsonSerializerOptions? write = null)
-            where TSettings : class =>
-            JsonSerializer.Serialize(Read(json, blank), write);
+        private static string Rewrite(string json, object blank) =>
+            JsonSerializer.Serialize(Read(json, blank));
 
         private static TSettings Read<TSettings>(string json, TSettings blank) where TSettings : class =>
             string.IsNullOrWhiteSpace(json)
                 ? blank
-                : JsonSerializer.Deserialize<TSettings>(json, Lenient) ?? blank;
+                : (TSettings?)JsonSerializer.Deserialize(json, blank.GetType(), Lenient) ?? blank;
     }
 }

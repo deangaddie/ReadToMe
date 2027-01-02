@@ -26,8 +26,7 @@ namespace Read2Me.Tests.App.Preflight
             _tts.GetActiveConfigAsync().Returns(
                 ttsUrl is null ? null : new ParagraphTtsServiceConfig
                 {
-                    Type = ParagraphTtsServiceType.VoxCpm2,
-                    // VoxCpm2ParagraphTtsSettings maps BaseUrl via [JsonPropertyName("baseUrl")].
+                    Type = ParagraphTtsServiceType.Breeze,
                     SettingsJson = $$"""{"baseUrl":"{{ttsUrl}}"}""",
                 });
             _transcription.GetActiveConfigAsync().Returns(
@@ -44,8 +43,7 @@ namespace Read2Me.Tests.App.Preflight
             _voiceDesign.GetActiveConfigAsync().Returns(
                 voiceDesignUrl is null ? null : new VoiceDesignServiceConfig
                 {
-                    Type = VoiceDesignServiceType.VoxCpm2,
-                    // The VoxCpm2 form serializes with Web options — camelCase, as stored in the DB.
+                    Type = VoiceDesignServiceType.Breeze,
                     SettingsJson = $$"""{"baseUrl":"{{voiceDesignUrl}}"}""",
                 });
         }

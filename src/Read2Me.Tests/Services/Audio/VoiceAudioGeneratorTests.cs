@@ -126,7 +126,7 @@ namespace Read2Me.Tests.Services.Audio
         {
             var voiceAudio = new RecordingVoiceAudioWriter(_fs);
             var client = new FakeVoiceDesignClient();
-            var generator = await GeneratorAsync(client, voiceAudio, VoiceDesignServiceType.VoxCpm2);
+            var generator = await GeneratorAsync(client, voiceAudio, VoiceDesignServiceType.Breeze);
             var request = Request();
 
             var result = await generator.GenerateAsync(request, CancellationToken.None);

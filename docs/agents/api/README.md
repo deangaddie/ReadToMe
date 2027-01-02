@@ -15,7 +15,7 @@ a bare `202` with nothing to report, has no body. Responses don't omit null fiel
 empty value is written as `null`.
 
 **Wire form**: one for every endpoint and the hub. An enum is its C# member name in
-PascalCase (`"Chapter"`, `"Confirmed"`, `"VoxCpm2"`), in bodies, route segments, query
+PascalCase (`"Chapter"`, `"Confirmed"`, `"LocalWhisper"`), in bodies, route segments, query
 values and dictionary keys, and the document lists the members. Names match exactly in
 both directions, so `nodes/chapter/...` is a 400. An integer for an enum, or a string for
 a number (`"3"`), is a 400 too.

@@ -34,13 +34,13 @@ namespace Read2Me.Tests.App.Preflight
         {
             var control = new FakeAiServiceControl();
             var progress = new AiPreflightProgress(control);
-            progress.Load(Plan(toStart: [Svc("chatterbox"), Svc("whisper")], conflicts: [Svc("llama")]));
+            progress.Load(Plan(toStart: [Svc("audiocpp"), Svc("whisper")], conflicts: [Svc("llama")]));
 
             var ok = await progress.RunAsync(CancellationToken.None);
 
             Assert.True(ok);
             Assert.False(progress.HasFailed);
-            Assert.Equal(["shutdown:llama", "start:chatterbox", "start:whisper"], control.OpLog);
+            Assert.Equal(["shutdown:llama", "start:audiocpp", "start:whisper"], control.OpLog);
             Assert.Equal(AiPreflightProgress.ServiceStage.Stopped, progress.Rows[0].Stage);
             Assert.Equal(AiPreflightProgress.ServiceStage.Ready, progress.Rows[1].Stage);
             Assert.Equal(AiPreflightProgress.ServiceStage.Ready, progress.Rows[2].Stage);
@@ -51,15 +51,15 @@ namespace Read2Me.Tests.App.Preflight
         public async Task RunAsync_StartFailure_MarksRowFailed_SkipsRemaining_ReturnsFalse()
         {
             var control = new FakeAiServiceControl();
-            control.StartResultByName["chatterbox"] = new AiServiceOpResult(false, AiServiceStatus.Down, "boom");
+            control.StartResultByName["audiocpp"] = new AiServiceOpResult(false, AiServiceStatus.Down, "boom");
             var progress = new AiPreflightProgress(control);
-            progress.Load(Plan(toStart: [Svc("chatterbox"), Svc("whisper")]));
+            progress.Load(Plan(toStart: [Svc("audiocpp"), Svc("whisper")]));
 
             var ok = await progress.RunAsync(CancellationToken.None);
 
             Assert.False(ok);
             Assert.True(progress.HasFailed);
-            Assert.Contains("chatterbox", progress.FailureMessage);
+            Assert.Contains("audiocpp", progress.FailureMessage);
             Assert.Contains("boom", progress.FailureMessage);
             Assert.Equal(AiPreflightProgress.ServiceStage.Failed, progress.Rows[0].Stage);
             Assert.Equal("boom", progress.Rows[0].Error);
@@ -73,7 +73,7 @@ namespace Read2Me.Tests.App.Preflight
             var control = new FakeAiServiceControl();
             control.ShutdownResultByName["llama"] = new AiServiceOpResult(false, AiServiceStatus.Unknown, "stuck");
             var progress = new AiPreflightProgress(control);
-            progress.Load(Plan(toStart: [Svc("chatterbox")], conflicts: [Svc("llama")]));
+            progress.Load(Plan(toStart: [Svc("audiocpp")], conflicts: [Svc("llama")]));
 
             var ok = await progress.RunAsync(CancellationToken.None);
 

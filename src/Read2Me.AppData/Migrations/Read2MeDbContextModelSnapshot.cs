@@ -74,9 +74,6 @@ namespace Read2Me.AppData.Migrations
                     b.Property<int?>("SelectedThemeId")
                         .HasColumnType("INTEGER");
 
-                    b.Property<bool>("SentenceSplitEnabled")
-                        .HasColumnType("INTEGER");
-
                     b.Property<string>("VoiceDesignSampleText")
                         .HasMaxLength(2000)
                         .HasColumnType("TEXT");

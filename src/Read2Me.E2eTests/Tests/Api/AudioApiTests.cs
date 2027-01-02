@@ -24,7 +24,7 @@ public class AudioApiTests(E2eAppFixture app) : IClassFixture<E2eAppFixture>
     /// The audio round trip: enqueue a chapter, the take lands on disk and is served from the
     /// workspace mount, and fake-whisper echoes the synthesised text back (valid because the audio
     /// queue is serial), so the take is transcribed and verified and leaves no AudioReviews row. The
-    /// request body each provider sends is its client tests; which items a chapter enqueue takes is
+    /// request body the provider sends is its client tests; which items a chapter enqueue takes is
     /// ProjectReaderTests (GetAudioItemRefsAsync_…).
     /// </summary>
     [Fact]
@@ -82,11 +82,11 @@ public class AudioApiTests(E2eAppFixture app) : IClassFixture<E2eAppFixture>
             await File.ReadAllBytesAsync(Path.Combine(app.WorkspaceDir, folder, "audio", $"{itemId}.wav")),
             await take.Content.ReadAsByteArrayAsync());
 
-        // The seeded VoxCPM2 config is the one that spoke.
+        // The seeded Breeze config is the one that spoke.
         List<JsonObject> bodies;
         lock (app.FakeAi.AudioCppSpeechBodies) bodies = [.. app.FakeAi.AudioCppSpeechBodies];
         Assert.NotEmpty(bodies);
-        Assert.All(bodies, b => Assert.Equal("voxcpm2", b["model"]!.GetValue<string>()));
+        Assert.All(bodies, b => Assert.Equal("breeze-q8", b["model"]!.GetValue<string>()));
 
         AudioGenEvent[] captured;
         lock (events) captured = [.. events];
@@ -96,47 +96,6 @@ public class AudioApiTests(E2eAppFixture app) : IClassFixture<E2eAppFixture>
         var factory = app.Services.GetRequiredService<IProjectDbContextFactory>();
         await using var db = await factory.CreateAsync(Path.Combine(app.WorkspaceDir, folder));
         Assert.False(await db.AudioReviews.AsNoTracking().AnyAsync(r => r.ParagraphItemId == itemId));
-    }
-
-    /// <summary>
-    /// The wiring for a provider other than the default: with the Qwen3-Base config active, an
-    /// audio-queue run goes through that provider's client to audio.cpp. Every provider's client and
-    /// the body it sends are unit tests (ProviderClientRegistrationTests and each
-    /// *ParagraphTtsClientTests class), so one provider stands for the rest here.
-    /// </summary>
-    [Fact]
-    public async Task An_active_provider_config_generates_through_its_own_audiocpp_client()
-    {
-        app.FakeAi.Reset();
-        using var scope = app.Services.CreateScope();
-        var tts = scope.ServiceProvider.GetRequiredService<ParagraphTtsSettingsService>();
-        var previous = await tts.GetActiveConfigIdAsync();
-        var qwen3 = (await tts.GetAllConfigsAsync()).Single(c => c.Name == WorkspaceSeeder.Qwen3BaseConfigName);
-        await tts.SetActiveConfigAsync(qwen3.Id);
-        try
-        {
-            var folder = $"api-audio-qwen3-{Guid.NewGuid():N}";
-            var builder = await app.SeedProjectAsync(folder, "Qwen3 Book", "Author");
-            await app.SeedNarratorVoiceAsync(folder, transcript: "The narrator's reference line.");
-            var itemId = builder.ItemId("n1");
-
-            var enqueue = await Http.PostAsJsonAsync(
-                $"{app.BaseUrl}/api/projects/{folder}/audio/enqueue",
-                new { level = "Chapter", nodeId = builder.ChapterId("ch1"), needsAudioOnly = true });
-            Assert.Equal(HttpStatusCode.Accepted, enqueue.StatusCode);
-
-            await app.WaitForQueueDrainAsync("/api/audio/queue", timeoutSeconds: 60);
-
-            Assert.True(File.Exists(Path.Combine(app.WorkspaceDir, folder, "audio", $"{itemId}.wav")));
-            List<JsonObject> bodies;
-            lock (app.FakeAi.AudioCppSpeechBodies) bodies = [.. app.FakeAi.AudioCppSpeechBodies];
-            Assert.NotEmpty(bodies);
-            Assert.All(bodies, b => Assert.Equal("qwen3-base", b["model"]!.GetValue<string>()));
-        }
-        finally
-        {
-            if (previous is { } id) await tts.SetActiveConfigAsync(id);
-        }
     }
 
     [Fact]

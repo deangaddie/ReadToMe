@@ -19,11 +19,11 @@ for (const scenario of [
   { name: "similarity cancelled history and diagnostic", path: "/detail.html?service=minilm-l6", theme: "light", width: 390, mixed: false, run: "cancelled" },
   { name: "audio.cpp clone form idle", path: "/detail.html?service=audiocpp", theme: "light", width: 1440, mixed: false, tts: "idle" },
   { name: "audio.cpp validation and warning states narrow", path: "/detail.html?service=audiocpp", theme: "dark", width: 390, mixed: false, tts: "invalid" },
-  { name: "audio.cpp voice design audio result and diagnostic", path: "/detail.html?service=audiocpp", theme: "light", width: 1440, mixed: false, tts: "success", model: "qwen3-design" },
+  { name: "audio.cpp voice design audio result and diagnostic", path: "/detail.html?service=audiocpp", theme: "light", width: 1440, mixed: false, tts: "success", model: "breeze-design" },
   { name: "audio.cpp clone audio history narrow", path: "/detail.html?service=audiocpp", theme: "dark", width: 390, mixed: false, tts: "success", model: "breeze-q8" },
-  { name: "audio.cpp model switch in progress", path: "/detail.html?service=audiocpp", theme: "dark", width: 1440, mixed: false, tts: "running", model: "voxcpm2" },
-  { name: "audio.cpp busy outcome", path: "/detail.html?service=audiocpp", theme: "light", width: 1440, mixed: false, tts: "busy", model: "chatterbox" },
-  { name: "audio.cpp protocol failure detail", path: "/detail.html?service=audiocpp", theme: "dark", width: 1440, mixed: false, tts: "failure", model: "chatterbox" },
+  { name: "audio.cpp model switch in progress", path: "/detail.html?service=audiocpp", theme: "dark", width: 1440, mixed: false, tts: "running", model: "breeze-design" },
+  { name: "audio.cpp busy outcome", path: "/detail.html?service=audiocpp", theme: "light", width: 1440, mixed: false, tts: "busy", model: "breeze-design" },
+  { name: "audio.cpp protocol failure detail", path: "/detail.html?service=audiocpp", theme: "dark", width: 1440, mixed: false, tts: "failure", model: "breeze-design" },
   { name: "Whisper transcription form and Advanced groups idle", path: "/detail.html?service=whisper", theme: "light", width: 1440, mixed: false, whisper: "idle" },
   { name: "Whisper validation and warning states narrow", path: "/detail.html?service=whisper", theme: "dark", width: 390, mixed: false, whisper: "invalid" },
   { name: "Whisper transcription in progress", path: "/detail.html?service=whisper", theme: "dark", width: 1440, mixed: false, whisper: "running" },
@@ -82,10 +82,10 @@ for (const scenario of [
     }
     if ("tts" in scenario) {
       await request.post("/proxy/llama/tts-events?reset=1&loaded=breeze-q8");
-      await expect(page.getByText("6 models prepared.")).toBeVisible();
+      await expect(page.getByText("2 models prepared.")).toBeVisible();
       await page.getByText("Advanced", { exact: true }).click();
       if (scenario.tts === "invalid") {
-        await page.getByRole("combobox", { name: "Model" }).selectOption("qwen3-base");
+        await page.getByRole("combobox", { name: "Model" }).selectOption("breeze-q8");
         await page.getByRole("button", { name: "Generate speech" }).click();
         await expect(page.getByText("Enter text to speak.")).toBeVisible();
         await page.setInputFiles("#field-reference_audio", { name: "reference.flac", mimeType: "audio/flac", buffer: REFERENCE_BYTES });
@@ -99,7 +99,7 @@ for (const scenario of [
         if (await page.getByLabel("Design prompt").isVisible()) await page.getByLabel("Design prompt").fill("A calm narrator");
         await page.getByRole("button", { name: "Generate speech" }).click();
         if (scenario.tts === "running") {
-          await expect(page.locator("[data-run-progress]")).toContainText("Switching audio.cpp to voxcpm2");
+          await expect(page.locator("[data-run-progress]")).toContainText("Switching audio.cpp to breeze-design");
         } else {
           const outcome = { success: "succeeded", busy: "busy", failure: "failed" }[scenario.tts];
           await expect(page.locator(`[data-run-entry][data-outcome="${outcome}"]`)).toBeVisible();

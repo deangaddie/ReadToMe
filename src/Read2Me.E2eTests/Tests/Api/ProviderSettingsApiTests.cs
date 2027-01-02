@@ -57,7 +57,7 @@ public class ProviderSettingsApiTests(E2eAppFixture app) : IClassFixture<E2eAppF
     [Fact]
     public async Task A_schema_takes_only_a_member_name_as_its_type()
     {
-        foreach (var query in new[] { "?type=Nope", "?type=1", "?type=chatterbox", "" })
+        foreach (var query in new[] { "?type=Nope", "?type=1", "?type=breeze", "" })
         {
             var response = await Http.GetAsync(Url($"paragraph-tts/schema{query}"));
             Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
@@ -107,20 +107,14 @@ public class ProviderSettingsApiTests(E2eAppFixture app) : IClassFixture<E2eAppF
     /// the defaults for whatever was not sent.
     /// </summary>
     [Theory]
-    [InlineData("paragraph-tts", "VoxCpm2", """{"baseUrl":"http://x","cfg_value":3.5,"maxChunkChars":350}""",
-        """{"baseUrl":"http://x","modelId":"voxcpm2","cfg_value":3.5,"inference_timesteps":10,"min_len":2,"max_len":4096,"retry_badcase":true,"retry_badcase_max_times":3,"retry_badcase_ratio_threshold":6,"seed":null,"maxChunkChars":350,"carrierPrefixEnabled":false,"carrierMaxTargetChars":30}""")]
-    [InlineData("paragraph-tts", "Chatterbox", """{"baseUrl":"http://x","exaggeration":0.9}""",
-        """{"baseUrl":"http://x","modelId":"chatterbox","exaggeration":0.9,"cfg_weight":0.5,"temperature":0.8,"min_p":0.05,"top_p":1,"repetition_penalty":1.2,"seed":null,"maxChunkChars":500,"carrierPrefixEnabled":false,"carrierMaxTargetChars":30}""")]
-    [InlineData("paragraph-tts", "Qwen3Base", """{"baseUrl":"http://x","top_k":40,"language":"en"}""",
-        """{"baseUrl":"http://x","modelId":"qwen3-base","language":"en","temperature":null,"top_p":null,"top_k":40,"repetition_penalty":null,"max_new_tokens":null,"seed":null,"maxChunkChars":500,"carrierPrefixEnabled":false,"carrierMaxTargetChars":30}""")]
-    [InlineData("voice-design", "VoxCpm2", """{"baseUrl":"http://x","inference_timesteps":20}""",
-        """{"baseUrl":"http://x","modelId":"voxcpm2","cfg_value":2,"inference_timesteps":20,"min_len":2,"max_len":4096,"retry_badcase":true,"retry_badcase_max_times":3,"retry_badcase_ratio_threshold":6,"seed":null}""")]
-    [InlineData("voice-design", "Qwen3", """{"baseUrl":"http://x","modelId":"qwen3-design-bf16","topK":40,"seed":9}""",
-        """{"BaseUrl":"http://x","ModelId":"qwen3-design-bf16","Language":"auto","Temperature":null,"TopP":null,"TopK":40,"RepetitionPenalty":null,"MaxNewTokens":null,"Seed":9}""")]
-    // A stored Qwen3 design config as the web settings form re-sends it on a rename: base URL first,
-    // then every schema field under its schema key, the unset knobs as explicit nulls.
-    [InlineData("voice-design", "Qwen3", """{"baseUrl":"http://example-qwen:8004","modelId":"qwen3-design-bf16","language":"en","temperature":null,"topP":null,"topK":40,"repetitionPenalty":null,"maxNewTokens":null,"seed":null}""",
-        """{"BaseUrl":"http://example-qwen:8004","ModelId":"qwen3-design-bf16","Language":"en","Temperature":null,"TopP":null,"TopK":40,"RepetitionPenalty":null,"MaxNewTokens":null,"Seed":null}""")]
+    [InlineData("paragraph-tts", "Breeze", """{"baseUrl":"http://x","temperature":0.7,"maxChunkChars":350}""",
+        """{"baseUrl":"http://x","modelId":"breeze-q8","instructedGuidanceScale":3,"plainGuidanceScale":1,"temperature":0.7,"topK":50,"topP":1,"seed":null,"maxChunkChars":350}""")]
+    [InlineData("voice-design", "Breeze", """{"baseUrl":"http://x","guidanceScale":2.5}""",
+        """{"baseUrl":"http://x","modelId":"breeze-design","guidanceScale":2.5,"seed":null}""")]
+    // A stored design config as the web settings form re-sends it on a rename: base URL first, then
+    // every schema field under its schema key, the unset seed as an explicit null.
+    [InlineData("voice-design", "Breeze", """{"baseUrl":"http://example-breeze:8004","modelId":"my-breeze","guidanceScale":4,"seed":null}""",
+        """{"baseUrl":"http://example-breeze:8004","modelId":"my-breeze","guidanceScale":4,"seed":null}""")]
     [InlineData("transcription", "LocalWhisper", """{"baseUrl":"http://x"}""",
         """{"BaseUrl":"http://x"}""")]
     [InlineData("semantic-similarity", "MiniLmL6", """{"baseUrl":"http://x","passThreshold":0.7}""",
@@ -149,16 +143,29 @@ public class ProviderSettingsApiTests(E2eAppFixture app) : IClassFixture<E2eAppF
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 
-    [Fact]
-    public async Task A_paragraph_tts_config_of_the_removed_Chatterbox_Turbo_type_is_400()
+    /// <summary>The TTS types ADR 0010 and ADR 0021 removed are names like any other unknown one.</summary>
+    [Theory]
+    [InlineData("paragraph-tts", "VoxCpm2")]
+    [InlineData("paragraph-tts", "Chatterbox")]
+    [InlineData("paragraph-tts", "ChatterboxTurbo")]
+    [InlineData("paragraph-tts", "Qwen3Base")]
+    [InlineData("voice-design", "VoxCpm2")]
+    [InlineData("voice-design", "Qwen3")]
+    public async Task A_removed_tts_type_is_400_for_a_config_write_and_a_schema(string area, string type)
     {
-        // Removed by ADR 0010: its name is no member (asserted here once; its reserved value 2 is an integer).
-        var response = await Http.PostAsJsonAsync(Url("paragraph-tts"),
-            new { name = "turbo", type = "ChatterboxTurbo", settingsJson = """{"BaseUrl":"http://localhost:8001"}""" });
+        var configs = (await GetJsonAsync(area)).EnumerateArray().ToList();
+        var existing = configs[0].GetProperty("id").GetInt32();
+        var config = new { id = existing, name = "removed", type, settingsJson = """{"baseUrl":"http://x"}""" };
 
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-        Assert.DoesNotContain((await GetJsonAsync("paragraph-tts")).EnumerateArray(),
-            c => c.GetProperty("name").GetString() == "turbo");
+        var create = await Http.PostAsJsonAsync(Url(area), config);
+        var update = await Http.PutAsJsonAsync(Url($"{area}/{existing}"), config);
+        var schema = await Http.GetAsync(Url($"{area}/schema?type={type}"));
+
+        Assert.Equal(HttpStatusCode.BadRequest, create.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, update.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, schema.StatusCode);
+        Assert.Equal(configs.Select(c => c.GetRawText()),
+            (await GetJsonAsync(area)).EnumerateArray().Select(c => c.GetRawText()));
     }
 
     // ── text-processing steps ────────────────────────────────────────────────
@@ -180,7 +187,7 @@ public class ProviderSettingsApiTests(E2eAppFixture app) : IClassFixture<E2eAppF
         var created = await CreateAsync("paragraph-tts", new
         {
             name = $"steps-{Guid.NewGuid():N}",
-            type = "VoxCpm2",
+            type = "Breeze",
             settingsJson = """{"baseUrl":"http://example-tts"}""",
         });
         var id = created.GetProperty("id").GetInt32();
@@ -190,7 +197,7 @@ public class ProviderSettingsApiTests(E2eAppFixture app) : IClassFixture<E2eAppF
             {
                 id,
                 name = created.GetProperty("name").GetString(),
-                type = "VoxCpm2",
+                type = "Breeze",
                 settingsJson = created.GetProperty("settingsJson").GetString(),
                 enabledStepIds = new[] { "to-sentence-case", stepId },
                 substitutionSteps = new[] { new { id = stepId, fromText = "Dr.", toText = "Doctor", order = 0 } },

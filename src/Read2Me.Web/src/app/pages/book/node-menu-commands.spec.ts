@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'bun:test';
 import type { ConfirmOptions, TextPromptOptions } from '@app/ui/dialogs';
 import type { StructureRuleDto } from '@app/api';
-import { CUE_HINT, type MenuDialogs, commandFor as commandForRules } from './node-menu-commands';
+import { type MenuDialogs, commandFor as commandForRules } from './node-menu-commands';
 import {
   type MenuEntryId,
   type NodeMenuKind,
@@ -88,13 +88,12 @@ describe('commandFor', () => {
   });
 
   describe('delivery cue (delivery-cue-editing 03)', () => {
-    it('add opens a single-line, optional prompt with the hint and posts the typed cue', async () => {
+    it('add opens a single-line, optional prompt and posts the typed cue', async () => {
       const { fake, asked } = dialogs({ text: 'whispered' });
       const command = await commandFor('add-cue', target('item', { cue: null }), fake);
       expect(asked.text[0]).toMatchObject({
         title: 'Add delivery cue',
         initial: '',
-        hint: CUE_HINT,
       });
       expect(asked.text[0]!.multiline).toBeFalsy();
       expect(asked.text[0]!.required).toBeFalsy();
@@ -111,7 +110,6 @@ describe('commandFor', () => {
       expect(asked.text[0]).toMatchObject({
         title: 'Edit delivery cue',
         initial: 'whispered',
-        hint: CUE_HINT,
       });
       expect(asked.text[0]!.required).toBeFalsy();
       expect<unknown>(command).toEqual({

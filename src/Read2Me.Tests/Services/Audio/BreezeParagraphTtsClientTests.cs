@@ -202,6 +202,18 @@ namespace Read2Me.Tests.Services.Audio
         }
 
         [Fact]
+        public async Task A_per_voice_override_replaces_the_config_defaults_but_never_the_model()
+        {
+            var sut = Build();
+
+            await sut.Client.GenerateAsync("Hello there.", null, new MemoryStream(RefAudio), Config(),
+                """{"plainGuidanceScale":1.5,"modelId":"voxcpm2"}""");
+
+            Assert.Equal("breeze-q8", sut.Handler.SpeechBodies.Single()["model"]!.GetValue<string>());
+            Assert.Equal("1.5", Options(sut).GetProperty("guidance_scale").GetString());
+        }
+
+        [Fact]
         public async Task A_503_is_retried_and_then_succeeds()
         {
             var sut = Build(new FakeAudioCppHandler { LoadedModel = "breeze-q8", BusyResponses = 2 });

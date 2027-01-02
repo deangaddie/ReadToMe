@@ -21,21 +21,6 @@ namespace Read2Me.E2eTests.Infrastructure;
 /// </summary>
 public static class WorkspaceSeeder
 {
-    /// <summary>The seeded Breeze paragraph-TTS config, pointed at fake-audiocpp. Never the active one.</summary>
-    public const string BreezeConfigName = "fake-breeze";
-
-    /// <summary>The seeded Breeze voice-design config, pointed at fake-audiocpp. Never the active one.</summary>
-    public const string BreezeDesignConfigName = "fake-breeze-design";
-
-    /// <summary>The seeded Chatterbox paragraph-TTS config, pointed at fake-audiocpp. Never the active one.</summary>
-    public const string ChatterboxConfigName = "fake-chatterbox";
-
-    /// <summary>The seeded Qwen3-Base paragraph-TTS config, pointed at fake-audiocpp. Never the active one.</summary>
-    public const string Qwen3BaseConfigName = "fake-qwen3-base";
-
-    /// <summary>The seeded Qwen3 voice-design config, pointed at fake-audiocpp. Never the active one.</summary>
-    public const string Qwen3DesignConfigName = "fake-qwen3-design";
-
     public static async Task SeedServiceConfigsAsync(IServiceProvider services)
     {
         using var scope = services.CreateScope();
@@ -61,32 +46,8 @@ public static class WorkspaceSeeder
         await sp.GetRequiredService<ParagraphTtsSettingsService>().CreateConfigAsync(new ParagraphTtsServiceConfig
         {
             Name = "fake",
-            Type = ParagraphTtsServiceType.VoxCpm2,
-            SettingsJson = JsonSerializer.Serialize(new VoxCpm2ParagraphTtsSettings { BaseUrl = "http://fake-audiocpp" }),
-        });
-
-        // Not active: a test that wants audio.cpp switches to it and back.
-        await sp.GetRequiredService<ParagraphTtsSettingsService>().CreateConfigAsync(new ParagraphTtsServiceConfig
-        {
-            Name = BreezeConfigName,
             Type = ParagraphTtsServiceType.Breeze,
             SettingsJson = JsonSerializer.Serialize(new BreezeParagraphTtsSettings { BaseUrl = "http://fake-audiocpp" }),
-        });
-
-        // Not active: a test that wants Chatterbox on audio.cpp switches to it and back.
-        await sp.GetRequiredService<ParagraphTtsSettingsService>().CreateConfigAsync(new ParagraphTtsServiceConfig
-        {
-            Name = ChatterboxConfigName,
-            Type = ParagraphTtsServiceType.Chatterbox,
-            SettingsJson = JsonSerializer.Serialize(new ChatterboxParagraphTtsSettings { BaseUrl = "http://fake-audiocpp" }),
-        });
-
-        // Not active: a test that wants Qwen3-Base on audio.cpp switches to it and back.
-        await sp.GetRequiredService<ParagraphTtsSettingsService>().CreateConfigAsync(new ParagraphTtsServiceConfig
-        {
-            Name = Qwen3BaseConfigName,
-            Type = ParagraphTtsServiceType.Qwen3Base,
-            SettingsJson = JsonSerializer.Serialize(new Qwen3ParagraphTtsSettings { BaseUrl = "http://fake-audiocpp" }),
         });
 
         await sp.GetRequiredService<SemanticSimilaritySettingsService>().CreateConfigAsync(new SemanticSimilarityServiceConfig
@@ -99,24 +60,8 @@ public static class WorkspaceSeeder
         await sp.GetRequiredService<VoiceDesignSettingsService>().CreateConfigAsync(new VoiceDesignServiceConfig
         {
             Name = "fake",
-            Type = VoiceDesignServiceType.VoxCpm2,
-            SettingsJson = JsonSerializer.Serialize(new VoxCpm2VoiceDesignSettings { BaseUrl = "http://fake-audiocpp" }),
-        });
-
-        // Not active: a test that wants audio.cpp voice design switches to it and back.
-        await sp.GetRequiredService<VoiceDesignSettingsService>().CreateConfigAsync(new VoiceDesignServiceConfig
-        {
-            Name = BreezeDesignConfigName,
             Type = VoiceDesignServiceType.Breeze,
             SettingsJson = JsonSerializer.Serialize(new BreezeVoiceDesignSettings { BaseUrl = "http://fake-audiocpp" }),
-        });
-
-        // Not active: a test that wants Qwen3 voice design on audio.cpp switches to it and back.
-        await sp.GetRequiredService<VoiceDesignSettingsService>().CreateConfigAsync(new VoiceDesignServiceConfig
-        {
-            Name = Qwen3DesignConfigName,
-            Type = VoiceDesignServiceType.Qwen3,
-            SettingsJson = JsonSerializer.Serialize(new Qwen3VoiceDesignSettings { BaseUrl = "http://fake-audiocpp" }),
         });
     }
 
@@ -336,7 +281,7 @@ public static class WorkspaceSeeder
     /// <summary>
     /// Gives the built-in Narrator character a cloned voice with on-disk reference audio
     /// and the default VoiceRule, so narration items resolve a voice and can be synthesised.
-    /// A <paramref name="transcript"/> is the reference audio's, which ICL cloners (Qwen3-Base) require.
+    /// A <paramref name="transcript"/> is the reference audio's, sent with it when a provider clones from both.
     /// </summary>
     public static async Task SeedNarratorVoiceAsync(
         IServiceProvider services, string workspaceDir, string folderName, string? transcript = null)

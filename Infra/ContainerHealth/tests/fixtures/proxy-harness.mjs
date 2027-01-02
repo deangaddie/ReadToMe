@@ -106,8 +106,7 @@ function speechWavFixture(sampleRate = 24_000, seconds = 0.5) {
 }
 
 const AUDIOCPP_MODELS = [
-  ["breeze-q8", "breeze_tts", "clon"], ["voxcpm2", "voxcpm2", "tts"], ["chatterbox", "chatterbox", "clon"],
-  ["qwen3-base", "qwen3_tts", "tts"], ["qwen3-design", "qwen3_tts", "vdes"], ["breeze-design", "breeze_tts", "tts"]
+  ["breeze-q8", "breeze_tts", "clon"], ["breeze-design", "breeze_tts", "tts"]
 ];
 const ttsRequests = [];
 let audioCppLoaded = "breeze-q8";

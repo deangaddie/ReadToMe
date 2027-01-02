@@ -29,7 +29,6 @@ namespace Read2Me.App.Api
     public sealed record AudioProcessingFullResponse(
         string? FfmpegPath,
         double WerThreshold,
-        bool SentenceSplitEnabled,
         int ChunkPauseMs,
         int AudioMaxAttempts,
         PauseDurationsDto Pauses,
@@ -112,7 +111,7 @@ namespace Read2Me.App.Api
             var s = await svc.GetAsync();
             var steps = await svc.GetPostProcessStepsAsync();
             return new AudioProcessingFullResponse(
-                s.SavedFfmpegPath, s.WerThreshold, s.SentenceSplitEnabled, s.ChunkPauseMs, s.AudioMaxAttempts,
+                s.SavedFfmpegPath, s.WerThreshold, s.ChunkPauseMs, s.AudioMaxAttempts,
                 new PauseDurationsDto(s.VolumePauseMs, s.PartPauseMs, s.ChapterPauseMs, s.ParagraphPauseMs, s.PauseMs),
                 steps, s.ConfiguredFfmpegPath);
         }
