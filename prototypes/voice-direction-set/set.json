@@ -1,0 +1,3429 @@
+[
+ {
+  "id": "proposal",
+  "name": "Darcy’s first proposal",
+  "kind": "argument that builds",
+  "book": "pride",
+  "chapter": 35,
+  "argument": {
+   "start": 7,
+   "peak": 28,
+   "end": 29
+  },
+  "note": "Cold at first. It climbs through Jane (12) and Wickham (21), and the worst is said quietly.",
+  "lines": [
+   {
+    "p": 4,
+    "i": 0,
+    "kind": "emotional",
+    "sound": "passion he can no longer hold back",
+    "speaker": "Mr. Darcy",
+    "text": "“In vain have I struggled. It will not do. My feelings will not be repressed. You must allow me to tell you how ardently I admire and love you.”"
+   },
+   {
+    "p": 9,
+    "i": 0,
+    "kind": "emotional",
+    "sound": "stung, forcing himself to sound calm",
+    "speaker": "Mr. Darcy",
+    "text": "“And this is all the reply which I am to have the honour of expecting! I might, perhaps, wish to be informed why, with so little endeavour at civility, I am thus rejected. But it is of small importance.”"
+   },
+   {
+    "p": 12,
+    "i": 0,
+    "kind": "emotional",
+    "sound": "angry accusation",
+    "speaker": "Elizabeth",
+    "text": "“I have every reason in the world to think ill of you. No motive can excuse the unjust and ungenerous part you acted there. You dare not, you cannot deny that you have been the principal, if not the only means of dividing them from each other, of exposing one to the censure of the world for caprice and instability, the other to its derision for disappointed hopes, and involving them both in misery of the acutest kind.”"
+   },
+   {
+    "p": 14,
+    "i": 0,
+    "kind": "emotional",
+    "sound": "a demand, controlled fury",
+    "speaker": "Elizabeth",
+    "text": "“Can you deny that you have done it?”"
+   },
+   {
+    "p": 20,
+    "i": 2,
+    "kind": "emotional",
+    "sound": "contempt",
+    "speaker": "Mr. Darcy",
+    "text": "“yes, his misfortunes have been great indeed.”"
+   },
+   {
+    "p": 21,
+    "i": 2,
+    "kind": "emotional",
+    "sound": "indignant, her anger rising",
+    "speaker": "Elizabeth",
+    "text": "“You have reduced him to his present state of poverty—comparative poverty. You have withheld the advantages which you must know to have been designed for him. You have deprived the best years of his life of that independence which was no less his due than his desert. You have done all this! and yet you can treat the mention of his misfortunes with contempt and ridicule.”"
+   },
+   {
+    "p": 26,
+    "i": 0,
+    "kind": "emotional",
+    "sound": "cold and final",
+    "speaker": "Elizabeth",
+    "text": "“You could not have made me the offer of your hand in any possible way that would have tempted me to accept it.”"
+   },
+   {
+    "p": 29,
+    "i": 0,
+    "kind": "emotional",
+    "sound": "humiliated, icily polite",
+    "speaker": "Mr. Darcy",
+    "text": "“You have said quite enough, madam. I perfectly comprehend your feelings, and have now only to be ashamed of what my own have been. Forgive me for having taken up so much of your time, and accept my best wishes for your health and happiness.”"
+   }
+  ],
+  "paragraphs": [
+   {
+    "p": 3,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Narrator",
+      "text": "While settling this point, she was suddenly roused by the sound of the door-bell; and her spirits were a little fluttered by the idea of its being Colonel Fitzwilliam himself, who had once before called late in the evening, and might now come to inquire particularly after her. But this idea was soon banished, and her spirits were very differently affected, when, to her utter amazement, she saw Mr. Darcy walk into the room. In a hurried manner he immediately began an inquiry after her health, imputing his visit to a wish of hearing that she were better. She answered him with cold civility. He sat down for a few moments, and then getting up walked about the room. Elizabeth was surprised, but said not a word. After a silence of several minutes, he came towards her in an agitated manner, and thus began:—"
+     }
+    ]
+   },
+   {
+    "p": 4,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Mr. Darcy",
+      "text": "“In vain have I struggled. It will not do. My feelings will not be repressed. You must allow me to tell you how ardently I admire and love you.”"
+     }
+    ]
+   },
+   {
+    "p": 5,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Narrator",
+      "text": "Elizabeth’s astonishment was beyond expression. She stared, coloured, doubted, and was silent. This he considered sufficient encouragement, and the avowal of all that he felt and had long felt for her immediately followed. He spoke well; but there were feelings besides those of the heart to be detailed, and he was not more eloquent on the subject of tenderness than of pride. His sense of her inferiority, of its being a degradation, of the family obstacles which judgment had always opposed to inclination, were dwelt on with a warmth which seemed due to the consequence he was wounding, but was very unlikely to recommend his suit."
+     }
+    ]
+   },
+   {
+    "p": 6,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Narrator",
+      "text": "In spite of her deeply-rooted dislike, she could not be insensible to the compliment of such a man’s affection, and though her intentions did not vary for an instant, she was at first sorry for the pain he was to receive; till roused to resentment by his subsequent language, she lost all compassion in anger. She tried, however, to compose herself to answer him with patience, when he should have done. He concluded with representing to her the strength of that attachment which in spite of all his endeavours he had found impossible to conquer; and with expressing his hope that it would now be rewarded by her acceptance of his hand. As he said this she could easily see that he had no doubt of a favourable answer. He spoke of apprehension and anxiety, but his countenance expressed real security. Such a circumstance could only exasperate farther; and when he ceased the colour rose into her cheeks and she said,—"
+     }
+    ]
+   },
+   {
+    "p": 7,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Elizabeth",
+      "text": "“In such cases as this, it is, I believe, the established mode to express a sense of obligation for the sentiments avowed, however unequally they may be returned. It is natural that obligation should be felt, and if I could feel gratitude, I would now thank you. But I cannot—I have never desired your good opinion, and you have certainly bestowed it most unwillingly. I am sorry to have occasioned pain to anyone. It has been most unconsciously done, however, and I hope will be of short duration. The feelings which you tell me have long prevented the acknowledgment of your regard can have little difficulty in overcoming it after this explanation.”"
+     }
+    ]
+   },
+   {
+    "p": 8,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Narrator",
+      "text": "Mr. Darcy, who was leaning against the mantel-piece with his eyes fixed on her face, seemed to catch her words with no less resentment than surprise. His complexion became pale with anger, and the disturbance of his mind was visible in every feature. He was struggling for the appearance of composure, and would not open his lips till he believed himself to have attained it. The pause was to Elizabeth’s feelings dreadful. At length, in a voice of forced calmness, he said,—"
+     }
+    ]
+   },
+   {
+    "p": 9,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Mr. Darcy",
+      "text": "“And this is all the reply which I am to have the honour of expecting! I might, perhaps, wish to be informed why, with so little endeavour at civility, I am thus rejected. But it is of small importance.”"
+     }
+    ]
+   },
+   {
+    "p": 10,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Elizabeth",
+      "text": "“I might as well inquire,”"
+     },
+     {
+      "i": 1,
+      "speaker": "Narrator",
+      "text": " replied she, "
+     },
+     {
+      "i": 2,
+      "speaker": "Elizabeth",
+      "text": "“why, with so evident a design of offending and insulting me, you chose to tell me that you liked me against your will, against your reason, and even against your character? Was not this some excuse for incivility, if I was uncivil? But I have other provocations. You know I have. Had not my own feelings decided against you, had they been indifferent, or had they even been favourable, do you think that any consideration would tempt me to accept the man who has been the means of ruining, perhaps for ever, the happiness of a most beloved sister?”"
+     }
+    ]
+   },
+   {
+    "p": 11,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Narrator",
+      "text": "As she pronounced these words, Mr. Darcy changed colour; but the emotion was short, and he listened without attempting to interrupt her while she continued,—"
+     }
+    ]
+   },
+   {
+    "p": 12,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Elizabeth",
+      "text": "“I have every reason in the world to think ill of you. No motive can excuse the unjust and ungenerous part you acted there. You dare not, you cannot deny that you have been the principal, if not the only means of dividing them from each other, of exposing one to the censure of the world for caprice and instability, the other to its derision for disappointed hopes, and involving them both in misery of the acutest kind.”"
+     }
+    ]
+   },
+   {
+    "p": 13,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Narrator",
+      "text": "She paused, and saw with no slight indignation that he was listening with an air which proved him wholly unmoved by any feeling of remorse. He even looked at her with a smile of affected incredulity."
+     }
+    ]
+   },
+   {
+    "p": 14,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Elizabeth",
+      "text": "“Can you deny that you have done it?”"
+     },
+     {
+      "i": 1,
+      "speaker": "Narrator",
+      "text": " she repeated."
+     }
+    ]
+   },
+   {
+    "p": 15,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Narrator",
+      "text": "With assumed tranquillity he then replied, "
+     },
+     {
+      "i": 1,
+      "speaker": "Mr. Darcy",
+      "text": "“I have no wish of denying that I did everything in my power to separate my friend from your sister, or that I rejoice in my success. Towards him I have been kinder than towards myself.”"
+     }
+    ]
+   },
+   {
+    "p": 16,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Narrator",
+      "text": "Elizabeth disdained the appearance of noticing this civil reflection, but its meaning did not escape, nor was it likely to conciliate her."
+     }
+    ]
+   },
+   {
+    "p": 17,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Elizabeth",
+      "text": "“But it is not merely this affair,”"
+     },
+     {
+      "i": 1,
+      "speaker": "Narrator",
+      "text": " she continued, "
+     },
+     {
+      "i": 2,
+      "speaker": "Elizabeth",
+      "text": "“on which my dislike is founded. Long before it had taken place, my opinion of you was decided. Your character was unfolded in the recital which I received many months ago from Mr. Wickham. On this subject, what can you have to say? In what imaginary act of friendship can you here defend yourself? or under what misrepresentation can you here impose upon others?”"
+     }
+    ]
+   },
+   {
+    "p": 18,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Mr. Darcy",
+      "text": "“You take an eager interest in that gentleman’s concerns,”"
+     },
+     {
+      "i": 1,
+      "speaker": "Narrator",
+      "text": " said Darcy, in a less tranquil tone, and with a heightened colour."
+     }
+    ]
+   },
+   {
+    "p": 19,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Elizabeth",
+      "text": "“Who that knows what his misfortunes have been can help feeling an interest in him?”"
+     }
+    ]
+   },
+   {
+    "p": 20,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Mr. Darcy",
+      "text": "“His misfortunes!”"
+     },
+     {
+      "i": 1,
+      "speaker": "Narrator",
+      "text": " repeated Darcy, contemptuously,—"
+     },
+     {
+      "i": 2,
+      "speaker": "Mr. Darcy",
+      "text": "“yes, his misfortunes have been great indeed.”"
+     }
+    ]
+   },
+   {
+    "p": 21,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Elizabeth",
+      "text": "“And of your infliction,”"
+     },
+     {
+      "i": 1,
+      "speaker": "Narrator",
+      "text": " cried Elizabeth, with energy; "
+     },
+     {
+      "i": 2,
+      "speaker": "Elizabeth",
+      "text": "“You have reduced him to his present state of poverty—comparative poverty. You have withheld the advantages which you must know to have been designed for him. You have deprived the best years of his life of that independence which was no less his due than his desert. You have done all this! and yet you can treat the mention of his misfortunes with contempt and ridicule.”"
+     }
+    ]
+   },
+   {
+    "p": 22,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Mr. Darcy",
+      "text": "“And this,”"
+     },
+     {
+      "i": 1,
+      "speaker": "Narrator",
+      "text": " cried Darcy, as he walked with quick steps across the room, "
+     },
+     {
+      "i": 2,
+      "speaker": "Mr. Darcy",
+      "text": "“is your opinion of me! This is the estimation in which you hold me! I thank you for explaining it so fully. My faults, according to this calculation, are heavy indeed! But, perhaps,”"
+     },
+     {
+      "i": 3,
+      "speaker": "Narrator",
+      "text": " added he, stopping in his walk, and turning towards her, "
+     },
+     {
+      "i": 4,
+      "speaker": "Mr. Darcy",
+      "text": "“these offences might have been overlooked, had not your pride been hurt by my honest confession of the scruples that had long prevented my forming any serious design. These bitter accusations might have been suppressed, had I, with greater policy, concealed my struggles, and flattered you into the belief of my being impelled by unqualified, unalloyed inclination; by reason, by reflection, by everything. But disguise of every sort is my abhorrence. Nor am I ashamed of the feelings I related. They were natural and just. Could you expect me to rejoice in the inferiority of your connections?—to congratulate myself on the hope of relations whose condition in life is so decidedly beneath my own?”"
+     }
+    ]
+   },
+   {
+    "p": 23,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Narrator",
+      "text": "Elizabeth felt herself growing more angry every moment; yet she tried to the utmost to speak with composure when she said,—"
+     }
+    ]
+   },
+   {
+    "p": 24,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Elizabeth",
+      "text": "“You are mistaken, Mr. Darcy, if you suppose that the mode of your declaration affected me in any other way than as it spared me the concern which I might have felt in refusing you, had you behaved in a more gentlemanlike manner.”"
+     }
+    ]
+   },
+   {
+    "p": 25,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Narrator",
+      "text": "She saw him start at this; but he said nothing, and she continued,—"
+     }
+    ]
+   },
+   {
+    "p": 26,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Elizabeth",
+      "text": "“You could not have made me the offer of your hand in any possible way that would have tempted me to accept it.”"
+     }
+    ]
+   },
+   {
+    "p": 27,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Narrator",
+      "text": "Again his astonishment was obvious; and he looked at her with an expression of mingled incredulity and mortification. She went on,—"
+     }
+    ]
+   },
+   {
+    "p": 28,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Elizabeth",
+      "text": "“From the very beginning, from the first moment, I may almost say, of my acquaintance with you, your manners impressing me with the fullest belief of your arrogance, your conceit, and your selfish disdain of the feelings of others, were such as to form that groundwork of disapprobation, on which succeeding events have built so immovable a dislike; and I had not known you a month before I felt that you were the last man in the world whom I could ever be prevailed on to marry.”"
+     }
+    ]
+   },
+   {
+    "p": 29,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Mr. Darcy",
+      "text": "“You have said quite enough, madam. I perfectly comprehend your feelings, and have now only to be ashamed of what my own have been. Forgive me for having taken up so much of your time, and accept my best wishes for your health and happiness.”"
+     }
+    ]
+   },
+   {
+    "p": 30,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Narrator",
+      "text": "And with these words he hastily left the room, and Elizabeth heard him the next moment open the front door and quit the house. The tumult of her mind was now painfully great. She knew not how to support herself, and, from actual weakness, sat down and cried for half an hour. Her astonishment, as she reflected on what had passed, was increased by every review of it. That she should receive an offer of marriage from Mr. Darcy! that he should have been in love with her for so many months! so much in love as to wish to marry her in spite of all the objections which had made him prevent his friend’s marrying her sister, and which must appear at least with equal force in his own case, was almost incredible! it was gratifying to have inspired unconsciously so strong an affection. But his pride, his abominable pride, his shameless avowal of what he had done with respect to Jane, his unpardonable assurance in acknowledging, though he could not justify it, and the unfeeling manner which he had mentioned Mr. Wickham, his cruelty towards whom he had not attempted to deny, soon overcame the pity which the consideration of his attachment had for a moment excited."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "ball",
+  "name": "The dance at Netherfield",
+  "kind": "quarrel under polite words",
+  "book": "pride",
+  "chapter": 19,
+  "argument": {
+   "start": 18,
+   "peak": 21,
+   "end": 45
+  },
+  "note": "Teasing until she mentions Wickham (18). Sir William interrupts, then it rises again from 34. Nobody raises their voice.",
+  "lines": [
+   {
+    "p": 9,
+    "i": 0,
+    "kind": "neutral",
+    "sound": "light, teasing",
+    "speaker": "Elizabeth",
+    "text": "“It is your turn to say something now, Mr. Darcy. I talked about the dance, and you ought to make some kind of remark on the size of the room, or the number of couples.”"
+   },
+   {
+    "p": 12,
+    "i": 0,
+    "kind": "neutral",
+    "sound": "a dry, idle question",
+    "speaker": "Mr. Darcy",
+    "text": "“Do you talk by rule, then, while you are dancing?”"
+   },
+   {
+    "p": 20,
+    "i": 0,
+    "kind": "emotional",
+    "sound": "stiff, holding back dislike",
+    "speaker": "Mr. Darcy",
+    "text": "“Mr. Wickham is blessed with such happy manners as may insure his making friends; whether he may be equally capable of retaining them, is less certain.”"
+   },
+   {
+    "p": 21,
+    "i": 0,
+    "kind": "emotional",
+    "sound": "pointed, a polite stab",
+    "speaker": "Elizabeth",
+    "text": "“He has been so unlucky as to lose your friendship,”"
+   },
+   {
+    "p": 27,
+    "i": 0,
+    "kind": "neutral",
+    "sound": "plain, picking up the talk again",
+    "speaker": "Mr. Darcy",
+    "text": "“Sir William’s interruption has made me forget what we were talking of.”"
+   },
+   {
+    "p": 38,
+    "i": 0,
+    "kind": "emotional",
+    "sound": "a barbed warning, sweetly said",
+    "speaker": "Elizabeth",
+    "text": "“It is particularly incumbent on those who never change their opinion, to be secure of judging properly at first.”"
+   },
+   {
+    "p": 43,
+    "i": 2,
+    "kind": "emotional",
+    "sound": "grave, offended, still courteous",
+    "speaker": "Mr. Darcy",
+    "text": "“that reports may vary greatly with respect to me; and I could wish, Miss Bennet, that you were not to sketch my character at the present moment, as there is reason to fear that the performance would reflect no credit on either.”"
+   },
+   {
+    "p": 45,
+    "i": 0,
+    "kind": "emotional",
+    "sound": "cold",
+    "speaker": "Mr. Darcy",
+    "text": "“I would by no means suspend any pleasure of yours,”"
+   }
+  ],
+  "paragraphs": [
+   {
+    "p": 8,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Narrator",
+      "text": "When the dancing recommenced, however, and Darcy approached to claim her hand, Charlotte could not help cautioning her, in a whisper, not to be a simpleton, and allow her fancy for Wickham to make her appear unpleasant in the eyes of a man often times his consequence. Elizabeth made no answer, and took her place in the set, amazed at the dignity to which she was arrived in being allowed to stand opposite to Mr. Darcy, and reading in her neighbours’ looks their equal amazement in beholding it. They stood for some time without speaking a word; and she began to imagine that their silence was to last through the two dances, and, at first, was resolved not to break it; till suddenly fancying that it would be the greater punishment to her partner to oblige him to talk, she made some slight observation on the dance. He replied, and was again silent. After a pause of some minutes, she addressed him a second time, with—"
+     }
+    ]
+   },
+   {
+    "p": 9,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Elizabeth",
+      "text": "“It is your turn to say something now, Mr. Darcy. I talked about the dance, and you ought to make some kind of remark on the size of the room, or the number of couples.”"
+     }
+    ]
+   },
+   {
+    "p": 10,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Narrator",
+      "text": "He smiled, and assured her that whatever she wished him to say should be said."
+     }
+    ]
+   },
+   {
+    "p": 11,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Elizabeth",
+      "text": "“Very well; that reply will do for the present. Perhaps, by-and-by, I may observe that private balls are much pleasanter than public ones; but now we may be silent.”"
+     }
+    ]
+   },
+   {
+    "p": 12,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Mr. Darcy",
+      "text": "“Do you talk by rule, then, while you are dancing?”"
+     }
+    ]
+   },
+   {
+    "p": 13,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Elizabeth",
+      "text": "“Sometimes. One must speak a little, you know. It would look odd to be entirely silent for half an hour together; and yet, for the advantage of some, conversation ought to be so arranged as that they may have the trouble of saying as little as possible.”"
+     }
+    ]
+   },
+   {
+    "p": 14,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Mr. Darcy",
+      "text": "“Are you consulting your own feelings in the present case, or do you imagine that you are gratifying mine?”"
+     }
+    ]
+   },
+   {
+    "p": 15,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Elizabeth",
+      "text": "“Both,”"
+     },
+     {
+      "i": 1,
+      "speaker": "Narrator",
+      "text": " replied Elizabeth archly; "
+     },
+     {
+      "i": 2,
+      "speaker": "Elizabeth",
+      "text": "“for I have always seen a great similarity in the turn of our minds. We are each of an unsocial, taciturn disposition, unwilling to speak, unless we expect to say something that will amaze the whole room, and be handed down to posterity with all the éclat of a proverb.”"
+     }
+    ]
+   },
+   {
+    "p": 16,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Mr. Darcy",
+      "text": "“This is no very striking resemblance of your own character, I am sure,”"
+     },
+     {
+      "i": 1,
+      "speaker": "Narrator",
+      "text": " said he. "
+     },
+     {
+      "i": 2,
+      "speaker": "Mr. Darcy",
+      "text": "“How near it may be to mine, I cannot pretend to say. You think it a faithful portrait, undoubtedly.”"
+     }
+    ]
+   },
+   {
+    "p": 17,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Elizabeth",
+      "text": "“I must not decide on my own performance.”"
+     }
+    ]
+   },
+   {
+    "p": 18,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Narrator",
+      "text": "He made no answer; and they were again silent till they had gone down the dance, when he asked her if she and her sisters did not very often walk to Meryton. She answered in the affirmative; and, unable to resist the temptation, added, "
+     },
+     {
+      "i": 1,
+      "speaker": "Elizabeth",
+      "text": "“When you met us there the other day, we had just been forming a new acquaintance.”"
+     }
+    ]
+   },
+   {
+    "p": 19,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Narrator",
+      "text": "The effect was immediate. A deeper shade of hauteur overspread his features, but he said not a word; and Elizabeth, though blaming herself for her own weakness, could not go on. At length Darcy spoke, and in a constrained manner said,—"
+     }
+    ]
+   },
+   {
+    "p": 20,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Mr. Darcy",
+      "text": "“Mr. Wickham is blessed with such happy manners as may insure his making friends; whether he may be equally capable of retaining them, is less certain.”"
+     }
+    ]
+   },
+   {
+    "p": 21,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Elizabeth",
+      "text": "“He has been so unlucky as to lose your friendship,”"
+     },
+     {
+      "i": 1,
+      "speaker": "Narrator",
+      "text": " replied Elizabeth, with emphasis, "
+     },
+     {
+      "i": 2,
+      "speaker": "Elizabeth",
+      "text": "“and in a manner which he is likely to suffer from all his life.”"
+     }
+    ]
+   },
+   {
+    "p": 22,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Narrator",
+      "text": "Darcy made no answer, and seemed desirous of changing the subject. At that moment Sir William Lucas appeared close to them, meaning to pass through the set to the other side of the room; but, on perceiving Mr. Darcy, he stopped, with a bow of superior courtesy, to compliment him on his dancing and his partner."
+     }
+    ]
+   },
+   {
+    "p": 23,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Sir William Lucas",
+      "text": "“I have been most highly gratified, indeed, my dear sir; such very superior dancing is not often seen. It is evident that you belong to the first circles. Allow me to say, however, that your fair partner does not disgrace you: and that I must hope to have this pleasure often repeated, especially when a certain desirable event, my dear Miss Eliza (glancing at her sister and Bingley), shall take place. What congratulations will then flow in! I appeal to Mr. Darcy;—but let me not interrupt you, sir. You will not thank me for detaining you from the bewitching converse of that young lady, whose bright eyes are also upbraiding me.”"
+     }
+    ]
+   },
+   {
+    "p": 24,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Narrator",
+      "text": "“Such very superior dancing is not often seen.”"
+     }
+    ]
+   },
+   {
+    "p": 25,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Narrator",
+      "text": "[Copyright 1894 by George Allen.]"
+     }
+    ]
+   },
+   {
+    "p": 26,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Narrator",
+      "text": "The latter part of this address was scarcely heard by Darcy; but Sir William’s allusion to his friend seemed to strike him forcibly, and his eyes were directed, with a very serious expression, towards Bingley and Jane, who were dancing together. Recovering himself, however, shortly, he turned to his partner, and said,—"
+     }
+    ]
+   },
+   {
+    "p": 27,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Mr. Darcy",
+      "text": "“Sir William’s interruption has made me forget what we were talking of.”"
+     }
+    ]
+   },
+   {
+    "p": 28,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Elizabeth",
+      "text": "“I do not think we were speaking at all. Sir William could not have interrupted any two people in the room who had less to say for themselves. We have tried two or three subjects already without success, and what we are to talk of next I cannot imagine.”"
+     }
+    ]
+   },
+   {
+    "p": 29,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Mr. Darcy",
+      "text": "“What think you of books?”"
+     },
+     {
+      "i": 1,
+      "speaker": "Narrator",
+      "text": " said he, smiling."
+     }
+    ]
+   },
+   {
+    "p": 30,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Elizabeth",
+      "text": "“Books—oh no!—I am sure we never read the same, or not with the same feelings.”"
+     }
+    ]
+   },
+   {
+    "p": 31,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Mr. Darcy",
+      "text": "“I am sorry you think so; but if that be the case, there can at least be no want of subject. We may compare our different opinions.”"
+     }
+    ]
+   },
+   {
+    "p": 32,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Elizabeth",
+      "text": "“No—I cannot talk of books in a ball-room; my head is always full of something else.”"
+     }
+    ]
+   },
+   {
+    "p": 33,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Mr. Darcy",
+      "text": "“The present always occupies you in such scenes—does it?”"
+     },
+     {
+      "i": 1,
+      "speaker": "Narrator",
+      "text": " said he, with a look of doubt."
+     }
+    ]
+   },
+   {
+    "p": 34,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Elizabeth",
+      "text": "“Yes, always,”"
+     },
+     {
+      "i": 1,
+      "speaker": "Narrator",
+      "text": " she replied, without knowing what she said; for her thoughts had wandered far from the subject, as soon afterwards appeared by her suddenly exclaiming, "
+     },
+     {
+      "i": 2,
+      "speaker": "Elizabeth",
+      "text": "“I remember hearing you once say, Mr. Darcy, that you hardly ever forgave;—that your resentment, once created, was unappeasable. You are very cautious, I suppose, as to its being created?”"
+     }
+    ]
+   },
+   {
+    "p": 35,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Mr. Darcy",
+      "text": "“I am,”"
+     },
+     {
+      "i": 1,
+      "speaker": "Narrator",
+      "text": " said he, with a firm voice."
+     }
+    ]
+   },
+   {
+    "p": 36,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Elizabeth",
+      "text": "“And never allow yourself to be blinded by prejudice?”"
+     }
+    ]
+   },
+   {
+    "p": 37,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Mr. Darcy",
+      "text": "“I hope not.”"
+     }
+    ]
+   },
+   {
+    "p": 38,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Elizabeth",
+      "text": "“It is particularly incumbent on those who never change their opinion, to be secure of judging properly at first.”"
+     }
+    ]
+   },
+   {
+    "p": 39,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Mr. Darcy",
+      "text": "“May I ask to what these questions tend?”"
+     }
+    ]
+   },
+   {
+    "p": 40,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Elizabeth",
+      "text": "“Merely to the illustration of your character,”"
+     },
+     {
+      "i": 1,
+      "speaker": "Narrator",
+      "text": " said she, endeavouring to shake off her gravity. "
+     },
+     {
+      "i": 2,
+      "speaker": "Elizabeth",
+      "text": "“I am trying to make it out.”"
+     }
+    ]
+   },
+   {
+    "p": 41,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Mr. Darcy",
+      "text": "“And what is your success?”"
+     }
+    ]
+   },
+   {
+    "p": 42,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Narrator",
+      "text": "She shook her head. "
+     },
+     {
+      "i": 1,
+      "speaker": "Elizabeth",
+      "text": "“I do not get on at all. I hear such different accounts of you as puzzle me exceedingly.”"
+     }
+    ]
+   },
+   {
+    "p": 43,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Mr. Darcy",
+      "text": "“I can readily believe,”"
+     },
+     {
+      "i": 1,
+      "speaker": "Narrator",
+      "text": " answered he, gravely, "
+     },
+     {
+      "i": 2,
+      "speaker": "Mr. Darcy",
+      "text": "“that reports may vary greatly with respect to me; and I could wish, Miss Bennet, that you were not to sketch my character at the present moment, as there is reason to fear that the performance would reflect no credit on either.”"
+     }
+    ]
+   },
+   {
+    "p": 44,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Elizabeth",
+      "text": "“But if I do not take your likeness now, I may never have another opportunity.”"
+     }
+    ]
+   },
+   {
+    "p": 45,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Mr. Darcy",
+      "text": "“I would by no means suspend any pleasure of yours,”"
+     },
+     {
+      "i": 1,
+      "speaker": "Narrator",
+      "text": " he coldly replied. She said no more, and they went down the other dance and parted in silence; on each side dissatisfied, though not to an equal degree; for in Darcy’s breast there was a tolerably powerful feeling towards her, which soon procured her pardon, and directed all his anger against another."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "walk",
+  "name": "Darcy asks again",
+  "kind": "tenderness",
+  "book": "pride",
+  "chapter": 59,
+  "argument": null,
+  "note": "They talk about their old quarrel without having one: a trap for a model that looks for quarrel words.",
+  "lines": [
+   {
+    "p": 3,
+    "i": 0,
+    "kind": "emotional",
+    "sound": "nervous, grateful, in a rush",
+    "speaker": "Elizabeth",
+    "text": "“Mr. Darcy, I am a very selfish creature, and for the sake of giving relief to my own feelings care not how much I may be wounding yours. I can no longer help thanking you for your unexampled kindness to my poor sister. Ever since I have known it I have been most anxious to acknowledge to you how gratefully I feel it. Were it known to the rest of my family I should not have merely my own gratitude to express.”"
+   },
+   {
+    "p": 6,
+    "i": 2,
+    "kind": "emotional",
+    "sound": "quiet, a confession",
+    "speaker": "Mr. Darcy",
+    "text": "“let it be for yourself alone. That the wish of giving happiness to you might add force to the other inducements which led me on, I shall not attempt to deny. But your family owe me nothing. Much as I respect them, I believe I thought only of you.”"
+   },
+   {
+    "p": 7,
+    "i": 1,
+    "kind": "emotional",
+    "sound": "tender and afraid of the answer",
+    "speaker": "Mr. Darcy",
+    "text": "“You are too generous to trifle with me. If your feelings are still what they were last April, tell me so at once. My affections and wishes are unchanged; but one word from you will silence me on this subject for ever.”"
+   },
+   {
+    "p": 13,
+    "i": 2,
+    "kind": "neutral",
+    "sound": "easy, good-humoured",
+    "speaker": "Elizabeth",
+    "text": "“The conduct of neither, if strictly examined, will be irreproachable; but since then we have both, I hope, improved in civility.”"
+   },
+   {
+    "p": 14,
+    "i": 0,
+    "kind": "emotional",
+    "sound": "remorse",
+    "speaker": "Mr. Darcy",
+    "text": "“I cannot be so easily reconciled to myself. The recollection of what I then said, of my conduct, my manners, my expressions during the whole of it, is now, and has been many months, inexpressibly painful to me. Your reproof, so well applied, I shall never forget: ‘Had you behaved in a more gentlemanlike manner.’ Those were your words. You know not, you can scarcely conceive, how they have tortured me; though it was some time, I confess, before I was reasonable enough to allow their justice.”"
+   },
+   {
+    "p": 17,
+    "i": 0,
+    "kind": "emotional",
+    "sound": "ashamed, affectionate",
+    "speaker": "Elizabeth",
+    "text": "“Oh, do not repeat what I then said. These recollections will not do at all. I assure you that I have long been most heartily ashamed of it.”"
+   },
+   {
+    "p": 21,
+    "i": 0,
+    "kind": "neutral",
+    "sound": "light, gently amused",
+    "speaker": "Elizabeth",
+    "text": "“The letter shall certainly be burnt, if you believe it essential to the preservation of my regard; but, though we have both reason to think my opinions not entirely unalterable, they are not, I hope, quite so easily changed as that implies.”"
+   }
+  ],
+  "paragraphs": [
+   {
+    "p": 3,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Elizabeth",
+      "text": "“Mr. Darcy, I am a very selfish creature, and for the sake of giving relief to my own feelings care not how much I may be wounding yours. I can no longer help thanking you for your unexampled kindness to my poor sister. Ever since I have known it I have been most anxious to acknowledge to you how gratefully I feel it. Were it known to the rest of my family I should not have merely my own gratitude to express.”"
+     }
+    ]
+   },
+   {
+    "p": 4,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Mr. Darcy",
+      "text": "“I am sorry, exceedingly sorry,”"
+     },
+     {
+      "i": 1,
+      "speaker": "Narrator",
+      "text": " replied Darcy, in a tone of surprise and emotion, "
+     },
+     {
+      "i": 2,
+      "speaker": "Mr. Darcy",
+      "text": "“that you have ever been informed of what may, in a mistaken light, have given you uneasiness. I did not think Mrs. Gardiner was so little to be trusted.”"
+     }
+    ]
+   },
+   {
+    "p": 5,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Elizabeth",
+      "text": "“You must not blame my aunt. Lydia’s thoughtlessness first betrayed to me that you had been concerned in the matter; and, of course, I could not rest till I knew the particulars. Let me thank you again and again, in the name of all my family, for that generous compassion which induced you to take so much trouble, and bear so many mortifications, for the sake of discovering them.”"
+     }
+    ]
+   },
+   {
+    "p": 6,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Mr. Darcy",
+      "text": "“If you will thank me,”"
+     },
+     {
+      "i": 1,
+      "speaker": "Narrator",
+      "text": " he replied, "
+     },
+     {
+      "i": 2,
+      "speaker": "Mr. Darcy",
+      "text": "“let it be for yourself alone. That the wish of giving happiness to you might add force to the other inducements which led me on, I shall not attempt to deny. But your family owe me nothing. Much as I respect them, I believe I thought only of you.”"
+     }
+    ]
+   },
+   {
+    "p": 7,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Narrator",
+      "text": "Elizabeth was too much embarrassed to say a word. After a short pause, her companion added, "
+     },
+     {
+      "i": 1,
+      "speaker": "Mr. Darcy",
+      "text": "“You are too generous to trifle with me. If your feelings are still what they were last April, tell me so at once. My affections and wishes are unchanged; but one word from you will silence me on this subject for ever.”"
+     }
+    ]
+   },
+   {
+    "p": 8,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Narrator",
+      "text": "Elizabeth, feeling all the more than common awkwardness and anxiety of his situation, now forced herself to speak; and immediately, though not very fluently, gave him to understand that her sentiments had undergone so material a change since the period to which he alluded, as to make her receive with gratitude and pleasure his present assurances. The happiness which this reply produced was such as he had probably never felt before; and he expressed himself on the occasion as sensibly and as warmly as a man violently in love can be supposed to do. Had Elizabeth been able to encounter his eyes, she might have seen how well the expression of heartfelt delight diffused over his face became him: but though she could not look she could listen; and he told her of feelings which, in proving of what importance she was to him, made his affection every moment more valuable."
+     }
+    ]
+   },
+   {
+    "p": 9,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Narrator",
+      "text": "They walked on without knowing in what direction. There was too much to be thought, and felt, and said, for attention to any other objects. She soon learnt that they were indebted for their present good understanding to the efforts of his aunt, who did call on him in her return through London, and there relate her journey to Longbourn, its motive, and the substance of her conversation with Elizabeth; dwelling emphatically on every expression of the latter, which, in her Ladyship’s apprehension, peculiarly denoted her perverseness and assurance, in the belief that such a relation must assist her endeavours to obtain that promise from her nephew which she had refused to give. But, unluckily for her Ladyship, its effect had been exactly contrariwise."
+     }
+    ]
+   },
+   {
+    "p": 10,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Mr. Darcy",
+      "text": "“It taught me to hope,”"
+     },
+     {
+      "i": 1,
+      "speaker": "Narrator",
+      "text": " said he, "
+     },
+     {
+      "i": 2,
+      "speaker": "Mr. Darcy",
+      "text": "“as I had scarcely ever allowed myself to hope before. I knew enough of your disposition to be certain, that had you been absolutely, irrevocably decided against me, you would have acknowledged it to Lady Catherine frankly and openly.”"
+     }
+    ]
+   },
+   {
+    "p": 11,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Narrator",
+      "text": "Elizabeth coloured and laughed as she replied, "
+     },
+     {
+      "i": 1,
+      "speaker": "Elizabeth",
+      "text": "“Yes, you know enough of my frankness to believe me capable of that. After abusing you so abominably to your face, I could have no scruple in abusing you to all your relations.”"
+     }
+    ]
+   },
+   {
+    "p": 12,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Mr. Darcy",
+      "text": "“What did you say of me that I did not deserve? For though your accusations were ill-founded, formed on mistaken premises, my behaviour to you at the time had merited the severest reproof. It was unpardonable. I cannot think of it without abhorrence.”"
+     }
+    ]
+   },
+   {
+    "p": 13,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Elizabeth",
+      "text": "“We will not quarrel for the greater share of blame annexed to that evening,”"
+     },
+     {
+      "i": 1,
+      "speaker": "Narrator",
+      "text": " said Elizabeth. "
+     },
+     {
+      "i": 2,
+      "speaker": "Elizabeth",
+      "text": "“The conduct of neither, if strictly examined, will be irreproachable; but since then we have both, I hope, improved in civility.”"
+     }
+    ]
+   },
+   {
+    "p": 14,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Mr. Darcy",
+      "text": "“I cannot be so easily reconciled to myself. The recollection of what I then said, of my conduct, my manners, my expressions during the whole of it, is now, and has been many months, inexpressibly painful to me. Your reproof, so well applied, I shall never forget: ‘Had you behaved in a more gentlemanlike manner.’ Those were your words. You know not, you can scarcely conceive, how they have tortured me; though it was some time, I confess, before I was reasonable enough to allow their justice.”"
+     }
+    ]
+   },
+   {
+    "p": 15,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Elizabeth",
+      "text": "“I was certainly very far from expecting them to make so strong an impression. I had not the smallest idea of their being ever felt in such a way.”"
+     }
+    ]
+   },
+   {
+    "p": 16,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Mr. Darcy",
+      "text": "“I can easily believe it. You thought me then devoid of every proper feeling, I am sure you did. The turn of your countenance I shall never forget, as you said that I could not have addressed you in any possible way that would induce you to accept me.”"
+     }
+    ]
+   },
+   {
+    "p": 17,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Elizabeth",
+      "text": "“Oh, do not repeat what I then said. These recollections will not do at all. I assure you that I have long been most heartily ashamed of it.”"
+     }
+    ]
+   },
+   {
+    "p": 18,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Narrator",
+      "text": "Darcy mentioned his letter. "
+     },
+     {
+      "i": 1,
+      "speaker": "Mr. Darcy",
+      "text": "“Did it,”"
+     },
+     {
+      "i": 2,
+      "speaker": "Narrator",
+      "text": " said he,—"
+     },
+     {
+      "i": 3,
+      "speaker": "Mr. Darcy",
+      "text": "“did it soon make you think better of me? Did you, on reading it, give any credit to its contents?”"
+     }
+    ]
+   },
+   {
+    "p": 19,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Narrator",
+      "text": "She explained what its effects on her had been, and how gradually all her former prejudices had been removed."
+     }
+    ]
+   },
+   {
+    "p": 20,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Mr. Darcy",
+      "text": "“I knew,”"
+     },
+     {
+      "i": 1,
+      "speaker": "Narrator",
+      "text": " said he, "
+     },
+     {
+      "i": 2,
+      "speaker": "Mr. Darcy",
+      "text": "“that what I wrote must give you pain, but it was necessary. I hope you have destroyed the letter. There was one part, especially the opening of it, which I should dread your having the power of reading again. I can remember some expressions which might justly make you hate me.”"
+     }
+    ]
+   },
+   {
+    "p": 21,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Elizabeth",
+      "text": "“The letter shall certainly be burnt, if you believe it essential to the preservation of my regard; but, though we have both reason to think my opinions not entirely unalterable, they are not, I hope, quite so easily changed as that implies.”"
+     }
+    ]
+   },
+   {
+    "p": 22,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Mr. Darcy",
+      "text": "“When I wrote that letter,”"
+     },
+     {
+      "i": 1,
+      "speaker": "Narrator",
+      "text": " replied Darcy, "
+     },
+     {
+      "i": 2,
+      "speaker": "Mr. Darcy",
+      "text": "“I believed myself perfectly calm and cool; but I am since convinced that it was written in a dreadful bitterness of spirit.”"
+     }
+    ]
+   },
+   {
+    "p": 23,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Elizabeth",
+      "text": "“The letter, perhaps, began in bitterness, but it did not end so. The adieu is charity itself. But think no more of the letter. The feelings of the person who wrote and the person who received it are now so widely different from what they were then, that every unpleasant circumstance attending it ought to be forgotten. You must learn some of my philosophy. Think only of the past as its remembrance gives you pleasure.”"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "forbid",
+  "name": "Abigail forbids London",
+  "kind": "argument that builds",
+  "book": "heather",
+  "chapter": 5,
+  "argument": {
+   "start": 44,
+   "peak": 57,
+   "end": 59
+  },
+  "note": "Dips at 51 and 52, where Abigail pleads and Heather wavers, then jumps at 54.",
+  "lines": [
+   {
+    "p": 42,
+    "i": 1,
+    "kind": "emotional",
+    "sound": "pretending not to care, heart pounding",
+    "speaker": "Heather",
+    "text": "\"Do you want anything, Abigail?\""
+   },
+   {
+    "p": 44,
+    "i": 2,
+    "kind": "emotional",
+    "sound": "dry, ominous, quiet",
+    "speaker": "Abigail",
+    "text": "\"for I have a few words to say to you both, and I wish to have time to say them.\""
+   },
+   {
+    "p": 49,
+    "i": 0,
+    "kind": "emotional",
+    "sound": "vehement, scolding",
+    "speaker": "Abigail",
+    "text": "\"'Tis the company you're going with, and the company you'll meet with, you silly child, that is the sin. How can you serve God in such a worldly house as you'll be going to? It's enough to raise your grandmother's ghost, after all she has done and said to make you grow up into good and virtuous young women! How can you go down on your knees and ask God's blessing on such an enterprise? You're just a couple of silly moths fluttering round the light, and it will be your destruction in the end.\""
+   },
+   {
+    "p": 51,
+    "i": 0,
+    "kind": "emotional",
+    "sound": "pleading",
+    "speaker": "Abigail",
+    "text": "\"Now, be good children, and be advised by me. I would cut off my right hand to prevent you going! I know the wickedness of the world, and you do not. If you are tired of this place, you can go for a change to the seaside with me. The summer will be coming on. I will do all in my power to give you change and brightness. If you go with Mrs. Carter, your happiness and peace in religion will depart from you. 'No man can serve two masters. You cannot serve God and mammon!'\""
+   },
+   {
+    "p": 54,
+    "i": 2,
+    "kind": "emotional",
+    "sound": "furious, laying down the law",
+    "speaker": "Abigail",
+    "text": "\"You were left in my charge, and I shall prevent it. Mrs. Carter shall go back alone, and I'll lock you in your rooms rather than you should go with her. You know how determined I can be, and if fair words shall not move you, force will. You can plan and plot as you like, but never as long as I'm alive shall I let you go with her.\""
+   },
+   {
+    "p": 57,
+    "i": 0,
+    "kind": "emotional",
+    "sound": "blazing, her first defiance",
+    "speaker": "Heather",
+    "text": "\"I think you forget, Abigail, your position. Bluebell and I have a perfect right to make what plans we choose without consulting you in the least. And—and we mean to in future. We have arranged to go to London with Cousin Ida, and go we shall, and if you make any more fuss about it, I shall give you notice to leave us!\""
+   },
+   {
+    "p": 59,
+    "i": 0,
+    "kind": "emotional",
+    "sound": "grieved, choking up",
+    "speaker": "Abigail",
+    "text": "\"You poor misguided young creatures!\""
+   },
+   {
+    "p": 61,
+    "i": 3,
+    "kind": "emotional",
+    "sound": "in tears but resolute",
+    "speaker": "Bluebell",
+    "text": "\"And now we must go straight on, and never look back!\""
+   }
+  ],
+  "paragraphs": [
+   {
+    "p": 40,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Narrator",
+      "text": "A knock at the door made them look at each other in dismay."
+     }
+    ]
+   },
+   {
+    "p": 41,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Bluebell",
+      "text": "\"Here she is, now for it!\""
+     },
+     {
+      "i": 1,
+      "speaker": "Narrator",
+      "text": " said Bluebell, adding in a louder voice. "
+     },
+     {
+      "i": 2,
+      "speaker": "Bluebell",
+      "text": "\"Come in.\""
+     }
+    ]
+   },
+   {
+    "p": 42,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Narrator",
+      "text": "Abigail appeared with a white and rigid face. Heather turned to her looking-glass, and began to hum a tune as she arranged the front of her hair. Her heart was beating violently, but she controlled her voice as she said carelessly, "
+     },
+     {
+      "i": 1,
+      "speaker": "Heather",
+      "text": "\"Do you want anything, Abigail?\""
+     }
+    ]
+   },
+   {
+    "p": 43,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Narrator",
+      "text": "For a moment Abigail did not speak. Then she turned to the door and locked it behind her, standing like a sentinel in front of it."
+     }
+    ]
+   },
+   {
+    "p": 44,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Abigail",
+      "text": "\"It is well to prevent interruption,\""
+     },
+     {
+      "i": 1,
+      "speaker": "Narrator",
+      "text": " she said dryly; "
+     },
+     {
+      "i": 2,
+      "speaker": "Abigail",
+      "text": "\"for I have a few words to say to you both, and I wish to have time to say them.\""
+     }
+    ]
+   },
+   {
+    "p": 45,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Bluebell",
+      "text": "\"Now, Abigail, don't be cross,\""
+     },
+     {
+      "i": 1,
+      "speaker": "Narrator",
+      "text": " said Bluebell, plunging into the matter at once. "
+     },
+     {
+      "i": 2,
+      "speaker": "Bluebell",
+      "text": "\"We know what you're going to say, but our minds are quite made up, and nothing you can say will alter our arrangements.\""
+     }
+    ]
+   },
+   {
+    "p": 46,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Abigail",
+      "text": "\"And may I ask, Miss Bluebell, if the wishes of one who has nursed you from babyhood, and has your best welfare at heart, are to count for nothing? Is an irreligious and flighty stranger by her flatteries and temptations to beguile you from your home and your God? Are you and Miss Heather so weak and foolish as to believe all her deceiving words, and go astray like silly sheep from the true fold I was trusting you were in?\""
+     }
+    ]
+   },
+   {
+    "p": 47,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Narrator",
+      "text": "Then Heather faced round with flushed cheeks and earnest eyes."
+     }
+    ]
+   },
+   {
+    "p": 48,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Heather",
+      "text": "\"One would think we were going to do a dreadfully wicked thing, from the way you talk, Abigail. We are going to London on a visit; our mother did the same thing when she was young, and so did grandmother, she told us so. You have no right to say we shall be acting wrongly.\""
+     }
+    ]
+   },
+   {
+    "p": 49,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Abigail",
+      "text": "\"'Tis the company you're going with, and the company you'll meet with, you silly child, that is the sin. How can you serve God in such a worldly house as you'll be going to? It's enough to raise your grandmother's ghost, after all she has done and said to make you grow up into good and virtuous young women! How can you go down on your knees and ask God's blessing on such an enterprise? You're just a couple of silly moths fluttering round the light, and it will be your destruction in the end.\""
+     }
+    ]
+   },
+   {
+    "p": 50,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Narrator",
+      "text": "Abigail's vehement earnestness had the effect she desired on her charges. They looked at each other with troubled eyes. She continued in tones of entreaty—"
+     }
+    ]
+   },
+   {
+    "p": 51,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Abigail",
+      "text": "\"Now, be good children, and be advised by me. I would cut off my right hand to prevent you going! I know the wickedness of the world, and you do not. If you are tired of this place, you can go for a change to the seaside with me. The summer will be coming on. I will do all in my power to give you change and brightness. If you go with Mrs. Carter, your happiness and peace in religion will depart from you. 'No man can serve two masters. You cannot serve God and mammon!'\""
+     }
+    ]
+   },
+   {
+    "p": 52,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Heather",
+      "text": "\"But we mean to serve God in London,\""
+     },
+     {
+      "i": 1,
+      "speaker": "Narrator",
+      "text": " said Heather, in hesitating tones. "
+     },
+     {
+      "i": 2,
+      "speaker": "Heather",
+      "text": "\"There must be some good people there. We shall not do anything that grandmother would not have liked us to do.\""
+     }
+    ]
+   },
+   {
+    "p": 53,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Narrator",
+      "text": "Then Abigail took a false step. Seeing the girls were already wavering, she thought she would clench their decision."
+     }
+    ]
+   },
+   {
+    "p": 54,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Abigail",
+      "text": "\"I forbid you to go!\""
+     },
+     {
+      "i": 1,
+      "speaker": "Narrator",
+      "text": " she cried. "
+     },
+     {
+      "i": 2,
+      "speaker": "Abigail",
+      "text": "\"You were left in my charge, and I shall prevent it. Mrs. Carter shall go back alone, and I'll lock you in your rooms rather than you should go with her. You know how determined I can be, and if fair words shall not move you, force will. You can plan and plot as you like, but never as long as I'm alive shall I let you go with her.\""
+     }
+    ]
+   },
+   {
+    "p": 55,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Narrator",
+      "text": "If only Abigail had known how fatal these words were to her cause, she would have bitten her tongue out rather than have uttered them."
+     }
+    ]
+   },
+   {
+    "p": 56,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Narrator",
+      "text": "Heather's eyes flashed fire at once."
+     }
+    ]
+   },
+   {
+    "p": 57,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Heather",
+      "text": "\"I think you forget, Abigail, your position. Bluebell and I have a perfect right to make what plans we choose without consulting you in the least. And—and we mean to in future. We have arranged to go to London with Cousin Ida, and go we shall, and if you make any more fuss about it, I shall give you notice to leave us!\""
+     }
+    ]
+   },
+   {
+    "p": 58,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Narrator",
+      "text": "Abigail was perfectly speechless. Never had she dreamt of such utter indifference to her authority. She could hardly believe it was Heather speaking. This was turning the tables upon her with a vengeance!"
+     }
+    ]
+   },
+   {
+    "p": 59,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Abigail",
+      "text": "\"You poor misguided young creatures!\""
+     },
+     {
+      "i": 1,
+      "speaker": "Narrator",
+      "text": " she exclaimed, and the real love for them at the bottom of her heart seemed to come uppermost at once. With a little choke in her throat, she unlocked the door, and went out without another word."
+     }
+    ]
+   },
+   {
+    "p": 60,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Narrator",
+      "text": "And Heather, white and trembling at the thought of her audacity, sank down on a chair and burst into a flood of tears."
+     }
+    ]
+   },
+   {
+    "p": 61,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Narrator",
+      "text": "Bluebell put her arms around her, and cried too. "
+     },
+     {
+      "i": 1,
+      "speaker": "Bluebell",
+      "text": "\"We have done it, we have done it!\""
+     },
+     {
+      "i": 2,
+      "speaker": "Narrator",
+      "text": " she said. "
+     },
+     {
+      "i": 3,
+      "speaker": "Bluebell",
+      "text": "\"And now we must go straight on, and never look back!\""
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "cradle",
+  "name": "Bluebell’s child",
+  "kind": "grief",
+  "book": "heather",
+  "chapter": 22,
+  "argument": null,
+  "note": "Bluebell is numb and bitter, and only breaks at 110. Her bitterness is at God, not at Heather.",
+  "lines": [
+   {
+    "p": 92,
+    "i": 0,
+    "kind": "emotional",
+    "sound": "sobbing, loving",
+    "speaker": "Heather",
+    "text": "\"My darling, I knew of your trouble yesterday. I would have come to you, even if I had received no telegram, for I felt you would need me. How did it happen? Can you tell me?\""
+   },
+   {
+    "p": 93,
+    "i": 2,
+    "kind": "emotional",
+    "sound": "numb and hard, bitterness underneath",
+    "speaker": "Bluebell",
+    "text": "\"I can tell you every detail. God has struck hard at last. He couldn't have sent me a worse punishment, could He? He knew better than you can, what my baby was to me. I suppose He gave me my chance of serving Him in my prosperity, and as I didn't do it, has begun to take away from me! Begun! He has taken my all, and it will not draw me heavenwards. Cruelty will not draw me!\""
+   },
+   {
+    "p": 94,
+    "i": 0,
+    "kind": "emotional",
+    "sound": "soothing, very gentle",
+    "speaker": "Heather",
+    "text": "\"Oh, hush, hush, dear. God is never cruel. He only wounds to heal. Tell me about your darling.\""
+   },
+   {
+    "p": 100,
+    "i": 2,
+    "kind": "emotional",
+    "sound": "a tender murmur",
+    "speaker": "Heather",
+    "text": "\"He will never give you a heartache now—an anxious thought.\""
+   },
+   {
+    "p": 101,
+    "i": 0,
+    "kind": "emotional",
+    "sound": "cold",
+    "speaker": "Bluebell",
+    "text": "\"He never would have done that had he lived,\""
+   },
+   {
+    "p": 108,
+    "i": 2,
+    "kind": "emotional",
+    "sound": "dreary, exhausted",
+    "speaker": "Bluebell",
+    "text": "\"it's the awful stillness that appals one so. And yet I wish I could be lying dead beside him. I have nothing to live for now.\""
+   },
+   {
+    "p": 110,
+    "i": 0,
+    "kind": "emotional",
+    "sound": "breaks down",
+    "speaker": "Bluebell",
+    "text": "\"I am sick of everybody and everything. Oh, my boy, my boy!\""
+   },
+   {
+    "p": 114,
+    "i": 2,
+    "kind": "emotional",
+    "sound": "sobbing, begging",
+    "speaker": "Bluebell",
+    "text": "\"I want him to be mine still, though Thou hast taken him. Help me to meet him again. Forgive my worldliness, my love of everything but Thee. Take me back, receive me, pardon me. Make me believe Thou hast done it in love. Keep me from getting more hardened.\""
+   }
+  ],
+  "paragraphs": [
+   {
+    "p": 88,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Narrator",
+      "text": "An hour after, the telegram was sent to Heather, and she reached her sister that same evening. She was met in the hall by Cyril."
+     }
+    ]
+   },
+   {
+    "p": 89,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Cyril",
+      "text": "\"It's the boy,\""
+     },
+     {
+      "i": 1,
+      "speaker": "Narrator",
+      "text": " he said huskily; "
+     },
+     {
+      "i": 2,
+      "speaker": "Cyril",
+      "text": "\"he has been taken from us. Go to his mother, and get her to eat something if you can; she has touched nothing for twenty-four hours.\""
+     }
+    ]
+   },
+   {
+    "p": 90,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Narrator",
+      "text": "Without a word, Heather sped up the stairs, and was shown into her sister's darkened bedroom. She found her seated in her easy chair, her hands locked tightly together, but lying listlessly upon her lap. She looked up, and Heather almost started. Could this white-strained face, with vacant, hard stare and grim-set mouth, belong to her bright and sunny sister? She seemed to have aged ten years."
+     }
+    ]
+   },
+   {
+    "p": 91,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Narrator",
+      "text": "And then in a moment Heather had her arms round her, and was sobbing out—"
+     }
+    ]
+   },
+   {
+    "p": 92,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Heather",
+      "text": "\"My darling, I knew of your trouble yesterday. I would have come to you, even if I had received no telegram, for I felt you would need me. How did it happen? Can you tell me?\""
+     }
+    ]
+   },
+   {
+    "p": 93,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Bluebell",
+      "text": "\"Yes,\""
+     },
+     {
+      "i": 1,
+      "speaker": "Narrator",
+      "text": " said Bluebell, in an unmoved tone. "
+     },
+     {
+      "i": 2,
+      "speaker": "Bluebell",
+      "text": "\"I can tell you every detail. God has struck hard at last. He couldn't have sent me a worse punishment, could He? He knew better than you can, what my baby was to me. I suppose He gave me my chance of serving Him in my prosperity, and as I didn't do it, has begun to take away from me! Begun! He has taken my all, and it will not draw me heavenwards. Cruelty will not draw me!\""
+     }
+    ]
+   },
+   {
+    "p": 94,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Heather",
+      "text": "\"Oh, hush, hush, dear. God is never cruel. He only wounds to heal. Tell me about your darling.\""
+     }
+    ]
+   },
+   {
+    "p": 95,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Narrator",
+      "text": "Bluebell gave her all the details in a hard, dry voice."
+     }
+    ]
+   },
+   {
+    "p": 96,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Bluebell",
+      "text": "\"Come and see him,\""
+     },
+     {
+      "i": 1,
+      "speaker": "Narrator",
+      "text": " she said; "
+     },
+     {
+      "i": 2,
+      "speaker": "Bluebell",
+      "text": "\"I have only just come away. Nurse won't let me stay longer.\""
+     }
+    ]
+   },
+   {
+    "p": 97,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Narrator",
+      "text": "She led the way into the nursery, and the sight of the little clothes, the toys, and all the child's belongings, brought the tears with another rush to Heather's eyes. The mother drew aside the curtains of the little cot, and gazed with tearless eyes upon her boy."
+     }
+    ]
+   },
+   {
+    "p": 98,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Narrator",
+      "text": "Like a little waxen image he lay, nestled in a bed of white flowers. His little hands were clasped across his breast, and the long lashes, resting on his cheek, looked as if they ought to lift and show his mischievous blue eyes beneath them."
+     }
+    ]
+   },
+   {
+    "p": 99,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Narrator",
+      "text": "Heather bent and kissed the white, fair brow, and softly stroked the golden curls."
+     }
+    ]
+   },
+   {
+    "p": 100,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Heather",
+      "text": "\"Happy baby,\""
+     },
+     {
+      "i": 1,
+      "speaker": "Narrator",
+      "text": " she murmured. "
+     },
+     {
+      "i": 2,
+      "speaker": "Heather",
+      "text": "\"He will never give you a heartache now—an anxious thought.\""
+     }
+    ]
+   },
+   {
+    "p": 101,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Bluebell",
+      "text": "\"He never would have done that had he lived,\""
+     },
+     {
+      "i": 1,
+      "speaker": "Narrator",
+      "text": " said Bluebell, coldly."
+     }
+    ]
+   },
+   {
+    "p": 102,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Heather",
+      "text": "\"How can you tell? You would have brought him up for the world, and think of some of the men we have met, who have had just such careful love from their mothers as you would have given him.\""
+     }
+    ]
+   },
+   {
+    "p": 103,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Bluebell",
+      "text": "\"I would have taught him to be good,\""
+     },
+     {
+      "i": 1,
+      "speaker": "Narrator",
+      "text": " said Bluebell, gazing with thoughtfulness on the silent little form. "
+     },
+     {
+      "i": 2,
+      "speaker": "Bluebell",
+      "text": "\"I think I might have been given another chance.\""
+     }
+    ]
+   },
+   {
+    "p": 104,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Heather",
+      "text": "\"I suppose God felt He could train him better Himself,\""
+     },
+     {
+      "i": 1,
+      "speaker": "Narrator",
+      "text": " said Heather, softly. "
+     },
+     {
+      "i": 2,
+      "speaker": "Heather",
+      "text": "\"Don't think of him as dead, darling; he has been moved into God's garden. You will thank God one day that He took him before he knew either sorrow or sin.\""
+     }
+    ]
+   },
+   {
+    "p": 105,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Narrator",
+      "text": "image015"
+     }
+    ]
+   },
+   {
+    "p": 106,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Narrator",
+      "text": "HEATHER KNELT QUIETLY BY HER AND PRAYED."
+     }
+    ]
+   },
+   {
+    "p": 107,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Narrator",
+      "text": "Bluebell made no reply, she continued to gaze upon her child with stony eyes."
+     }
+    ]
+   },
+   {
+    "p": 108,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Bluebell",
+      "text": "\"I keep thinking he may wake up,\""
+     },
+     {
+      "i": 1,
+      "speaker": "Narrator",
+      "text": " she said drearily; "
+     },
+     {
+      "i": 2,
+      "speaker": "Bluebell",
+      "text": "\"it's the awful stillness that appals one so. And yet I wish I could be lying dead beside him. I have nothing to live for now.\""
+     }
+    ]
+   },
+   {
+    "p": 109,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Heather",
+      "text": "\"Oh, Bluebell, not your husband?\""
+     }
+    ]
+   },
+   {
+    "p": 110,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Bluebell",
+      "text": "\"I am sick of everybody and everything. Oh, my boy, my boy!\""
+     },
+     {
+      "i": 1,
+      "speaker": "Narrator",
+      "text": " She flung herself on her knees by the cot, and bowed her head upon the little form."
+     }
+    ]
+   },
+   {
+    "p": 111,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Narrator",
+      "text": "Heather knelt quietly by her and prayed. She felt it was the only thing she could do. Who could comfort a mother but the Comforter Himself?"
+     }
+    ]
+   },
+   {
+    "p": 112,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Heather",
+      "text": "\"O God, have pity upon us. Thou hast done it in love, let Bluebell feel this. Comfort her; draw her to Thyself, and let her realize that the same arm that is round her child is round her. And comfort Cyril too, and make this heavy trial into a real blessing to them both. For Jesus Christ's sake. Amen.\""
+     }
+    ]
+   },
+   {
+    "p": 113,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Narrator",
+      "text": "Then sobs shook Bluebell's frame—dry, choking sobs at first, but soon the tears came, and proved a real relief to her heated brain. And then, by the side of her dead child, Bluebell crept back to the feet of that Saviour whom she had left."
+     }
+    ]
+   },
+   {
+    "p": 114,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Bluebell",
+      "text": "\"Have pity on me!\""
+     },
+     {
+      "i": 1,
+      "speaker": "Narrator",
+      "text": " she sobbed. "
+     },
+     {
+      "i": 2,
+      "speaker": "Bluebell",
+      "text": "\"I want him to be mine still, though Thou hast taken him. Help me to meet him again. Forgive my worldliness, my love of everything but Thee. Take me back, receive me, pardon me. Make me believe Thou hast done it in love. Keep me from getting more hardened.\""
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "morning",
+  "name": "The twins’ morning",
+  "kind": "ordinary calm conversation",
+  "book": "heather",
+  "chapter": 3,
+  "argument": null,
+  "note": "They differ a little about religion, but it is not an argument. Heather’s longing at 18 is the warmest moment.",
+  "lines": [
+   {
+    "p": 9,
+    "i": 0,
+    "kind": "neutral",
+    "sound": "plain, a little puzzled",
+    "speaker": "Heather",
+    "text": "\"I don't know what you mean.\""
+   },
+   {
+    "p": 12,
+    "i": 0,
+    "kind": "neutral",
+    "sound": "thoughtful",
+    "speaker": "Bluebell",
+    "text": "\"We have been talking so much of seeing more of the world, that I have been wondering if our longing after it is not wrong!\""
+   },
+   {
+    "p": 13,
+    "i": 2,
+    "kind": "neutral",
+    "sound": "thinking it through",
+    "speaker": "Heather",
+    "text": "\"as long as we don't let it take the place of God Himself. Knowing it and seeing it is not loving it.\""
+   },
+   {
+    "p": 20,
+    "i": 0,
+    "kind": "neutral",
+    "sound": "cheerful plans",
+    "speaker": "Bluebell",
+    "text": "\"I shall do some gardening this morning. And now the spring is coming on, old Peter must come oftener than once a week, Heather. I think I had better walk over to the village this afternoon. I want to see some of my children, and I can see him at the same time, and tell him to come and bed out some seedlings.\""
+   },
+   {
+    "p": 23,
+    "i": 0,
+    "kind": "neutral",
+    "sound": "curious",
+    "speaker": "Bluebell",
+    "text": "\"It is addressed to Miss Fotheringay, and it is quite a strange hand. Let us open it.\""
+   }
+  ],
+  "paragraphs": [
+   {
+    "p": 3,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Bluebell",
+      "text": "\"HEATHER, is your religion real to you?\""
+     }
+    ]
+   },
+   {
+    "p": 4,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Narrator",
+      "text": "This startling question was asked by Bluebell the next morning as she was conning over her morning chapter in the Bible, before going down to breakfast."
+     }
+    ]
+   },
+   {
+    "p": 5,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Narrator",
+      "text": "Heather was rolling up her curly hair in front of her glass, but her eyes were not on her reflected image. They were straying out of the window into the sunny meadows below. She turned round with a start. The sisters were peculiarly reserved about their deepest feelings. They never failed in performing their devotional duties, which had been prescribed and enforced by their Quaker grandmother from their earliest childhood. In fact, they would as soon have thought of omitting to brush their hair as to omit their daily Bible reading before breakfast."
+     }
+    ]
+   },
+   {
+    "p": 6,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Heather",
+      "text": "\"My religion!\""
+     },
+     {
+      "i": 1,
+      "speaker": "Narrator",
+      "text": " said Heather. "
+     },
+     {
+      "i": 2,
+      "speaker": "Heather",
+      "text": "\"Of course it is real. I am not a hypocrite!\""
+     }
+    ]
+   },
+   {
+    "p": 7,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Bluebell",
+      "text": "\"How far does it go?\""
+     }
+    ]
+   },
+   {
+    "p": 8,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Narrator",
+      "text": "Bluebell's merry eyes were soft and grave as she put the question."
+     }
+    ]
+   },
+   {
+    "p": 9,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Heather",
+      "text": "\"I don't know what you mean.\""
+     }
+    ]
+   },
+   {
+    "p": 10,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Bluebell",
+      "text": "\"I have just been reading this verse:"
+     }
+    ]
+   },
+   {
+    "p": 11,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Bluebell",
+      "text": "\"'Love not the world, neither the things that are in the world.'"
+     }
+    ]
+   },
+   {
+    "p": 12,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Bluebell",
+      "text": "\"We have been talking so much of seeing more of the world, that I have been wondering if our longing after it is not wrong!\""
+     }
+    ]
+   },
+   {
+    "p": 13,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Heather",
+      "text": "\"I don't see that it is wrong,\""
+     },
+     {
+      "i": 1,
+      "speaker": "Narrator",
+      "text": " said Heather, slowly, "
+     },
+     {
+      "i": 2,
+      "speaker": "Heather",
+      "text": "\"as long as we don't let it take the place of God Himself. Knowing it and seeing it is not loving it.\""
+     }
+    ]
+   },
+   {
+    "p": 14,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Bluebell",
+      "text": "\"But that may lead to our loving it!\""
+     }
+    ]
+   },
+   {
+    "p": 15,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Heather",
+      "text": "\"I don't expect we shall ever have that chance,\""
+     },
+     {
+      "i": 1,
+      "speaker": "Narrator",
+      "text": " said Heather, carelessly."
+     }
+    ]
+   },
+   {
+    "p": 16,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Narrator",
+      "text": "Bluebell gazed at her verse thoughtfully."
+     }
+    ]
+   },
+   {
+    "p": 17,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Bluebell",
+      "text": "\"I think I want to be real,\""
+     },
+     {
+      "i": 1,
+      "speaker": "Narrator",
+      "text": " she said, "
+     },
+     {
+      "i": 2,
+      "speaker": "Bluebell",
+      "text": "\"but we have never had our religion tested, Heather.\""
+     }
+    ]
+   },
+   {
+    "p": 18,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Heather",
+      "text": "\"No, that is true. Our lives are so even and monotonous. Do you remember our naughty days when we were children? How we used to escape Abigail's clutches, and knowing the punishment that would follow, how we would revel in wickedness till she caught us? We have steadied down now, she would tell us. But I don't know. This time of perfect freedom sets all the pulses in me throbbing and tingling for action. And I do not think our religion condemns us to this narrow, fettered life. I do not believe it is right for us two young girls to be shut away from all society and friendship, and have no one to talk to but our inferiors. It is not right; I feel it is not. I shall pray hard that we may be taken out of it.\""
+     }
+    ]
+   },
+   {
+    "p": 19,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Narrator",
+      "text": "Bluebell shut up her Bible, and said no more. She danced downstairs with as light a heart as if no serious thoughts had ever troubled her. She had the old-fashioned urn brought in, and made the tea, and when Heather came in, she chattered away as usual about her plans for the day."
+     }
+    ]
+   },
+   {
+    "p": 20,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Bluebell",
+      "text": "\"I shall do some gardening this morning. And now the spring is coming on, old Peter must come oftener than once a week, Heather. I think I had better walk over to the village this afternoon. I want to see some of my children, and I can see him at the same time, and tell him to come and bed out some seedlings.\""
+     }
+    ]
+   },
+   {
+    "p": 21,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Heather",
+      "text": "\"You might take some jelly to Mrs. Wick's little girl. Abigail says she is ill again, poor child. Why, here is old Watty coming up the drive! How exciting! Now, who can the letter be from?\""
+     }
+    ]
+   },
+   {
+    "p": 22,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Narrator",
+      "text": "Bluebell darted out into the hall at once, and soon returned, holding a letter in her hand."
+     }
+    ]
+   },
+   {
+    "p": 23,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Bluebell",
+      "text": "\"It is addressed to Miss Fotheringay, and it is quite a strange hand. Let us open it.\""
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "vigil",
+  "name": "The speckled band",
+  "kind": "fear and whispering",
+  "book": "sherlock",
+  "chapter": 12,
+  "argument": null,
+  "note": "Calm talk up to 216, then whispers from 223, and a shout at 237.",
+  "lines": [
+   {
+    "p": 203,
+    "i": 0,
+    "kind": "neutral",
+    "sound": "plain report",
+    "speaker": "Dr. Watson",
+    "text": "“I saw nothing remarkable save the bell-rope, and what purpose that could answer I confess is more than I can imagine.”"
+   },
+   {
+    "p": 212,
+    "i": 0,
+    "kind": "neutral",
+    "sound": "quiet, probing",
+    "speaker": "Sherlock Holmes",
+    "text": "“Did you observe anything very peculiar about that bed?”"
+   },
+   {
+    "p": 217,
+    "i": 2,
+    "kind": "emotional",
+    "sound": "dawning horror",
+    "speaker": "Dr. Watson",
+    "text": "“I seem to see dimly what you are hinting at. We are only just in time to prevent some subtle and horrible crime.”"
+   },
+   {
+    "p": 223,
+    "i": 2,
+    "kind": "emotional",
+    "sound": "a shocked whisper",
+    "speaker": "Dr. Watson",
+    "text": "“did you see it?”"
+   },
+   {
+    "p": 227,
+    "i": 0,
+    "kind": "emotional",
+    "sound": "barely breathed",
+    "speaker": "Sherlock Holmes",
+    "text": "“The least sound would be fatal to our plans.”"
+   },
+   {
+    "p": 231,
+    "i": 0,
+    "kind": "emotional",
+    "sound": "an urgent whisper",
+    "speaker": "Sherlock Holmes",
+    "text": "“Do not go asleep; your very life may depend upon it. Have your pistol ready in case we should need it. I will sit on the side of the bed, and you in that chair.”"
+   },
+   {
+    "p": 237,
+    "i": 0,
+    "kind": "emotional",
+    "sound": "yelling",
+    "speaker": "Sherlock Holmes",
+    "text": "“You see it, Watson?”"
+   }
+  ],
+  "paragraphs": [
+   {
+    "p": 196,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Sherlock Holmes",
+      "text": "“Do you know, Watson,”"
+     },
+     {
+      "i": 1,
+      "speaker": "Narrator",
+      "text": " said Holmes as we sat together in the gathering darkness, "
+     },
+     {
+      "i": 2,
+      "speaker": "Sherlock Holmes",
+      "text": "“I have really some scruples as to taking you to-night. There is a distinct element of danger.”"
+     }
+    ]
+   },
+   {
+    "p": 197,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Dr. Watson",
+      "text": "“Can I be of assistance?”"
+     }
+    ]
+   },
+   {
+    "p": 198,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Sherlock Holmes",
+      "text": "“Your presence might be invaluable.”"
+     }
+    ]
+   },
+   {
+    "p": 199,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Dr. Watson",
+      "text": "“Then I shall certainly come.”"
+     }
+    ]
+   },
+   {
+    "p": 200,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Sherlock Holmes",
+      "text": "“It is very kind of you.”"
+     }
+    ]
+   },
+   {
+    "p": 201,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Dr. Watson",
+      "text": "“You speak of danger. You have evidently seen more in these rooms than was visible to me.”"
+     }
+    ]
+   },
+   {
+    "p": 202,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Sherlock Holmes",
+      "text": "“No, but I fancy that I may have deduced a little more. I imagine that you saw all that I did.”"
+     }
+    ]
+   },
+   {
+    "p": 203,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Dr. Watson",
+      "text": "“I saw nothing remarkable save the bell-rope, and what purpose that could answer I confess is more than I can imagine.”"
+     }
+    ]
+   },
+   {
+    "p": 204,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Sherlock Holmes",
+      "text": "“You saw the ventilator, too?”"
+     }
+    ]
+   },
+   {
+    "p": 205,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Dr. Watson",
+      "text": "“Yes, but I do not think that it is such a very unusual thing to have a small opening between two rooms. It was so small that a rat could hardly pass through.”"
+     }
+    ]
+   },
+   {
+    "p": 206,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Sherlock Holmes",
+      "text": "“I knew that we should find a ventilator before ever we came to Stoke Moran.”"
+     }
+    ]
+   },
+   {
+    "p": 207,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Dr. Watson",
+      "text": "“My dear Holmes!”"
+     }
+    ]
+   },
+   {
+    "p": 208,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Sherlock Holmes",
+      "text": "“Oh, yes, I did. You remember in her statement she said that her sister could smell Dr. Roylott’s cigar. Now, of course that suggested at once that there must be a communication between the two rooms. It could only be a small one, or it would have been remarked upon at the coroner’s inquiry. I deduced a ventilator.”"
+     }
+    ]
+   },
+   {
+    "p": 209,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Dr. Watson",
+      "text": "“But what harm can there be in that?”"
+     }
+    ]
+   },
+   {
+    "p": 210,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Sherlock Holmes",
+      "text": "“Well, there is at least a curious coincidence of dates. A ventilator is made, a cord is hung, and a lady who sleeps in the bed dies. Does not that strike you?”"
+     }
+    ]
+   },
+   {
+    "p": 211,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Dr. Watson",
+      "text": "“I cannot as yet see any connection.”"
+     }
+    ]
+   },
+   {
+    "p": 212,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Sherlock Holmes",
+      "text": "“Did you observe anything very peculiar about that bed?”"
+     }
+    ]
+   },
+   {
+    "p": 213,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Dr. Watson",
+      "text": "“No.”"
+     }
+    ]
+   },
+   {
+    "p": 214,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Sherlock Holmes",
+      "text": "“It was clamped to the floor. Did you ever see a bed fastened like that before?”"
+     }
+    ]
+   },
+   {
+    "p": 215,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Dr. Watson",
+      "text": "“I cannot say that I have.”"
+     }
+    ]
+   },
+   {
+    "p": 216,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Sherlock Holmes",
+      "text": "“The lady could not move her bed. It must always be in the same relative position to the ventilator and to the rope—or so we may call it, since it was clearly never meant for a bell-pull.”"
+     }
+    ]
+   },
+   {
+    "p": 217,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Dr. Watson",
+      "text": "“Holmes,”"
+     },
+     {
+      "i": 1,
+      "speaker": "Narrator",
+      "text": " I cried, "
+     },
+     {
+      "i": 2,
+      "speaker": "Dr. Watson",
+      "text": "“I seem to see dimly what you are hinting at. We are only just in time to prevent some subtle and horrible crime.”"
+     }
+    ]
+   },
+   {
+    "p": 218,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Sherlock Holmes",
+      "text": "“Subtle enough and horrible enough. When a doctor does go wrong he is the first of criminals. He has nerve and he has knowledge. Palmer and Pritchard were among the heads of their profession. This man strikes even deeper, but I think, Watson, that we shall be able to strike deeper still. But we shall have horrors enough before the night is over; for goodness’ sake let us have a quiet pipe and turn our minds for a few hours to something more cheerful.”"
+     }
+    ]
+   },
+   {
+    "p": 219,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Narrator",
+      "text": "About nine o’clock the light among the trees was extinguished, and all was dark in the direction of the Manor House. Two hours passed slowly away, and then, suddenly, just at the stroke of eleven, a single bright light shone out right in front of us."
+     }
+    ]
+   },
+   {
+    "p": 220,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Sherlock Holmes",
+      "text": "“That is our signal,”"
+     },
+     {
+      "i": 1,
+      "speaker": "Narrator",
+      "text": " said Holmes, springing to his feet; "
+     },
+     {
+      "i": 2,
+      "speaker": "Sherlock Holmes",
+      "text": "“it comes from the middle window.”"
+     }
+    ]
+   },
+   {
+    "p": 221,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Narrator",
+      "text": "As we passed out he exchanged a few words with the landlord, explaining that we were going on a late visit to an acquaintance, and that it was possible that we might spend the night there. A moment later we were out on the dark road, a chill wind blowing in our faces, and one yellow light twinkling in front of us through the gloom to guide us on our sombre errand."
+     }
+    ]
+   },
+   {
+    "p": 222,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Narrator",
+      "text": "There was little difficulty in entering the grounds, for unrepaired breaches gaped in the old park wall. Making our way among the trees, we reached the lawn, crossed it, and were about to enter through the window when out from a clump of laurel bushes there darted what seemed to be a hideous and distorted child, who threw itself upon the grass with writhing limbs and then ran swiftly across the lawn into the darkness."
+     }
+    ]
+   },
+   {
+    "p": 223,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Dr. Watson",
+      "text": "“My God!”"
+     },
+     {
+      "i": 1,
+      "speaker": "Narrator",
+      "text": " I whispered; "
+     },
+     {
+      "i": 2,
+      "speaker": "Dr. Watson",
+      "text": "“did you see it?”"
+     }
+    ]
+   },
+   {
+    "p": 224,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Narrator",
+      "text": "Holmes was for the moment as startled as I. His hand closed like a vice upon my wrist in his agitation. Then he broke into a low laugh and put his lips to my ear."
+     }
+    ]
+   },
+   {
+    "p": 225,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Sherlock Holmes",
+      "text": "“It is a nice household,”"
+     },
+     {
+      "i": 1,
+      "speaker": "Narrator",
+      "text": " he murmured. "
+     },
+     {
+      "i": 2,
+      "speaker": "Sherlock Holmes",
+      "text": "“That is the baboon.”"
+     }
+    ]
+   },
+   {
+    "p": 226,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Narrator",
+      "text": "I had forgotten the strange pets which the Doctor affected. There was a cheetah, too; perhaps we might find it upon our shoulders at any moment. I confess that I felt easier in my mind when, after following Holmes’ example and slipping off my shoes, I found myself inside the bedroom. My companion noiselessly closed the shutters, moved the lamp onto the table, and cast his eyes round the room. All was as we had seen it in the daytime. Then creeping up to me and making a trumpet of his hand, he whispered into my ear again so gently that it was all that I could do to distinguish the words:"
+     }
+    ]
+   },
+   {
+    "p": 227,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Sherlock Holmes",
+      "text": "“The least sound would be fatal to our plans.”"
+     }
+    ]
+   },
+   {
+    "p": 228,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Narrator",
+      "text": "I nodded to show that I had heard."
+     }
+    ]
+   },
+   {
+    "p": 229,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Sherlock Holmes",
+      "text": "“We must sit without light. He would see it through the ventilator.”"
+     }
+    ]
+   },
+   {
+    "p": 230,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Narrator",
+      "text": "I nodded again."
+     }
+    ]
+   },
+   {
+    "p": 231,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Sherlock Holmes",
+      "text": "“Do not go asleep; your very life may depend upon it. Have your pistol ready in case we should need it. I will sit on the side of the bed, and you in that chair.”"
+     }
+    ]
+   },
+   {
+    "p": 232,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Narrator",
+      "text": "I took out my revolver and laid it on the corner of the table."
+     }
+    ]
+   },
+   {
+    "p": 233,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Narrator",
+      "text": "Holmes had brought up a long thin cane, and this he placed upon the bed beside him. By it he laid the box of matches and the stump of a candle. Then he turned down the lamp, and we were left in darkness."
+     }
+    ]
+   },
+   {
+    "p": 234,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Narrator",
+      "text": "How shall I ever forget that dreadful vigil? I could not hear a sound, not even the drawing of a breath, and yet I knew that my companion sat open-eyed, within a few feet of me, in the same state of nervous tension in which I was myself. The shutters cut off the least ray of light, and we waited in absolute darkness."
+     }
+    ]
+   },
+   {
+    "p": 235,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Narrator",
+      "text": "From outside came the occasional cry of a night-bird, and once at our very window a long drawn catlike whine, which told us that the cheetah was indeed at liberty. Far away we could hear the deep tones of the parish clock, which boomed out every quarter of an hour. How long they seemed, those quarters! Twelve struck, and one and two and three, and still we sat waiting silently for whatever might befall."
+     }
+    ]
+   },
+   {
+    "p": 236,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Narrator",
+      "text": "Suddenly there was the momentary gleam of a light up in the direction of the ventilator, which vanished immediately, but was succeeded by a strong smell of burning oil and heated metal. Someone in the next room had lit a dark-lantern. I heard a gentle sound of movement, and then all was silent once more, though the smell grew stronger. For half an hour I sat with straining ears. Then suddenly another sound became audible—a very gentle, soothing sound, like that of a small jet of steam escaping continually from a kettle. The instant that we heard it, Holmes sprang from the bed, struck a match, and lashed furiously with his cane at the bell-pull."
+     }
+    ]
+   },
+   {
+    "p": 237,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Sherlock Holmes",
+      "text": "“You see it, Watson?”"
+     },
+     {
+      "i": 1,
+      "speaker": "Narrator",
+      "text": " he yelled. "
+     },
+     {
+      "i": 2,
+      "speaker": "Sherlock Holmes",
+      "text": "“You see it?”"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "hat",
+  "name": "The blue carbuncle hat",
+  "kind": "ordinary calm conversation",
+  "book": "sherlock",
+  "chapter": 11,
+  "argument": null,
+  "note": "Friendly throughout. Talk of crime and a street fight (11) is only reported.",
+  "lines": [
+   {
+    "p": 3,
+    "i": 0,
+    "kind": "neutral",
+    "sound": "relaxed, friendly",
+    "speaker": "Sherlock Holmes",
+    "text": "“Not at all. I am glad to have a friend with whom I can discuss my results. The matter is a perfectly trivial one”"
+   },
+   {
+    "p": 7,
+    "i": 0,
+    "kind": "neutral",
+    "sound": "easy, explaining",
+    "speaker": "Sherlock Holmes",
+    "text": "“Precisely. You allude to my attempt to recover the Irene Adler papers, to the singular case of Miss Mary Sutherland, and to the adventure of the man with the twisted lip. Well, I have no doubt that this small matter will fall into the same innocent category. You know Peterson, the commissionaire?”"
+   },
+   {
+    "p": 12,
+    "i": 0,
+    "kind": "neutral",
+    "sound": "a plain question",
+    "speaker": "Dr. Watson",
+    "text": "“Which surely he restored to their owner?”"
+   },
+   {
+    "p": 15,
+    "i": 0,
+    "kind": "neutral",
+    "sound": "easy story",
+    "speaker": "Sherlock Holmes",
+    "text": "“He brought round both hat and goose to me on Christmas morning, knowing that even the smallest problems are of interest to me. The goose we retained until this morning, when there were signs that, in spite of the slight frost, it would be well that it should be eaten without unnecessary delay. Its finder has carried it off, therefore, to fulfil the ultimate destiny of a goose, while I continue to retain the hat of the unknown gentleman who lost his Christmas dinner.”"
+   },
+   {
+    "p": 22,
+    "i": 0,
+    "kind": "neutral",
+    "sound": "mildly disbelieving",
+    "speaker": "Dr. Watson",
+    "text": "“But you are joking. What can you gather from this old battered felt?”"
+   },
+   {
+    "p": 26,
+    "i": 0,
+    "kind": "neutral",
+    "sound": "a patient, teasing correction",
+    "speaker": "Sherlock Holmes",
+    "text": "“On the contrary, Watson, you can see everything. You fail, however, to reason from what you see. You are too timid in drawing your inferences.”"
+   }
+  ],
+  "paragraphs": [
+   {
+    "p": 2,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Dr. Watson",
+      "text": "“You are engaged,”"
+     },
+     {
+      "i": 1,
+      "speaker": "Narrator",
+      "text": " said I; "
+     },
+     {
+      "i": 2,
+      "speaker": "Dr. Watson",
+      "text": "“perhaps I interrupt you.”"
+     }
+    ]
+   },
+   {
+    "p": 3,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Sherlock Holmes",
+      "text": "“Not at all. I am glad to have a friend with whom I can discuss my results. The matter is a perfectly trivial one”"
+     },
+     {
+      "i": 1,
+      "speaker": "Narrator",
+      "text": "—he jerked his thumb in the direction of the old hat—"
+     },
+     {
+      "i": 2,
+      "speaker": "Sherlock Holmes",
+      "text": "“but there are points in connection with it which are not entirely devoid of interest and even of instruction.”"
+     }
+    ]
+   },
+   {
+    "p": 4,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Narrator",
+      "text": "I seated myself in his armchair and warmed my hands before his crackling fire, for a sharp frost had set in, and the windows were thick with the ice crystals. "
+     },
+     {
+      "i": 1,
+      "speaker": "Dr. Watson",
+      "text": "“I suppose,”"
+     },
+     {
+      "i": 2,
+      "speaker": "Narrator",
+      "text": " I remarked, "
+     },
+     {
+      "i": 3,
+      "speaker": "Dr. Watson",
+      "text": "“that, homely as it looks, this thing has some deadly story linked on to it—that it is the clue which will guide you in the solution of some mystery and the punishment of some crime.”"
+     }
+    ]
+   },
+   {
+    "p": 5,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Sherlock Holmes",
+      "text": "“No, no. No crime,”"
+     },
+     {
+      "i": 1,
+      "speaker": "Narrator",
+      "text": " said Sherlock Holmes, laughing. "
+     },
+     {
+      "i": 2,
+      "speaker": "Sherlock Holmes",
+      "text": "“Only one of those whimsical little incidents which will happen when you have four million human beings all jostling each other within the space of a few square miles. Amid the action and reaction of so dense a swarm of humanity, every possible combination of events may be expected to take place, and many a little problem will be presented which may be striking and bizarre without being criminal. We have already had experience of such.”"
+     }
+    ]
+   },
+   {
+    "p": 6,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Dr. Watson",
+      "text": "“So much so,”"
+     },
+     {
+      "i": 1,
+      "speaker": "Narrator",
+      "text": " I remarked, "
+     },
+     {
+      "i": 2,
+      "speaker": "Dr. Watson",
+      "text": "“that of the last six cases which I have added to my notes, three have been entirely free of any legal crime.”"
+     }
+    ]
+   },
+   {
+    "p": 7,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Sherlock Holmes",
+      "text": "“Precisely. You allude to my attempt to recover the Irene Adler papers, to the singular case of Miss Mary Sutherland, and to the adventure of the man with the twisted lip. Well, I have no doubt that this small matter will fall into the same innocent category. You know Peterson, the commissionaire?”"
+     }
+    ]
+   },
+   {
+    "p": 8,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Dr. Watson",
+      "text": "“Yes.”"
+     }
+    ]
+   },
+   {
+    "p": 9,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Sherlock Holmes",
+      "text": "“It is to him that this trophy belongs.”"
+     }
+    ]
+   },
+   {
+    "p": 10,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Dr. Watson",
+      "text": "“It is his hat.”"
+     }
+    ]
+   },
+   {
+    "p": 11,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Sherlock Holmes",
+      "text": "“No, no, he found it. Its owner is unknown. I beg that you will look upon it not as a battered billycock but as an intellectual problem. And, first, as to how it came here. It arrived upon Christmas morning, in company with a good fat goose, which is, I have no doubt, roasting at this moment in front of Peterson’s fire. The facts are these: about four o’clock on Christmas morning, Peterson, who, as you know, is a very honest fellow, was returning from some small jollification and was making his way homeward down Tottenham Court Road. In front of him he saw, in the gaslight, a tallish man, walking with a slight stagger, and carrying a white goose slung over his shoulder. As he reached the corner of Goodge Street, a row broke out between this stranger and a little knot of roughs. One of the latter knocked off the man’s hat, on which he raised his stick to defend himself and, swinging it over his head, smashed the shop window behind him. Peterson had rushed forward to protect the stranger from his assailants; but the man, shocked at having broken the window, and seeing an official-looking person in uniform rushing towards him, dropped his goose, took to his heels, and vanished amid the labyrinth of small streets which lie at the back of Tottenham Court Road. The roughs had also fled at the appearance of Peterson, so that he was left in possession of the field of battle, and also of the spoils of victory in the shape of this battered hat and a most unimpeachable Christmas goose.”"
+     }
+    ]
+   },
+   {
+    "p": 12,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Dr. Watson",
+      "text": "“Which surely he restored to their owner?”"
+     }
+    ]
+   },
+   {
+    "p": 13,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Sherlock Holmes",
+      "text": "“My dear fellow, there lies the problem. It is true that ‘For Mrs. Henry Baker’ was printed upon a small card which was tied to the bird’s left leg, and it is also true that the initials ‘H. B.’ are legible upon the lining of this hat, but as there are some thousands of Bakers, and some hundreds of Henry Bakers in this city of ours, it is not easy to restore lost property to any one of them.”"
+     }
+    ]
+   },
+   {
+    "p": 14,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Dr. Watson",
+      "text": "“What, then, did Peterson do?”"
+     }
+    ]
+   },
+   {
+    "p": 15,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Sherlock Holmes",
+      "text": "“He brought round both hat and goose to me on Christmas morning, knowing that even the smallest problems are of interest to me. The goose we retained until this morning, when there were signs that, in spite of the slight frost, it would be well that it should be eaten without unnecessary delay. Its finder has carried it off, therefore, to fulfil the ultimate destiny of a goose, while I continue to retain the hat of the unknown gentleman who lost his Christmas dinner.”"
+     }
+    ]
+   },
+   {
+    "p": 16,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Dr. Watson",
+      "text": "“Did he not advertise?”"
+     }
+    ]
+   },
+   {
+    "p": 17,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Sherlock Holmes",
+      "text": "“No.”"
+     }
+    ]
+   },
+   {
+    "p": 18,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Dr. Watson",
+      "text": "“Then, what clue could you have as to his identity?”"
+     }
+    ]
+   },
+   {
+    "p": 19,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Sherlock Holmes",
+      "text": "“Only as much as we can deduce.”"
+     }
+    ]
+   },
+   {
+    "p": 20,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Dr. Watson",
+      "text": "“From his hat?”"
+     }
+    ]
+   },
+   {
+    "p": 21,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Sherlock Holmes",
+      "text": "“Precisely.”"
+     }
+    ]
+   },
+   {
+    "p": 22,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Dr. Watson",
+      "text": "“But you are joking. What can you gather from this old battered felt?”"
+     }
+    ]
+   },
+   {
+    "p": 23,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Sherlock Holmes",
+      "text": "“Here is my lens. You know my methods. What can you gather yourself as to the individuality of the man who has worn this article?”"
+     }
+    ]
+   },
+   {
+    "p": 24,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Narrator",
+      "text": "I took the tattered object in my hands and turned it over rather ruefully. It was a very ordinary black hat of the usual round shape, hard and much the worse for wear. The lining had been of red silk, but was a good deal discoloured. There was no maker’s name; but, as Holmes had remarked, the initials "
+     },
+     {
+      "i": 1,
+      "speaker": "Narrator",
+      "text": "“H. B.”"
+     },
+     {
+      "i": 2,
+      "speaker": "Narrator",
+      "text": " were scrawled upon one side. It was pierced in the brim for a hat-securer, but the elastic was missing. For the rest, it was cracked, exceedingly dusty, and spotted in several places, although there seemed to have been some attempt to hide the discoloured patches by smearing them with ink."
+     }
+    ]
+   },
+   {
+    "p": 25,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Dr. Watson",
+      "text": "“I can see nothing,”"
+     },
+     {
+      "i": 1,
+      "speaker": "Narrator",
+      "text": " said I, handing it back to my friend."
+     }
+    ]
+   },
+   {
+    "p": 26,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Sherlock Holmes",
+      "text": "“On the contrary, Watson, you can see everything. You fail, however, to reason from what you see. You are too timid in drawing your inferences.”"
+     }
+    ]
+   },
+   {
+    "p": 27,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Dr. Watson",
+      "text": "“Then, pray tell me what it is that you can infer from this hat?”"
+     }
+    ]
+   },
+   {
+    "p": 28,
+    "items": [
+     {
+      "i": 0,
+      "speaker": "Narrator",
+      "text": "He picked it up and gazed at it in the peculiar introspective fashion which was characteristic of him. "
+     },
+     {
+      "i": 1,
+      "speaker": "Sherlock Holmes",
+      "text": "“It is perhaps less suggestive than it might have been,”"
+     },
+     {
+      "i": 2,
+      "speaker": "Narrator",
+      "text": " he remarked, "
+     },
+     {
+      "i": 3,
+      "speaker": "Sherlock Holmes",
+      "text": "“and yet there are a few inferences which are very distinct, and a few others which represent at least a strong balance of probability. That the man was highly intellectual is of course obvious upon the face of it, and also that he was fairly well-to-do within the last three years, although he has now fallen upon evil days. He had foresight, but has less now than formerly, pointing to a moral retrogression, which, when taken with the decline of his fortunes, seems to indicate some evil influence, probably drink, at work upon him. This may account also for the obvious fact that his wife has ceased to love him.”"
+     }
+    ]
+   }
+  ]
+ }
+]
