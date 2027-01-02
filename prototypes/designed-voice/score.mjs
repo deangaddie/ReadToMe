@@ -1,0 +1,5 @@
+// PROTOTYPE, throwaway (#736). bun score.mjs <name> <answers.json> — unblinds. f fits 0-3, s suits 0-3, p one person 0 yes 2 no, x odd.
+import { readFileSync } from 'fs'; const [n, f] = process.argv.slice(2), K = JSON.parse(readFileSync(`out/${n}-key.json`)), A = JSON.parse(readFileSync(f)), rows = {}, m = a => a.length ? (a.reduce((x, y) => x + y, 0) / a.length).toFixed(2) : '-';
+for (const k in K) { const c = K[k]; if (A[k + 's'] == null) continue; const r = { suits: [A[k + 's']], person: [A[k + 'p']], odd: [] }; c.order.forEach((p, i) => { r[p] = [A[k + i + 'f']]; r.odd.push(A[k + i + 'x'] ?? 0); });
+  for (const g of [`arm ${c.desc}-${c.sample}-g${c.g}`, `desc ${c.desc}`, `sample ${c.sample}`, `who ${c.who}`, ...(process.argv[4] ? [`one ${c.who} ${c.arm}`] : [])]) for (const q in r) ((rows[g] ??= {})[q] ??= []).push(...r[q]); }
+for (const g of Object.keys(rows).sort()) { const r = rows[g]; console.log(g.padEnd(38), 'n', String(r.suits.length).padEnd(3), ['suits', 'calmplain', 'calmcue', 'upset1', 'upset2', 'person'].map(q => `${q} ${m(r[q])}`).join('  '), ' odd', r.odd.reduce((a, b) => a + b, 0), 'of', r.odd.length); }

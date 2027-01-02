@@ -1,0 +1,730 @@
+{
+ "v0": {
+  "who": "Elizabeth Bennet",
+  "arm": "plain-emotional-g3-733",
+  "desc": "plain",
+  "sample": "emotional",
+  "g": 3,
+  "seed": 733,
+  "order": [
+   "calmcue",
+   "calmplain",
+   "upset1",
+   "upset2"
+  ]
+ },
+ "v1": {
+  "who": "Elizabeth Bennet",
+  "arm": "plain-neutral-g3-733",
+  "desc": "plain",
+  "sample": "neutral",
+  "g": 3,
+  "seed": 733,
+  "order": [
+   "calmcue",
+   "calmplain",
+   "upset1",
+   "upset2"
+  ]
+ },
+ "v2": {
+  "who": "Elizabeth Bennet",
+  "arm": "today-neutral-g3-733",
+  "desc": "today",
+  "sample": "neutral",
+  "g": 3,
+  "seed": 733,
+  "order": [
+   "calmcue",
+   "calmplain",
+   "upset1",
+   "upset2"
+  ]
+ },
+ "v3": {
+  "who": "Elizabeth Bennet",
+  "arm": "rich-emotional-g3-733",
+  "desc": "rich",
+  "sample": "emotional",
+  "g": 3,
+  "seed": 733,
+  "order": [
+   "calmplain",
+   "calmcue",
+   "upset1",
+   "upset2"
+  ]
+ },
+ "v4": {
+  "who": "Elizabeth Bennet",
+  "arm": "rich-neutral-g3-733",
+  "desc": "rich",
+  "sample": "neutral",
+  "g": 3,
+  "seed": 733,
+  "order": [
+   "calmplain",
+   "calmcue",
+   "upset1",
+   "upset2"
+  ]
+ },
+ "v5": {
+  "who": "Elizabeth Bennet",
+  "arm": "rich-calm-g3-733",
+  "desc": "rich",
+  "sample": "calm",
+  "g": 3,
+  "seed": 733,
+  "order": [
+   "calmplain",
+   "calmcue",
+   "upset1",
+   "upset2"
+  ]
+ },
+ "v6": {
+  "who": "Elizabeth Bennet",
+  "arm": "plain-calm-g3-733",
+  "desc": "plain",
+  "sample": "calm",
+  "g": 3,
+  "seed": 733,
+  "order": [
+   "calmcue",
+   "calmplain",
+   "upset1",
+   "upset2"
+  ]
+ },
+ "v7": {
+  "who": "Mr. Darcy",
+  "arm": "rich-emotional-g3-733",
+  "desc": "rich",
+  "sample": "emotional",
+  "g": 3,
+  "seed": 733,
+  "order": [
+   "calmcue",
+   "calmplain",
+   "upset1",
+   "upset2"
+  ]
+ },
+ "v8": {
+  "who": "Mr. Darcy",
+  "arm": "plain-neutral-g3-733",
+  "desc": "plain",
+  "sample": "neutral",
+  "g": 3,
+  "seed": 733,
+  "order": [
+   "calmcue",
+   "calmplain",
+   "upset1",
+   "upset2"
+  ]
+ },
+ "v9": {
+  "who": "Mr. Darcy",
+  "arm": "rich-calm-g3-733",
+  "desc": "rich",
+  "sample": "calm",
+  "g": 3,
+  "seed": 733,
+  "order": [
+   "calmcue",
+   "calmplain",
+   "upset1",
+   "upset2"
+  ]
+ },
+ "v10": {
+  "who": "Mr. Darcy",
+  "arm": "plain-calm-g3-733",
+  "desc": "plain",
+  "sample": "calm",
+  "g": 3,
+  "seed": 733,
+  "order": [
+   "calmplain",
+   "calmcue",
+   "upset1",
+   "upset2"
+  ]
+ },
+ "v11": {
+  "who": "Mr. Darcy",
+  "arm": "plain-emotional-g3-733",
+  "desc": "plain",
+  "sample": "emotional",
+  "g": 3,
+  "seed": 733,
+  "order": [
+   "calmplain",
+   "calmcue",
+   "upset1",
+   "upset2"
+  ]
+ },
+ "v12": {
+  "who": "Mr. Darcy",
+  "arm": "rich-neutral-g3-733",
+  "desc": "rich",
+  "sample": "neutral",
+  "g": 3,
+  "seed": 733,
+  "order": [
+   "calmplain",
+   "calmcue",
+   "upset1",
+   "upset2"
+  ]
+ },
+ "v13": {
+  "who": "Mr. Darcy",
+  "arm": "today-neutral-g3-733",
+  "desc": "today",
+  "sample": "neutral",
+  "g": 3,
+  "seed": 733,
+  "order": [
+   "calmcue",
+   "calmplain",
+   "upset1",
+   "upset2"
+  ]
+ },
+ "v14": {
+  "who": "Abigail",
+  "arm": "rich-calm-g3-733",
+  "desc": "rich",
+  "sample": "calm",
+  "g": 3,
+  "seed": 733,
+  "order": [
+   "calmcue",
+   "calmplain",
+   "upset1",
+   "upset2"
+  ]
+ },
+ "v15": {
+  "who": "Abigail",
+  "arm": "today-neutral-g3-733",
+  "desc": "today",
+  "sample": "neutral",
+  "g": 3,
+  "seed": 733,
+  "order": [
+   "calmplain",
+   "calmcue",
+   "upset1",
+   "upset2"
+  ]
+ },
+ "v16": {
+  "who": "Abigail",
+  "arm": "plain-calm-g3-733",
+  "desc": "plain",
+  "sample": "calm",
+  "g": 3,
+  "seed": 733,
+  "order": [
+   "calmplain",
+   "calmcue",
+   "upset1",
+   "upset2"
+  ]
+ },
+ "v17": {
+  "who": "Abigail",
+  "arm": "plain-neutral-g3-733",
+  "desc": "plain",
+  "sample": "neutral",
+  "g": 3,
+  "seed": 733,
+  "order": [
+   "calmcue",
+   "calmplain",
+   "upset1",
+   "upset2"
+  ]
+ },
+ "v18": {
+  "who": "Abigail",
+  "arm": "rich-emotional-g3-733",
+  "desc": "rich",
+  "sample": "emotional",
+  "g": 3,
+  "seed": 733,
+  "order": [
+   "calmcue",
+   "calmplain",
+   "upset1",
+   "upset2"
+  ]
+ },
+ "v19": {
+  "who": "Abigail",
+  "arm": "rich-neutral-g3-733",
+  "desc": "rich",
+  "sample": "neutral",
+  "g": 3,
+  "seed": 733,
+  "order": [
+   "calmcue",
+   "calmplain",
+   "upset1",
+   "upset2"
+  ]
+ },
+ "v20": {
+  "who": "Abigail",
+  "arm": "plain-emotional-g3-733",
+  "desc": "plain",
+  "sample": "emotional",
+  "g": 3,
+  "seed": 733,
+  "order": [
+   "calmcue",
+   "calmplain",
+   "upset1",
+   "upset2"
+  ]
+ },
+ "v21": {
+  "who": "Bluebell",
+  "arm": "plain-emotional-g3-733",
+  "desc": "plain",
+  "sample": "emotional",
+  "g": 3,
+  "seed": 733,
+  "order": [
+   "calmplain",
+   "calmcue",
+   "upset1",
+   "upset2"
+  ]
+ },
+ "v22": {
+  "who": "Bluebell",
+  "arm": "rich-calm-g3-733",
+  "desc": "rich",
+  "sample": "calm",
+  "g": 3,
+  "seed": 733,
+  "order": [
+   "calmcue",
+   "calmplain",
+   "upset1",
+   "upset2"
+  ]
+ },
+ "v23": {
+  "who": "Bluebell",
+  "arm": "plain-neutral-g3-733",
+  "desc": "plain",
+  "sample": "neutral",
+  "g": 3,
+  "seed": 733,
+  "order": [
+   "calmplain",
+   "calmcue",
+   "upset1",
+   "upset2"
+  ]
+ },
+ "v24": {
+  "who": "Bluebell",
+  "arm": "rich-emotional-g3-733",
+  "desc": "rich",
+  "sample": "emotional",
+  "g": 3,
+  "seed": 733,
+  "order": [
+   "calmcue",
+   "calmplain",
+   "upset1",
+   "upset2"
+  ]
+ },
+ "v25": {
+  "who": "Bluebell",
+  "arm": "rich-neutral-g3-733",
+  "desc": "rich",
+  "sample": "neutral",
+  "g": 3,
+  "seed": 733,
+  "order": [
+   "calmplain",
+   "calmcue",
+   "upset1",
+   "upset2"
+  ]
+ },
+ "v26": {
+  "who": "Bluebell",
+  "arm": "plain-calm-g3-733",
+  "desc": "plain",
+  "sample": "calm",
+  "g": 3,
+  "seed": 733,
+  "order": [
+   "calmplain",
+   "calmcue",
+   "upset1",
+   "upset2"
+  ]
+ },
+ "v27": {
+  "who": "Bluebell",
+  "arm": "today-neutral-g3-733",
+  "desc": "today",
+  "sample": "neutral",
+  "g": 3,
+  "seed": 733,
+  "order": [
+   "calmplain",
+   "calmcue",
+   "upset1",
+   "upset2"
+  ]
+ },
+ "v28": {
+  "who": "Elizabeth Bennet",
+  "arm": "rich-neutral-g3-1733",
+  "desc": "rich",
+  "sample": "neutral",
+  "g": 3,
+  "seed": 1733,
+  "order": [
+   "calmplain",
+   "calmcue",
+   "upset1",
+   "upset2"
+  ]
+ },
+ "v29": {
+  "who": "Elizabeth Bennet",
+  "arm": "rich-calm-g3-1733",
+  "desc": "rich",
+  "sample": "calm",
+  "g": 3,
+  "seed": 1733,
+  "order": [
+   "calmplain",
+   "calmcue",
+   "upset1",
+   "upset2"
+  ]
+ },
+ "v30": {
+  "who": "Elizabeth Bennet",
+  "arm": "plain-calm-g3-1733",
+  "desc": "plain",
+  "sample": "calm",
+  "g": 3,
+  "seed": 1733,
+  "order": [
+   "calmcue",
+   "calmplain",
+   "upset1",
+   "upset2"
+  ]
+ },
+ "v31": {
+  "who": "Elizabeth Bennet",
+  "arm": "rich-emotional-g3-1733",
+  "desc": "rich",
+  "sample": "emotional",
+  "g": 3,
+  "seed": 1733,
+  "order": [
+   "calmplain",
+   "calmcue",
+   "upset1",
+   "upset2"
+  ]
+ },
+ "v32": {
+  "who": "Elizabeth Bennet",
+  "arm": "plain-neutral-g3-1733",
+  "desc": "plain",
+  "sample": "neutral",
+  "g": 3,
+  "seed": 1733,
+  "order": [
+   "calmcue",
+   "calmplain",
+   "upset1",
+   "upset2"
+  ]
+ },
+ "v33": {
+  "who": "Elizabeth Bennet",
+  "arm": "plain-emotional-g3-1733",
+  "desc": "plain",
+  "sample": "emotional",
+  "g": 3,
+  "seed": 1733,
+  "order": [
+   "calmplain",
+   "calmcue",
+   "upset1",
+   "upset2"
+  ]
+ },
+ "v34": {
+  "who": "Mr. Darcy",
+  "arm": "rich-emotional-g3-1733",
+  "desc": "rich",
+  "sample": "emotional",
+  "g": 3,
+  "seed": 1733,
+  "order": [
+   "calmplain",
+   "calmcue",
+   "upset1",
+   "upset2"
+  ]
+ },
+ "v35": {
+  "who": "Mr. Darcy",
+  "arm": "rich-neutral-g3-1733",
+  "desc": "rich",
+  "sample": "neutral",
+  "g": 3,
+  "seed": 1733,
+  "order": [
+   "calmplain",
+   "calmcue",
+   "upset1",
+   "upset2"
+  ]
+ },
+ "v36": {
+  "who": "Mr. Darcy",
+  "arm": "rich-calm-g3-1733",
+  "desc": "rich",
+  "sample": "calm",
+  "g": 3,
+  "seed": 1733,
+  "order": [
+   "calmcue",
+   "calmplain",
+   "upset1",
+   "upset2"
+  ]
+ },
+ "v37": {
+  "who": "Mr. Darcy",
+  "arm": "plain-neutral-g3-1733",
+  "desc": "plain",
+  "sample": "neutral",
+  "g": 3,
+  "seed": 1733,
+  "order": [
+   "calmcue",
+   "calmplain",
+   "upset1",
+   "upset2"
+  ]
+ },
+ "v38": {
+  "who": "Mr. Darcy",
+  "arm": "plain-calm-g3-1733",
+  "desc": "plain",
+  "sample": "calm",
+  "g": 3,
+  "seed": 1733,
+  "order": [
+   "calmcue",
+   "calmplain",
+   "upset1",
+   "upset2"
+  ]
+ },
+ "v39": {
+  "who": "Mr. Darcy",
+  "arm": "plain-emotional-g3-1733",
+  "desc": "plain",
+  "sample": "emotional",
+  "g": 3,
+  "seed": 1733,
+  "order": [
+   "calmplain",
+   "calmcue",
+   "upset1",
+   "upset2"
+  ]
+ },
+ "v40": {
+  "who": "Abigail",
+  "arm": "rich-neutral-g3-1733",
+  "desc": "rich",
+  "sample": "neutral",
+  "g": 3,
+  "seed": 1733,
+  "order": [
+   "calmplain",
+   "calmcue",
+   "upset1",
+   "upset2"
+  ]
+ },
+ "v41": {
+  "who": "Abigail",
+  "arm": "plain-neutral-g3-1733",
+  "desc": "plain",
+  "sample": "neutral",
+  "g": 3,
+  "seed": 1733,
+  "order": [
+   "calmcue",
+   "calmplain",
+   "upset1",
+   "upset2"
+  ]
+ },
+ "v42": {
+  "who": "Abigail",
+  "arm": "plain-emotional-g3-1733",
+  "desc": "plain",
+  "sample": "emotional",
+  "g": 3,
+  "seed": 1733,
+  "order": [
+   "calmcue",
+   "calmplain",
+   "upset1",
+   "upset2"
+  ]
+ },
+ "v43": {
+  "who": "Abigail",
+  "arm": "plain-calm-g3-1733",
+  "desc": "plain",
+  "sample": "calm",
+  "g": 3,
+  "seed": 1733,
+  "order": [
+   "calmplain",
+   "calmcue",
+   "upset1",
+   "upset2"
+  ]
+ },
+ "v44": {
+  "who": "Abigail",
+  "arm": "rich-calm-g3-1733",
+  "desc": "rich",
+  "sample": "calm",
+  "g": 3,
+  "seed": 1733,
+  "order": [
+   "calmplain",
+   "calmcue",
+   "upset1",
+   "upset2"
+  ]
+ },
+ "v45": {
+  "who": "Abigail",
+  "arm": "rich-emotional-g3-1733",
+  "desc": "rich",
+  "sample": "emotional",
+  "g": 3,
+  "seed": 1733,
+  "order": [
+   "calmplain",
+   "calmcue",
+   "upset1",
+   "upset2"
+  ]
+ },
+ "v46": {
+  "who": "Bluebell",
+  "arm": "rich-emotional-g3-1733",
+  "desc": "rich",
+  "sample": "emotional",
+  "g": 3,
+  "seed": 1733,
+  "order": [
+   "calmcue",
+   "calmplain",
+   "upset1",
+   "upset2"
+  ]
+ },
+ "v47": {
+  "who": "Bluebell",
+  "arm": "plain-calm-g3-1733",
+  "desc": "plain",
+  "sample": "calm",
+  "g": 3,
+  "seed": 1733,
+  "order": [
+   "calmcue",
+   "calmplain",
+   "upset1",
+   "upset2"
+  ]
+ },
+ "v48": {
+  "who": "Bluebell",
+  "arm": "plain-emotional-g3-1733",
+  "desc": "plain",
+  "sample": "emotional",
+  "g": 3,
+  "seed": 1733,
+  "order": [
+   "calmcue",
+   "calmplain",
+   "upset1",
+   "upset2"
+  ]
+ },
+ "v49": {
+  "who": "Bluebell",
+  "arm": "rich-neutral-g3-1733",
+  "desc": "rich",
+  "sample": "neutral",
+  "g": 3,
+  "seed": 1733,
+  "order": [
+   "calmplain",
+   "calmcue",
+   "upset1",
+   "upset2"
+  ]
+ },
+ "v50": {
+  "who": "Bluebell",
+  "arm": "rich-calm-g3-1733",
+  "desc": "rich",
+  "sample": "calm",
+  "g": 3,
+  "seed": 1733,
+  "order": [
+   "calmplain",
+   "calmcue",
+   "upset1",
+   "upset2"
+  ]
+ },
+ "v51": {
+  "who": "Bluebell",
+  "arm": "plain-neutral-g3-1733",
+  "desc": "plain",
+  "sample": "neutral",
+  "g": 3,
+  "seed": 1733,
+  "order": [
+   "calmplain",
+   "calmcue",
+   "upset1",
+   "upset2"
+  ]
+ }
+}
