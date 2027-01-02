@@ -13,6 +13,7 @@ export const SCENES = [
     opens: 'In vain have I struggled', speakers: [['Mr. Darcy', [4, 9, 15, 18, 20, 22, 29]], ['Elizabeth Bennet', [7, 10, 12, 14, 17, 19, 21, 24, 26, 28]]],
     argument: { start: 7, peak: 28, end: 29 }, note: 'Cold at first. It climbs through Jane (12) and Wickham (21), and the worst is said quietly.',
     lines: [[4, 0, 'E', 'passion he can no longer hold back'], [9, 0, 'E', 'stung, forcing himself to sound calm'], [12, 0, 'E', 'angry accusation'], [14, 0, 'E', 'a demand, controlled fury'],
+      [15, 1, 'E', 'outwardly calm, defiant underneath, bitter on the last words'],
       [20, 2, 'E', 'contempt'], [21, 2, 'E', 'indignant, her anger rising'], [26, 0, 'E', 'cold and final'], [29, 0, 'E', 'humiliated, icily polite']] },
   { id: 'ball', book: 'pride', chapter: 19, from: 8, to: 45, kind: 'quarrel under polite words', name: 'The dance at Netherfield',
     opens: 'It is your turn to say something', speakers: [['Elizabeth Bennet', [9, 11, 13, 15, 17, 18, 21, 28, 30, 32, 34, 36, 38, 40, 42, 44]], ['Mr. Darcy', [12, 14, 16, 20, 27, 29, 31, 33, 35, 37, 39, 41, 43, 45]], ['Sir William Lucas', [23]]], skip: [24],

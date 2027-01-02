@@ -45,6 +45,14 @@
     "text": "“Can you deny that you have done it?”"
    },
    {
+    "p": 15,
+    "i": 1,
+    "kind": "emotional",
+    "sound": "outwardly calm, defiant underneath, bitter on the last words",
+    "speaker": "Mr. Darcy",
+    "text": "“I have no wish of denying that I did everything in my power to separate my friend from your sister, or that I rejoice in my success. Towards him I have been kinder than towards myself.”"
+   },
+   {
     "p": 20,
     "i": 2,
     "kind": "emotional",
@@ -94,7 +102,10 @@
      {
       "i": 0,
       "speaker": "Mr. Darcy",
-      "text": "“In vain have I struggled. It will not do. My feelings will not be repressed. You must allow me to tell you how ardently I admire and love you.”"
+      "text": "“In vain have I struggled. It will not do. My feelings will not be repressed. You must allow me to tell you how ardently I admire and love you.”",
+      "kind": "emotional",
+      "sound": "passion he can no longer hold back",
+      "heard": true
      }
     ]
    },
@@ -124,7 +135,9 @@
      {
       "i": 0,
       "speaker": "Elizabeth Bennet",
-      "text": "“In such cases as this, it is, I believe, the established mode to express a sense of obligation for the sentiments avowed, however unequally they may be returned. It is natural that obligation should be felt, and if I could feel gratitude, I would now thank you. But I cannot—I have never desired your good opinion, and you have certainly bestowed it most unwillingly. I am sorry to have occasioned pain to anyone. It has been most unconsciously done, however, and I hope will be of short duration. The feelings which you tell me have long prevented the acknowledgment of your regard can have little difficulty in overcoming it after this explanation.”"
+      "text": "“In such cases as this, it is, I believe, the established mode to express a sense of obligation for the sentiments avowed, however unequally they may be returned. It is natural that obligation should be felt, and if I could feel gratitude, I would now thank you. But I cannot—I have never desired your good opinion, and you have certainly bestowed it most unwillingly. I am sorry to have occasioned pain to anyone. It has been most unconsciously done, however, and I hope will be of short duration. The feelings which you tell me have long prevented the acknowledgment of your regard can have little difficulty in overcoming it after this explanation.”",
+      "kind": "emotional",
+      "sound": "cold civility, anger held down"
      }
     ]
    },
@@ -144,7 +157,10 @@
      {
       "i": 0,
       "speaker": "Mr. Darcy",
-      "text": "“And this is all the reply which I am to have the honour of expecting! I might, perhaps, wish to be informed why, with so little endeavour at civility, I am thus rejected. But it is of small importance.”"
+      "text": "“And this is all the reply which I am to have the honour of expecting! I might, perhaps, wish to be informed why, with so little endeavour at civility, I am thus rejected. But it is of small importance.”",
+      "kind": "emotional",
+      "sound": "stung, forcing himself to sound calm",
+      "heard": true
      }
     ]
    },
@@ -154,7 +170,9 @@
      {
       "i": 0,
       "speaker": "Elizabeth Bennet",
-      "text": "“I might as well inquire,”"
+      "text": "“I might as well inquire,”",
+      "kind": "emotional",
+      "sound": "stung, hitting back"
      },
      {
       "i": 1,
@@ -164,7 +182,9 @@
      {
       "i": 2,
       "speaker": "Elizabeth Bennet",
-      "text": "“why, with so evident a design of offending and insulting me, you chose to tell me that you liked me against your will, against your reason, and even against your character? Was not this some excuse for incivility, if I was uncivil? But I have other provocations. You know I have. Had not my own feelings decided against you, had they been indifferent, or had they even been favourable, do you think that any consideration would tempt me to accept the man who has been the means of ruining, perhaps for ever, the happiness of a most beloved sister?”"
+      "text": "“why, with so evident a design of offending and insulting me, you chose to tell me that you liked me against your will, against your reason, and even against your character? Was not this some excuse for incivility, if I was uncivil? But I have other provocations. You know I have. Had not my own feelings decided against you, had they been indifferent, or had they even been favourable, do you think that any consideration would tempt me to accept the man who has been the means of ruining, perhaps for ever, the happiness of a most beloved sister?”",
+      "kind": "emotional",
+      "sound": "hurt and anger breaking through, hardest at her sister"
      }
     ]
    },
@@ -184,7 +204,10 @@
      {
       "i": 0,
       "speaker": "Elizabeth Bennet",
-      "text": "“I have every reason in the world to think ill of you. No motive can excuse the unjust and ungenerous part you acted there. You dare not, you cannot deny that you have been the principal, if not the only means of dividing them from each other, of exposing one to the censure of the world for caprice and instability, the other to its derision for disappointed hopes, and involving them both in misery of the acutest kind.”"
+      "text": "“I have every reason in the world to think ill of you. No motive can excuse the unjust and ungenerous part you acted there. You dare not, you cannot deny that you have been the principal, if not the only means of dividing them from each other, of exposing one to the censure of the world for caprice and instability, the other to its derision for disappointed hopes, and involving them both in misery of the acutest kind.”",
+      "kind": "emotional",
+      "sound": "angry accusation",
+      "heard": true
      }
     ]
    },
@@ -204,7 +227,10 @@
      {
       "i": 0,
       "speaker": "Elizabeth Bennet",
-      "text": "“Can you deny that you have done it?”"
+      "text": "“Can you deny that you have done it?”",
+      "kind": "emotional",
+      "sound": "a demand, controlled fury",
+      "heard": true
      },
      {
       "i": 1,
@@ -224,7 +250,10 @@
      {
       "i": 1,
       "speaker": "Mr. Darcy",
-      "text": "“I have no wish of denying that I did everything in my power to separate my friend from your sister, or that I rejoice in my success. Towards him I have been kinder than towards myself.”"
+      "text": "“I have no wish of denying that I did everything in my power to separate my friend from your sister, or that I rejoice in my success. Towards him I have been kinder than towards myself.”",
+      "kind": "emotional",
+      "sound": "outwardly calm, defiant underneath, bitter on the last words",
+      "heard": true
      }
     ]
    },
@@ -244,7 +273,9 @@
      {
       "i": 0,
       "speaker": "Elizabeth Bennet",
-      "text": "“But it is not merely this affair,”"
+      "text": "“But it is not merely this affair,”",
+      "kind": "emotional",
+      "sound": "pressing the charge"
      },
      {
       "i": 1,
@@ -254,7 +285,9 @@
      {
       "i": 2,
       "speaker": "Elizabeth Bennet",
-      "text": "“on which my dislike is founded. Long before it had taken place, my opinion of you was decided. Your character was unfolded in the recital which I received many months ago from Mr. Wickham. On this subject, what can you have to say? In what imaginary act of friendship can you here defend yourself? or under what misrepresentation can you here impose upon others?”"
+      "text": "“on which my dislike is founded. Long before it had taken place, my opinion of you was decided. Your character was unfolded in the recital which I received many months ago from Mr. Wickham. On this subject, what can you have to say? In what imaginary act of friendship can you here defend yourself? or under what misrepresentation can you here impose upon others?”",
+      "kind": "emotional",
+      "sound": "severe, scornful questions"
      }
     ]
    },
@@ -264,7 +297,9 @@
      {
       "i": 0,
       "speaker": "Mr. Darcy",
-      "text": "“You take an eager interest in that gentleman’s concerns,”"
+      "text": "“You take an eager interest in that gentleman’s concerns,”",
+      "kind": "emotional",
+      "sound": "jealous, his calm slipping"
      },
      {
       "i": 1,
@@ -279,7 +314,9 @@
      {
       "i": 0,
       "speaker": "Elizabeth Bennet",
-      "text": "“Who that knows what his misfortunes have been can help feeling an interest in him?”"
+      "text": "“Who that knows what his misfortunes have been can help feeling an interest in him?”",
+      "kind": "emotional",
+      "sound": "sharp, defending Wickham"
      }
     ]
    },
@@ -289,7 +326,9 @@
      {
       "i": 0,
       "speaker": "Mr. Darcy",
-      "text": "“His misfortunes!”"
+      "text": "“His misfortunes!”",
+      "kind": "emotional",
+      "sound": "scornful echo"
      },
      {
       "i": 1,
@@ -299,7 +338,10 @@
      {
       "i": 2,
       "speaker": "Mr. Darcy",
-      "text": "“yes, his misfortunes have been great indeed.”"
+      "text": "“yes, his misfortunes have been great indeed.”",
+      "kind": "emotional",
+      "sound": "contempt",
+      "heard": true
      }
     ]
    },
@@ -309,7 +351,9 @@
      {
       "i": 0,
       "speaker": "Elizabeth Bennet",
-      "text": "“And of your infliction,”"
+      "text": "“And of your infliction,”",
+      "kind": "emotional",
+      "sound": "throwing it back at him"
      },
      {
       "i": 1,
@@ -319,7 +363,10 @@
      {
       "i": 2,
       "speaker": "Elizabeth Bennet",
-      "text": "“You have reduced him to his present state of poverty—comparative poverty. You have withheld the advantages which you must know to have been designed for him. You have deprived the best years of his life of that independence which was no less his due than his desert. You have done all this! and yet you can treat the mention of his misfortunes with contempt and ridicule.”"
+      "text": "“You have reduced him to his present state of poverty—comparative poverty. You have withheld the advantages which you must know to have been designed for him. You have deprived the best years of his life of that independence which was no less his due than his desert. You have done all this! and yet you can treat the mention of his misfortunes with contempt and ridicule.”",
+      "kind": "emotional",
+      "sound": "indignant, her anger rising",
+      "heard": true
      }
     ]
    },
@@ -329,7 +376,9 @@
      {
       "i": 0,
       "speaker": "Mr. Darcy",
-      "text": "“And this,”"
+      "text": "“And this,”",
+      "kind": "emotional",
+      "sound": "wounded and angry"
      },
      {
       "i": 1,
@@ -339,7 +388,9 @@
      {
       "i": 2,
       "speaker": "Mr. Darcy",
-      "text": "“is your opinion of me! This is the estimation in which you hold me! I thank you for explaining it so fully. My faults, according to this calculation, are heavy indeed! But, perhaps,”"
+      "text": "“is your opinion of me! This is the estimation in which you hold me! I thank you for explaining it so fully. My faults, according to this calculation, are heavy indeed! But, perhaps,”",
+      "kind": "emotional",
+      "sound": "bitter sarcasm"
      },
      {
       "i": 3,
@@ -349,7 +400,9 @@
      {
       "i": 4,
       "speaker": "Mr. Darcy",
-      "text": "“these offences might have been overlooked, had not your pride been hurt by my honest confession of the scruples that had long prevented my forming any serious design. These bitter accusations might have been suppressed, had I, with greater policy, concealed my struggles, and flattered you into the belief of my being impelled by unqualified, unalloyed inclination; by reason, by reflection, by everything. But disguise of every sort is my abhorrence. Nor am I ashamed of the feelings I related. They were natural and just. Could you expect me to rejoice in the inferiority of your connections?—to congratulate myself on the hope of relations whose condition in life is so decidedly beneath my own?”"
+      "text": "“these offences might have been overlooked, had not your pride been hurt by my honest confession of the scruples that had long prevented my forming any serious design. These bitter accusations might have been suppressed, had I, with greater policy, concealed my struggles, and flattered you into the belief of my being impelled by unqualified, unalloyed inclination; by reason, by reflection, by everything. But disguise of every sort is my abhorrence. Nor am I ashamed of the feelings I related. They were natural and just. Could you expect me to rejoice in the inferiority of your connections?—to congratulate myself on the hope of relations whose condition in life is so decidedly beneath my own?”",
+      "kind": "emotional",
+      "sound": "proud and resentful, ending in contempt"
      }
     ]
    },
@@ -369,7 +422,9 @@
      {
       "i": 0,
       "speaker": "Elizabeth Bennet",
-      "text": "“You are mistaken, Mr. Darcy, if you suppose that the mode of your declaration affected me in any other way than as it spared me the concern which I might have felt in refusing you, had you behaved in a more gentlemanlike manner.”"
+      "text": "“You are mistaken, Mr. Darcy, if you suppose that the mode of your declaration affected me in any other way than as it spared me the concern which I might have felt in refusing you, had you behaved in a more gentlemanlike manner.”",
+      "kind": "emotional",
+      "sound": "strained composure, cutting"
      }
     ]
    },
@@ -389,7 +444,10 @@
      {
       "i": 0,
       "speaker": "Elizabeth Bennet",
-      "text": "“You could not have made me the offer of your hand in any possible way that would have tempted me to accept it.”"
+      "text": "“You could not have made me the offer of your hand in any possible way that would have tempted me to accept it.”",
+      "kind": "emotional",
+      "sound": "cold and final",
+      "heard": true
      }
     ]
    },
@@ -409,7 +467,9 @@
      {
       "i": 0,
       "speaker": "Elizabeth Bennet",
-      "text": "“From the very beginning, from the first moment, I may almost say, of my acquaintance with you, your manners impressing me with the fullest belief of your arrogance, your conceit, and your selfish disdain of the feelings of others, were such as to form that groundwork of disapprobation, on which succeeding events have built so immovable a dislike; and I had not known you a month before I felt that you were the last man in the world whom I could ever be prevailed on to marry.”"
+      "text": "“From the very beginning, from the first moment, I may almost say, of my acquaintance with you, your manners impressing me with the fullest belief of your arrogance, your conceit, and your selfish disdain of the feelings of others, were such as to form that groundwork of disapprobation, on which succeeding events have built so immovable a dislike; and I had not known you a month before I felt that you were the last man in the world whom I could ever be prevailed on to marry.”",
+      "kind": "emotional",
+      "sound": "quiet, complete rejection, every word meant"
      }
     ]
    },
@@ -419,7 +479,10 @@
      {
       "i": 0,
       "speaker": "Mr. Darcy",
-      "text": "“You have said quite enough, madam. I perfectly comprehend your feelings, and have now only to be ashamed of what my own have been. Forgive me for having taken up so much of your time, and accept my best wishes for your health and happiness.”"
+      "text": "“You have said quite enough, madam. I perfectly comprehend your feelings, and have now only to be ashamed of what my own have been. Forgive me for having taken up so much of your time, and accept my best wishes for your health and happiness.”",
+      "kind": "emotional",
+      "sound": "humiliated, icily polite",
+      "heard": true
      }
     ]
    },
@@ -530,7 +593,10 @@
      {
       "i": 0,
       "speaker": "Elizabeth Bennet",
-      "text": "“It is your turn to say something now, Mr. Darcy. I talked about the dance, and you ought to make some kind of remark on the size of the room, or the number of couples.”"
+      "text": "“It is your turn to say something now, Mr. Darcy. I talked about the dance, and you ought to make some kind of remark on the size of the room, or the number of couples.”",
+      "kind": "neutral",
+      "sound": "light, teasing",
+      "heard": true
      }
     ]
    },
@@ -550,7 +616,9 @@
      {
       "i": 0,
       "speaker": "Elizabeth Bennet",
-      "text": "“Very well; that reply will do for the present. Perhaps, by-and-by, I may observe that private balls are much pleasanter than public ones; but now we may be silent.”"
+      "text": "“Very well; that reply will do for the present. Perhaps, by-and-by, I may observe that private balls are much pleasanter than public ones; but now we may be silent.”",
+      "kind": "neutral",
+      "sound": "light, mock-gracious"
      }
     ]
    },
@@ -560,7 +628,10 @@
      {
       "i": 0,
       "speaker": "Mr. Darcy",
-      "text": "“Do you talk by rule, then, while you are dancing?”"
+      "text": "“Do you talk by rule, then, while you are dancing?”",
+      "kind": "neutral",
+      "sound": "a dry, idle question",
+      "heard": true
      }
     ]
    },
@@ -570,7 +641,9 @@
      {
       "i": 0,
       "speaker": "Elizabeth Bennet",
-      "text": "“Sometimes. One must speak a little, you know. It would look odd to be entirely silent for half an hour together; and yet, for the advantage of some, conversation ought to be so arranged as that they may have the trouble of saying as little as possible.”"
+      "text": "“Sometimes. One must speak a little, you know. It would look odd to be entirely silent for half an hour together; and yet, for the advantage of some, conversation ought to be so arranged as that they may have the trouble of saying as little as possible.”",
+      "kind": "neutral",
+      "sound": "playful, a little pointed"
      }
     ]
    },
@@ -580,7 +653,9 @@
      {
       "i": 0,
       "speaker": "Mr. Darcy",
-      "text": "“Are you consulting your own feelings in the present case, or do you imagine that you are gratifying mine?”"
+      "text": "“Are you consulting your own feelings in the present case, or do you imagine that you are gratifying mine?”",
+      "kind": "neutral",
+      "sound": "dry, curious"
      }
     ]
    },
@@ -590,7 +665,9 @@
      {
       "i": 0,
       "speaker": "Elizabeth Bennet",
-      "text": "“Both,”"
+      "text": "“Both,”",
+      "kind": "neutral",
+      "sound": "arch"
      },
      {
       "i": 1,
@@ -600,7 +677,9 @@
      {
       "i": 2,
       "speaker": "Elizabeth Bennet",
-      "text": "“for I have always seen a great similarity in the turn of our minds. We are each of an unsocial, taciturn disposition, unwilling to speak, unless we expect to say something that will amaze the whole room, and be handed down to posterity with all the éclat of a proverb.”"
+      "text": "“for I have always seen a great similarity in the turn of our minds. We are each of an unsocial, taciturn disposition, unwilling to speak, unless we expect to say something that will amaze the whole room, and be handed down to posterity with all the éclat of a proverb.”",
+      "kind": "neutral",
+      "sound": "mock-serious teasing"
      }
     ]
    },
@@ -610,7 +689,9 @@
      {
       "i": 0,
       "speaker": "Mr. Darcy",
-      "text": "“This is no very striking resemblance of your own character, I am sure,”"
+      "text": "“This is no very striking resemblance of your own character, I am sure,”",
+      "kind": "neutral",
+      "sound": "amused"
      },
      {
       "i": 1,
@@ -620,7 +701,9 @@
      {
       "i": 2,
       "speaker": "Mr. Darcy",
-      "text": "“How near it may be to mine, I cannot pretend to say. You think it a faithful portrait, undoubtedly.”"
+      "text": "“How near it may be to mine, I cannot pretend to say. You think it a faithful portrait, undoubtedly.”",
+      "kind": "neutral",
+      "sound": "dry, slightly guarded"
      }
     ]
    },
@@ -630,7 +713,9 @@
      {
       "i": 0,
       "speaker": "Elizabeth Bennet",
-      "text": "“I must not decide on my own performance.”"
+      "text": "“I must not decide on my own performance.”",
+      "kind": "neutral",
+      "sound": "light, sidestepping"
      }
     ]
    },
@@ -645,7 +730,9 @@
      {
       "i": 1,
       "speaker": "Elizabeth Bennet",
-      "text": "“When you met us there the other day, we had just been forming a new acquaintance.”"
+      "text": "“When you met us there the other day, we had just been forming a new acquaintance.”",
+      "kind": "emotional",
+      "sound": "casual on top, deliberately provoking"
      }
     ]
    },
@@ -665,7 +752,10 @@
      {
       "i": 0,
       "speaker": "Mr. Darcy",
-      "text": "“Mr. Wickham is blessed with such happy manners as may insure his making friends; whether he may be equally capable of retaining them, is less certain.”"
+      "text": "“Mr. Wickham is blessed with such happy manners as may insure his making friends; whether he may be equally capable of retaining them, is less certain.”",
+      "kind": "emotional",
+      "sound": "stiff, holding back dislike",
+      "heard": true
      }
     ]
    },
@@ -675,7 +765,10 @@
      {
       "i": 0,
       "speaker": "Elizabeth Bennet",
-      "text": "“He has been so unlucky as to lose your friendship,”"
+      "text": "“He has been so unlucky as to lose your friendship,”",
+      "kind": "emotional",
+      "sound": "pointed, a polite stab",
+      "heard": true
      },
      {
       "i": 1,
@@ -685,7 +778,9 @@
      {
       "i": 2,
       "speaker": "Elizabeth Bennet",
-      "text": "“and in a manner which he is likely to suffer from all his life.”"
+      "text": "“and in a manner which he is likely to suffer from all his life.”",
+      "kind": "emotional",
+      "sound": "reproachful under good manners"
      }
     ]
    },
@@ -705,7 +800,9 @@
      {
       "i": 0,
       "speaker": "Sir William Lucas",
-      "text": "“I have been most highly gratified, indeed, my dear sir; such very superior dancing is not often seen. It is evident that you belong to the first circles. Allow me to say, however, that your fair partner does not disgrace you: and that I must hope to have this pleasure often repeated, especially when a certain desirable event, my dear Miss Eliza (glancing at her sister and Bingley), shall take place. What congratulations will then flow in! I appeal to Mr. Darcy;—but let me not interrupt you, sir. You will not thank me for detaining you from the bewitching converse of that young lady, whose bright eyes are also upbraiding me.”"
+      "text": "“I have been most highly gratified, indeed, my dear sir; such very superior dancing is not often seen. It is evident that you belong to the first circles. Allow me to say, however, that your fair partner does not disgrace you: and that I must hope to have this pleasure often repeated, especially when a certain desirable event, my dear Miss Eliza (glancing at her sister and Bingley), shall take place. What congratulations will then flow in! I appeal to Mr. Darcy;—but let me not interrupt you, sir. You will not thank me for detaining you from the bewitching converse of that young lady, whose bright eyes are also upbraiding me.”",
+      "kind": "neutral",
+      "sound": "gushing, pompous, pleased with himself"
      }
     ]
    },
@@ -745,7 +842,10 @@
      {
       "i": 0,
       "speaker": "Mr. Darcy",
-      "text": "“Sir William’s interruption has made me forget what we were talking of.”"
+      "text": "“Sir William’s interruption has made me forget what we were talking of.”",
+      "kind": "neutral",
+      "sound": "plain, picking up the talk again",
+      "heard": true
      }
     ]
    },
@@ -755,7 +855,9 @@
      {
       "i": 0,
       "speaker": "Elizabeth Bennet",
-      "text": "“I do not think we were speaking at all. Sir William could not have interrupted any two people in the room who had less to say for themselves. We have tried two or three subjects already without success, and what we are to talk of next I cannot imagine.”"
+      "text": "“I do not think we were speaking at all. Sir William could not have interrupted any two people in the room who had less to say for themselves. We have tried two or three subjects already without success, and what we are to talk of next I cannot imagine.”",
+      "kind": "emotional",
+      "sound": "light but dismissive"
      }
     ]
    },
@@ -765,7 +867,9 @@
      {
       "i": 0,
       "speaker": "Mr. Darcy",
-      "text": "“What think you of books?”"
+      "text": "“What think you of books?”",
+      "kind": "neutral",
+      "sound": "a friendly attempt"
      },
      {
       "i": 1,
@@ -780,7 +884,9 @@
      {
       "i": 0,
       "speaker": "Elizabeth Bennet",
-      "text": "“Books—oh no!—I am sure we never read the same, or not with the same feelings.”"
+      "text": "“Books—oh no!—I am sure we never read the same, or not with the same feelings.”",
+      "kind": "neutral",
+      "sound": "quick, brushing it off"
      }
     ]
    },
@@ -790,7 +896,9 @@
      {
       "i": 0,
       "speaker": "Mr. Darcy",
-      "text": "“I am sorry you think so; but if that be the case, there can at least be no want of subject. We may compare our different opinions.”"
+      "text": "“I am sorry you think so; but if that be the case, there can at least be no want of subject. We may compare our different opinions.”",
+      "kind": "neutral",
+      "sound": "patient, mildly amused"
      }
     ]
    },
@@ -800,7 +908,9 @@
      {
       "i": 0,
       "speaker": "Elizabeth Bennet",
-      "text": "“No—I cannot talk of books in a ball-room; my head is always full of something else.”"
+      "text": "“No—I cannot talk of books in a ball-room; my head is always full of something else.”",
+      "kind": "neutral",
+      "sound": "airy, distracted"
      }
     ]
    },
@@ -810,7 +920,9 @@
      {
       "i": 0,
       "speaker": "Mr. Darcy",
-      "text": "“The present always occupies you in such scenes—does it?”"
+      "text": "“The present always occupies you in such scenes—does it?”",
+      "kind": "neutral",
+      "sound": "doubtful"
      },
      {
       "i": 1,
@@ -825,7 +937,9 @@
      {
       "i": 0,
       "speaker": "Elizabeth Bennet",
-      "text": "“Yes, always,”"
+      "text": "“Yes, always,”",
+      "kind": "neutral",
+      "sound": "absent-minded"
      },
      {
       "i": 1,
@@ -835,7 +949,9 @@
      {
       "i": 2,
       "speaker": "Elizabeth Bennet",
-      "text": "“I remember hearing you once say, Mr. Darcy, that you hardly ever forgave;—that your resentment, once created, was unappeasable. You are very cautious, I suppose, as to its being created?”"
+      "text": "“I remember hearing you once say, Mr. Darcy, that you hardly ever forgave;—that your resentment, once created, was unappeasable. You are very cautious, I suppose, as to its being created?”",
+      "kind": "emotional",
+      "sound": "suddenly intent, probing"
      }
     ]
    },
@@ -845,7 +961,9 @@
      {
       "i": 0,
       "speaker": "Mr. Darcy",
-      "text": "“I am,”"
+      "text": "“I am,”",
+      "kind": "emotional",
+      "sound": "firm"
      },
      {
       "i": 1,
@@ -860,7 +978,9 @@
      {
       "i": 0,
       "speaker": "Elizabeth Bennet",
-      "text": "“And never allow yourself to be blinded by prejudice?”"
+      "text": "“And never allow yourself to be blinded by prejudice?”",
+      "kind": "emotional",
+      "sound": "pointed, testing him"
      }
     ]
    },
@@ -870,7 +990,9 @@
      {
       "i": 0,
       "speaker": "Mr. Darcy",
-      "text": "“I hope not.”"
+      "text": "“I hope not.”",
+      "kind": "emotional",
+      "sound": "short, guarded"
      }
     ]
    },
@@ -880,7 +1002,10 @@
      {
       "i": 0,
       "speaker": "Elizabeth Bennet",
-      "text": "“It is particularly incumbent on those who never change their opinion, to be secure of judging properly at first.”"
+      "text": "“It is particularly incumbent on those who never change their opinion, to be secure of judging properly at first.”",
+      "kind": "emotional",
+      "sound": "a barbed warning, sweetly said",
+      "heard": true
      }
     ]
    },
@@ -890,7 +1015,9 @@
      {
       "i": 0,
       "speaker": "Mr. Darcy",
-      "text": "“May I ask to what these questions tend?”"
+      "text": "“May I ask to what these questions tend?”",
+      "kind": "emotional",
+      "sound": "wary, a little stiff"
      }
     ]
    },
@@ -900,7 +1027,9 @@
      {
       "i": 0,
       "speaker": "Elizabeth Bennet",
-      "text": "“Merely to the illustration of your character,”"
+      "text": "“Merely to the illustration of your character,”",
+      "kind": "neutral",
+      "sound": "falsely light"
      },
      {
       "i": 1,
@@ -910,7 +1039,9 @@
      {
       "i": 2,
       "speaker": "Elizabeth Bennet",
-      "text": "“I am trying to make it out.”"
+      "text": "“I am trying to make it out.”",
+      "kind": "neutral",
+      "sound": "lightly puzzled"
      }
     ]
    },
@@ -920,7 +1051,9 @@
      {
       "i": 0,
       "speaker": "Mr. Darcy",
-      "text": "“And what is your success?”"
+      "text": "“And what is your success?”",
+      "kind": "emotional",
+      "sound": "guarded, wanting to know"
      }
     ]
    },
@@ -935,7 +1068,9 @@
      {
       "i": 1,
       "speaker": "Elizabeth Bennet",
-      "text": "“I do not get on at all. I hear such different accounts of you as puzzle me exceedingly.”"
+      "text": "“I do not get on at all. I hear such different accounts of you as puzzle me exceedingly.”",
+      "kind": "emotional",
+      "sound": "puzzled, half serious"
      }
     ]
    },
@@ -945,7 +1080,9 @@
      {
       "i": 0,
       "speaker": "Mr. Darcy",
-      "text": "“I can readily believe,”"
+      "text": "“I can readily believe,”",
+      "kind": "emotional",
+      "sound": "grave"
      },
      {
       "i": 1,
@@ -955,7 +1092,10 @@
      {
       "i": 2,
       "speaker": "Mr. Darcy",
-      "text": "“that reports may vary greatly with respect to me; and I could wish, Miss Bennet, that you were not to sketch my character at the present moment, as there is reason to fear that the performance would reflect no credit on either.”"
+      "text": "“that reports may vary greatly with respect to me; and I could wish, Miss Bennet, that you were not to sketch my character at the present moment, as there is reason to fear that the performance would reflect no credit on either.”",
+      "kind": "emotional",
+      "sound": "grave, offended, still courteous",
+      "heard": true
      }
     ]
    },
@@ -965,7 +1105,9 @@
      {
       "i": 0,
       "speaker": "Elizabeth Bennet",
-      "text": "“But if I do not take your likeness now, I may never have another opportunity.”"
+      "text": "“But if I do not take your likeness now, I may never have another opportunity.”",
+      "kind": "emotional",
+      "sound": "light, but pushing"
      }
     ]
    },
@@ -975,7 +1117,10 @@
      {
       "i": 0,
       "speaker": "Mr. Darcy",
-      "text": "“I would by no means suspend any pleasure of yours,”"
+      "text": "“I would by no means suspend any pleasure of yours,”",
+      "kind": "emotional",
+      "sound": "cold",
+      "heard": true
      },
      {
       "i": 1,
@@ -1059,7 +1204,10 @@
      {
       "i": 0,
       "speaker": "Elizabeth Bennet",
-      "text": "“Mr. Darcy, I am a very selfish creature, and for the sake of giving relief to my own feelings care not how much I may be wounding yours. I can no longer help thanking you for your unexampled kindness to my poor sister. Ever since I have known it I have been most anxious to acknowledge to you how gratefully I feel it. Were it known to the rest of my family I should not have merely my own gratitude to express.”"
+      "text": "“Mr. Darcy, I am a very selfish creature, and for the sake of giving relief to my own feelings care not how much I may be wounding yours. I can no longer help thanking you for your unexampled kindness to my poor sister. Ever since I have known it I have been most anxious to acknowledge to you how gratefully I feel it. Were it known to the rest of my family I should not have merely my own gratitude to express.”",
+      "kind": "emotional",
+      "sound": "nervous, grateful, in a rush",
+      "heard": true
      }
     ]
    },
@@ -1069,7 +1217,9 @@
      {
       "i": 0,
       "speaker": "Mr. Darcy",
-      "text": "“I am sorry, exceedingly sorry,”"
+      "text": "“I am sorry, exceedingly sorry,”",
+      "kind": "emotional",
+      "sound": "surprised and moved"
      },
      {
       "i": 1,
@@ -1079,7 +1229,9 @@
      {
       "i": 2,
       "speaker": "Mr. Darcy",
-      "text": "“that you have ever been informed of what may, in a mistaken light, have given you uneasiness. I did not think Mrs. Gardiner was so little to be trusted.”"
+      "text": "“that you have ever been informed of what may, in a mistaken light, have given you uneasiness. I did not think Mrs. Gardiner was so little to be trusted.”",
+      "kind": "emotional",
+      "sound": "troubled, sorry"
      }
     ]
    },
@@ -1089,7 +1241,9 @@
      {
       "i": 0,
       "speaker": "Elizabeth Bennet",
-      "text": "“You must not blame my aunt. Lydia’s thoughtlessness first betrayed to me that you had been concerned in the matter; and, of course, I could not rest till I knew the particulars. Let me thank you again and again, in the name of all my family, for that generous compassion which induced you to take so much trouble, and bear so many mortifications, for the sake of discovering them.”"
+      "text": "“You must not blame my aunt. Lydia’s thoughtlessness first betrayed to me that you had been concerned in the matter; and, of course, I could not rest till I knew the particulars. Let me thank you again and again, in the name of all my family, for that generous compassion which induced you to take so much trouble, and bear so many mortifications, for the sake of discovering them.”",
+      "kind": "emotional",
+      "sound": "warm, earnest thanks"
      }
     ]
    },
@@ -1099,7 +1253,9 @@
      {
       "i": 0,
       "speaker": "Mr. Darcy",
-      "text": "“If you will thank me,”"
+      "text": "“If you will thank me,”",
+      "kind": "emotional",
+      "sound": "low and sincere"
      },
      {
       "i": 1,
@@ -1109,7 +1265,10 @@
      {
       "i": 2,
       "speaker": "Mr. Darcy",
-      "text": "“let it be for yourself alone. That the wish of giving happiness to you might add force to the other inducements which led me on, I shall not attempt to deny. But your family owe me nothing. Much as I respect them, I believe I thought only of you.”"
+      "text": "“let it be for yourself alone. That the wish of giving happiness to you might add force to the other inducements which led me on, I shall not attempt to deny. But your family owe me nothing. Much as I respect them, I believe I thought only of you.”",
+      "kind": "emotional",
+      "sound": "quiet, a confession",
+      "heard": true
      }
     ]
    },
@@ -1124,7 +1283,10 @@
      {
       "i": 1,
       "speaker": "Mr. Darcy",
-      "text": "“You are too generous to trifle with me. If your feelings are still what they were last April, tell me so at once. My affections and wishes are unchanged; but one word from you will silence me on this subject for ever.”"
+      "text": "“You are too generous to trifle with me. If your feelings are still what they were last April, tell me so at once. My affections and wishes are unchanged; but one word from you will silence me on this subject for ever.”",
+      "kind": "emotional",
+      "sound": "tender and afraid of the answer",
+      "heard": true
      }
     ]
    },
@@ -1154,7 +1316,9 @@
      {
       "i": 0,
       "speaker": "Mr. Darcy",
-      "text": "“It taught me to hope,”"
+      "text": "“It taught me to hope,”",
+      "kind": "emotional",
+      "sound": "soft, hope remembered"
      },
      {
       "i": 1,
@@ -1164,7 +1328,9 @@
      {
       "i": 2,
       "speaker": "Mr. Darcy",
-      "text": "“as I had scarcely ever allowed myself to hope before. I knew enough of your disposition to be certain, that had you been absolutely, irrevocably decided against me, you would have acknowledged it to Lady Catherine frankly and openly.”"
+      "text": "“as I had scarcely ever allowed myself to hope before. I knew enough of your disposition to be certain, that had you been absolutely, irrevocably decided against me, you would have acknowledged it to Lady Catherine frankly and openly.”",
+      "kind": "emotional",
+      "sound": "warm, thoughtful"
      }
     ]
    },
@@ -1179,7 +1345,9 @@
      {
       "i": 1,
       "speaker": "Elizabeth Bennet",
-      "text": "“Yes, you know enough of my frankness to believe me capable of that. After abusing you so abominably to your face, I could have no scruple in abusing you to all your relations.”"
+      "text": "“Yes, you know enough of my frankness to believe me capable of that. After abusing you so abominably to your face, I could have no scruple in abusing you to all your relations.”",
+      "kind": "neutral",
+      "sound": "laughing at herself"
      }
     ]
    },
@@ -1189,7 +1357,9 @@
      {
       "i": 0,
       "speaker": "Mr. Darcy",
-      "text": "“What did you say of me that I did not deserve? For though your accusations were ill-founded, formed on mistaken premises, my behaviour to you at the time had merited the severest reproof. It was unpardonable. I cannot think of it without abhorrence.”"
+      "text": "“What did you say of me that I did not deserve? For though your accusations were ill-founded, formed on mistaken premises, my behaviour to you at the time had merited the severest reproof. It was unpardonable. I cannot think of it without abhorrence.”",
+      "kind": "emotional",
+      "sound": "self-reproach"
      }
     ]
    },
@@ -1199,7 +1369,9 @@
      {
       "i": 0,
       "speaker": "Elizabeth Bennet",
-      "text": "“We will not quarrel for the greater share of blame annexed to that evening,”"
+      "text": "“We will not quarrel for the greater share of blame annexed to that evening,”",
+      "kind": "neutral",
+      "sound": "good-humoured"
      },
      {
       "i": 1,
@@ -1209,7 +1381,10 @@
      {
       "i": 2,
       "speaker": "Elizabeth Bennet",
-      "text": "“The conduct of neither, if strictly examined, will be irreproachable; but since then we have both, I hope, improved in civility.”"
+      "text": "“The conduct of neither, if strictly examined, will be irreproachable; but since then we have both, I hope, improved in civility.”",
+      "kind": "neutral",
+      "sound": "easy, good-humoured",
+      "heard": true
      }
     ]
    },
@@ -1219,7 +1394,10 @@
      {
       "i": 0,
       "speaker": "Mr. Darcy",
-      "text": "“I cannot be so easily reconciled to myself. The recollection of what I then said, of my conduct, my manners, my expressions during the whole of it, is now, and has been many months, inexpressibly painful to me. Your reproof, so well applied, I shall never forget: ‘Had you behaved in a more gentlemanlike manner.’ Those were your words. You know not, you can scarcely conceive, how they have tortured me; though it was some time, I confess, before I was reasonable enough to allow their justice.”"
+      "text": "“I cannot be so easily reconciled to myself. The recollection of what I then said, of my conduct, my manners, my expressions during the whole of it, is now, and has been many months, inexpressibly painful to me. Your reproof, so well applied, I shall never forget: ‘Had you behaved in a more gentlemanlike manner.’ Those were your words. You know not, you can scarcely conceive, how they have tortured me; though it was some time, I confess, before I was reasonable enough to allow their justice.”",
+      "kind": "emotional",
+      "sound": "remorse",
+      "heard": true
      }
     ]
    },
@@ -1229,7 +1407,9 @@
      {
       "i": 0,
       "speaker": "Elizabeth Bennet",
-      "text": "“I was certainly very far from expecting them to make so strong an impression. I had not the smallest idea of their being ever felt in such a way.”"
+      "text": "“I was certainly very far from expecting them to make so strong an impression. I had not the smallest idea of their being ever felt in such a way.”",
+      "kind": "emotional",
+      "sound": "gently sorry, surprised"
      }
     ]
    },
@@ -1239,7 +1419,9 @@
      {
       "i": 0,
       "speaker": "Mr. Darcy",
-      "text": "“I can easily believe it. You thought me then devoid of every proper feeling, I am sure you did. The turn of your countenance I shall never forget, as you said that I could not have addressed you in any possible way that would induce you to accept me.”"
+      "text": "“I can easily believe it. You thought me then devoid of every proper feeling, I am sure you did. The turn of your countenance I shall never forget, as you said that I could not have addressed you in any possible way that would induce you to accept me.”",
+      "kind": "emotional",
+      "sound": "rueful, still hurt by it"
      }
     ]
    },
@@ -1249,7 +1431,10 @@
      {
       "i": 0,
       "speaker": "Elizabeth Bennet",
-      "text": "“Oh, do not repeat what I then said. These recollections will not do at all. I assure you that I have long been most heartily ashamed of it.”"
+      "text": "“Oh, do not repeat what I then said. These recollections will not do at all. I assure you that I have long been most heartily ashamed of it.”",
+      "kind": "emotional",
+      "sound": "ashamed, affectionate",
+      "heard": true
      }
     ]
    },
@@ -1264,7 +1449,9 @@
      {
       "i": 1,
       "speaker": "Mr. Darcy",
-      "text": "“Did it,”"
+      "text": "“Did it,”",
+      "kind": "emotional",
+      "sound": "hesitant"
      },
      {
       "i": 2,
@@ -1274,7 +1461,9 @@
      {
       "i": 3,
       "speaker": "Mr. Darcy",
-      "text": "“did it soon make you think better of me? Did you, on reading it, give any credit to its contents?”"
+      "text": "“did it soon make you think better of me? Did you, on reading it, give any credit to its contents?”",
+      "kind": "emotional",
+      "sound": "anxious to know"
      }
     ]
    },
@@ -1294,7 +1483,9 @@
      {
       "i": 0,
       "speaker": "Mr. Darcy",
-      "text": "“I knew,”"
+      "text": "“I knew,”",
+      "kind": "emotional",
+      "sound": "quiet regret"
      },
      {
       "i": 1,
@@ -1304,7 +1495,9 @@
      {
       "i": 2,
       "speaker": "Mr. Darcy",
-      "text": "“that what I wrote must give you pain, but it was necessary. I hope you have destroyed the letter. There was one part, especially the opening of it, which I should dread your having the power of reading again. I can remember some expressions which might justly make you hate me.”"
+      "text": "“that what I wrote must give you pain, but it was necessary. I hope you have destroyed the letter. There was one part, especially the opening of it, which I should dread your having the power of reading again. I can remember some expressions which might justly make you hate me.”",
+      "kind": "emotional",
+      "sound": "uneasy, ashamed"
      }
     ]
    },
@@ -1314,7 +1507,10 @@
      {
       "i": 0,
       "speaker": "Elizabeth Bennet",
-      "text": "“The letter shall certainly be burnt, if you believe it essential to the preservation of my regard; but, though we have both reason to think my opinions not entirely unalterable, they are not, I hope, quite so easily changed as that implies.”"
+      "text": "“The letter shall certainly be burnt, if you believe it essential to the preservation of my regard; but, though we have both reason to think my opinions not entirely unalterable, they are not, I hope, quite so easily changed as that implies.”",
+      "kind": "neutral",
+      "sound": "light, gently amused",
+      "heard": true
      }
     ]
    },
@@ -1324,7 +1520,9 @@
      {
       "i": 0,
       "speaker": "Mr. Darcy",
-      "text": "“When I wrote that letter,”"
+      "text": "“When I wrote that letter,”",
+      "kind": "emotional",
+      "sound": "reflective"
      },
      {
       "i": 1,
@@ -1334,7 +1532,9 @@
      {
       "i": 2,
       "speaker": "Mr. Darcy",
-      "text": "“I believed myself perfectly calm and cool; but I am since convinced that it was written in a dreadful bitterness of spirit.”"
+      "text": "“I believed myself perfectly calm and cool; but I am since convinced that it was written in a dreadful bitterness of spirit.”",
+      "kind": "emotional",
+      "sound": "honest, regretful"
      }
     ]
    },
@@ -1344,7 +1544,9 @@
      {
       "i": 0,
       "speaker": "Elizabeth Bennet",
-      "text": "“The letter, perhaps, began in bitterness, but it did not end so. The adieu is charity itself. But think no more of the letter. The feelings of the person who wrote and the person who received it are now so widely different from what they were then, that every unpleasant circumstance attending it ought to be forgotten. You must learn some of my philosophy. Think only of the past as its remembrance gives you pleasure.”"
+      "text": "“The letter, perhaps, began in bitterness, but it did not end so. The adieu is charity itself. But think no more of the letter. The feelings of the person who wrote and the person who received it are now so widely different from what they were then, that every unpleasant circumstance attending it ought to be forgotten. You must learn some of my philosophy. Think only of the past as its remembrance gives you pleasure.”",
+      "kind": "emotional",
+      "sound": "kind, coaxing him out of it"
      }
     ]
    }
@@ -1445,7 +1647,9 @@
      {
       "i": 0,
       "speaker": "Bluebell",
-      "text": "\"Here she is, now for it!\""
+      "text": "\"Here she is, now for it!\"",
+      "kind": "emotional",
+      "sound": "nervous, bracing herself"
      },
      {
       "i": 1,
@@ -1455,7 +1659,9 @@
      {
       "i": 2,
       "speaker": "Bluebell",
-      "text": "\"Come in.\""
+      "text": "\"Come in.\"",
+      "kind": "emotional",
+      "sound": "raised, pretending to be bright"
      }
     ]
    },
@@ -1470,7 +1676,10 @@
      {
       "i": 1,
       "speaker": "Heather",
-      "text": "\"Do you want anything, Abigail?\""
+      "text": "\"Do you want anything, Abigail?\"",
+      "kind": "emotional",
+      "sound": "pretending not to care, heart pounding",
+      "heard": true
      }
     ]
    },
@@ -1490,7 +1699,9 @@
      {
       "i": 0,
       "speaker": "Abigail",
-      "text": "\"It is well to prevent interruption,\""
+      "text": "\"It is well to prevent interruption,\"",
+      "kind": "emotional",
+      "sound": "dry, controlled, threatening"
      },
      {
       "i": 1,
@@ -1500,7 +1711,10 @@
      {
       "i": 2,
       "speaker": "Abigail",
-      "text": "\"for I have a few words to say to you both, and I wish to have time to say them.\""
+      "text": "\"for I have a few words to say to you both, and I wish to have time to say them.\"",
+      "kind": "emotional",
+      "sound": "dry, ominous, quiet",
+      "heard": true
      }
     ]
    },
@@ -1510,7 +1724,9 @@
      {
       "i": 0,
       "speaker": "Bluebell",
-      "text": "\"Now, Abigail, don't be cross,\""
+      "text": "\"Now, Abigail, don't be cross,\"",
+      "kind": "emotional",
+      "sound": "coaxing, nervous"
      },
      {
       "i": 1,
@@ -1520,7 +1736,9 @@
      {
       "i": 2,
       "speaker": "Bluebell",
-      "text": "\"We know what you're going to say, but our minds are quite made up, and nothing you can say will alter our arrangements.\""
+      "text": "\"We know what you're going to say, but our minds are quite made up, and nothing you can say will alter our arrangements.\"",
+      "kind": "emotional",
+      "sound": "hurried, putting on firmness"
      }
     ]
    },
@@ -1530,7 +1748,9 @@
      {
       "i": 0,
       "speaker": "Abigail",
-      "text": "\"And may I ask, Miss Bluebell, if the wishes of one who has nursed you from babyhood, and has your best welfare at heart, are to count for nothing? Is an irreligious and flighty stranger by her flatteries and temptations to beguile you from your home and your God? Are you and Miss Heather so weak and foolish as to believe all her deceiving words, and go astray like silly sheep from the true fold I was trusting you were in?\""
+      "text": "\"And may I ask, Miss Bluebell, if the wishes of one who has nursed you from babyhood, and has your best welfare at heart, are to count for nothing? Is an irreligious and flighty stranger by her flatteries and temptations to beguile you from your home and your God? Are you and Miss Heather so weak and foolish as to believe all her deceiving words, and go astray like silly sheep from the true fold I was trusting you were in?\"",
+      "kind": "emotional",
+      "sound": "hurt and stern, building to rebuke"
      }
     ]
    },
@@ -1550,7 +1770,9 @@
      {
       "i": 0,
       "speaker": "Heather",
-      "text": "\"One would think we were going to do a dreadfully wicked thing, from the way you talk, Abigail. We are going to London on a visit; our mother did the same thing when she was young, and so did grandmother, she told us so. You have no right to say we shall be acting wrongly.\""
+      "text": "\"One would think we were going to do a dreadfully wicked thing, from the way you talk, Abigail. We are going to London on a visit; our mother did the same thing when she was young, and so did grandmother, she told us so. You have no right to say we shall be acting wrongly.\"",
+      "kind": "emotional",
+      "sound": "indignant, still respectful"
      }
     ]
    },
@@ -1560,7 +1782,10 @@
      {
       "i": 0,
       "speaker": "Abigail",
-      "text": "\"'Tis the company you're going with, and the company you'll meet with, you silly child, that is the sin. How can you serve God in such a worldly house as you'll be going to? It's enough to raise your grandmother's ghost, after all she has done and said to make you grow up into good and virtuous young women! How can you go down on your knees and ask God's blessing on such an enterprise? You're just a couple of silly moths fluttering round the light, and it will be your destruction in the end.\""
+      "text": "\"'Tis the company you're going with, and the company you'll meet with, you silly child, that is the sin. How can you serve God in such a worldly house as you'll be going to? It's enough to raise your grandmother's ghost, after all she has done and said to make you grow up into good and virtuous young women! How can you go down on your knees and ask God's blessing on such an enterprise? You're just a couple of silly moths fluttering round the light, and it will be your destruction in the end.\"",
+      "kind": "emotional",
+      "sound": "vehement, scolding",
+      "heard": true
      }
     ]
    },
@@ -1580,7 +1805,10 @@
      {
       "i": 0,
       "speaker": "Abigail",
-      "text": "\"Now, be good children, and be advised by me. I would cut off my right hand to prevent you going! I know the wickedness of the world, and you do not. If you are tired of this place, you can go for a change to the seaside with me. The summer will be coming on. I will do all in my power to give you change and brightness. If you go with Mrs. Carter, your happiness and peace in religion will depart from you. 'No man can serve two masters. You cannot serve God and mammon!'\""
+      "text": "\"Now, be good children, and be advised by me. I would cut off my right hand to prevent you going! I know the wickedness of the world, and you do not. If you are tired of this place, you can go for a change to the seaside with me. The summer will be coming on. I will do all in my power to give you change and brightness. If you go with Mrs. Carter, your happiness and peace in religion will depart from you. 'No man can serve two masters. You cannot serve God and mammon!'\"",
+      "kind": "emotional",
+      "sound": "pleading",
+      "heard": true
      }
     ]
    },
@@ -1590,7 +1818,9 @@
      {
       "i": 0,
       "speaker": "Heather",
-      "text": "\"But we mean to serve God in London,\""
+      "text": "\"But we mean to serve God in London,\"",
+      "kind": "emotional",
+      "sound": "hesitant, wavering"
      },
      {
       "i": 1,
@@ -1600,7 +1830,9 @@
      {
       "i": 2,
       "speaker": "Heather",
-      "text": "\"There must be some good people there. We shall not do anything that grandmother would not have liked us to do.\""
+      "text": "\"There must be some good people there. We shall not do anything that grandmother would not have liked us to do.\"",
+      "kind": "emotional",
+      "sound": "unsure, trying to persuade herself"
      }
     ]
    },
@@ -1620,7 +1852,9 @@
      {
       "i": 0,
       "speaker": "Abigail",
-      "text": "\"I forbid you to go!\""
+      "text": "\"I forbid you to go!\"",
+      "kind": "emotional",
+      "sound": "a furious outburst"
      },
      {
       "i": 1,
@@ -1630,7 +1864,10 @@
      {
       "i": 2,
       "speaker": "Abigail",
-      "text": "\"You were left in my charge, and I shall prevent it. Mrs. Carter shall go back alone, and I'll lock you in your rooms rather than you should go with her. You know how determined I can be, and if fair words shall not move you, force will. You can plan and plot as you like, but never as long as I'm alive shall I let you go with her.\""
+      "text": "\"You were left in my charge, and I shall prevent it. Mrs. Carter shall go back alone, and I'll lock you in your rooms rather than you should go with her. You know how determined I can be, and if fair words shall not move you, force will. You can plan and plot as you like, but never as long as I'm alive shall I let you go with her.\"",
+      "kind": "emotional",
+      "sound": "furious, laying down the law",
+      "heard": true
      }
     ]
    },
@@ -1660,7 +1897,10 @@
      {
       "i": 0,
       "speaker": "Heather",
-      "text": "\"I think you forget, Abigail, your position. Bluebell and I have a perfect right to make what plans we choose without consulting you in the least. And—and we mean to in future. We have arranged to go to London with Cousin Ida, and go we shall, and if you make any more fuss about it, I shall give you notice to leave us!\""
+      "text": "\"I think you forget, Abigail, your position. Bluebell and I have a perfect right to make what plans we choose without consulting you in the least. And—and we mean to in future. We have arranged to go to London with Cousin Ida, and go we shall, and if you make any more fuss about it, I shall give you notice to leave us!\"",
+      "kind": "emotional",
+      "sound": "blazing, her first defiance",
+      "heard": true
      }
     ]
    },
@@ -1680,7 +1920,10 @@
      {
       "i": 0,
       "speaker": "Abigail",
-      "text": "\"You poor misguided young creatures!\""
+      "text": "\"You poor misguided young creatures!\"",
+      "kind": "emotional",
+      "sound": "grieved, choking up",
+      "heard": true
      },
      {
       "i": 1,
@@ -1710,7 +1953,9 @@
      {
       "i": 1,
       "speaker": "Bluebell",
-      "text": "\"We have done it, we have done it!\""
+      "text": "\"We have done it, we have done it!\"",
+      "kind": "emotional",
+      "sound": "crying, overwhelmed"
      },
      {
       "i": 2,
@@ -1720,7 +1965,10 @@
      {
       "i": 3,
       "speaker": "Bluebell",
-      "text": "\"And now we must go straight on, and never look back!\""
+      "text": "\"And now we must go straight on, and never look back!\"",
+      "kind": "emotional",
+      "sound": "in tears but resolute",
+      "heard": true
      }
     ]
    }
@@ -1817,7 +2065,9 @@
      {
       "i": 0,
       "speaker": "Cyril Carter",
-      "text": "\"It's the boy,\""
+      "text": "\"It's the boy,\"",
+      "kind": "emotional",
+      "sound": "husky, barely controlled"
      },
      {
       "i": 1,
@@ -1827,7 +2077,9 @@
      {
       "i": 2,
       "speaker": "Cyril Carter",
-      "text": "\"he has been taken from us. Go to his mother, and get her to eat something if you can; she has touched nothing for twenty-four hours.\""
+      "text": "\"he has been taken from us. Go to his mother, and get her to eat something if you can; she has touched nothing for twenty-four hours.\"",
+      "kind": "emotional",
+      "sound": "low, grieving, asking for help"
      }
     ]
    },
@@ -1857,7 +2109,10 @@
      {
       "i": 0,
       "speaker": "Heather",
-      "text": "\"My darling, I knew of your trouble yesterday. I would have come to you, even if I had received no telegram, for I felt you would need me. How did it happen? Can you tell me?\""
+      "text": "\"My darling, I knew of your trouble yesterday. I would have come to you, even if I had received no telegram, for I felt you would need me. How did it happen? Can you tell me?\"",
+      "kind": "emotional",
+      "sound": "sobbing, loving",
+      "heard": true
      }
     ]
    },
@@ -1867,7 +2122,9 @@
      {
       "i": 0,
       "speaker": "Bluebell",
-      "text": "\"Yes,\""
+      "text": "\"Yes,\"",
+      "kind": "emotional",
+      "sound": "flat, no feeling shown"
      },
      {
       "i": 1,
@@ -1877,7 +2134,10 @@
      {
       "i": 2,
       "speaker": "Bluebell",
-      "text": "\"I can tell you every detail. God has struck hard at last. He couldn't have sent me a worse punishment, could He? He knew better than you can, what my baby was to me. I suppose He gave me my chance of serving Him in my prosperity, and as I didn't do it, has begun to take away from me! Begun! He has taken my all, and it will not draw me heavenwards. Cruelty will not draw me!\""
+      "text": "\"I can tell you every detail. God has struck hard at last. He couldn't have sent me a worse punishment, could He? He knew better than you can, what my baby was to me. I suppose He gave me my chance of serving Him in my prosperity, and as I didn't do it, has begun to take away from me! Begun! He has taken my all, and it will not draw me heavenwards. Cruelty will not draw me!\"",
+      "kind": "emotional",
+      "sound": "numb and hard, bitterness underneath",
+      "heard": true
      }
     ]
    },
@@ -1887,7 +2147,10 @@
      {
       "i": 0,
       "speaker": "Heather",
-      "text": "\"Oh, hush, hush, dear. God is never cruel. He only wounds to heal. Tell me about your darling.\""
+      "text": "\"Oh, hush, hush, dear. God is never cruel. He only wounds to heal. Tell me about your darling.\"",
+      "kind": "emotional",
+      "sound": "soothing, very gentle",
+      "heard": true
      }
     ]
    },
@@ -1907,7 +2170,9 @@
      {
       "i": 0,
       "speaker": "Bluebell",
-      "text": "\"Come and see him,\""
+      "text": "\"Come and see him,\"",
+      "kind": "emotional",
+      "sound": "hollow"
      },
      {
       "i": 1,
@@ -1917,7 +2182,9 @@
      {
       "i": 2,
       "speaker": "Bluebell",
-      "text": "\"I have only just come away. Nurse won't let me stay longer.\""
+      "text": "\"I have only just come away. Nurse won't let me stay longer.\"",
+      "kind": "emotional",
+      "sound": "hollow, mechanical"
      }
     ]
    },
@@ -1957,7 +2224,9 @@
      {
       "i": 0,
       "speaker": "Heather",
-      "text": "\"Happy baby,\""
+      "text": "\"Happy baby,\"",
+      "kind": "emotional",
+      "sound": "tender, hushed"
      },
      {
       "i": 1,
@@ -1967,7 +2236,10 @@
      {
       "i": 2,
       "speaker": "Heather",
-      "text": "\"He will never give you a heartache now—an anxious thought.\""
+      "text": "\"He will never give you a heartache now—an anxious thought.\"",
+      "kind": "emotional",
+      "sound": "a tender murmur",
+      "heard": true
      }
     ]
    },
@@ -1977,7 +2249,10 @@
      {
       "i": 0,
       "speaker": "Bluebell",
-      "text": "\"He never would have done that had he lived,\""
+      "text": "\"He never would have done that had he lived,\"",
+      "kind": "emotional",
+      "sound": "cold",
+      "heard": true
      },
      {
       "i": 1,
@@ -1992,7 +2267,9 @@
      {
       "i": 0,
       "speaker": "Heather",
-      "text": "\"How can you tell? You would have brought him up for the world, and think of some of the men we have met, who have had just such careful love from their mothers as you would have given him.\""
+      "text": "\"How can you tell? You would have brought him up for the world, and think of some of the men we have met, who have had just such careful love from their mothers as you would have given him.\"",
+      "kind": "emotional",
+      "sound": "gentle, earnest"
      }
     ]
    },
@@ -2002,7 +2279,9 @@
      {
       "i": 0,
       "speaker": "Bluebell",
-      "text": "\"I would have taught him to be good,\""
+      "text": "\"I would have taught him to be good,\"",
+      "kind": "emotional",
+      "sound": "soft, aching"
      },
      {
       "i": 1,
@@ -2012,7 +2291,9 @@
      {
       "i": 2,
       "speaker": "Bluebell",
-      "text": "\"I think I might have been given another chance.\""
+      "text": "\"I think I might have been given another chance.\"",
+      "kind": "emotional",
+      "sound": "wistful, hurt"
      }
     ]
    },
@@ -2022,7 +2303,9 @@
      {
       "i": 0,
       "speaker": "Heather",
-      "text": "\"I suppose God felt He could train him better Himself,\""
+      "text": "\"I suppose God felt He could train him better Himself,\"",
+      "kind": "emotional",
+      "sound": "soft, careful"
      },
      {
       "i": 1,
@@ -2032,7 +2315,9 @@
      {
       "i": 2,
       "speaker": "Heather",
-      "text": "\"Don't think of him as dead, darling; he has been moved into God's garden. You will thank God one day that He took him before he knew either sorrow or sin.\""
+      "text": "\"Don't think of him as dead, darling; he has been moved into God's garden. You will thank God one day that He took him before he knew either sorrow or sin.\"",
+      "kind": "emotional",
+      "sound": "soft, comforting"
      }
     ]
    },
@@ -2072,7 +2357,9 @@
      {
       "i": 0,
       "speaker": "Bluebell",
-      "text": "\"I keep thinking he may wake up,\""
+      "text": "\"I keep thinking he may wake up,\"",
+      "kind": "emotional",
+      "sound": "dreary, far away"
      },
      {
       "i": 1,
@@ -2082,7 +2369,10 @@
      {
       "i": 2,
       "speaker": "Bluebell",
-      "text": "\"it's the awful stillness that appals one so. And yet I wish I could be lying dead beside him. I have nothing to live for now.\""
+      "text": "\"it's the awful stillness that appals one so. And yet I wish I could be lying dead beside him. I have nothing to live for now.\"",
+      "kind": "emotional",
+      "sound": "dreary, exhausted",
+      "heard": true
      }
     ]
    },
@@ -2092,7 +2382,9 @@
      {
       "i": 0,
       "speaker": "Heather",
-      "text": "\"Oh, Bluebell, not your husband?\""
+      "text": "\"Oh, Bluebell, not your husband?\"",
+      "kind": "emotional",
+      "sound": "shocked, tender"
      }
     ]
    },
@@ -2102,7 +2394,10 @@
      {
       "i": 0,
       "speaker": "Bluebell",
-      "text": "\"I am sick of everybody and everything. Oh, my boy, my boy!\""
+      "text": "\"I am sick of everybody and everything. Oh, my boy, my boy!\"",
+      "kind": "emotional",
+      "sound": "breaks down",
+      "heard": true
      },
      {
       "i": 1,
@@ -2127,7 +2422,9 @@
      {
       "i": 0,
       "speaker": "Heather",
-      "text": "\"O God, have pity upon us. Thou hast done it in love, let Bluebell feel this. Comfort her; draw her to Thyself, and let her realize that the same arm that is round her child is round her. And comfort Cyril too, and make this heavy trial into a real blessing to them both. For Jesus Christ's sake. Amen.\""
+      "text": "\"O God, have pity upon us. Thou hast done it in love, let Bluebell feel this. Comfort her; draw her to Thyself, and let her realize that the same arm that is round her child is round her. And comfort Cyril too, and make this heavy trial into a real blessing to them both. For Jesus Christ's sake. Amen.\"",
+      "kind": "emotional",
+      "sound": "a quiet, pleading prayer, close to tears"
      }
     ]
    },
@@ -2147,7 +2444,9 @@
      {
       "i": 0,
       "speaker": "Bluebell",
-      "text": "\"Have pity on me!\""
+      "text": "\"Have pity on me!\"",
+      "kind": "emotional",
+      "sound": "sobbing"
      },
      {
       "i": 1,
@@ -2157,7 +2456,10 @@
      {
       "i": 2,
       "speaker": "Bluebell",
-      "text": "\"I want him to be mine still, though Thou hast taken him. Help me to meet him again. Forgive my worldliness, my love of everything but Thee. Take me back, receive me, pardon me. Make me believe Thou hast done it in love. Keep me from getting more hardened.\""
+      "text": "\"I want him to be mine still, though Thou hast taken him. Help me to meet him again. Forgive my worldliness, my love of everything but Thee. Take me back, receive me, pardon me. Make me believe Thou hast done it in love. Keep me from getting more hardened.\"",
+      "kind": "emotional",
+      "sound": "sobbing, begging",
+      "heard": true
      }
     ]
    }
@@ -2220,7 +2522,9 @@
      {
       "i": 0,
       "speaker": "Bluebell",
-      "text": "\"HEATHER, is your religion real to you?\""
+      "text": "\"HEATHER, is your religion real to you?\"",
+      "kind": "neutral",
+      "sound": "serious, out of the blue"
      }
     ]
    },
@@ -2250,7 +2554,9 @@
      {
       "i": 0,
       "speaker": "Heather",
-      "text": "\"My religion!\""
+      "text": "\"My religion!\"",
+      "kind": "neutral",
+      "sound": "startled"
      },
      {
       "i": 1,
@@ -2260,7 +2566,9 @@
      {
       "i": 2,
       "speaker": "Heather",
-      "text": "\"Of course it is real. I am not a hypocrite!\""
+      "text": "\"Of course it is real. I am not a hypocrite!\"",
+      "kind": "neutral",
+      "sound": "a little indignant"
      }
     ]
    },
@@ -2270,7 +2578,9 @@
      {
       "i": 0,
       "speaker": "Bluebell",
-      "text": "\"How far does it go?\""
+      "text": "\"How far does it go?\"",
+      "kind": "neutral",
+      "sound": "gentle, grave"
      }
     ]
    },
@@ -2290,7 +2600,10 @@
      {
       "i": 0,
       "speaker": "Heather",
-      "text": "\"I don't know what you mean.\""
+      "text": "\"I don't know what you mean.\"",
+      "kind": "neutral",
+      "sound": "plain, a little puzzled",
+      "heard": true
      }
     ]
    },
@@ -2300,7 +2613,9 @@
      {
       "i": 0,
       "speaker": "Bluebell",
-      "text": "\"I have just been reading this verse:"
+      "text": "\"I have just been reading this verse:",
+      "kind": "neutral",
+      "sound": "quiet, starting to explain"
      }
     ]
    },
@@ -2310,7 +2625,9 @@
      {
       "i": 0,
       "speaker": "Bluebell",
-      "text": "\"'Love not the world, neither the things that are in the world.'"
+      "text": "\"'Love not the world, neither the things that are in the world.'",
+      "kind": "neutral",
+      "sound": "reading aloud, grave"
      }
     ]
    },
@@ -2320,7 +2637,10 @@
      {
       "i": 0,
       "speaker": "Bluebell",
-      "text": "\"We have been talking so much of seeing more of the world, that I have been wondering if our longing after it is not wrong!\""
+      "text": "\"We have been talking so much of seeing more of the world, that I have been wondering if our longing after it is not wrong!\"",
+      "kind": "neutral",
+      "sound": "thoughtful",
+      "heard": true
      }
     ]
    },
@@ -2330,7 +2650,9 @@
      {
       "i": 0,
       "speaker": "Heather",
-      "text": "\"I don't see that it is wrong,\""
+      "text": "\"I don't see that it is wrong,\"",
+      "kind": "neutral",
+      "sound": "slow, considering"
      },
      {
       "i": 1,
@@ -2340,7 +2662,10 @@
      {
       "i": 2,
       "speaker": "Heather",
-      "text": "\"as long as we don't let it take the place of God Himself. Knowing it and seeing it is not loving it.\""
+      "text": "\"as long as we don't let it take the place of God Himself. Knowing it and seeing it is not loving it.\"",
+      "kind": "neutral",
+      "sound": "thinking it through",
+      "heard": true
      }
     ]
    },
@@ -2350,7 +2675,9 @@
      {
       "i": 0,
       "speaker": "Bluebell",
-      "text": "\"But that may lead to our loving it!\""
+      "text": "\"But that may lead to our loving it!\"",
+      "kind": "neutral",
+      "sound": "earnest, doubtful"
      }
     ]
    },
@@ -2360,7 +2687,9 @@
      {
       "i": 0,
       "speaker": "Heather",
-      "text": "\"I don't expect we shall ever have that chance,\""
+      "text": "\"I don't expect we shall ever have that chance,\"",
+      "kind": "neutral",
+      "sound": "careless"
      },
      {
       "i": 1,
@@ -2385,7 +2714,9 @@
      {
       "i": 0,
       "speaker": "Bluebell",
-      "text": "\"I think I want to be real,\""
+      "text": "\"I think I want to be real,\"",
+      "kind": "neutral",
+      "sound": "thoughtful"
      },
      {
       "i": 1,
@@ -2395,7 +2726,9 @@
      {
       "i": 2,
       "speaker": "Bluebell",
-      "text": "\"but we have never had our religion tested, Heather.\""
+      "text": "\"but we have never had our religion tested, Heather.\"",
+      "kind": "neutral",
+      "sound": "thoughtful, a little troubled"
      }
     ]
    },
@@ -2405,7 +2738,9 @@
      {
       "i": 0,
       "speaker": "Heather",
-      "text": "\"No, that is true. Our lives are so even and monotonous. Do you remember our naughty days when we were children? How we used to escape Abigail's clutches, and knowing the punishment that would follow, how we would revel in wickedness till she caught us? We have steadied down now, she would tell us. But I don't know. This time of perfect freedom sets all the pulses in me throbbing and tingling for action. And I do not think our religion condemns us to this narrow, fettered life. I do not believe it is right for us two young girls to be shut away from all society and friendship, and have no one to talk to but our inferiors. It is not right; I feel it is not. I shall pray hard that we may be taken out of it.\""
+      "text": "\"No, that is true. Our lives are so even and monotonous. Do you remember our naughty days when we were children? How we used to escape Abigail's clutches, and knowing the punishment that would follow, how we would revel in wickedness till she caught us? We have steadied down now, she would tell us. But I don't know. This time of perfect freedom sets all the pulses in me throbbing and tingling for action. And I do not think our religion condemns us to this narrow, fettered life. I do not believe it is right for us two young girls to be shut away from all society and friendship, and have no one to talk to but our inferiors. It is not right; I feel it is not. I shall pray hard that we may be taken out of it.\"",
+      "kind": "emotional",
+      "sound": "fond at first, then restless longing"
      }
     ]
    },
@@ -2425,7 +2760,10 @@
      {
       "i": 0,
       "speaker": "Bluebell",
-      "text": "\"I shall do some gardening this morning. And now the spring is coming on, old Peter must come oftener than once a week, Heather. I think I had better walk over to the village this afternoon. I want to see some of my children, and I can see him at the same time, and tell him to come and bed out some seedlings.\""
+      "text": "\"I shall do some gardening this morning. And now the spring is coming on, old Peter must come oftener than once a week, Heather. I think I had better walk over to the village this afternoon. I want to see some of my children, and I can see him at the same time, and tell him to come and bed out some seedlings.\"",
+      "kind": "neutral",
+      "sound": "cheerful plans",
+      "heard": true
      }
     ]
    },
@@ -2435,7 +2773,9 @@
      {
       "i": 0,
       "speaker": "Heather",
-      "text": "\"You might take some jelly to Mrs. Wick's little girl. Abigail says she is ill again, poor child. Why, here is old Watty coming up the drive! How exciting! Now, who can the letter be from?\""
+      "text": "\"You might take some jelly to Mrs. Wick's little girl. Abigail says she is ill again, poor child. Why, here is old Watty coming up the drive! How exciting! Now, who can the letter be from?\"",
+      "kind": "neutral",
+      "sound": "chatty, then excited by the post"
      }
     ]
    },
@@ -2455,7 +2795,10 @@
      {
       "i": 0,
       "speaker": "Bluebell",
-      "text": "\"It is addressed to Miss Fotheringay, and it is quite a strange hand. Let us open it.\""
+      "text": "\"It is addressed to Miss Fotheringay, and it is quite a strange hand. Let us open it.\"",
+      "kind": "neutral",
+      "sound": "curious",
+      "heard": true
      }
     ]
    }
@@ -2534,7 +2877,9 @@
      {
       "i": 0,
       "speaker": "Sherlock Holmes",
-      "text": "“Do you know, Watson,”"
+      "text": "“Do you know, Watson,”",
+      "kind": "neutral",
+      "sound": "quiet, companionable"
      },
      {
       "i": 1,
@@ -2544,7 +2889,9 @@
      {
       "i": 2,
       "speaker": "Sherlock Holmes",
-      "text": "“I have really some scruples as to taking you to-night. There is a distinct element of danger.”"
+      "text": "“I have really some scruples as to taking you to-night. There is a distinct element of danger.”",
+      "kind": "neutral",
+      "sound": "serious, concerned for his friend"
      }
     ]
    },
@@ -2554,7 +2901,9 @@
      {
       "i": 0,
       "speaker": "Dr. Watson",
-      "text": "“Can I be of assistance?”"
+      "text": "“Can I be of assistance?”",
+      "kind": "neutral",
+      "sound": "ready, simple"
      }
     ]
    },
@@ -2564,7 +2913,9 @@
      {
       "i": 0,
       "speaker": "Sherlock Holmes",
-      "text": "“Your presence might be invaluable.”"
+      "text": "“Your presence might be invaluable.”",
+      "kind": "neutral",
+      "sound": "sincere"
      }
     ]
    },
@@ -2574,7 +2925,9 @@
      {
       "i": 0,
       "speaker": "Dr. Watson",
-      "text": "“Then I shall certainly come.”"
+      "text": "“Then I shall certainly come.”",
+      "kind": "neutral",
+      "sound": "firm, without fuss"
      }
     ]
    },
@@ -2584,7 +2937,9 @@
      {
       "i": 0,
       "speaker": "Sherlock Holmes",
-      "text": "“It is very kind of you.”"
+      "text": "“It is very kind of you.”",
+      "kind": "neutral",
+      "sound": "quietly grateful"
      }
     ]
    },
@@ -2594,7 +2949,9 @@
      {
       "i": 0,
       "speaker": "Dr. Watson",
-      "text": "“You speak of danger. You have evidently seen more in these rooms than was visible to me.”"
+      "text": "“You speak of danger. You have evidently seen more in these rooms than was visible to me.”",
+      "kind": "neutral",
+      "sound": "curious"
      }
     ]
    },
@@ -2604,7 +2961,9 @@
      {
       "i": 0,
       "speaker": "Sherlock Holmes",
-      "text": "“No, but I fancy that I may have deduced a little more. I imagine that you saw all that I did.”"
+      "text": "“No, but I fancy that I may have deduced a little more. I imagine that you saw all that I did.”",
+      "kind": "neutral",
+      "sound": "mild, modest"
      }
     ]
    },
@@ -2614,7 +2973,10 @@
      {
       "i": 0,
       "speaker": "Dr. Watson",
-      "text": "“I saw nothing remarkable save the bell-rope, and what purpose that could answer I confess is more than I can imagine.”"
+      "text": "“I saw nothing remarkable save the bell-rope, and what purpose that could answer I confess is more than I can imagine.”",
+      "kind": "neutral",
+      "sound": "plain report",
+      "heard": true
      }
     ]
    },
@@ -2624,7 +2986,9 @@
      {
       "i": 0,
       "speaker": "Sherlock Holmes",
-      "text": "“You saw the ventilator, too?”"
+      "text": "“You saw the ventilator, too?”",
+      "kind": "neutral",
+      "sound": "leading him on"
      }
     ]
    },
@@ -2634,7 +2998,9 @@
      {
       "i": 0,
       "speaker": "Dr. Watson",
-      "text": "“Yes, but I do not think that it is such a very unusual thing to have a small opening between two rooms. It was so small that a rat could hardly pass through.”"
+      "text": "“Yes, but I do not think that it is such a very unusual thing to have a small opening between two rooms. It was so small that a rat could hardly pass through.”",
+      "kind": "neutral",
+      "sound": "reasonable, unconvinced"
      }
     ]
    },
@@ -2644,7 +3010,9 @@
      {
       "i": 0,
       "speaker": "Sherlock Holmes",
-      "text": "“I knew that we should find a ventilator before ever we came to Stoke Moran.”"
+      "text": "“I knew that we should find a ventilator before ever we came to Stoke Moran.”",
+      "kind": "neutral",
+      "sound": "matter-of-fact"
      }
     ]
    },
@@ -2654,7 +3022,9 @@
      {
       "i": 0,
       "speaker": "Dr. Watson",
-      "text": "“My dear Holmes!”"
+      "text": "“My dear Holmes!”",
+      "kind": "emotional",
+      "sound": "astonished"
      }
     ]
    },
@@ -2664,7 +3034,9 @@
      {
       "i": 0,
       "speaker": "Sherlock Holmes",
-      "text": "“Oh, yes, I did. You remember in her statement she said that her sister could smell Dr. Roylott’s cigar. Now, of course that suggested at once that there must be a communication between the two rooms. It could only be a small one, or it would have been remarked upon at the coroner’s inquiry. I deduced a ventilator.”"
+      "text": "“Oh, yes, I did. You remember in her statement she said that her sister could smell Dr. Roylott’s cigar. Now, of course that suggested at once that there must be a communication between the two rooms. It could only be a small one, or it would have been remarked upon at the coroner’s inquiry. I deduced a ventilator.”",
+      "kind": "neutral",
+      "sound": "brisk, explaining"
      }
     ]
    },
@@ -2674,7 +3046,9 @@
      {
       "i": 0,
       "speaker": "Dr. Watson",
-      "text": "“But what harm can there be in that?”"
+      "text": "“But what harm can there be in that?”",
+      "kind": "neutral",
+      "sound": "puzzled"
      }
     ]
    },
@@ -2684,7 +3058,9 @@
      {
       "i": 0,
       "speaker": "Sherlock Holmes",
-      "text": "“Well, there is at least a curious coincidence of dates. A ventilator is made, a cord is hung, and a lady who sleeps in the bed dies. Does not that strike you?”"
+      "text": "“Well, there is at least a curious coincidence of dates. A ventilator is made, a cord is hung, and a lady who sleeps in the bed dies. Does not that strike you?”",
+      "kind": "neutral",
+      "sound": "measured, a hint of menace"
      }
     ]
    },
@@ -2694,7 +3070,9 @@
      {
       "i": 0,
       "speaker": "Dr. Watson",
-      "text": "“I cannot as yet see any connection.”"
+      "text": "“I cannot as yet see any connection.”",
+      "kind": "neutral",
+      "sound": "honest, puzzled"
      }
     ]
    },
@@ -2704,7 +3082,10 @@
      {
       "i": 0,
       "speaker": "Sherlock Holmes",
-      "text": "“Did you observe anything very peculiar about that bed?”"
+      "text": "“Did you observe anything very peculiar about that bed?”",
+      "kind": "neutral",
+      "sound": "quiet, probing",
+      "heard": true
      }
     ]
    },
@@ -2714,7 +3095,9 @@
      {
       "i": 0,
       "speaker": "Dr. Watson",
-      "text": "“No.”"
+      "text": "“No.”",
+      "kind": "neutral",
+      "sound": "plain"
      }
     ]
    },
@@ -2724,7 +3107,9 @@
      {
       "i": 0,
       "speaker": "Sherlock Holmes",
-      "text": "“It was clamped to the floor. Did you ever see a bed fastened like that before?”"
+      "text": "“It was clamped to the floor. Did you ever see a bed fastened like that before?”",
+      "kind": "neutral",
+      "sound": "pointed"
      }
     ]
    },
@@ -2734,7 +3119,9 @@
      {
       "i": 0,
       "speaker": "Dr. Watson",
-      "text": "“I cannot say that I have.”"
+      "text": "“I cannot say that I have.”",
+      "kind": "neutral",
+      "sound": "plain"
      }
     ]
    },
@@ -2744,7 +3131,9 @@
      {
       "i": 0,
       "speaker": "Sherlock Holmes",
-      "text": "“The lady could not move her bed. It must always be in the same relative position to the ventilator and to the rope—or so we may call it, since it was clearly never meant for a bell-pull.”"
+      "text": "“The lady could not move her bed. It must always be in the same relative position to the ventilator and to the rope—or so we may call it, since it was clearly never meant for a bell-pull.”",
+      "kind": "neutral",
+      "sound": "grave, piecing it together"
      }
     ]
    },
@@ -2754,7 +3143,9 @@
      {
       "i": 0,
       "speaker": "Dr. Watson",
-      "text": "“Holmes,”"
+      "text": "“Holmes,”",
+      "kind": "emotional",
+      "sound": "alarmed"
      },
      {
       "i": 1,
@@ -2764,7 +3155,10 @@
      {
       "i": 2,
       "speaker": "Dr. Watson",
-      "text": "“I seem to see dimly what you are hinting at. We are only just in time to prevent some subtle and horrible crime.”"
+      "text": "“I seem to see dimly what you are hinting at. We are only just in time to prevent some subtle and horrible crime.”",
+      "kind": "emotional",
+      "sound": "dawning horror",
+      "heard": true
      }
     ]
    },
@@ -2774,7 +3168,9 @@
      {
       "i": 0,
       "speaker": "Sherlock Holmes",
-      "text": "“Subtle enough and horrible enough. When a doctor does go wrong he is the first of criminals. He has nerve and he has knowledge. Palmer and Pritchard were among the heads of their profession. This man strikes even deeper, but I think, Watson, that we shall be able to strike deeper still. But we shall have horrors enough before the night is over; for goodness’ sake let us have a quiet pipe and turn our minds for a few hours to something more cheerful.”"
+      "text": "“Subtle enough and horrible enough. When a doctor does go wrong he is the first of criminals. He has nerve and he has knowledge. Palmer and Pritchard were among the heads of their profession. This man strikes even deeper, but I think, Watson, that we shall be able to strike deeper still. But we shall have horrors enough before the night is over; for goodness’ sake let us have a quiet pipe and turn our minds for a few hours to something more cheerful.”",
+      "kind": "emotional",
+      "sound": "grim, then wearily asking for something lighter"
      }
     ]
    },
@@ -2794,7 +3190,9 @@
      {
       "i": 0,
       "speaker": "Sherlock Holmes",
-      "text": "“That is our signal,”"
+      "text": "“That is our signal,”",
+      "kind": "emotional",
+      "sound": "alert, springing into action"
      },
      {
       "i": 1,
@@ -2804,7 +3202,9 @@
      {
       "i": 2,
       "speaker": "Sherlock Holmes",
-      "text": "“it comes from the middle window.”"
+      "text": "“it comes from the middle window.”",
+      "kind": "emotional",
+      "sound": "quick, urgent"
      }
     ]
    },
@@ -2834,7 +3234,9 @@
      {
       "i": 0,
       "speaker": "Dr. Watson",
-      "text": "“My God!”"
+      "text": "“My God!”",
+      "kind": "emotional",
+      "sound": "a horrified whisper"
      },
      {
       "i": 1,
@@ -2844,7 +3246,10 @@
      {
       "i": 2,
       "speaker": "Dr. Watson",
-      "text": "“did you see it?”"
+      "text": "“did you see it?”",
+      "kind": "emotional",
+      "sound": "a shocked whisper",
+      "heard": true
      }
     ]
    },
@@ -2864,7 +3269,9 @@
      {
       "i": 0,
       "speaker": "Sherlock Holmes",
-      "text": "“It is a nice household,”"
+      "text": "“It is a nice household,”",
+      "kind": "emotional",
+      "sound": "murmured, wry"
      },
      {
       "i": 1,
@@ -2874,7 +3281,9 @@
      {
       "i": 2,
       "speaker": "Sherlock Holmes",
-      "text": "“That is the baboon.”"
+      "text": "“That is the baboon.”",
+      "kind": "emotional",
+      "sound": "murmured, amused"
      }
     ]
    },
@@ -2894,7 +3303,10 @@
      {
       "i": 0,
       "speaker": "Sherlock Holmes",
-      "text": "“The least sound would be fatal to our plans.”"
+      "text": "“The least sound would be fatal to our plans.”",
+      "kind": "emotional",
+      "sound": "barely breathed",
+      "heard": true
      }
     ]
    },
@@ -2914,7 +3326,9 @@
      {
       "i": 0,
       "speaker": "Sherlock Holmes",
-      "text": "“We must sit without light. He would see it through the ventilator.”"
+      "text": "“We must sit without light. He would see it through the ventilator.”",
+      "kind": "emotional",
+      "sound": "whispered, tense"
      }
     ]
    },
@@ -2934,7 +3348,10 @@
      {
       "i": 0,
       "speaker": "Sherlock Holmes",
-      "text": "“Do not go asleep; your very life may depend upon it. Have your pistol ready in case we should need it. I will sit on the side of the bed, and you in that chair.”"
+      "text": "“Do not go asleep; your very life may depend upon it. Have your pistol ready in case we should need it. I will sit on the side of the bed, and you in that chair.”",
+      "kind": "emotional",
+      "sound": "an urgent whisper",
+      "heard": true
      }
     ]
    },
@@ -2994,7 +3411,10 @@
      {
       "i": 0,
       "speaker": "Sherlock Holmes",
-      "text": "“You see it, Watson?”"
+      "text": "“You see it, Watson?”",
+      "kind": "emotional",
+      "sound": "yelling",
+      "heard": true
      },
      {
       "i": 1,
@@ -3004,7 +3424,9 @@
      {
       "i": 2,
       "speaker": "Sherlock Holmes",
-      "text": "“You see it?”"
+      "text": "“You see it?”",
+      "kind": "emotional",
+      "sound": "yelling, frantic"
      }
     ]
    }
@@ -3075,7 +3497,9 @@
      {
       "i": 0,
       "speaker": "Dr. Watson",
-      "text": "“You are engaged,”"
+      "text": "“You are engaged,”",
+      "kind": "neutral",
+      "sound": "polite"
      },
      {
       "i": 1,
@@ -3085,7 +3509,9 @@
      {
       "i": 2,
       "speaker": "Dr. Watson",
-      "text": "“perhaps I interrupt you.”"
+      "text": "“perhaps I interrupt you.”",
+      "kind": "neutral",
+      "sound": "polite, a little apologetic"
      }
     ]
    },
@@ -3095,7 +3521,10 @@
      {
       "i": 0,
       "speaker": "Sherlock Holmes",
-      "text": "“Not at all. I am glad to have a friend with whom I can discuss my results. The matter is a perfectly trivial one”"
+      "text": "“Not at all. I am glad to have a friend with whom I can discuss my results. The matter is a perfectly trivial one”",
+      "kind": "neutral",
+      "sound": "relaxed, friendly",
+      "heard": true
      },
      {
       "i": 1,
@@ -3105,7 +3534,9 @@
      {
       "i": 2,
       "speaker": "Sherlock Holmes",
-      "text": "“but there are points in connection with it which are not entirely devoid of interest and even of instruction.”"
+      "text": "“but there are points in connection with it which are not entirely devoid of interest and even of instruction.”",
+      "kind": "neutral",
+      "sound": "relaxed, intrigued"
      }
     ]
    },
@@ -3120,7 +3551,9 @@
      {
       "i": 1,
       "speaker": "Dr. Watson",
-      "text": "“I suppose,”"
+      "text": "“I suppose,”",
+      "kind": "neutral",
+      "sound": "good-humoured"
      },
      {
       "i": 2,
@@ -3130,7 +3563,9 @@
      {
       "i": 3,
       "speaker": "Dr. Watson",
-      "text": "“that, homely as it looks, this thing has some deadly story linked on to it—that it is the clue which will guide you in the solution of some mystery and the punishment of some crime.”"
+      "text": "“that, homely as it looks, this thing has some deadly story linked on to it—that it is the clue which will guide you in the solution of some mystery and the punishment of some crime.”",
+      "kind": "neutral",
+      "sound": "guessing, half joking"
      }
     ]
    },
@@ -3140,7 +3575,9 @@
      {
       "i": 0,
       "speaker": "Sherlock Holmes",
-      "text": "“No, no. No crime,”"
+      "text": "“No, no. No crime,”",
+      "kind": "neutral",
+      "sound": "laughing it off"
      },
      {
       "i": 1,
@@ -3150,7 +3587,9 @@
      {
       "i": 2,
       "speaker": "Sherlock Holmes",
-      "text": "“Only one of those whimsical little incidents which will happen when you have four million human beings all jostling each other within the space of a few square miles. Amid the action and reaction of so dense a swarm of humanity, every possible combination of events may be expected to take place, and many a little problem will be presented which may be striking and bizarre without being criminal. We have already had experience of such.”"
+      "text": "“Only one of those whimsical little incidents which will happen when you have four million human beings all jostling each other within the space of a few square miles. Amid the action and reaction of so dense a swarm of humanity, every possible combination of events may be expected to take place, and many a little problem will be presented which may be striking and bizarre without being criminal. We have already had experience of such.”",
+      "kind": "neutral",
+      "sound": "amused, musing"
      }
     ]
    },
@@ -3160,7 +3599,9 @@
      {
       "i": 0,
       "speaker": "Dr. Watson",
-      "text": "“So much so,”"
+      "text": "“So much so,”",
+      "kind": "neutral",
+      "sound": "agreeable"
      },
      {
       "i": 1,
@@ -3170,7 +3611,9 @@
      {
       "i": 2,
       "speaker": "Dr. Watson",
-      "text": "“that of the last six cases which I have added to my notes, three have been entirely free of any legal crime.”"
+      "text": "“that of the last six cases which I have added to my notes, three have been entirely free of any legal crime.”",
+      "kind": "neutral",
+      "sound": "agreeable, recalling"
      }
     ]
    },
@@ -3180,7 +3623,10 @@
      {
       "i": 0,
       "speaker": "Sherlock Holmes",
-      "text": "“Precisely. You allude to my attempt to recover the Irene Adler papers, to the singular case of Miss Mary Sutherland, and to the adventure of the man with the twisted lip. Well, I have no doubt that this small matter will fall into the same innocent category. You know Peterson, the commissionaire?”"
+      "text": "“Precisely. You allude to my attempt to recover the Irene Adler papers, to the singular case of Miss Mary Sutherland, and to the adventure of the man with the twisted lip. Well, I have no doubt that this small matter will fall into the same innocent category. You know Peterson, the commissionaire?”",
+      "kind": "neutral",
+      "sound": "easy, explaining",
+      "heard": true
      }
     ]
    },
@@ -3190,7 +3636,9 @@
      {
       "i": 0,
       "speaker": "Dr. Watson",
-      "text": "“Yes.”"
+      "text": "“Yes.”",
+      "kind": "neutral",
+      "sound": "plain"
      }
     ]
    },
@@ -3200,7 +3648,9 @@
      {
       "i": 0,
       "speaker": "Sherlock Holmes",
-      "text": "“It is to him that this trophy belongs.”"
+      "text": "“It is to him that this trophy belongs.”",
+      "kind": "neutral",
+      "sound": "plain"
      }
     ]
    },
@@ -3210,7 +3660,9 @@
      {
       "i": 0,
       "speaker": "Dr. Watson",
-      "text": "“It is his hat.”"
+      "text": "“It is his hat.”",
+      "kind": "neutral",
+      "sound": "plain, a guess"
      }
     ]
    },
@@ -3220,7 +3672,9 @@
      {
       "i": 0,
       "speaker": "Sherlock Holmes",
-      "text": "“No, no, he found it. Its owner is unknown. I beg that you will look upon it not as a battered billycock but as an intellectual problem. And, first, as to how it came here. It arrived upon Christmas morning, in company with a good fat goose, which is, I have no doubt, roasting at this moment in front of Peterson’s fire. The facts are these: about four o’clock on Christmas morning, Peterson, who, as you know, is a very honest fellow, was returning from some small jollification and was making his way homeward down Tottenham Court Road. In front of him he saw, in the gaslight, a tallish man, walking with a slight stagger, and carrying a white goose slung over his shoulder. As he reached the corner of Goodge Street, a row broke out between this stranger and a little knot of roughs. One of the latter knocked off the man’s hat, on which he raised his stick to defend himself and, swinging it over his head, smashed the shop window behind him. Peterson had rushed forward to protect the stranger from his assailants; but the man, shocked at having broken the window, and seeing an official-looking person in uniform rushing towards him, dropped his goose, took to his heels, and vanished amid the labyrinth of small streets which lie at the back of Tottenham Court Road. The roughs had also fled at the appearance of Peterson, so that he was left in possession of the field of battle, and also of the spoils of victory in the shape of this battered hat and a most unimpeachable Christmas goose.”"
+      "text": "“No, no, he found it. Its owner is unknown. I beg that you will look upon it not as a battered billycock but as an intellectual problem. And, first, as to how it came here. It arrived upon Christmas morning, in company with a good fat goose, which is, I have no doubt, roasting at this moment in front of Peterson’s fire. The facts are these: about four o’clock on Christmas morning, Peterson, who, as you know, is a very honest fellow, was returning from some small jollification and was making his way homeward down Tottenham Court Road. In front of him he saw, in the gaslight, a tallish man, walking with a slight stagger, and carrying a white goose slung over his shoulder. As he reached the corner of Goodge Street, a row broke out between this stranger and a little knot of roughs. One of the latter knocked off the man’s hat, on which he raised his stick to defend himself and, swinging it over his head, smashed the shop window behind him. Peterson had rushed forward to protect the stranger from his assailants; but the man, shocked at having broken the window, and seeing an official-looking person in uniform rushing towards him, dropped his goose, took to his heels, and vanished amid the labyrinth of small streets which lie at the back of Tottenham Court Road. The roughs had also fled at the appearance of Peterson, so that he was left in possession of the field of battle, and also of the spoils of victory in the shape of this battered hat and a most unimpeachable Christmas goose.”",
+      "kind": "neutral",
+      "sound": "amused, enjoying the story"
      }
     ]
    },
@@ -3230,7 +3684,10 @@
      {
       "i": 0,
       "speaker": "Dr. Watson",
-      "text": "“Which surely he restored to their owner?”"
+      "text": "“Which surely he restored to their owner?”",
+      "kind": "neutral",
+      "sound": "a plain question",
+      "heard": true
      }
     ]
    },
@@ -3240,7 +3697,9 @@
      {
       "i": 0,
       "speaker": "Sherlock Holmes",
-      "text": "“My dear fellow, there lies the problem. It is true that ‘For Mrs. Henry Baker’ was printed upon a small card which was tied to the bird’s left leg, and it is also true that the initials ‘H. B.’ are legible upon the lining of this hat, but as there are some thousands of Bakers, and some hundreds of Henry Bakers in this city of ours, it is not easy to restore lost property to any one of them.”"
+      "text": "“My dear fellow, there lies the problem. It is true that ‘For Mrs. Henry Baker’ was printed upon a small card which was tied to the bird’s left leg, and it is also true that the initials ‘H. B.’ are legible upon the lining of this hat, but as there are some thousands of Bakers, and some hundreds of Henry Bakers in this city of ours, it is not easy to restore lost property to any one of them.”",
+      "kind": "neutral",
+      "sound": "friendly, pleased with the puzzle"
      }
     ]
    },
@@ -3250,7 +3709,9 @@
      {
       "i": 0,
       "speaker": "Dr. Watson",
-      "text": "“What, then, did Peterson do?”"
+      "text": "“What, then, did Peterson do?”",
+      "kind": "neutral",
+      "sound": "plain, curious"
      }
     ]
    },
@@ -3260,7 +3721,10 @@
      {
       "i": 0,
       "speaker": "Sherlock Holmes",
-      "text": "“He brought round both hat and goose to me on Christmas morning, knowing that even the smallest problems are of interest to me. The goose we retained until this morning, when there were signs that, in spite of the slight frost, it would be well that it should be eaten without unnecessary delay. Its finder has carried it off, therefore, to fulfil the ultimate destiny of a goose, while I continue to retain the hat of the unknown gentleman who lost his Christmas dinner.”"
+      "text": "“He brought round both hat and goose to me on Christmas morning, knowing that even the smallest problems are of interest to me. The goose we retained until this morning, when there were signs that, in spite of the slight frost, it would be well that it should be eaten without unnecessary delay. Its finder has carried it off, therefore, to fulfil the ultimate destiny of a goose, while I continue to retain the hat of the unknown gentleman who lost his Christmas dinner.”",
+      "kind": "neutral",
+      "sound": "easy story",
+      "heard": true
      }
     ]
    },
@@ -3270,7 +3734,9 @@
      {
       "i": 0,
       "speaker": "Dr. Watson",
-      "text": "“Did he not advertise?”"
+      "text": "“Did he not advertise?”",
+      "kind": "neutral",
+      "sound": "plain"
      }
     ]
    },
@@ -3280,7 +3746,9 @@
      {
       "i": 0,
       "speaker": "Sherlock Holmes",
-      "text": "“No.”"
+      "text": "“No.”",
+      "kind": "neutral",
+      "sound": "plain"
      }
     ]
    },
@@ -3290,7 +3758,9 @@
      {
       "i": 0,
       "speaker": "Dr. Watson",
-      "text": "“Then, what clue could you have as to his identity?”"
+      "text": "“Then, what clue could you have as to his identity?”",
+      "kind": "neutral",
+      "sound": "curious"
      }
     ]
    },
@@ -3300,7 +3770,9 @@
      {
       "i": 0,
       "speaker": "Sherlock Holmes",
-      "text": "“Only as much as we can deduce.”"
+      "text": "“Only as much as we can deduce.”",
+      "kind": "neutral",
+      "sound": "light, teasing"
      }
     ]
    },
@@ -3310,7 +3782,9 @@
      {
       "i": 0,
       "speaker": "Dr. Watson",
-      "text": "“From his hat?”"
+      "text": "“From his hat?”",
+      "kind": "neutral",
+      "sound": "surprised, doubtful"
      }
     ]
    },
@@ -3320,7 +3794,9 @@
      {
       "i": 0,
       "speaker": "Sherlock Holmes",
-      "text": "“Precisely.”"
+      "text": "“Precisely.”",
+      "kind": "neutral",
+      "sound": "crisp"
      }
     ]
    },
@@ -3330,7 +3806,10 @@
      {
       "i": 0,
       "speaker": "Dr. Watson",
-      "text": "“But you are joking. What can you gather from this old battered felt?”"
+      "text": "“But you are joking. What can you gather from this old battered felt?”",
+      "kind": "neutral",
+      "sound": "mildly disbelieving",
+      "heard": true
      }
     ]
    },
@@ -3340,7 +3819,9 @@
      {
       "i": 0,
       "speaker": "Sherlock Holmes",
-      "text": "“Here is my lens. You know my methods. What can you gather yourself as to the individuality of the man who has worn this article?”"
+      "text": "“Here is my lens. You know my methods. What can you gather yourself as to the individuality of the man who has worn this article?”",
+      "kind": "neutral",
+      "sound": "inviting, a challenge"
      }
     ]
    },
@@ -3370,7 +3851,9 @@
      {
       "i": 0,
       "speaker": "Dr. Watson",
-      "text": "“I can see nothing,”"
+      "text": "“I can see nothing,”",
+      "kind": "neutral",
+      "sound": "giving up"
      },
      {
       "i": 1,
@@ -3385,7 +3868,10 @@
      {
       "i": 0,
       "speaker": "Sherlock Holmes",
-      "text": "“On the contrary, Watson, you can see everything. You fail, however, to reason from what you see. You are too timid in drawing your inferences.”"
+      "text": "“On the contrary, Watson, you can see everything. You fail, however, to reason from what you see. You are too timid in drawing your inferences.”",
+      "kind": "neutral",
+      "sound": "a patient, teasing correction",
+      "heard": true
      }
     ]
    },
@@ -3395,7 +3881,9 @@
      {
       "i": 0,
       "speaker": "Dr. Watson",
-      "text": "“Then, pray tell me what it is that you can infer from this hat?”"
+      "text": "“Then, pray tell me what it is that you can infer from this hat?”",
+      "kind": "neutral",
+      "sound": "asking, a little put out"
      }
     ]
    },
@@ -3410,7 +3898,9 @@
      {
       "i": 1,
       "speaker": "Sherlock Holmes",
-      "text": "“It is perhaps less suggestive than it might have been,”"
+      "text": "“It is perhaps less suggestive than it might have been,”",
+      "kind": "neutral",
+      "sound": "thoughtful"
      },
      {
       "i": 2,
@@ -3420,7 +3910,9 @@
      {
       "i": 3,
       "speaker": "Sherlock Holmes",
-      "text": "“and yet there are a few inferences which are very distinct, and a few others which represent at least a strong balance of probability. That the man was highly intellectual is of course obvious upon the face of it, and also that he was fairly well-to-do within the last three years, although he has now fallen upon evil days. He had foresight, but has less now than formerly, pointing to a moral retrogression, which, when taken with the decline of his fortunes, seems to indicate some evil influence, probably drink, at work upon him. This may account also for the obvious fact that his wife has ceased to love him.”"
+      "text": "“and yet there are a few inferences which are very distinct, and a few others which represent at least a strong balance of probability. That the man was highly intellectual is of course obvious upon the face of it, and also that he was fairly well-to-do within the last three years, although he has now fallen upon evil days. He had foresight, but has less now than formerly, pointing to a moral retrogression, which, when taken with the decline of his fortunes, seems to indicate some evil influence, probably drink, at work upon him. This may account also for the obvious fact that his wife has ceased to love him.”",
+      "kind": "neutral",
+      "sound": "fluent, detached, working it out"
      }
     ]
    }
