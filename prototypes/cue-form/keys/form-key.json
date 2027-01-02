@@ -1,0 +1,962 @@
+{
+ "g0c0": {
+  "id": "proposal-4-0",
+  "round": "form",
+  "form": "voice",
+  "g": 3,
+  "seed": 1007,
+  "file": "proposal-4-0-voice-g3-1007.wav"
+ },
+ "g0c1": {
+  "id": "proposal-4-0",
+  "round": "form",
+  "form": "nothing",
+  "g": 1,
+  "seed": 1007,
+  "file": "proposal-4-0-nothing-g1-1007.wav"
+ },
+ "g0c2": {
+  "id": "proposal-4-0",
+  "round": "form",
+  "form": "asif",
+  "g": 3,
+  "seed": 2007,
+  "file": "proposal-4-0-asif-g3-2007.wav"
+ },
+ "g0c3": {
+  "id": "proposal-4-0",
+  "round": "form",
+  "form": "sentence",
+  "g": 3,
+  "seed": 2007,
+  "file": "proposal-4-0-sentence-g3-2007.wav"
+ },
+ "g0c4": {
+  "id": "proposal-4-0",
+  "round": "form",
+  "form": "scene",
+  "g": 3,
+  "seed": 1007,
+  "file": "proposal-4-0-scene-g3-1007.wav"
+ },
+ "g0c5": {
+  "id": "proposal-4-0",
+  "round": "form",
+  "form": "sentence",
+  "g": 3,
+  "seed": 1007,
+  "file": "proposal-4-0-sentence-g3-1007.wav"
+ },
+ "g0c6": {
+  "id": "proposal-4-0",
+  "round": "form",
+  "form": "short",
+  "g": 3,
+  "seed": 1007,
+  "file": "proposal-4-0-short-g3-1007.wav"
+ },
+ "g0c7": {
+  "id": "proposal-4-0",
+  "round": "form",
+  "form": "nothing",
+  "g": 1,
+  "seed": 2007,
+  "file": "proposal-4-0-nothing-g1-2007.wav"
+ },
+ "g0c8": {
+  "id": "proposal-4-0",
+  "round": "form",
+  "form": "scene",
+  "g": 3,
+  "seed": 2007,
+  "file": "proposal-4-0-scene-g3-2007.wav"
+ },
+ "g0c9": {
+  "id": "proposal-4-0",
+  "round": "form",
+  "form": "voice",
+  "g": 3,
+  "seed": 2007,
+  "file": "proposal-4-0-voice-g3-2007.wav"
+ },
+ "g0c10": {
+  "id": "proposal-4-0",
+  "round": "form",
+  "form": "short",
+  "g": 3,
+  "seed": 2007,
+  "file": "proposal-4-0-short-g3-2007.wav"
+ },
+ "g0c11": {
+  "id": "proposal-4-0",
+  "round": "form",
+  "form": "asif",
+  "g": 3,
+  "seed": 1007,
+  "file": "proposal-4-0-asif-g3-1007.wav"
+ },
+ "g1c0": {
+  "id": "proposal-14-0",
+  "round": "form",
+  "form": "nothing",
+  "g": 1,
+  "seed": 2007,
+  "file": "proposal-14-0-nothing-g1-2007.wav"
+ },
+ "g1c1": {
+  "id": "proposal-14-0",
+  "round": "form",
+  "form": "nothing",
+  "g": 1,
+  "seed": 1007,
+  "file": "proposal-14-0-nothing-g1-1007.wav"
+ },
+ "g1c2": {
+  "id": "proposal-14-0",
+  "round": "form",
+  "form": "asif",
+  "g": 3,
+  "seed": 1007,
+  "file": "proposal-14-0-asif-g3-1007.wav"
+ },
+ "g1c3": {
+  "id": "proposal-14-0",
+  "round": "form",
+  "form": "sentence",
+  "g": 3,
+  "seed": 1007,
+  "file": "proposal-14-0-sentence-g3-1007.wav"
+ },
+ "g1c4": {
+  "id": "proposal-14-0",
+  "round": "form",
+  "form": "short",
+  "g": 3,
+  "seed": 2007,
+  "file": "proposal-14-0-short-g3-2007.wav"
+ },
+ "g1c5": {
+  "id": "proposal-14-0",
+  "round": "form",
+  "form": "scene",
+  "g": 3,
+  "seed": 1007,
+  "file": "proposal-14-0-scene-g3-1007.wav"
+ },
+ "g1c6": {
+  "id": "proposal-14-0",
+  "round": "form",
+  "form": "scene",
+  "g": 3,
+  "seed": 2007,
+  "file": "proposal-14-0-scene-g3-2007.wav"
+ },
+ "g1c7": {
+  "id": "proposal-14-0",
+  "round": "form",
+  "form": "sentence",
+  "g": 3,
+  "seed": 2007,
+  "file": "proposal-14-0-sentence-g3-2007.wav"
+ },
+ "g1c8": {
+  "id": "proposal-14-0",
+  "round": "form",
+  "form": "short",
+  "g": 3,
+  "seed": 1007,
+  "file": "proposal-14-0-short-g3-1007.wav"
+ },
+ "g1c9": {
+  "id": "proposal-14-0",
+  "round": "form",
+  "form": "voice",
+  "g": 3,
+  "seed": 2007,
+  "file": "proposal-14-0-voice-g3-2007.wav"
+ },
+ "g1c10": {
+  "id": "proposal-14-0",
+  "round": "form",
+  "form": "voice",
+  "g": 3,
+  "seed": 1007,
+  "file": "proposal-14-0-voice-g3-1007.wav"
+ },
+ "g1c11": {
+  "id": "proposal-14-0",
+  "round": "form",
+  "form": "asif",
+  "g": 3,
+  "seed": 2007,
+  "file": "proposal-14-0-asif-g3-2007.wav"
+ },
+ "g2c0": {
+  "id": "proposal-26-0",
+  "round": "form",
+  "form": "short",
+  "g": 3,
+  "seed": 2007,
+  "file": "proposal-26-0-short-g3-2007.wav"
+ },
+ "g2c1": {
+  "id": "proposal-26-0",
+  "round": "form",
+  "form": "asif",
+  "g": 3,
+  "seed": 1007,
+  "file": "proposal-26-0-asif-g3-1007.wav"
+ },
+ "g2c2": {
+  "id": "proposal-26-0",
+  "round": "form",
+  "form": "nothing",
+  "g": 1,
+  "seed": 1007,
+  "file": "proposal-26-0-nothing-g1-1007.wav"
+ },
+ "g2c3": {
+  "id": "proposal-26-0",
+  "round": "form",
+  "form": "voice",
+  "g": 3,
+  "seed": 1007,
+  "file": "proposal-26-0-voice-g3-1007.wav"
+ },
+ "g2c4": {
+  "id": "proposal-26-0",
+  "round": "form",
+  "form": "voice",
+  "g": 3,
+  "seed": 2007,
+  "file": "proposal-26-0-voice-g3-2007.wav"
+ },
+ "g2c5": {
+  "id": "proposal-26-0",
+  "round": "form",
+  "form": "asif",
+  "g": 3,
+  "seed": 2007,
+  "file": "proposal-26-0-asif-g3-2007.wav"
+ },
+ "g2c6": {
+  "id": "proposal-26-0",
+  "round": "form",
+  "form": "short",
+  "g": 3,
+  "seed": 1007,
+  "file": "proposal-26-0-short-g3-1007.wav"
+ },
+ "g2c7": {
+  "id": "proposal-26-0",
+  "round": "form",
+  "form": "sentence",
+  "g": 3,
+  "seed": 1007,
+  "file": "proposal-26-0-sentence-g3-1007.wav"
+ },
+ "g2c8": {
+  "id": "proposal-26-0",
+  "round": "form",
+  "form": "nothing",
+  "g": 1,
+  "seed": 2007,
+  "file": "proposal-26-0-nothing-g1-2007.wav"
+ },
+ "g2c9": {
+  "id": "proposal-26-0",
+  "round": "form",
+  "form": "scene",
+  "g": 3,
+  "seed": 1007,
+  "file": "proposal-26-0-scene-g3-1007.wav"
+ },
+ "g2c10": {
+  "id": "proposal-26-0",
+  "round": "form",
+  "form": "scene",
+  "g": 3,
+  "seed": 2007,
+  "file": "proposal-26-0-scene-g3-2007.wav"
+ },
+ "g2c11": {
+  "id": "proposal-26-0",
+  "round": "form",
+  "form": "sentence",
+  "g": 3,
+  "seed": 2007,
+  "file": "proposal-26-0-sentence-g3-2007.wav"
+ },
+ "g3c0": {
+  "id": "proposal-29-0",
+  "round": "form",
+  "form": "nothing",
+  "g": 1,
+  "seed": 2007,
+  "file": "proposal-29-0-nothing-g1-2007.wav"
+ },
+ "g3c1": {
+  "id": "proposal-29-0",
+  "round": "form",
+  "form": "asif",
+  "g": 3,
+  "seed": 2007,
+  "file": "proposal-29-0-asif-g3-2007.wav"
+ },
+ "g3c2": {
+  "id": "proposal-29-0",
+  "round": "form",
+  "form": "sentence",
+  "g": 3,
+  "seed": 1007,
+  "file": "proposal-29-0-sentence-g3-1007.wav"
+ },
+ "g3c3": {
+  "id": "proposal-29-0",
+  "round": "form",
+  "form": "scene",
+  "g": 3,
+  "seed": 1007,
+  "file": "proposal-29-0-scene-g3-1007.wav"
+ },
+ "g3c4": {
+  "id": "proposal-29-0",
+  "round": "form",
+  "form": "sentence",
+  "g": 3,
+  "seed": 2007,
+  "file": "proposal-29-0-sentence-g3-2007.wav"
+ },
+ "g3c5": {
+  "id": "proposal-29-0",
+  "round": "form",
+  "form": "voice",
+  "g": 3,
+  "seed": 2007,
+  "file": "proposal-29-0-voice-g3-2007.wav"
+ },
+ "g3c6": {
+  "id": "proposal-29-0",
+  "round": "form",
+  "form": "nothing",
+  "g": 1,
+  "seed": 1007,
+  "file": "proposal-29-0-nothing-g1-1007.wav"
+ },
+ "g3c7": {
+  "id": "proposal-29-0",
+  "round": "form",
+  "form": "scene",
+  "g": 3,
+  "seed": 2007,
+  "file": "proposal-29-0-scene-g3-2007.wav"
+ },
+ "g3c8": {
+  "id": "proposal-29-0",
+  "round": "form",
+  "form": "short",
+  "g": 3,
+  "seed": 1007,
+  "file": "proposal-29-0-short-g3-1007.wav"
+ },
+ "g3c9": {
+  "id": "proposal-29-0",
+  "round": "form",
+  "form": "short",
+  "g": 3,
+  "seed": 2007,
+  "file": "proposal-29-0-short-g3-2007.wav"
+ },
+ "g3c10": {
+  "id": "proposal-29-0",
+  "round": "form",
+  "form": "voice",
+  "g": 3,
+  "seed": 1007,
+  "file": "proposal-29-0-voice-g3-1007.wav"
+ },
+ "g3c11": {
+  "id": "proposal-29-0",
+  "round": "form",
+  "form": "asif",
+  "g": 3,
+  "seed": 1007,
+  "file": "proposal-29-0-asif-g3-1007.wav"
+ },
+ "g4c0": {
+  "id": "ball-38-0",
+  "round": "form",
+  "form": "scene",
+  "g": 3,
+  "seed": 2007,
+  "file": "ball-38-0-scene-g3-2007.wav"
+ },
+ "g4c1": {
+  "id": "ball-38-0",
+  "round": "form",
+  "form": "asif",
+  "g": 3,
+  "seed": 2007,
+  "file": "ball-38-0-asif-g3-2007.wav"
+ },
+ "g4c2": {
+  "id": "ball-38-0",
+  "round": "form",
+  "form": "voice",
+  "g": 3,
+  "seed": 2007,
+  "file": "ball-38-0-voice-g3-2007.wav"
+ },
+ "g4c3": {
+  "id": "ball-38-0",
+  "round": "form",
+  "form": "scene",
+  "g": 3,
+  "seed": 1007,
+  "file": "ball-38-0-scene-g3-1007.wav"
+ },
+ "g4c4": {
+  "id": "ball-38-0",
+  "round": "form",
+  "form": "voice",
+  "g": 3,
+  "seed": 1007,
+  "file": "ball-38-0-voice-g3-1007.wav"
+ },
+ "g4c5": {
+  "id": "ball-38-0",
+  "round": "form",
+  "form": "asif",
+  "g": 3,
+  "seed": 1007,
+  "file": "ball-38-0-asif-g3-1007.wav"
+ },
+ "g4c6": {
+  "id": "ball-38-0",
+  "round": "form",
+  "form": "sentence",
+  "g": 3,
+  "seed": 1007,
+  "file": "ball-38-0-sentence-g3-1007.wav"
+ },
+ "g4c7": {
+  "id": "ball-38-0",
+  "round": "form",
+  "form": "sentence",
+  "g": 3,
+  "seed": 2007,
+  "file": "ball-38-0-sentence-g3-2007.wav"
+ },
+ "g4c8": {
+  "id": "ball-38-0",
+  "round": "form",
+  "form": "short",
+  "g": 3,
+  "seed": 1007,
+  "file": "ball-38-0-short-g3-1007.wav"
+ },
+ "g4c9": {
+  "id": "ball-38-0",
+  "round": "form",
+  "form": "short",
+  "g": 3,
+  "seed": 2007,
+  "file": "ball-38-0-short-g3-2007.wav"
+ },
+ "g4c10": {
+  "id": "ball-38-0",
+  "round": "form",
+  "form": "nothing",
+  "g": 1,
+  "seed": 2007,
+  "file": "ball-38-0-nothing-g1-2007.wav"
+ },
+ "g4c11": {
+  "id": "ball-38-0",
+  "round": "form",
+  "form": "nothing",
+  "g": 1,
+  "seed": 1007,
+  "file": "ball-38-0-nothing-g1-1007.wav"
+ },
+ "g5c0": {
+  "id": "walk-7-1",
+  "round": "form",
+  "form": "short",
+  "g": 3,
+  "seed": 1007,
+  "file": "walk-7-1-short-g3-1007.wav"
+ },
+ "g5c1": {
+  "id": "walk-7-1",
+  "round": "form",
+  "form": "voice",
+  "g": 3,
+  "seed": 1007,
+  "file": "walk-7-1-voice-g3-1007.wav"
+ },
+ "g5c2": {
+  "id": "walk-7-1",
+  "round": "form",
+  "form": "sentence",
+  "g": 3,
+  "seed": 2007,
+  "file": "walk-7-1-sentence-g3-2007.wav"
+ },
+ "g5c3": {
+  "id": "walk-7-1",
+  "round": "form",
+  "form": "scene",
+  "g": 3,
+  "seed": 1007,
+  "file": "walk-7-1-scene-g3-1007.wav"
+ },
+ "g5c4": {
+  "id": "walk-7-1",
+  "round": "form",
+  "form": "asif",
+  "g": 3,
+  "seed": 2007,
+  "file": "walk-7-1-asif-g3-2007.wav"
+ },
+ "g5c5": {
+  "id": "walk-7-1",
+  "round": "form",
+  "form": "scene",
+  "g": 3,
+  "seed": 2007,
+  "file": "walk-7-1-scene-g3-2007.wav"
+ },
+ "g5c6": {
+  "id": "walk-7-1",
+  "round": "form",
+  "form": "short",
+  "g": 3,
+  "seed": 2007,
+  "file": "walk-7-1-short-g3-2007.wav"
+ },
+ "g5c7": {
+  "id": "walk-7-1",
+  "round": "form",
+  "form": "voice",
+  "g": 3,
+  "seed": 2007,
+  "file": "walk-7-1-voice-g3-2007.wav"
+ },
+ "g5c8": {
+  "id": "walk-7-1",
+  "round": "form",
+  "form": "sentence",
+  "g": 3,
+  "seed": 1007,
+  "file": "walk-7-1-sentence-g3-1007.wav"
+ },
+ "g5c9": {
+  "id": "walk-7-1",
+  "round": "form",
+  "form": "nothing",
+  "g": 1,
+  "seed": 1007,
+  "file": "walk-7-1-nothing-g1-1007.wav"
+ },
+ "g5c10": {
+  "id": "walk-7-1",
+  "round": "form",
+  "form": "nothing",
+  "g": 1,
+  "seed": 2007,
+  "file": "walk-7-1-nothing-g1-2007.wav"
+ },
+ "g5c11": {
+  "id": "walk-7-1",
+  "round": "form",
+  "form": "asif",
+  "g": 3,
+  "seed": 1007,
+  "file": "walk-7-1-asif-g3-1007.wav"
+ },
+ "g6c0": {
+  "id": "forbid-54-2",
+  "round": "form",
+  "form": "scene",
+  "g": 3,
+  "seed": 1007,
+  "file": "forbid-54-2-scene-g3-1007.wav"
+ },
+ "g6c1": {
+  "id": "forbid-54-2",
+  "round": "form",
+  "form": "short",
+  "g": 3,
+  "seed": 2007,
+  "file": "forbid-54-2-short-g3-2007.wav"
+ },
+ "g6c2": {
+  "id": "forbid-54-2",
+  "round": "form",
+  "form": "sentence",
+  "g": 3,
+  "seed": 1007,
+  "file": "forbid-54-2-sentence-g3-1007.wav"
+ },
+ "g6c3": {
+  "id": "forbid-54-2",
+  "round": "form",
+  "form": "scene",
+  "g": 3,
+  "seed": 2007,
+  "file": "forbid-54-2-scene-g3-2007.wav"
+ },
+ "g6c4": {
+  "id": "forbid-54-2",
+  "round": "form",
+  "form": "asif",
+  "g": 3,
+  "seed": 2007,
+  "file": "forbid-54-2-asif-g3-2007.wav"
+ },
+ "g6c5": {
+  "id": "forbid-54-2",
+  "round": "form",
+  "form": "short",
+  "g": 3,
+  "seed": 1007,
+  "file": "forbid-54-2-short-g3-1007.wav"
+ },
+ "g6c6": {
+  "id": "forbid-54-2",
+  "round": "form",
+  "form": "voice",
+  "g": 3,
+  "seed": 2007,
+  "file": "forbid-54-2-voice-g3-2007.wav"
+ },
+ "g6c7": {
+  "id": "forbid-54-2",
+  "round": "form",
+  "form": "nothing",
+  "g": 1,
+  "seed": 1007,
+  "file": "forbid-54-2-nothing-g1-1007.wav"
+ },
+ "g6c8": {
+  "id": "forbid-54-2",
+  "round": "form",
+  "form": "sentence",
+  "g": 3,
+  "seed": 2007,
+  "file": "forbid-54-2-sentence-g3-2007.wav"
+ },
+ "g6c9": {
+  "id": "forbid-54-2",
+  "round": "form",
+  "form": "nothing",
+  "g": 1,
+  "seed": 2007,
+  "file": "forbid-54-2-nothing-g1-2007.wav"
+ },
+ "g6c10": {
+  "id": "forbid-54-2",
+  "round": "form",
+  "form": "asif",
+  "g": 3,
+  "seed": 1007,
+  "file": "forbid-54-2-asif-g3-1007.wav"
+ },
+ "g6c11": {
+  "id": "forbid-54-2",
+  "round": "form",
+  "form": "voice",
+  "g": 3,
+  "seed": 1007,
+  "file": "forbid-54-2-voice-g3-1007.wav"
+ },
+ "g7c0": {
+  "id": "forbid-57-0",
+  "round": "form",
+  "form": "short",
+  "g": 3,
+  "seed": 2007,
+  "file": "forbid-57-0-short-g3-2007.wav"
+ },
+ "g7c1": {
+  "id": "forbid-57-0",
+  "round": "form",
+  "form": "short",
+  "g": 3,
+  "seed": 1007,
+  "file": "forbid-57-0-short-g3-1007.wav"
+ },
+ "g7c2": {
+  "id": "forbid-57-0",
+  "round": "form",
+  "form": "nothing",
+  "g": 1,
+  "seed": 2007,
+  "file": "forbid-57-0-nothing-g1-2007.wav"
+ },
+ "g7c3": {
+  "id": "forbid-57-0",
+  "round": "form",
+  "form": "scene",
+  "g": 3,
+  "seed": 1007,
+  "file": "forbid-57-0-scene-g3-1007.wav"
+ },
+ "g7c4": {
+  "id": "forbid-57-0",
+  "round": "form",
+  "form": "voice",
+  "g": 3,
+  "seed": 1007,
+  "file": "forbid-57-0-voice-g3-1007.wav"
+ },
+ "g7c5": {
+  "id": "forbid-57-0",
+  "round": "form",
+  "form": "voice",
+  "g": 3,
+  "seed": 2007,
+  "file": "forbid-57-0-voice-g3-2007.wav"
+ },
+ "g7c6": {
+  "id": "forbid-57-0",
+  "round": "form",
+  "form": "asif",
+  "g": 3,
+  "seed": 2007,
+  "file": "forbid-57-0-asif-g3-2007.wav"
+ },
+ "g7c7": {
+  "id": "forbid-57-0",
+  "round": "form",
+  "form": "asif",
+  "g": 3,
+  "seed": 1007,
+  "file": "forbid-57-0-asif-g3-1007.wav"
+ },
+ "g7c8": {
+  "id": "forbid-57-0",
+  "round": "form",
+  "form": "scene",
+  "g": 3,
+  "seed": 2007,
+  "file": "forbid-57-0-scene-g3-2007.wav"
+ },
+ "g7c9": {
+  "id": "forbid-57-0",
+  "round": "form",
+  "form": "sentence",
+  "g": 3,
+  "seed": 2007,
+  "file": "forbid-57-0-sentence-g3-2007.wav"
+ },
+ "g7c10": {
+  "id": "forbid-57-0",
+  "round": "form",
+  "form": "nothing",
+  "g": 1,
+  "seed": 1007,
+  "file": "forbid-57-0-nothing-g1-1007.wav"
+ },
+ "g7c11": {
+  "id": "forbid-57-0",
+  "round": "form",
+  "form": "sentence",
+  "g": 3,
+  "seed": 1007,
+  "file": "forbid-57-0-sentence-g3-1007.wav"
+ },
+ "g8c0": {
+  "id": "cradle-92-0",
+  "round": "form",
+  "form": "nothing",
+  "g": 1,
+  "seed": 2007,
+  "file": "cradle-92-0-nothing-g1-2007.wav"
+ },
+ "g8c1": {
+  "id": "cradle-92-0",
+  "round": "form",
+  "form": "scene",
+  "g": 3,
+  "seed": 1007,
+  "file": "cradle-92-0-scene-g3-1007.wav"
+ },
+ "g8c2": {
+  "id": "cradle-92-0",
+  "round": "form",
+  "form": "sentence",
+  "g": 3,
+  "seed": 2007,
+  "file": "cradle-92-0-sentence-g3-2007.wav"
+ },
+ "g8c3": {
+  "id": "cradle-92-0",
+  "round": "form",
+  "form": "asif",
+  "g": 3,
+  "seed": 2007,
+  "file": "cradle-92-0-asif-g3-2007.wav"
+ },
+ "g8c4": {
+  "id": "cradle-92-0",
+  "round": "form",
+  "form": "nothing",
+  "g": 1,
+  "seed": 1007,
+  "file": "cradle-92-0-nothing-g1-1007.wav"
+ },
+ "g8c5": {
+  "id": "cradle-92-0",
+  "round": "form",
+  "form": "voice",
+  "g": 3,
+  "seed": 1007,
+  "file": "cradle-92-0-voice-g3-1007.wav"
+ },
+ "g8c6": {
+  "id": "cradle-92-0",
+  "round": "form",
+  "form": "voice",
+  "g": 3,
+  "seed": 2007,
+  "file": "cradle-92-0-voice-g3-2007.wav"
+ },
+ "g8c7": {
+  "id": "cradle-92-0",
+  "round": "form",
+  "form": "sentence",
+  "g": 3,
+  "seed": 1007,
+  "file": "cradle-92-0-sentence-g3-1007.wav"
+ },
+ "g8c8": {
+  "id": "cradle-92-0",
+  "round": "form",
+  "form": "scene",
+  "g": 3,
+  "seed": 2007,
+  "file": "cradle-92-0-scene-g3-2007.wav"
+ },
+ "g8c9": {
+  "id": "cradle-92-0",
+  "round": "form",
+  "form": "asif",
+  "g": 3,
+  "seed": 1007,
+  "file": "cradle-92-0-asif-g3-1007.wav"
+ },
+ "g8c10": {
+  "id": "cradle-92-0",
+  "round": "form",
+  "form": "short",
+  "g": 3,
+  "seed": 2007,
+  "file": "cradle-92-0-short-g3-2007.wav"
+ },
+ "g8c11": {
+  "id": "cradle-92-0",
+  "round": "form",
+  "form": "short",
+  "g": 3,
+  "seed": 1007,
+  "file": "cradle-92-0-short-g3-1007.wav"
+ },
+ "g9c0": {
+  "id": "cradle-108-2",
+  "round": "form",
+  "form": "sentence",
+  "g": 3,
+  "seed": 2007,
+  "file": "cradle-108-2-sentence-g3-2007.wav"
+ },
+ "g9c1": {
+  "id": "cradle-108-2",
+  "round": "form",
+  "form": "nothing",
+  "g": 1,
+  "seed": 2007,
+  "file": "cradle-108-2-nothing-g1-2007.wav"
+ },
+ "g9c2": {
+  "id": "cradle-108-2",
+  "round": "form",
+  "form": "short",
+  "g": 3,
+  "seed": 1007,
+  "file": "cradle-108-2-short-g3-1007.wav"
+ },
+ "g9c3": {
+  "id": "cradle-108-2",
+  "round": "form",
+  "form": "scene",
+  "g": 3,
+  "seed": 1007,
+  "file": "cradle-108-2-scene-g3-1007.wav"
+ },
+ "g9c4": {
+  "id": "cradle-108-2",
+  "round": "form",
+  "form": "voice",
+  "g": 3,
+  "seed": 1007,
+  "file": "cradle-108-2-voice-g3-1007.wav"
+ },
+ "g9c5": {
+  "id": "cradle-108-2",
+  "round": "form",
+  "form": "sentence",
+  "g": 3,
+  "seed": 1007,
+  "file": "cradle-108-2-sentence-g3-1007.wav"
+ },
+ "g9c6": {
+  "id": "cradle-108-2",
+  "round": "form",
+  "form": "asif",
+  "g": 3,
+  "seed": 2007,
+  "file": "cradle-108-2-asif-g3-2007.wav"
+ },
+ "g9c7": {
+  "id": "cradle-108-2",
+  "round": "form",
+  "form": "scene",
+  "g": 3,
+  "seed": 2007,
+  "file": "cradle-108-2-scene-g3-2007.wav"
+ },
+ "g9c8": {
+  "id": "cradle-108-2",
+  "round": "form",
+  "form": "nothing",
+  "g": 1,
+  "seed": 1007,
+  "file": "cradle-108-2-nothing-g1-1007.wav"
+ },
+ "g9c9": {
+  "id": "cradle-108-2",
+  "round": "form",
+  "form": "short",
+  "g": 3,
+  "seed": 2007,
+  "file": "cradle-108-2-short-g3-2007.wav"
+ },
+ "g9c10": {
+  "id": "cradle-108-2",
+  "round": "form",
+  "form": "asif",
+  "g": 3,
+  "seed": 1007,
+  "file": "cradle-108-2-asif-g3-1007.wav"
+ },
+ "g9c11": {
+  "id": "cradle-108-2",
+  "round": "form",
+  "form": "voice",
+  "g": 3,
+  "seed": 2007,
+  "file": "cradle-108-2-voice-g3-2007.wav"
+ }
+}

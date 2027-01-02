@@ -15,3 +15,9 @@ Throwaway, never merged. Branched from `prototype/voice-direction-set` (#733), w
 | `guidance` | the ten emotional lines, three longer forms, guidance 2, 2.5 and 4 | 180 |
 
 Seeds 1007 and 2007 throughout.
+
+## Ratings
+
+`answers-form.json` (round 1), `answers-guidance.json` (round 2, which also has the plain sentence at guidance 4) and `answers-special.json` (round 3) are the owner's blind ratings. `f`: 0 no, 1 a little, 2 mostly, 3 fully. `q`: 0 natural, 1 odd, 2 spoils the line. `x`: cut off. `p…f`: one person? 0 yes, 1 mostly, 2 no.
+
+`score.mjs <round> <answers>` unblinds them, and `stats.mjs` compares the forms. They read the keys from `out/`; copies are in `keys/`. The conclusions are in #735.
