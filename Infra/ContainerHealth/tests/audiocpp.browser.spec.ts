@@ -4,20 +4,20 @@ import { buildWav } from "./fixtures/wav-fixture";
 const FIXTURE_WAV_BYTES = 44 + 24_000;
 const REFERENCE_BYTES = Buffer.from(buildWav({ samples: 32 }));
 
-interface ModelCase {
+interface TaskCase {
   readonly id: string;
   readonly fields: readonly string[];
   readonly hidden: readonly string[];
 }
 
-const MODELS: readonly ModelCase[] = [
-  { id: "breeze-q8", fields: ["Reference audio", "Reference transcript", "Instruction"], hidden: ["Design prompt"] },
-  { id: "breeze-design", fields: ["Design prompt"], hidden: ["Reference audio", "Reference transcript", "Instruction"] }
+const TASKS: readonly TaskCase[] = [
+  { id: "clone", fields: ["Reference audio", "Reference transcript", "Instruction"], hidden: ["Design prompt"] },
+  { id: "design", fields: ["Design prompt"], hidden: ["Reference audio", "Reference transcript", "Instruction"] }
 ];
 
 interface TtsEvents { readonly requests: ReadonlyArray<{ readonly service: string; readonly body: string }>; readonly loaded: string }
 
-async function reset(request: APIRequestContext, loaded = "breeze-q8"): Promise<void> {
+async function reset(request: APIRequestContext, loaded = "breeze"): Promise<void> {
   await request.post(`/proxy/llama/tts-events?reset=1&loaded=${loaded}`);
 }
 
@@ -31,9 +31,9 @@ async function open(page: Page): Promise<void> {
   await expect(page.getByText("2 models prepared.")).toBeVisible();
 }
 
-/** Fills whatever the selected model takes, then runs. */
-async function generate(page: Page, model: string, text: string): Promise<void> {
-  await page.getByRole("combobox", { name: "Model" }).selectOption(model);
+/** Fills whatever the selected task takes, then runs. */
+async function generate(page: Page, task: string, text: string): Promise<void> {
+  await page.getByRole("combobox", { name: "Task" }).selectOption(task);
   await page.getByLabel("Text to speak").fill(text);
   if (await page.locator("#field-reference_audio").isVisible()) {
     await page.setInputFiles("#field-reference_audio", { name: "reference.wav", mimeType: "audio/wav", buffer: REFERENCE_BYTES });
@@ -78,32 +78,32 @@ test.beforeEach(async ({ page, request }) => {
 
 test("the overview card and detail readiness name the loaded model", async ({ page }) => {
   await page.goto("/");
-  await expect(page.locator('[data-service-card="audiocpp"] [data-message]')).toHaveText("Validated response received. Loaded model: breeze-q8.");
+  await expect(page.locator('[data-service-card="audiocpp"] [data-message]')).toHaveText("Validated response received. Loaded model: breeze.");
   await page.goto("/detail.html?service=audiocpp");
-  await expect(page.locator("[data-detail-message]")).toHaveText("Validated response received. Loaded model: breeze-q8.");
+  await expect(page.locator("[data-detail-message]")).toHaveText("Validated response received. Loaded model: breeze.");
 });
 
-test("the model select is prepared from audio.cpp, defaults to the loaded model, and shows only that model's fields", async ({ page }) => {
+test("the model select is prepared from audio.cpp, and only the selected task's fields show", async ({ page }) => {
   await open(page);
   const select = page.getByRole("combobox", { name: "Model" });
-  await expect(select).toHaveValue("breeze-q8");
+  await expect(select).toHaveValue("breeze");
   await expect(select.locator("option")).toHaveText([
-    "breeze-q8 — Loaded · Breeze paragraph TTS", "breeze-design — Not loaded · Breeze voice design"
+    "breeze — Loaded · Breeze speech and voice design", "other-model — Unknown to the dashboard"
   ]);
-  for (const model of MODELS) {
-    await select.selectOption(model.id);
-    for (const label of model.fields) await expect(page.getByLabel(label), `${model.id} shows ${label}`).toBeVisible();
-    for (const label of model.hidden) await expect(page.getByLabel(label), `${model.id} hides ${label}`).toBeHidden();
+  for (const task of TASKS) {
+    await page.getByRole("combobox", { name: "Task" }).selectOption(task.id);
+    for (const label of task.fields) await expect(page.getByLabel(label), `${task.id} shows ${label}`).toBeVisible();
+    for (const label of task.hidden) await expect(page.getByLabel(label), `${task.id} hides ${label}`).toBeHidden();
   }
   await page.getByText("Advanced", { exact: true }).click();
   await expect(page.getByLabel("Seed")).toBeVisible();
 });
 
-for (const model of MODELS) {
-  test(`${model.id} generates playable, downloadable WAV through the real proxy`, async ({ page, request }) => {
+for (const task of TASKS) {
+  test(`${task.id} generates playable, downloadable WAV through the real proxy`, async ({ page, request }) => {
     await observeResources(page);
     await open(page);
-    await generate(page, model.id, "Speak this line for the operator.");
+    await generate(page, task.id, "Speak this line for the operator.");
     await expect(page.locator('[data-run-entry][data-outcome="succeeded"]')).toBeVisible();
 
     const player = page.locator("[data-audio-player]").first();
@@ -117,19 +117,20 @@ for (const model of MODELS) {
     const sent = (await events(request)).requests.at(-1)!;
     expect(sent.service).toBe("audiocpp");
     const body = JSON.parse(sent.body) as { model: string; input: string; voice_ref?: { data: string }; options: Record<string, string> };
-    expect(body.model).toBe(model.id);
+    expect(body.model).toBe("breeze");
     expect(body.input).toBe("Speak this line for the operator.");
     expect(body.options.seed).toMatch(/^\d+$/u);
-    expect(body.voice_ref?.data === undefined ? undefined : Buffer.from(body.voice_ref.data, "base64")).toEqual(model.fields.includes("Reference audio") ? REFERENCE_BYTES : undefined);
-    // After the run the model list is prepared again, so the select reports the newly resident model.
-    await expect(page.getByRole("combobox", { name: "Model" }).locator(`option[value="${model.id}"]`)).toHaveText(/ — Loaded · /u);
+    expect(body.voice_ref?.data === undefined ? undefined : Buffer.from(body.voice_ref.data, "base64")).toEqual(task.fields.includes("Reference audio") ? REFERENCE_BYTES : undefined);
+    // After the run the model list is prepared again, so the select still reports the resident model.
+    await expect(page.getByRole("combobox", { name: "Model" }).locator(`option[value="breeze"]`)).toHaveText(/ — Loaded · /u);
   });
 }
 
 test("a model switch is announced while it runs, and cancelling aborts the request", async ({ page, request }) => {
+  await reset(request, "other-model");
   await open(page);
-  await generate(page, "breeze-design", "fixture-slow");
-  await expect(page.locator("[data-run-progress]")).toContainText("Switching audio.cpp to breeze-design and generating; the first request after a switch takes 9–31 s.");
+  await generate(page, "design", "fixture-slow");
+  await expect(page.locator("[data-run-progress]")).toContainText("Switching audio.cpp to breeze and generating; the first request after a switch takes 9–31 s.");
   await expect(page.getByRole("button", { name: "Cancel run" })).toBeFocused();
   await page.getByRole("button", { name: "Cancel run" }).click();
   await expect(page.locator("[data-run-entry]").first()).toContainText("Cancelled by you.");
@@ -138,7 +139,7 @@ test("a model switch is announced while it runs, and cancelling aborts the reque
 
 test("a busy audio.cpp ends the run as Busy, with no audio and no failure styling", async ({ page }) => {
   await open(page);
-  await generate(page, "breeze-design", "fixture-busy");
+  await generate(page, "design", "fixture-busy");
   const entry = page.locator("[data-run-entry]").first();
   await expect(entry).toHaveAttribute("data-outcome", "busy");
   await expect(entry.getByRole("heading", { name: "Busy" })).toBeVisible();
@@ -147,9 +148,9 @@ test("a busy audio.cpp ends the run as Busy, with no audio and no failure stylin
   await expect(page.locator("[data-run-progress]")).toHaveText("Busy.");
 });
 
-test("required inputs block the run inline for the selected model", async ({ page }) => {
+test("required inputs block the run inline for the selected task", async ({ page }) => {
   await open(page);
-  await page.getByRole("combobox", { name: "Model" }).selectOption("breeze-q8");
+  await page.getByRole("combobox", { name: "Task" }).selectOption("clone");
   await page.getByRole("button", { name: "Generate speech" }).click();
   await expect(page.getByText("Enter text to speak.")).toBeVisible();
   await expect(page.getByText("Choose a reference audio file.")).toBeVisible();
@@ -168,7 +169,7 @@ test("service, media, and WAV failures never fabricate an audio result", async (
     ["fixture-truncated-wav", "Protocol failure"]
   ] as const) {
     const before = await page.locator("[data-run-entry]").count();
-    await generate(page, "breeze-design", marker);
+    await generate(page, "design", marker);
     await expect(page.locator("[data-run-entry]")).toHaveCount(before + 1);
     await expect(page.locator("[data-run-entry]").first()).toContainText(expected);
     await expect(page.locator("[data-run-entry]").first().locator("[data-audio-player]")).toHaveCount(0);
@@ -192,7 +193,7 @@ test("only one result plays, a sixth run protects active playback, and every URL
   await observeResources(page);
   await open(page);
   for (let index = 1; index <= 5; index += 1) {
-    await generate(page, "breeze-design", `run ${index}`);
+    await generate(page, "design", `run ${index}`);
     await expect(page.locator('[data-run-entry][data-outcome="succeeded"]')).toHaveCount(index);
   }
   const players = page.locator("[data-audio-player]");
@@ -207,7 +208,7 @@ test("only one result plays, a sixth run protects active playback, and every URL
   expect(await page.evaluate(() => [...document.querySelectorAll<HTMLAudioElement>("[data-audio-player]")].filter((audio) => !audio.paused).length)).toBe(1);
 
   const protectedSource = await oldest.getAttribute("src");
-  await generate(page, "breeze-design", "run 6");
+  await generate(page, "design", "run 6");
   // The count is already five before this run lands, so wait for its own entry first.
   await expect(page.locator("[data-run-entry]").first()).toContainText("run 6");
   await expect(page.locator('[data-run-entry][data-outcome="succeeded"]')).toHaveCount(5);
@@ -237,7 +238,7 @@ test("a paused result becomes evictable again", async ({ page }) => {
   await observeResources(page);
   await open(page);
   for (let index = 1; index <= 5; index += 1) {
-    await generate(page, "breeze-design", `entry ${index}`);
+    await generate(page, "design", `entry ${index}`);
     await expect(page.locator('[data-run-entry][data-outcome="succeeded"]')).toHaveCount(index);
   }
   const oldest = page.locator("[data-audio-player]").last();
@@ -247,7 +248,7 @@ test("a paused result becomes evictable again", async ({ page }) => {
   await oldest.evaluate((audio: HTMLAudioElement) => audio.pause());
   await expect.poll(async () => await oldest.evaluate((audio: HTMLAudioElement) => audio.paused)).toBe(true);
 
-  await generate(page, "breeze-design", "entry 6");
+  await generate(page, "design", "entry 6");
   await expect(page.locator("[data-run-entry]").first()).toContainText("entry 6");
   await expect(page.locator('[data-run-entry][data-outcome="succeeded"]')).toHaveCount(5);
   await expect(page.locator(`[data-audio-player][src="${oldestSource}"]`)).toHaveCount(0);

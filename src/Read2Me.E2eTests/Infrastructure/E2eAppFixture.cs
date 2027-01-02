@@ -193,7 +193,7 @@ public sealed class E2eAppFixture : IAsyncLifetime
     public Task<Guid> SeedEditableVoiceAsync(string folderName, Guid characterId, string voiceName = "Alice Voice") =>
         WorkspaceSeeder.SeedEditableVoiceAsync(Services, WorkspaceDir, folderName, characterId, voiceName);
 
-    public Task SeedNarratorVoiceAsync(string folderName, string? transcript = null) =>
+    public Task SeedNarratorVoiceAsync(string folderName, string? transcript = WorkspaceSeeder.VoiceTranscript) =>
         WorkspaceSeeder.SeedNarratorVoiceAsync(Services, WorkspaceDir, folderName, transcript);
 
     /// <summary>

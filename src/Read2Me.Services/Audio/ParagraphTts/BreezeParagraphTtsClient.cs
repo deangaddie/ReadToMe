@@ -7,8 +7,9 @@ using Read2Me.Services.Audio.VoiceDesign.Settings;
 namespace Read2Me.Services.Audio.ParagraphTts
 {
     /// <summary>
-    /// Paragraph TTS client for Breeze TTS 2 voice cloning on audio.cpp (task <c>clon</c>). The
-    /// item's VoiceInstructions pass through verbatim as <c>options.instruction</c>, with the
+    /// Paragraph TTS client for Breeze TTS 2 voice cloning on audio.cpp: reference audio and its
+    /// transcript, without which it throws <see cref="MissingReferenceTranscriptException"/> and sends nothing. The
+    /// item's VoiceInstructions pass through verbatim as <c>options.instruct</c>, with the
     /// instructed guidance scale; an item without them omits the instruction — audio.cpp then uses
     /// its neutral default — and takes the cheaper plain scale.
     /// </summary>
@@ -23,6 +24,9 @@ namespace Read2Me.Services.Audio.ParagraphTts
             string? referenceTranscript = null,
             CancellationToken ct = default)
         {
+            if (string.IsNullOrWhiteSpace(referenceTranscript))
+                throw new MissingReferenceTranscriptException();
+
             var cfg = VoiceDesignSettingsMerge.Merge<BreezeParagraphTtsSettings>(
                 settings.SettingsJson, settingsOverrideJson);
 
@@ -36,7 +40,7 @@ namespace Read2Me.Services.Audio.ParagraphTts
                 ["seed"] = AudioCppSeed.For(cfg.Seed),
             };
             if (instructed)
-                options["instruction"] = voiceInstructions!;
+                options["instruct"] = voiceInstructions!;
 
             var voiceRef = new MemoryStream();
             await referenceAudioStream.CopyToAsync(voiceRef, ct);

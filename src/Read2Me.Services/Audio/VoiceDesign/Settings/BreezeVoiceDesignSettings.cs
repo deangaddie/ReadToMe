@@ -9,9 +9,9 @@ namespace Read2Me.Services.Audio.VoiceDesign.Settings
         [JsonPropertyName("baseUrl")]
         public string BaseUrl { get; init; } = string.Empty;
 
-        /// <summary>The audio.cpp <c>server.json</c> model entry the request names (task <c>tts</c>).</summary>
+        /// <summary>The audio.cpp <c>server.json</c> model entry the request names: the one paragraph TTS uses.</summary>
         [JsonPropertyName("modelId")]
-        public string ModelId { get; init; } = "breeze-design";
+        public string ModelId { get; init; } = "breeze";
 
         /// <summary>guidance_scale — how hard the render follows the design prompt.</summary>
         [JsonPropertyName("guidanceScale")]

@@ -21,6 +21,9 @@ namespace Read2Me.E2eTests.Infrastructure;
 /// </summary>
 public static class WorkspaceSeeder
 {
+    /// <summary>The transcript a seeded voice has unless a test gives another.</summary>
+    public const string VoiceTranscript = "It is a truth universally acknowledged.";
+
     public static async Task SeedServiceConfigsAsync(IServiceProvider services)
     {
         using var scope = services.CreateScope();
@@ -229,6 +232,7 @@ public static class WorkspaceSeeder
             Name = voiceName,
             Source = VoiceSource.Uploaded,
             AudioFileName = relativePath,
+            Transcript = VoiceTranscript,
             CreatedUtc = DateTime.UtcNow,
         });
         db.VoiceRules.Add(new VoiceRule
@@ -281,10 +285,10 @@ public static class WorkspaceSeeder
     /// <summary>
     /// Gives the built-in Narrator character a cloned voice with on-disk reference audio
     /// and the default VoiceRule, so narration items resolve a voice and can be synthesised.
-    /// A <paramref name="transcript"/> is the reference audio's, sent with it when a provider clones from both.
+    /// A <paramref name="transcript"/> is the reference audio's, sent with it: Breeze can't clone without one.
     /// </summary>
     public static async Task SeedNarratorVoiceAsync(
-        IServiceProvider services, string workspaceDir, string folderName, string? transcript = null)
+        IServiceProvider services, string workspaceDir, string folderName, string? transcript = VoiceTranscript)
     {
         var folderPath = Path.Combine(workspaceDir, folderName);
         var voicesDir = Path.Combine(folderPath, "voices");

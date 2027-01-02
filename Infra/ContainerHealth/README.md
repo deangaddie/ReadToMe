@@ -11,9 +11,9 @@ Docker control surface.
 
 `audiocpp` is one service that serves Breeze for speech and voice design (ADR 0010, ADR 0021). Its card
 names the loaded model, and its workbench has a **Model** select prepared from
-`GET /v1/models`, which is cross-checked against the two default ids of
-`Infra/audiocpp/server.json`. The form shows only the fields the selected model takes, and
-each request uses that model's shape from [Infra/README.md](../README.md), "audio.cpp
+`GET /v1/models`, which is cross-checked against the default id of
+`Infra/audiocpp/server.json`. A **Task** select picks cloning or voice design, since one model
+does both. The form shows only the fields the task takes, and each request uses its shape from [Infra/README.md](../README.md), "audio.cpp
 (TTS)", with the app's default knobs fixed and listed in the input summary. Running a model
 that is not loaded shows a model-switch phase (9–31 s). A 503 `server_busy` ends the run
 as **Busy**, a neutral outcome rather than a failure, and there is no automatic retry.

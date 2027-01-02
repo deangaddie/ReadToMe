@@ -54,14 +54,14 @@ namespace Read2Me.Tests.App.SetupCheck
                 {
                     Name = "Breeze",
                     Type = ParagraphTtsServiceType.Breeze,
-                    SettingsJson = $$"""{"baseUrl":"{{AudioCpp}}","modelId":"breeze-q8"}""",
+                    SettingsJson = $$"""{"baseUrl":"{{AudioCpp}}","modelId":"breeze"}""",
                 });
             await new VoiceDesignSettingsService(Factory, NullLogger<VoiceDesignSettingsService>.Instance).CreateConfigAsync(
                 new VoiceDesignServiceConfig
                 {
                     Name = "Breeze design",
                     Type = VoiceDesignServiceType.Breeze,
-                    SettingsJson = $$"""{"baseUrl":"{{AudioCpp}}","modelId":"breeze-design"}""",
+                    SettingsJson = $$"""{"baseUrl":"{{AudioCpp}}","modelId":"breeze"}""",
                 });
             await AddWhisperAsync();
             await new SemanticSimilaritySettingsService(Factory, NullLogger<SemanticSimilaritySettingsService>.Instance).CreateConfigAsync(

@@ -11,7 +11,7 @@ namespace Read2Me.Services.Audio.ParagraphTts.Settings
 
         /// <summary>The audio.cpp <c>server.json</c> model entry the request names.</summary>
         [JsonPropertyName("modelId")]
-        public string ModelId { get; init; } = "breeze-q8";
+        public string ModelId { get; init; } = "breeze";
 
         /// <summary>guidance_scale for an item with VoiceInstructions — high enough to obey them.</summary>
         [JsonPropertyName("instructedGuidanceScale")]

@@ -102,7 +102,7 @@ namespace Read2Me.Tests.Services.Audio
         [Fact]
         public async Task TtsBusy_IsBusy_AndTheQueueRetriesAfterABackoff()
         {
-            var ex = new TtsBusyException("http://localhost:8004", "breeze-q8");
+            var ex = new TtsBusyException("http://localhost:8004", "breeze");
             var sut = PipelineWhoseTtsThrows(ex);
 
             var result = await sut.RunAsync(Request(), CancellationToken.None);

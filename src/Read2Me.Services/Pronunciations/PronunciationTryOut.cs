@@ -105,9 +105,18 @@ public sealed class PronunciationTryOut(
             voice.AudioFileName.Replace('/', Path.DirectorySeparatorChar));
 
         await using var refAudio = fs.OpenRead(refAudioPath);
-        await using var wav = await ttsResolver.Resolve(config.Type).GenerateAsync(
-            AudioItemPipeline.ReplaceTrailingComma(spoken), item.VoiceInstructions, refAudio, config,
-            voice.TtsSettingsOverrideJson, referenceTranscript, ct);
+        Stream speech;
+        try
+        {
+            speech = await ttsResolver.Resolve(config.Type).GenerateAsync(
+                AudioItemPipeline.ReplaceTrailingComma(spoken), item.VoiceInstructions, refAudio, config,
+                voice.TtsSettingsOverrideJson, referenceTranscript, ct);
+        }
+        catch (MissingReferenceTranscriptException missing)
+        {
+            return new TryOutResult.Refused(TryOutRefusal.CannotSpeak, missing.Message);
+        }
+        await using var wav = speech;
 
         // Normalised to sound as a take would; the raw output still plays when ffmpeg can't run.
         var raw = new MemoryStream();

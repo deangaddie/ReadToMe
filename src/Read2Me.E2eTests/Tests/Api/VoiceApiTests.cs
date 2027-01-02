@@ -62,7 +62,7 @@ public class VoiceApiTests(E2eAppFixture app) : IClassFixture<E2eAppFixture>
         // The seeded Breeze config is the one that designed; the body it sends is its client tests.
         JsonObject body;
         lock (app.FakeAi.AudioCppSpeechBodies) body = app.FakeAi.AudioCppSpeechBodies[^1];
-        Assert.Equal("breeze-design", body["model"]!.GetValue<string>());
+        Assert.Equal("breeze", body["model"]!.GetValue<string>());
     }
 
     /// <summary>
@@ -84,7 +84,7 @@ public class VoiceApiTests(E2eAppFixture app) : IClassFixture<E2eAppFixture>
         // The endpoint hands the sent prompt to the design, not the stored one.
         JsonObject body;
         lock (app.FakeAi.AudioCppSpeechBodies) body = Assert.Single(app.FakeAi.AudioCppSpeechBodies);
-        Assert.Equal("A gravelly old voice.", body["options"]!["instruction"]!.GetValue<string>());
+        Assert.Equal("A gravelly old voice.", body["options"]!["instruct"]!.GetValue<string>());
 
         var voice = JsonElement.Parse(await Http.GetStringAsync(
             $"{app.BaseUrl}/api/projects/{folder}/voices/{voiceId}"));

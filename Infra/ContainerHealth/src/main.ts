@@ -406,15 +406,15 @@ function renderWarnings(): void {
 }
 
 /**
- * Shows only the fields the selected model takes. A hidden control is also disabled, so it stays out of
+ * Shows only the fields the selected task takes. A hidden control is also disabled, so it stays out of
  * the tab order and the accessibility tree; its value is kept in case the operator switches back.
  */
 function applyFieldVisibility(): void {
-  if (functionalAdapter === undefined || !functionalAdapter.fields.some(({ models }) => models !== undefined)) return;
-  const model = document.querySelector<HTMLSelectElement>("#field-model")?.value;
+  if (functionalAdapter === undefined || !functionalAdapter.fields.some(({ tasks }) => tasks !== undefined)) return;
+  const task = document.querySelector<HTMLSelectElement>("#field-task")?.value;
   for (const field of functionalAdapter.fields) {
-    if (field.models === undefined) continue;
-    const shown = model !== undefined && field.models.includes(model);
+    if (field.tasks === undefined) continue;
+    const shown = task !== undefined && field.tasks.includes(task);
     element<HTMLElement>(`[data-field="${field.key}"]`).hidden = !shown;
     element<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>(`#field-${field.key}`).disabled = !shown;
   }
@@ -505,6 +505,7 @@ if (functionalAdapter !== undefined) {
   renderRun(runController.snapshot);
   const form = element<HTMLFormElement>("[data-run-form]");
   const action = element<HTMLButtonElement>("[data-run-action]");
+  form.addEventListener("change", applyFieldVisibility);
   form.addEventListener("change", renderWarnings);
   form.addEventListener("input", renderWarnings);
   form.addEventListener("submit", (event) => {
@@ -527,7 +528,6 @@ if (functionalAdapter !== undefined) {
   if (llamaPreparation !== undefined) {
     element<HTMLSelectElement>("#field-model").addEventListener("change", (event) => {
       llamaPreparation.select((event.currentTarget as HTMLSelectElement).value);
-      applyFieldVisibility();
     });
     element<HTMLButtonElement>("[data-model-preparation-retry]").addEventListener("click", () => { void refreshLlamaPreparation(); });
     void refreshLlamaPreparation();

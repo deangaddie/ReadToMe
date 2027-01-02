@@ -1,0 +1,3 @@
+{
+  "breeze": ["guidance_scale", "instruct", "seed", "temperature", "top_k", "top_p"]
+}

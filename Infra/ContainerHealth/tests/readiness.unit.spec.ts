@@ -101,11 +101,11 @@ test("diagnostics are bounded and explicitly marked when truncated", async () =>
 test("audio.cpp readiness names the loaded model without letting the model list change the state", async () => {
   const audiocpp = SERVICE_ADAPTERS.find(({ id }) => id === "audiocpp")!;
   const health = payloads.audiocpp;
-  const models = (loaded: string | undefined) => ({ object: "list", data: ["breeze-q8", "breeze-design"].map((id) => ({ id, loaded: id === loaded })) });
+  const models = (loaded: string | undefined) => ({ object: "list", data: ["breeze", "other-model"].map((id) => ({ id, loaded: id === loaded })) });
   const probe = (list: () => Response) => audiocpp.checkReadiness(async (input) => String(input) === "/proxy/audiocpp/health" ? jsonResponse(health) : list());
 
-  const loaded = await probe(() => jsonResponse(models("breeze-design")));
-  expect(loaded).toMatchObject({ state: "Ready", message: "Validated response received. Loaded model: breeze-design." });
+  const loaded = await probe(() => jsonResponse(models("breeze")));
+  expect(loaded).toMatchObject({ state: "Ready", message: "Validated response received. Loaded model: breeze." });
   expect(loaded.diagnostic).toContain("/v1/models:");
   await expect(probe(() => jsonResponse(models(undefined)))).resolves.toMatchObject({ state: "Ready", message: "Validated response received. No model loaded." });
   await expect(probe(() => jsonResponse({ detail: "x" }, 500))).resolves.toMatchObject({ state: "Ready", message: "Validated response received. Loaded model unknown." });

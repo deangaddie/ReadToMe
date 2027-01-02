@@ -25,6 +25,7 @@
 
   <ItemGroup>
     <None Include="..\..\tools\browse\books\*.epub" LinkBase="BundledBooks" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\Infra\audiocpp\*.json" LinkBase="AudioCpp" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

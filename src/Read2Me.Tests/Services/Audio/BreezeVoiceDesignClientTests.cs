@@ -20,7 +20,7 @@ namespace Read2Me.Tests.Services.Audio
     {
         private static VoiceDesignServiceConfig Config(BreezeVoiceDesignSettings? settings = null) => new()
         {
-            Name = "breeze-design",
+            Name = "breeze",
             Type = VoiceDesignServiceType.Breeze,
             SettingsJson = JsonSerializer.Serialize(
                 settings ?? BreezeVoiceDesignSettings.Recommended with { BaseUrl = "http://acpp:8004" }),
@@ -30,7 +30,7 @@ namespace Read2Me.Tests.Services.Audio
 
         private static Sut Build(FakeAudioCppHandler? handler = null)
         {
-            handler ??= new FakeAudioCppHandler { LoadedModel = "breeze-design" };
+            handler ??= new FakeAudioCppHandler { LoadedModel = "breeze" };
             var factory = new SingleHandlerHttpClientFactory(handler);
             var gate = new AudioCppGate(factory, new EventBroadcaster<AudioGenEvent>());
             var audioCpp = new AudioCppClient(
@@ -54,9 +54,10 @@ namespace Read2Me.Tests.Services.Audio
             var wav = await Design(sut);
 
             var body = sut.Handler.SpeechBodies.Single();
-            Assert.Equal("breeze-design", body["model"]!.GetValue<string>());
+            Assert.Equal("breeze", body["model"]!.GetValue<string>());
             Assert.Equal("The sample sentence.", body["input"]!.GetValue<string>());
-            Assert.Equal("A gravelly old sea captain.", Options(sut).GetProperty("instruction").GetString());
+            Assert.Equal("A gravelly old sea captain.", Options(sut).GetProperty("instruct").GetString());
+            Assert.False(Options(sut).TryGetProperty("instruction", out _));
             Assert.False(body.ContainsKey("voice_ref"));
             Assert.False(body.ContainsKey("reference_text"));
             Assert.Equal(FakeAudioCppHandler.Wav, ((MemoryStream)wav).ToArray());
@@ -99,7 +100,7 @@ namespace Read2Me.Tests.Services.Audio
 
             await Design(sut, overrideJson: """{"guidanceScale":2.5,"modelId":"voxcpm2"}""");
 
-            Assert.Equal("breeze-design", sut.Handler.SpeechBodies.Single()["model"]!.GetValue<string>());
+            Assert.Equal("breeze", sut.Handler.SpeechBodies.Single()["model"]!.GetValue<string>());
             Assert.Equal("2.5", Options(sut).GetProperty("guidance_scale").GetString());
         }
 
@@ -116,11 +117,11 @@ namespace Read2Me.Tests.Services.Audio
         [Fact]
         public async Task A_503_that_outlasts_the_retries_throws_tts_busy()
         {
-            var sut = Build(new FakeAudioCppHandler { LoadedModel = "breeze-q8", BusyResponses = 99 });
+            var sut = Build(new FakeAudioCppHandler { LoadedModel = "another-model", BusyResponses = 99 });
 
             var ex = await Assert.ThrowsAsync<TtsBusyException>(() => Design(sut));
 
-            Assert.Equal("breeze-design", ex.ModelId);
+            Assert.Equal("breeze", ex.ModelId);
         }
     }
 }

@@ -31,11 +31,11 @@ const model = (id: string) =>
 /** A cut of what the host's schema endpoints answer per provider type. */
 const SCHEMAS: Record<string, SettingsFieldDto[]> = {
   'paragraph-tts:Breeze': [
-    model('breeze-q8'),
+    model('breeze'),
     num('temperature', 'Temperature', { min: 0, max: 2, default: 0.9 }),
   ],
   'voice-design:Breeze': [
-    model('breeze-design'),
+    model('breeze'),
     num('guidanceScale', 'Guidance Scale', { min: 1, max: 5, default: 3 }),
   ],
   'transcription:LocalWhisper': [],
@@ -272,7 +272,7 @@ describe('r2m-provider-settings-page', () => {
       expect(JSON.parse(put.settingsJson)).toEqual({
         baseUrl: 'http://svc:1',
         maxChunkChars: 350,
-        modelId: 'breeze-q8',
+        modelId: 'breeze',
         temperature: 0.9,
       });
     });
@@ -317,7 +317,7 @@ describe('r2m-provider-settings-page', () => {
       expect(JSON.parse(body.settingsJson)).toEqual({
         baseUrl: 'http://svc:1',
         maxChunkChars: 500,
-        modelId: 'breeze-q8',
+        modelId: 'breeze',
         temperature: 0.9,
       });
 

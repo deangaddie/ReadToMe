@@ -48,7 +48,7 @@ services:
       LLAMA_MODELS_FILE: /config/models.ini
 
   # audio.cpp: the single TTS runtime (ADR 0010, ADR 0021; Apache-2.0 runtime, Breeze weights research/non-commercial).
-  # Models in audiocpp/server.json (lazy-loaded, one resident): breeze-q8, breeze-design.
+  # Models in audiocpp/server.json (lazy-loaded, one resident): breeze.
   audiocpp:
     <<: [*hardened, *gpu]
     image: ghcr.io/0xshug0/audio.cpp:full-cuda12@sha256:05a2e7de7ac4b4730012beba471c684966f80b17da6d0ba7e8417caa8eceed39

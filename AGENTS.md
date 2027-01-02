@@ -61,6 +61,10 @@ pwsh scripts/dependency-files.tests.ps1 # tests for the dependency-file warning,
 pwsh scripts/review-deps.ps1 origin/main <pr-head> > review.md   # exit 1 on any STOP; -AllowYoung <pkg or image> is the human's call, for a security fix only
 pwsh scripts/review-deps.tests.ps1      # its tests, over real bump commits; network tests skip offline
 pwsh Infra/scripts/wheel-pth.tests.ps1  # the .pth check lock.ps1 and review-deps share, over wheel fixtures
+
+# audio.cpp options: run against the running container when adding a TTS model or moving the audio.cpp pin; only reads
+pwsh Infra/scripts/audiocpp-options.ps1        # exit 1 names any option the app sends that the server doesn't declare
+pwsh Infra/scripts/audiocpp-options.tests.ps1  # its tests (offline)
 ```
 
 Which credentials the dev machine may hold, and where: `docs/agents/dev-machine-credentials.md`.
@@ -93,7 +97,7 @@ Containerized services orchestrated via `Infra/docker-compose.yml` (check ports 
 | `read2me-mpnet-base-v2` | 8201 | Semantic similarity — MPNet-Base-v2 (`POST /similarity`) |
 | `read2me-proxy` | all five | Publishes every port above and refuses browser requests (`Infra/README.md`, "Browser requests"). The services sit on internal networks with no egress (`Infra/README.md`, "Container egress"; `Infra/scripts/egress-check.ps1`) |
 
-**audio.cpp** (ADR 0010) serves Breeze, the only TTS model (ADR 0021), through the model entries in `Infra/audiocpp/server.json`; each provider config's `ModelId` names one. It keeps one model resident and switches on request, like llama autoload — the first request after a switch takes 9–31 s. Paragraph TTS clones from a voice's reference audio; voice design (`breeze-design`) works from a text description. `server.json` is read at container start, so restart `audiocpp` after editing it. Its GGUFs share `GGUF_MODELS_DIR` with llama, one folder per model. Breeze is research/non-commercial, output included: personal use only. Details in `Infra/README.md`.
+**audio.cpp** (ADR 0010) serves Breeze, the only TTS model (ADR 0021), through the `breeze` entry in `Infra/audiocpp/server.json`, which serves both areas; each provider config's `ModelId` names an entry. It keeps one model resident and switches on request, like llama autoload — the first request after a switch takes 9–31 s. Paragraph TTS clones from a voice's reference audio; voice design works from a text description. `server.json` is read at container start, so restart `audiocpp` after editing it. Its GGUFs share `GGUF_MODELS_DIR` with llama, one folder per model. Breeze is research/non-commercial, output included: personal use only. Details, the options check and how to add a model: `Infra/README.md`.
 
 **llama.cpp** is upstream `b13056`. Switch model without restart via autoload — name the target model in an inference request; `--models-max 1` evicts the loaded model:
 ```bash
