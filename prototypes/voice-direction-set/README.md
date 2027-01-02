@@ -4,7 +4,7 @@ Throwaway, never merged. The other prototypes on the map (#732) branch from this
 
 ## The set
 
-Eight whole scenes from three Gutenberg books, 57 marked lines. `scenes.mjs` is the source (labels, speakers, line choice), `set.json` the same with the book's text, for scripts to read. Paragraph and item numbers are the app's own after an import.
+Eight whole scenes from three Gutenberg books, 213 spoken lines. Each has a note on how it should sound and is marked emotional or neutral; 58 of them are heard and rated. `scenes.mjs` is the source (arguments, speakers, the heard lines), `notes.mjs` the notes for the rest, `set.json` the same with the book's text, for scripts to read. Paragraph and item numbers are the app's own after an import.
 
 | Scene | Book | Kind |
 |---|---|---|
@@ -19,7 +19,7 @@ Eight whole scenes from three Gutenberg books, 57 marked lines. `scenes.mjs` is 
 
 *Heather's Mistress* (Amy Le Feuvre, [Gutenberg 78661](https://www.gutenberg.org/ebooks/78661), in `books/`) is the little-known book: `gemma-12b` and `qwen4-35b` both say they don't know it (`model-memory.json`). The other two epubs are in `tools/browse/books/`. Each book is whole, so a character's description can be worked out from it.
 
-The labels were committed before any model was run on the scenes.
+The arguments and the first 57 lines were labelled before any model was run on the scenes. The other notes, and line `proposal-15-1`, came after today's cues were made but before anyone looked at the cues for those lines. The notes judge a result; they are not cues to send to Breeze.
 
 ## Today's baseline
 
@@ -40,7 +40,7 @@ Two things differ from a normal run. The cast was entered by hand, because chara
 
 The workspace these clips came from, with both voices and cues in it, is kept in `out/ws` on the machine that made them: start the host on it to skip steps 1 to 4.
 
-10 of the 171 clips failed the accuracy check, mostly on single words ("Sir William’s" heard as "Sir Williams’"). All are kept.
+10 of the 174 clips failed the accuracy check, mostly on single words ("Sir William’s" heard as "Sir Williams’"). All are kept.
 
 Voice plans are sampled, so a rerun gives other voices. To keep the same ones, use the design prompts in `today-voices.json` with seed 733.
 

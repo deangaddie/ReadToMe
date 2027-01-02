@@ -15,7 +15,8 @@ for (const b of books) for (const c of await api(`/api/projects/${b}/characters`
 writeFileSync('today-voices.json', JSON.stringify(voices, null, 1));
 const jobs = []; const chs = {}; for (const s of set) { const ps = await paragraphs(s.book, (chs[s.book] ??= await chapters(s.book))[s.chapter].id);
   for (const l of s.lines) { const x = ps[l.p].items[l.i]; jobs.push({ id: `${s.id}-${l.p}-${l.i}`, scene: s.id, book: s.book, itemId: x.id, kind: l.kind, sound: l.sound, speaker: l.speaker, text: l.text, cue: x.voiceInstructions ?? null, asked: x.cueAsked }); } }
-const clips = [];
+const ONLY = process.env.ONLY; if (ONLY) jobs.splice(0, jobs.length, ...jobs.filter(j => j.id === ONLY)); // one line, added to the clips already made
+const clips = ONLY ? JSON.parse(readFileSync('today-clips.json', 'utf8')).filter(c => c.id !== ONLY) : [];
 for (const seed of SEEDS) { await pin('paragraph-tts', seed);
   for (const b of books) await api(`/api/projects/${b}/audio/enqueue-items`, { itemIds: jobs.filter(j => j.book === b).map(j => j.itemId) });
   for (let q; (q = await api('/api/audio/queue'), (q.queuedCount ?? 0) + (q.processingCount ?? 0) > 0); await sleep(1000));

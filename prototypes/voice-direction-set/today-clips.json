@@ -2492,5 +2492,47 @@
   "seed": 3007,
   "file": "hat-26-0-3007.wav",
   "check": "passed"
+ },
+ {
+  "id": "proposal-15-1",
+  "scene": "proposal",
+  "kind": "emotional",
+  "sound": "outwardly calm, defiant underneath, bitter on the last words",
+  "speaker": "Mr. Darcy",
+  "text": "“I have no wish of denying that I did everything in my power to separate my friend from your sister, or that I rejoice in my success. Towards him I have been kinder than towards myself.”",
+  "cue": null,
+  "asked": true,
+  "form": "today",
+  "seed": 1007,
+  "file": "proposal-15-1-1007.wav",
+  "check": "passed"
+ },
+ {
+  "id": "proposal-15-1",
+  "scene": "proposal",
+  "kind": "emotional",
+  "sound": "outwardly calm, defiant underneath, bitter on the last words",
+  "speaker": "Mr. Darcy",
+  "text": "“I have no wish of denying that I did everything in my power to separate my friend from your sister, or that I rejoice in my success. Towards him I have been kinder than towards myself.”",
+  "cue": null,
+  "asked": true,
+  "form": "today",
+  "seed": 2007,
+  "file": "proposal-15-1-2007.wav",
+  "check": "passed"
+ },
+ {
+  "id": "proposal-15-1",
+  "scene": "proposal",
+  "kind": "emotional",
+  "sound": "outwardly calm, defiant underneath, bitter on the last words",
+  "speaker": "Mr. Darcy",
+  "text": "“I have no wish of denying that I did everything in my power to separate my friend from your sister, or that I rejoice in my success. Towards him I have been kinder than towards myself.”",
+  "cue": null,
+  "asked": true,
+  "form": "today",
+  "seed": 3007,
+  "file": "proposal-15-1-3007.wav",
+  "check": "passed"
  }
 ]
