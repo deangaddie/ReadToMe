@@ -1,0 +1,6 @@
+// PROTOTYPE, throwaway (#733). bun knows.mjs <model>... — needs llama. What does each model know of the little-known book, with a known one as control?
+import { writeFileSync, existsSync, readFileSync } from 'fs'; const f = 'model-memory.json', out = existsSync(f) ? JSON.parse(readFileSync(f)) : [];
+const Q = { heather: 'In Amy Le Feuvre\'s novel "Heather\'s Mistress", who are Heather, Bluebell, Abigail and Cyril, and what happens to Bluebell\'s child?', pride: 'In "Pride and Prejudice", who are Elizabeth, Jane, Lady Catherine and Wickham, and what happens to Lydia?' };
+for (const model of process.argv.slice(2)) for (const k in Q) { const t = Date.now(); const r = await (await fetch('http://127.0.0.1:8080/v1/chat/completions', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ model, temperature: 0, max_tokens: 260, chat_template_kwargs: { enable_thinking: false }, messages: [{ role: 'user', content: Q[k] + ' Answer in at most five sentences. If you don\'t know the book, say so.' }] }) })).json();
+  const a = r.choices?.[0]?.message?.content ?? JSON.stringify(r); out.push({ model, book: k, answer: a }); console.log(`[${model} ${k} ${Date.now() - t}ms]`, a, '\n'); }
+writeFileSync(f, JSON.stringify(out, null, 1));

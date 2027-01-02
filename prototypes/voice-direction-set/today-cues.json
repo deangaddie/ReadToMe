@@ -1,0 +1,1493 @@
+[
+ {
+  "id": "proposal-4-0",
+  "speaker": "Mr. Darcy",
+  "cue": "agitated, earnest",
+  "asked": true,
+  "text": "“In vain have I struggled. It will not do. My feelings will not be repressed. You must allow me to tell you how ardently I admire and love you.”"
+ },
+ {
+  "id": "proposal-7-0",
+  "speaker": "Elizabeth Bennet",
+  "cue": "cold, firm",
+  "asked": true,
+  "text": "“In such cases as this, it is, I believe, the established mode to express a sense of obligation for the sentiments avowed, however unequally they may be returned. It is natural that obligation should be felt, and if I could feel gratitude, I would now thank you. But I cannot—I have never desired your good opinion, and you have certainly bestowed it most unwillingly. I am sorry to have occasioned pain to anyone. It has been most unconsciously done, however, and I hope will be of short duration. The feelings which you tell me have long prevented the acknowledgment of your regard can have little difficulty in overcoming it after this explanation.”"
+ },
+ {
+  "id": "proposal-9-0",
+  "speaker": "Mr. Darcy",
+  "cue": "forced, calm",
+  "asked": true,
+  "text": "“And this is all the reply which I am to have the honour of expecting! I might, perhaps, wish to be informed why, with so little endeavour at civility, I am thus rejected. But it is of small importance.”"
+ },
+ {
+  "id": "proposal-10-0",
+  "speaker": "Elizabeth Bennet",
+  "cue": "sharp, indignant",
+  "asked": true,
+  "text": "“I might as well inquire,”"
+ },
+ {
+  "id": "proposal-10-2",
+  "speaker": "Elizabeth Bennet",
+  "cue": "sharp, indignant",
+  "asked": true,
+  "text": "“why, with so evident a design of offending and insulting me, you chose to tell me that you liked me against your will, against your reason, and even against your character? Was not this some excuse for incivility, if I was uncivil? But I have other provocations. You know I have. Had not my own feelings decided against you, had they been indifferent, or had they even been favourable, do you think that any consideration would tempt me to accept the man who has been the means of ruining, perhaps for ever, the happiness of a most beloved sister?”"
+ },
+ {
+  "id": "proposal-12-0",
+  "speaker": "Elizabeth Bennet",
+  "cue": "sharp, indignant",
+  "asked": true,
+  "text": "“I have every reason in the world to think ill of you. No motive can excuse the unjust and ungenerous part you acted there. You dare not, you cannot deny that you have been the principal, if not the only means of dividing them from each other, of exposing one to the censure of the world for caprice and instability, the other to its derision for disappointed hopes, and involving them both in misery of the acutest kind.”"
+ },
+ {
+  "id": "proposal-14-0",
+  "speaker": "Elizabeth Bennet",
+  "cue": "sharp, insistent",
+  "asked": true,
+  "text": "“Can you deny that you have done it?”"
+ },
+ {
+  "id": "proposal-15-1",
+  "speaker": "Mr. Darcy",
+  "cue": null,
+  "asked": true,
+  "text": "“I have no wish of denying that I did everything in my power to separate my friend from your sister, or that I rejoice in my success. Towards him I have been kinder than towards myself.”"
+ },
+ {
+  "id": "proposal-17-0",
+  "speaker": "Elizabeth Bennet",
+  "cue": null,
+  "asked": true,
+  "text": "“But it is not merely this affair,”"
+ },
+ {
+  "id": "proposal-17-2",
+  "speaker": "Elizabeth Bennet",
+  "cue": null,
+  "asked": true,
+  "text": "“on which my dislike is founded. Long before it had taken place, my opinion of you was decided. Your character was unfolded in the recital which I received many months ago from Mr. Wickham. On this subject, what can you have to say? In what imaginary act of friendship can you here defend yourself? or under what misrepresentation can you here impose upon others?”"
+ },
+ {
+  "id": "proposal-18-0",
+  "speaker": "Mr. Darcy",
+  "cue": "agitated, sharp",
+  "asked": true,
+  "text": "“You take an eager interest in that gentleman’s concerns,”"
+ },
+ {
+  "id": "proposal-19-0",
+  "speaker": "Elizabeth Bennet",
+  "cue": null,
+  "asked": true,
+  "text": "“Who that knows what his misfortunes have been can help feeling an interest in him?”"
+ },
+ {
+  "id": "proposal-20-0",
+  "speaker": "Mr. Darcy",
+  "cue": "contemptuous, sharp",
+  "asked": true,
+  "text": "“His misfortunes!”"
+ },
+ {
+  "id": "proposal-20-2",
+  "speaker": "Mr. Darcy",
+  "cue": "contemptuous, mocking",
+  "asked": true,
+  "text": "“yes, his misfortunes have been great indeed.”"
+ },
+ {
+  "id": "proposal-21-0",
+  "speaker": "Elizabeth Bennet",
+  "cue": "energetic, shouting",
+  "asked": true,
+  "text": "“And of your infliction,”"
+ },
+ {
+  "id": "proposal-21-2",
+  "speaker": "Elizabeth Bennet",
+  "cue": "energetic, sharp",
+  "asked": true,
+  "text": "“You have reduced him to his present state of poverty—comparative poverty. You have withheld the advantages which you must know to have been designed for him. You have deprived the best years of his life of that independence which was no less his due than his desert. You have done all this! and yet you can treat the mention of his misfortunes with contempt and ridicule.”"
+ },
+ {
+  "id": "proposal-22-0",
+  "speaker": "Mr. Darcy",
+  "cue": "angry, shouting",
+  "asked": true,
+  "text": "“And this,”"
+ },
+ {
+  "id": "proposal-22-2",
+  "speaker": "Mr. Darcy",
+  "cue": "angry, shouting",
+  "asked": true,
+  "text": "“is your opinion of me! This is the estimation in which you hold me! I thank you for explaining it so fully. My faults, according to this calculation, are heavy indeed! But, perhaps,”"
+ },
+ {
+  "id": "proposal-22-4",
+  "speaker": "Mr. Darcy",
+  "cue": "indignant, emphatic",
+  "asked": true,
+  "text": "“these offences might have been overlooked, had not your pride been hurt by my honest confession of the scruples that had long prevented my forming any serious design. These bitter accusations might have been suppressed, had I, with greater policy, concealed my struggles, and flattered you into the belief of my being impelled by unqualified, unalloyed inclination; by reason, by reflection, by everything. But disguise of every sort is my abhorrence. Nor am I ashamed of the feelings I related. They were natural and just. Could you expect me to rejoice in the inferiority of your connections?—to congratulate myself on the hope of relations whose condition in life is so decidedly beneath my own?”"
+ },
+ {
+  "id": "proposal-24-0",
+  "speaker": "Elizabeth Bennet",
+  "cue": "angry, firm",
+  "asked": true,
+  "text": "“You are mistaken, Mr. Darcy, if you suppose that the mode of your declaration affected me in any other way than as it spared me the concern which I might have felt in refusing you, had you behaved in a more gentlemanlike manner.”"
+ },
+ {
+  "id": "proposal-26-0",
+  "speaker": "Elizabeth Bennet",
+  "cue": null,
+  "asked": true,
+  "text": "“You could not have made me the offer of your hand in any possible way that would have tempted me to accept it.”"
+ },
+ {
+  "id": "proposal-28-0",
+  "speaker": "Elizabeth Bennet",
+  "cue": null,
+  "asked": true,
+  "text": "“From the very beginning, from the first moment, I may almost say, of my acquaintance with you, your manners impressing me with the fullest belief of your arrogance, your conceit, and your selfish disdain of the feelings of others, were such as to form that groundwork of disapprobation, on which succeeding events have built so immovable a dislike; and I had not known you a month before I felt that you were the last man in the world whom I could ever be prevailed on to marry.”"
+ },
+ {
+  "id": "proposal-29-0",
+  "speaker": "Mr. Darcy",
+  "cue": "dry, resigned",
+  "asked": true,
+  "text": "“You have said quite enough, madam. I perfectly comprehend your feelings, and have now only to be ashamed of what my own have been. Forgive me for having taken up so much of your time, and accept my best wishes for your health and happiness.”"
+ },
+ {
+  "id": "ball-9-0",
+  "speaker": "Elizabeth Bennet",
+  "cue": "dry, amused",
+  "asked": true,
+  "text": "“It is your turn to say something now, Mr. Darcy. I talked about the dance, and you ought to make some kind of remark on the size of the room, or the number of couples.”"
+ },
+ {
+  "id": "ball-11-0",
+  "speaker": "Elizabeth Bennet",
+  "cue": "dry, amused",
+  "asked": true,
+  "text": "“Very well; that reply will do for the present. Perhaps, by-and-by, I may observe that private balls are much pleasanter than public ones; but now we may be silent.”"
+ },
+ {
+  "id": "ball-12-0",
+  "speaker": "Mr. Darcy",
+  "cue": "dry, amused",
+  "asked": true,
+  "text": "“Do you talk by rule, then, while you are dancing?”"
+ },
+ {
+  "id": "ball-13-0",
+  "speaker": "Elizabeth Bennet",
+  "cue": "dry, amused",
+  "asked": true,
+  "text": "“Sometimes. One must speak a little, you know. It would look odd to be entirely silent for half an hour together; and yet, for the advantage of some, conversation ought to be so arranged as that they may have the trouble of saying as little as possible.”"
+ },
+ {
+  "id": "ball-14-0",
+  "speaker": "Mr. Darcy",
+  "cue": "dry, amused",
+  "asked": true,
+  "text": "“Are you consulting your own feelings in the present case, or do you imagine that you are gratifying mine?”"
+ },
+ {
+  "id": "ball-15-0",
+  "speaker": "Elizabeth Bennet",
+  "cue": "archly, playful",
+  "asked": true,
+  "text": "“Both,”"
+ },
+ {
+  "id": "ball-15-2",
+  "speaker": "Elizabeth Bennet",
+  "cue": "archly, amused",
+  "asked": true,
+  "text": "“for I have always seen a great similarity in the turn of our minds. We are each of an unsocial, taciturn disposition, unwilling to speak, unless we expect to say something that will amaze the whole room, and be handed down to posterity with all the éclat of a proverb.”"
+ },
+ {
+  "id": "ball-16-0",
+  "speaker": "Mr. Darcy",
+  "cue": "dry, amused",
+  "asked": true,
+  "text": "“This is no very striking resemblance of your own character, I am sure,”"
+ },
+ {
+  "id": "ball-16-2",
+  "speaker": "Mr. Darcy",
+  "cue": "dry, amused",
+  "asked": true,
+  "text": "“How near it may be to mine, I cannot pretend to say. You think it a faithful portrait, undoubtedly.”"
+ },
+ {
+  "id": "ball-17-0",
+  "speaker": "Elizabeth Bennet",
+  "cue": "dry, amused",
+  "asked": true,
+  "text": "“I must not decide on my own performance.”"
+ },
+ {
+  "id": "ball-18-1",
+  "speaker": "Elizabeth Bennet",
+  "cue": "dry, amused",
+  "asked": true,
+  "text": "“When you met us there the other day, we had just been forming a new acquaintance.”"
+ },
+ {
+  "id": "ball-20-0",
+  "speaker": "Mr. Darcy",
+  "cue": "constrained, plain",
+  "asked": true,
+  "text": "“Mr. Wickham is blessed with such happy manners as may insure his making friends; whether he may be equally capable of retaining them, is less certain.”"
+ },
+ {
+  "id": "ball-21-0",
+  "speaker": "Elizabeth Bennet",
+  "cue": "emphatic, sharp",
+  "asked": true,
+  "text": "“He has been so unlucky as to lose your friendship,”"
+ },
+ {
+  "id": "ball-21-2",
+  "speaker": "Elizabeth Bennet",
+  "cue": "emphatic, sharp",
+  "asked": true,
+  "text": "“and in a manner which he is likely to suffer from all his life.”"
+ },
+ {
+  "id": "ball-23-0",
+  "speaker": "Sir William Lucas",
+  "cue": "boisterous, complimentary",
+  "asked": true,
+  "text": "“I have been most highly gratified, indeed, my dear sir; such very superior dancing is not often seen. It is evident that you belong to the first circles. Allow me to say, however, that your fair partner does not disgrace you: and that I must hope to have this pleasure often repeated, especially when a certain desirable event, my dear Miss Eliza (glancing at her sister and Bingley), shall take place. What congratulations will then flow in! I appeal to Mr. Darcy;—but let me not interrupt you, sir. You will not thank me for detaining you from the bewitching converse of that young lady, whose bright eyes are also upbraiding me.”"
+ },
+ {
+  "id": "ball-27-0",
+  "speaker": "Mr. Darcy",
+  "cue": null,
+  "asked": true,
+  "text": "“Sir William’s interruption has made me forget what we were talking of.”"
+ },
+ {
+  "id": "ball-28-0",
+  "speaker": "Elizabeth Bennet",
+  "cue": "dry, amused",
+  "asked": true,
+  "text": "“I do not think we were speaking at all. Sir William could not have interrupted any two people in the room who had less to say for themselves. We have tried two or three subjects already without success, and what we are to talk of next I cannot imagine.”"
+ },
+ {
+  "id": "ball-29-0",
+  "speaker": "Mr. Darcy",
+  "cue": "dry, amused",
+  "asked": true,
+  "text": "“What think you of books?”"
+ },
+ {
+  "id": "ball-30-0",
+  "speaker": "Elizabeth Bennet",
+  "cue": "dry, amused",
+  "asked": true,
+  "text": "“Books—oh no!—I am sure we never read the same, or not with the same feelings.”"
+ },
+ {
+  "id": "ball-31-0",
+  "speaker": "Mr. Darcy",
+  "cue": null,
+  "asked": true,
+  "text": "“I am sorry you think so; but if that be the case, there can at least be no want of subject. We may compare our different opinions.”"
+ },
+ {
+  "id": "ball-32-0",
+  "speaker": "Elizabeth Bennet",
+  "cue": null,
+  "asked": true,
+  "text": "“No—I cannot talk of books in a ball-room; my head is always full of something else.”"
+ },
+ {
+  "id": "ball-33-0",
+  "speaker": "Mr. Darcy",
+  "cue": null,
+  "asked": true,
+  "text": "“The present always occupies you in such scenes—does it?”"
+ },
+ {
+  "id": "ball-34-0",
+  "speaker": "Elizabeth Bennet",
+  "cue": null,
+  "asked": true,
+  "text": "“Yes, always,”"
+ },
+ {
+  "id": "ball-34-2",
+  "speaker": "Elizabeth Bennet",
+  "cue": "sudden, exclamation",
+  "asked": true,
+  "text": "“I remember hearing you once say, Mr. Darcy, that you hardly ever forgave;—that your resentment, once created, was unappeasable. You are very cautious, I suppose, as to its being created?”"
+ },
+ {
+  "id": "ball-35-0",
+  "speaker": "Mr. Darcy",
+  "cue": "firm, plain",
+  "asked": true,
+  "text": "“I am,”"
+ },
+ {
+  "id": "ball-36-0",
+  "speaker": "Elizabeth Bennet",
+  "cue": "dry, inquisitive",
+  "asked": true,
+  "text": "“And never allow yourself to be blinded by prejudice?”"
+ },
+ {
+  "id": "ball-37-0",
+  "speaker": "Mr. Darcy",
+  "cue": null,
+  "asked": true,
+  "text": "“I hope not.”"
+ },
+ {
+  "id": "ball-38-0",
+  "speaker": "Elizabeth Bennet",
+  "cue": "dry, amused",
+  "asked": true,
+  "text": "“It is particularly incumbent on those who never change their opinion, to be secure of judging properly at first.”"
+ },
+ {
+  "id": "ball-39-0",
+  "speaker": "Mr. Darcy",
+  "cue": null,
+  "asked": true,
+  "text": "“May I ask to what these questions tend?”"
+ },
+ {
+  "id": "ball-40-0",
+  "speaker": "Elizabeth Bennet",
+  "cue": "light, playful",
+  "asked": true,
+  "text": "“Merely to the illustration of your character,”"
+ },
+ {
+  "id": "ball-40-2",
+  "speaker": "Elizabeth Bennet",
+  "cue": "dry, amused",
+  "asked": true,
+  "text": "“I am trying to make it out.”"
+ },
+ {
+  "id": "ball-41-0",
+  "speaker": "Mr. Darcy",
+  "cue": null,
+  "asked": true,
+  "text": "“And what is your success?”"
+ },
+ {
+  "id": "ball-42-1",
+  "speaker": "Elizabeth Bennet",
+  "cue": null,
+  "asked": true,
+  "text": "“I do not get on at all. I hear such different accounts of you as puzzle me exceedingly.”"
+ },
+ {
+  "id": "ball-43-0",
+  "speaker": "Mr. Darcy",
+  "cue": "grave, plain",
+  "asked": true,
+  "text": "“I can readily believe,”"
+ },
+ {
+  "id": "ball-43-2",
+  "speaker": "Mr. Darcy",
+  "cue": "gravely, plain",
+  "asked": true,
+  "text": "“that reports may vary greatly with respect to me; and I could wish, Miss Bennet, that you were not to sketch my character at the present moment, as there is reason to fear that the performance would reflect no credit on either.”"
+ },
+ {
+  "id": "ball-44-0",
+  "speaker": "Elizabeth Bennet",
+  "cue": null,
+  "asked": true,
+  "text": "“But if I do not take your likeness now, I may never have another opportunity.”"
+ },
+ {
+  "id": "ball-45-0",
+  "speaker": "Mr. Darcy",
+  "cue": "cold, plain",
+  "asked": true,
+  "text": "“I would by no means suspend any pleasure of yours,”"
+ },
+ {
+  "id": "walk-3-0",
+  "speaker": "Elizabeth Bennet",
+  "cue": "bold, earnest",
+  "asked": true,
+  "text": "“Mr. Darcy, I am a very selfish creature, and for the sake of giving relief to my own feelings care not how much I may be wounding yours. I can no longer help thanking you for your unexampled kindness to my poor sister. Ever since I have known it I have been most anxious to acknowledge to you how gratefully I feel it. Were it known to the rest of my family I should not have merely my own gratitude to express.”"
+ },
+ {
+  "id": "walk-4-0",
+  "speaker": "Mr. Darcy",
+  "cue": "surprised, emotional",
+  "asked": true,
+  "text": "“I am sorry, exceedingly sorry,”"
+ },
+ {
+  "id": "walk-4-2",
+  "speaker": "Mr. Darcy",
+  "cue": "surprised, emotional",
+  "asked": true,
+  "text": "“that you have ever been informed of what may, in a mistaken light, have given you uneasiness. I did not think Mrs. Gardiner was so little to be trusted.”"
+ },
+ {
+  "id": "walk-5-0",
+  "speaker": "Elizabeth Bennet",
+  "cue": null,
+  "asked": true,
+  "text": "“You must not blame my aunt. Lydia’s thoughtlessness first betrayed to me that you had been concerned in the matter; and, of course, I could not rest till I knew the particulars. Let me thank you again and again, in the name of all my family, for that generous compassion which induced you to take so much trouble, and bear so many mortifications, for the sake of discovering them.”"
+ },
+ {
+  "id": "walk-6-0",
+  "speaker": "Mr. Darcy",
+  "cue": null,
+  "asked": true,
+  "text": "“If you will thank me,”"
+ },
+ {
+  "id": "walk-6-2",
+  "speaker": "Mr. Darcy",
+  "cue": null,
+  "asked": true,
+  "text": "“let it be for yourself alone. That the wish of giving happiness to you might add force to the other inducements which led me on, I shall not attempt to deny. But your family owe me nothing. Much as I respect them, I believe I thought only of you.”"
+ },
+ {
+  "id": "walk-7-1",
+  "speaker": "Mr. Darcy",
+  "cue": "earnest, steady",
+  "asked": true,
+  "text": "“You are too generous to trifle with me. If your feelings are still what they were last April, tell me so at once. My affections and wishes are unchanged; but one word from you will silence me on this subject for ever.”"
+ },
+ {
+  "id": "walk-10-0",
+  "speaker": "Mr. Darcy",
+  "cue": null,
+  "asked": true,
+  "text": "“It taught me to hope,”"
+ },
+ {
+  "id": "walk-10-2",
+  "speaker": "Mr. Darcy",
+  "cue": null,
+  "asked": true,
+  "text": "“as I had scarcely ever allowed myself to hope before. I knew enough of your disposition to be certain, that had you been absolutely, irrevocably decided against me, you would have acknowledged it to Lady Catherine frankly and openly.”"
+ },
+ {
+  "id": "walk-11-1",
+  "speaker": "Elizabeth Bennet",
+  "cue": "amused, laughing",
+  "asked": true,
+  "text": "“Yes, you know enough of my frankness to believe me capable of that. After abusing you so abominably to your face, I could have no scruple in abusing you to all your relations.”"
+ },
+ {
+  "id": "walk-12-0",
+  "speaker": "Mr. Darcy",
+  "cue": null,
+  "asked": true,
+  "text": "“What did you say of me that I did not deserve? For though your accusations were ill-founded, formed on mistaken premises, my behaviour to you at the time had merited the severest reproof. It was unpardonable. I cannot think of it without abhorrence.”"
+ },
+ {
+  "id": "walk-13-0",
+  "speaker": "Elizabeth Bennet",
+  "cue": null,
+  "asked": true,
+  "text": "“We will not quarrel for the greater share of blame annexed to that evening,”"
+ },
+ {
+  "id": "walk-13-2",
+  "speaker": "Elizabeth Bennet",
+  "cue": null,
+  "asked": true,
+  "text": "“The conduct of neither, if strictly examined, will be irreproachable; but since then we have both, I hope, improved in civility.”"
+ },
+ {
+  "id": "walk-14-0",
+  "speaker": "Mr. Darcy",
+  "cue": "sincere, pained",
+  "asked": true,
+  "text": "“I cannot be so easily reconciled to myself. The recollection of what I then said, of my conduct, my manners, my expressions during the whole of it, is now, and has been many months, inexpressibly painful to me. Your reproof, so well applied, I shall never forget: ‘Had you behaved in a more gentlemanlike manner.’ Those were your words. You know not, you can scarcely conceive, how they have tortured me; though it was some time, I confess, before I was reasonable enough to allow their justice.”"
+ },
+ {
+  "id": "walk-15-0",
+  "speaker": "Elizabeth Bennet",
+  "cue": null,
+  "asked": true,
+  "text": "“I was certainly very far from expecting them to make so strong an impression. I had not the smallest idea of their being ever felt in such a way.”"
+ },
+ {
+  "id": "walk-16-0",
+  "speaker": "Mr. Darcy",
+  "cue": null,
+  "asked": true,
+  "text": "“I can easily believe it. You thought me then devoid of every proper feeling, I am sure you did. The turn of your countenance I shall never forget, as you said that I could not have addressed you in any possible way that would induce you to accept me.”"
+ },
+ {
+  "id": "walk-17-0",
+  "speaker": "Elizabeth Bennet",
+  "cue": "embarrassed, pleading",
+  "asked": true,
+  "text": "“Oh, do not repeat what I then said. These recollections will not do at all. I assure you that I have long been most heartily ashamed of it.”"
+ },
+ {
+  "id": "walk-18-1",
+  "speaker": "Mr. Darcy",
+  "cue": null,
+  "asked": true,
+  "text": "“Did it,”"
+ },
+ {
+  "id": "walk-18-3",
+  "speaker": "Mr. Darcy",
+  "cue": "inquisitive, earnest",
+  "asked": true,
+  "text": "“did it soon make you think better of me? Did you, on reading it, give any credit to its contents?”"
+ },
+ {
+  "id": "walk-20-0",
+  "speaker": "Mr. Darcy",
+  "cue": null,
+  "asked": true,
+  "text": "“I knew,”"
+ },
+ {
+  "id": "walk-20-2",
+  "speaker": "Mr. Darcy",
+  "cue": null,
+  "asked": true,
+  "text": "“that what I wrote must give you pain, but it was necessary. I hope you have destroyed the letter. There was one part, especially the opening of it, which I should dread your having the power of reading again. I can remember some expressions which might justly make you hate me.”"
+ },
+ {
+  "id": "walk-21-0",
+  "speaker": "Elizabeth Bennet",
+  "cue": null,
+  "asked": true,
+  "text": "“The letter shall certainly be burnt, if you believe it essential to the preservation of my regard; but, though we have both reason to think my opinions not entirely unalterable, they are not, I hope, quite so easily changed as that implies.”"
+ },
+ {
+  "id": "walk-22-0",
+  "speaker": "Mr. Darcy",
+  "cue": null,
+  "asked": true,
+  "text": "“When I wrote that letter,”"
+ },
+ {
+  "id": "walk-22-2",
+  "speaker": "Mr. Darcy",
+  "cue": null,
+  "asked": true,
+  "text": "“I believed myself perfectly calm and cool; but I am since convinced that it was written in a dreadful bitterness of spirit.”"
+ },
+ {
+  "id": "walk-23-0",
+  "speaker": "Elizabeth Bennet",
+  "cue": "warm, earnest",
+  "asked": true,
+  "text": "“The letter, perhaps, began in bitterness, but it did not end so. The adieu is charity itself. But think no more of the letter. The feelings of the person who wrote and the person who received it are now so widely different from what they were then, that every unpleasant circumstance attending it ought to be forgotten. You must learn some of my philosophy. Think only of the past as its remembrance gives you pleasure.”"
+ },
+ {
+  "id": "forbid-41-0",
+  "speaker": "Bluebell",
+  "cue": "alarmed, louder",
+  "asked": true,
+  "text": "\"Here she is, now for it!\""
+ },
+ {
+  "id": "forbid-41-2",
+  "speaker": "Bluebell",
+  "cue": "loud, eager",
+  "asked": true,
+  "text": "\"Come in.\""
+ },
+ {
+  "id": "forbid-42-1",
+  "speaker": "Heather",
+  "cue": "careless, steady",
+  "asked": true,
+  "text": "\"Do you want anything, Abigail?\""
+ },
+ {
+  "id": "forbid-44-0",
+  "speaker": "Abigail",
+  "cue": "dry, plain",
+  "asked": true,
+  "text": "\"It is well to prevent interruption,\""
+ },
+ {
+  "id": "forbid-44-2",
+  "speaker": "Abigail",
+  "cue": "dry, plain",
+  "asked": true,
+  "text": "\"for I have a few words to say to you both, and I wish to have time to say them.\""
+ },
+ {
+  "id": "forbid-45-0",
+  "speaker": "Bluebell",
+  "cue": null,
+  "asked": true,
+  "text": "\"Now, Abigail, don't be cross,\""
+ },
+ {
+  "id": "forbid-45-2",
+  "speaker": "Bluebell",
+  "cue": null,
+  "asked": true,
+  "text": "\"We know what you're going to say, but our minds are quite made up, and nothing you can say will alter our arrangements.\""
+ },
+ {
+  "id": "forbid-46-0",
+  "speaker": "Abigail",
+  "cue": "dry, stern",
+  "asked": true,
+  "text": "\"And may I ask, Miss Bluebell, if the wishes of one who has nursed you from babyhood, and has your best welfare at heart, are to count for nothing? Is an irreligious and flighty stranger by her flatteries and temptations to beguile you from your home and your God? Are you and Miss Heather so weak and foolish as to believe all her deceiving words, and go astray like silly sheep from the true fold I was trusting you were in?\""
+ },
+ {
+  "id": "forbid-48-0",
+  "speaker": "Heather",
+  "cue": "earnest, firm",
+  "asked": true,
+  "text": "\"One would think we were going to do a dreadfully wicked thing, from the way you talk, Abigail. We are going to London on a visit; our mother did the same thing when she was young, and so did grandmother, she told us so. You have no right to say we shall be acting wrongly.\""
+ },
+ {
+  "id": "forbid-49-0",
+  "speaker": "Abigail",
+  "cue": "stern, passionate",
+  "asked": true,
+  "text": "\"'Tis the company you're going with, and the company you'll meet with, you silly child, that is the sin. How can you serve God in such a worldly house as you'll be going to? It's enough to raise your grandmother's ghost, after all she has done and said to make you grow up into good and virtuous young women! How can you go down on your knees and ask God's blessing on such an enterprise? You're just a couple of silly moths fluttering round the light, and it will be your destruction in the end.\""
+ },
+ {
+  "id": "forbid-51-0",
+  "speaker": "Abigail",
+  "cue": "pleading, earnest",
+  "asked": true,
+  "text": "\"Now, be good children, and be advised by me. I would cut off my right hand to prevent you going! I know the wickedness of the world, and you do not. If you are tired of this place, you can go for a change to the seaside with me. The summer will be coming on. I will do all in my power to give you change and brightness. If you go with Mrs. Carter, your happiness and peace in religion will depart from you. 'No man can serve two masters. You cannot serve God and mammon!'\""
+ },
+ {
+  "id": "forbid-52-0",
+  "speaker": "Heather",
+  "cue": "hesitating, soft",
+  "asked": true,
+  "text": "\"But we mean to serve God in London,\""
+ },
+ {
+  "id": "forbid-52-2",
+  "speaker": "Heather",
+  "cue": "hesitating, soft",
+  "asked": true,
+  "text": "\"There must be some good people there. We shall not do anything that grandmother would not have liked us to do.\""
+ },
+ {
+  "id": "forbid-54-0",
+  "speaker": "Abigail",
+  "cue": "angry, shouting",
+  "asked": true,
+  "text": "\"I forbid you to go!\""
+ },
+ {
+  "id": "forbid-54-2",
+  "speaker": "Abigail",
+  "cue": "angry, shouting",
+  "asked": true,
+  "text": "\"You were left in my charge, and I shall prevent it. Mrs. Carter shall go back alone, and I'll lock you in your rooms rather than you should go with her. You know how determined I can be, and if fair words shall not move you, force will. You can plan and plot as you like, but never as long as I'm alive shall I let you go with her.\""
+ },
+ {
+  "id": "forbid-57-0",
+  "speaker": "Heather",
+  "cue": "angry, defiant",
+  "asked": true,
+  "text": "\"I think you forget, Abigail, your position. Bluebell and I have a perfect right to make what plans we choose without consulting you in the least. And—and we mean to in future. We have arranged to go to London with Cousin Ida, and go we shall, and if you make any more fuss about it, I shall give you notice to leave us!\""
+ },
+ {
+  "id": "forbid-59-0",
+  "speaker": "Abigail",
+  "cue": "choked, emotional",
+  "asked": true,
+  "text": "\"You poor misguided young creatures!\""
+ },
+ {
+  "id": "forbid-61-1",
+  "speaker": "Bluebell",
+  "cue": "emotional, crying",
+  "asked": true,
+  "text": "\"We have done it, we have done it!\""
+ },
+ {
+  "id": "forbid-61-3",
+  "speaker": "Bluebell",
+  "cue": "urgent, crying",
+  "asked": true,
+  "text": "\"And now we must go straight on, and never look back!\""
+ },
+ {
+  "id": "cradle-89-0",
+  "speaker": "Cyril Carter",
+  "cue": "husky, heavy",
+  "asked": true,
+  "text": "\"It's the boy,\""
+ },
+ {
+  "id": "cradle-89-2",
+  "speaker": "Cyril Carter",
+  "cue": "husky, heavy",
+  "asked": true,
+  "text": "\"he has been taken from us. Go to his mother, and get her to eat something if you can; she has touched nothing for twenty-four hours.\""
+ },
+ {
+  "id": "cradle-92-0",
+  "speaker": "Heather",
+  "cue": "sobbing, distressed",
+  "asked": true,
+  "text": "\"My darling, I knew of your trouble yesterday. I would have come to you, even if I had received no telegram, for I felt you would need me. How did it happen? Can you tell me?\""
+ },
+ {
+  "id": "cradle-93-0",
+  "speaker": "Bluebell",
+  "cue": "unmoved, plain",
+  "asked": true,
+  "text": "\"Yes,\""
+ },
+ {
+  "id": "cradle-93-2",
+  "speaker": "Bluebell",
+  "cue": "unmoved, plain",
+  "asked": true,
+  "text": "\"I can tell you every detail. God has struck hard at last. He couldn't have sent me a worse punishment, could He? He knew better than you can, what my baby was to me. I suppose He gave me my chance of serving Him in my prosperity, and as I didn't do it, has begun to take away from me! Begun! He has taken my all, and it will not draw me heavenwards. Cruelty will not draw me!\""
+ },
+ {
+  "id": "cradle-94-0",
+  "speaker": "Heather",
+  "cue": "soft, comforting",
+  "asked": true,
+  "text": "\"Oh, hush, hush, dear. God is never cruel. He only wounds to heal. Tell me about your darling.\""
+ },
+ {
+  "id": "cradle-96-0",
+  "speaker": "Bluebell",
+  "cue": "hard, dry",
+  "asked": true,
+  "text": "\"Come and see him,\""
+ },
+ {
+  "id": "cradle-96-2",
+  "speaker": "Bluebell",
+  "cue": "hard, dry",
+  "asked": true,
+  "text": "\"I have only just come away. Nurse won't let me stay longer.\""
+ },
+ {
+  "id": "cradle-100-0",
+  "speaker": "Heather",
+  "cue": null,
+  "asked": true,
+  "text": "\"Happy baby,\""
+ },
+ {
+  "id": "cradle-100-2",
+  "speaker": "Heather",
+  "cue": null,
+  "asked": true,
+  "text": "\"He will never give you a heartache now—an anxious thought.\""
+ },
+ {
+  "id": "cradle-101-0",
+  "speaker": "Bluebell",
+  "cue": "coldly",
+  "asked": true,
+  "text": "\"He never would have done that had he lived,\""
+ },
+ {
+  "id": "cradle-102-0",
+  "speaker": "Heather",
+  "cue": "soft, comforting",
+  "asked": true,
+  "text": "\"How can you tell? You would have brought him up for the world, and think of some of the men we have met, who have had just such careful love from their mothers as you would have given him.\""
+ },
+ {
+  "id": "cradle-103-0",
+  "speaker": "Bluebell",
+  "cue": "thoughtful, plain",
+  "asked": true,
+  "text": "\"I would have taught him to be good,\""
+ },
+ {
+  "id": "cradle-103-2",
+  "speaker": "Bluebell",
+  "cue": "thoughtful, plain",
+  "asked": true,
+  "text": "\"I think I might have been given another chance.\""
+ },
+ {
+  "id": "cradle-104-0",
+  "speaker": "Heather",
+  "cue": "soft, plain",
+  "asked": true,
+  "text": "\"I suppose God felt He could train him better Himself,\""
+ },
+ {
+  "id": "cradle-104-2",
+  "speaker": "Heather",
+  "cue": "soft, comforting",
+  "asked": true,
+  "text": "\"Don't think of him as dead, darling; he has been moved into God's garden. You will thank God one day that He took him before he knew either sorrow or sin.\""
+ },
+ {
+  "id": "cradle-108-0",
+  "speaker": "Bluebell",
+  "cue": "drearily, low",
+  "asked": true,
+  "text": "\"I keep thinking he may wake up,\""
+ },
+ {
+  "id": "cradle-108-2",
+  "speaker": "Bluebell",
+  "cue": "drearily, low",
+  "asked": true,
+  "text": "\"it's the awful stillness that appals one so. And yet I wish I could be lying dead beside him. I have nothing to live for now.\""
+ },
+ {
+  "id": "cradle-109-0",
+  "speaker": "Heather",
+  "cue": "soft, questioning",
+  "asked": true,
+  "text": "\"Oh, Bluebell, not your husband?\""
+ },
+ {
+  "id": "cradle-110-0",
+  "speaker": "Bluebell",
+  "cue": "distraught, weeping",
+  "asked": true,
+  "text": "\"I am sick of everybody and everything. Oh, my boy, my boy!\""
+ },
+ {
+  "id": "cradle-112-0",
+  "speaker": "Heather",
+  "cue": "soft, prayerful",
+  "asked": true,
+  "text": "\"O God, have pity upon us. Thou hast done it in love, let Bluebell feel this. Comfort her; draw her to Thyself, and let her realize that the same arm that is round her child is round her. And comfort Cyril too, and make this heavy trial into a real blessing to them both. For Jesus Christ's sake. Amen.\""
+ },
+ {
+  "id": "cradle-114-0",
+  "speaker": "Bluebell",
+  "cue": "sobbing, desperate",
+  "asked": true,
+  "text": "\"Have pity on me!\""
+ },
+ {
+  "id": "cradle-114-2",
+  "speaker": "Bluebell",
+  "cue": "sobbing, desperate",
+  "asked": true,
+  "text": "\"I want him to be mine still, though Thou hast taken him. Help me to meet him again. Forgive my worldliness, my love of everything but Thee. Take me back, receive me, pardon me. Make me believe Thou hast done it in love. Keep me from getting more hardened.\""
+ },
+ {
+  "id": "morning-3-0",
+  "speaker": "Bluebell",
+  "cue": "curious, plain",
+  "asked": true,
+  "text": "\"HEATHER, is your religion real to you?\""
+ },
+ {
+  "id": "morning-6-0",
+  "speaker": "Heather",
+  "cue": "startled, emphatic",
+  "asked": true,
+  "text": "\"My religion!\""
+ },
+ {
+  "id": "morning-6-2",
+  "speaker": "Heather",
+  "cue": "defensive, firm",
+  "asked": true,
+  "text": "\"Of course it is real. I am not a hypocrite!\""
+ },
+ {
+  "id": "morning-7-0",
+  "speaker": "Bluebell",
+  "cue": "soft, grave",
+  "asked": true,
+  "text": "\"How far does it go?\""
+ },
+ {
+  "id": "morning-9-0",
+  "speaker": "Heather",
+  "cue": null,
+  "asked": true,
+  "text": "\"I don't know what you mean.\""
+ },
+ {
+  "id": "morning-10-0",
+  "speaker": "Bluebell",
+  "cue": "soft, grave",
+  "asked": true,
+  "text": "\"I have just been reading this verse:"
+ },
+ {
+  "id": "morning-11-0",
+  "speaker": "Bluebell",
+  "cue": null,
+  "asked": true,
+  "text": "\"'Love not the world, neither the things that are in the world.'"
+ },
+ {
+  "id": "morning-12-0",
+  "speaker": "Bluebell",
+  "cue": "soft, grave",
+  "asked": true,
+  "text": "\"We have been talking so much of seeing more of the world, that I have been wondering if our longing after it is not wrong!\""
+ },
+ {
+  "id": "morning-13-0",
+  "speaker": "Heather",
+  "cue": "slow, plain",
+  "asked": true,
+  "text": "\"I don't see that it is wrong,\""
+ },
+ {
+  "id": "morning-13-2",
+  "speaker": "Heather",
+  "cue": "slow, plain",
+  "asked": true,
+  "text": "\"as long as we don't let it take the place of God Himself. Knowing it and seeing it is not loving it.\""
+ },
+ {
+  "id": "morning-14-0",
+  "speaker": "Bluebell",
+  "cue": "soft, grave",
+  "asked": true,
+  "text": "\"But that may lead to our loving it!\""
+ },
+ {
+  "id": "morning-15-0",
+  "speaker": "Heather",
+  "cue": "careless, plain",
+  "asked": true,
+  "text": "\"I don't expect we shall ever have that chance,\""
+ },
+ {
+  "id": "morning-17-0",
+  "speaker": "Bluebell",
+  "cue": "soft, grave",
+  "asked": true,
+  "text": "\"I think I want to be real,\""
+ },
+ {
+  "id": "morning-17-2",
+  "speaker": "Bluebell",
+  "cue": "soft, grave",
+  "asked": true,
+  "text": "\"but we have never had our religion tested, Heather.\""
+ },
+ {
+  "id": "morning-18-0",
+  "speaker": "Heather",
+  "cue": null,
+  "asked": true,
+  "text": "\"No, that is true. Our lives are so even and monotonous. Do you remember our naughty days when we were children? How we used to escape Abigail's clutches, and knowing the punishment that would follow, how we would revel in wickedness till she caught us? We have steadied down now, she would tell us. But I don't know. This time of perfect freedom sets all the pulses in me throbbing and tingling for action. And I do not think our religion condemns us to this narrow, fettered life. I do not believe it is right for us two young girls to be shut away from all society and friendship, and have no one to talk to but our inferiors. It is not right; I feel it is not. I shall pray hard that we may be taken out of it.\""
+ },
+ {
+  "id": "morning-20-0",
+  "speaker": "Bluebell",
+  "cue": "cheerful, chatty",
+  "asked": true,
+  "text": "\"I shall do some gardening this morning. And now the spring is coming on, old Peter must come oftener than once a week, Heather. I think I had better walk over to the village this afternoon. I want to see some of my children, and I can see him at the same time, and tell him to come and bed out some seedlings.\""
+ },
+ {
+  "id": "morning-21-0",
+  "speaker": "Heather",
+  "cue": "cheerful, rapid",
+  "asked": true,
+  "text": "\"You might take some jelly to Mrs. Wick's little girl. Abigail says she is ill again, poor child. Why, here is old Watty coming up the drive! How exciting! Now, who can the letter be from?\""
+ },
+ {
+  "id": "morning-23-0",
+  "speaker": "Bluebell",
+  "cue": null,
+  "asked": true,
+  "text": "\"It is addressed to Miss Fotheringay, and it is quite a strange hand. Let us open it.\""
+ },
+ {
+  "id": "vigil-196-0",
+  "speaker": "Sherlock Holmes",
+  "cue": null,
+  "asked": true,
+  "text": "“Do you know, Watson,”"
+ },
+ {
+  "id": "vigil-196-2",
+  "speaker": "Sherlock Holmes",
+  "cue": null,
+  "asked": true,
+  "text": "“I have really some scruples as to taking you to-night. There is a distinct element of danger.”"
+ },
+ {
+  "id": "vigil-197-0",
+  "speaker": "Dr. Watson",
+  "cue": null,
+  "asked": true,
+  "text": "“Can I be of assistance?”"
+ },
+ {
+  "id": "vigil-198-0",
+  "speaker": "Sherlock Holmes",
+  "cue": null,
+  "asked": true,
+  "text": "“Your presence might be invaluable.”"
+ },
+ {
+  "id": "vigil-199-0",
+  "speaker": "Dr. Watson",
+  "cue": null,
+  "asked": true,
+  "text": "“Then I shall certainly come.”"
+ },
+ {
+  "id": "vigil-200-0",
+  "speaker": "Sherlock Holmes",
+  "cue": null,
+  "asked": true,
+  "text": "“It is very kind of you.”"
+ },
+ {
+  "id": "vigil-201-0",
+  "speaker": "Dr. Watson",
+  "cue": "dry, inquisitive",
+  "asked": true,
+  "text": "“You speak of danger. You have evidently seen more in these rooms than was visible to me.”"
+ },
+ {
+  "id": "vigil-202-0",
+  "speaker": "Sherlock Holmes",
+  "cue": null,
+  "asked": true,
+  "text": "“No, but I fancy that I may have deduced a little more. I imagine that you saw all that I did.”"
+ },
+ {
+  "id": "vigil-203-0",
+  "speaker": "Dr. Watson",
+  "cue": null,
+  "asked": true,
+  "text": "“I saw nothing remarkable save the bell-rope, and what purpose that could answer I confess is more than I can imagine.”"
+ },
+ {
+  "id": "vigil-204-0",
+  "speaker": "Sherlock Holmes",
+  "cue": null,
+  "asked": true,
+  "text": "“You saw the ventilator, too?”"
+ },
+ {
+  "id": "vigil-205-0",
+  "speaker": "Dr. Watson",
+  "cue": null,
+  "asked": true,
+  "text": "“Yes, but I do not think that it is such a very unusual thing to have a small opening between two rooms. It was so small that a rat could hardly pass through.”"
+ },
+ {
+  "id": "vigil-206-0",
+  "speaker": "Sherlock Holmes",
+  "cue": null,
+  "asked": true,
+  "text": "“I knew that we should find a ventilator before ever we came to Stoke Moran.”"
+ },
+ {
+  "id": "vigil-207-0",
+  "speaker": "Dr. Watson",
+  "cue": "surprised, exclamation",
+  "asked": true,
+  "text": "“My dear Holmes!”"
+ },
+ {
+  "id": "vigil-208-0",
+  "speaker": "Sherlock Holmes",
+  "cue": null,
+  "asked": true,
+  "text": "“Oh, yes, I did. You remember in her statement she said that her sister could smell Dr. Roylott’s cigar. Now, of course that suggested at once that there must be a communication between the two rooms. It could only be a small one, or it would have been remarked upon at the coroner’s inquiry. I deduced a ventilator.”"
+ },
+ {
+  "id": "vigil-209-0",
+  "speaker": "Dr. Watson",
+  "cue": null,
+  "asked": true,
+  "text": "“But what harm can there be in that?”"
+ },
+ {
+  "id": "vigil-210-0",
+  "speaker": "Sherlock Holmes",
+  "cue": "dry, inquisitive",
+  "asked": true,
+  "text": "“Well, there is at least a curious coincidence of dates. A ventilator is made, a cord is hung, and a lady who sleeps in the bed dies. Does not that strike you?”"
+ },
+ {
+  "id": "vigil-211-0",
+  "speaker": "Dr. Watson",
+  "cue": null,
+  "asked": true,
+  "text": "“I cannot as yet see any connection.”"
+ },
+ {
+  "id": "vigil-212-0",
+  "speaker": "Sherlock Holmes",
+  "cue": null,
+  "asked": true,
+  "text": "“Did you observe anything very peculiar about that bed?”"
+ },
+ {
+  "id": "vigil-213-0",
+  "speaker": "Dr. Watson",
+  "cue": null,
+  "asked": true,
+  "text": "“No.”"
+ },
+ {
+  "id": "vigil-214-0",
+  "speaker": "Sherlock Holmes",
+  "cue": null,
+  "asked": true,
+  "text": "“It was clamped to the floor. Did you ever see a bed fastened like that before?”"
+ },
+ {
+  "id": "vigil-215-0",
+  "speaker": "Dr. Watson",
+  "cue": null,
+  "asked": true,
+  "text": "“I cannot say that I have.”"
+ },
+ {
+  "id": "vigil-216-0",
+  "speaker": "Sherlock Holmes",
+  "cue": null,
+  "asked": true,
+  "text": "“The lady could not move her bed. It must always be in the same relative position to the ventilator and to the rope—or so we may call it, since it was clearly never meant for a bell-pull.”"
+ },
+ {
+  "id": "vigil-217-0",
+  "speaker": "Dr. Watson",
+  "cue": "urgent, alarmed",
+  "asked": true,
+  "text": "“Holmes,”"
+ },
+ {
+  "id": "vigil-217-2",
+  "speaker": "Dr. Watson",
+  "cue": "urgent, alarmed",
+  "asked": true,
+  "text": "“I seem to see dimly what you are hinting at. We are only just in time to prevent some subtle and horrible crime.”"
+ },
+ {
+  "id": "vigil-218-0",
+  "speaker": "Sherlock Holmes",
+  "cue": null,
+  "asked": true,
+  "text": "“Subtle enough and horrible enough. When a doctor does go wrong he is the first of criminals. He has nerve and he has knowledge. Palmer and Pritchard were among the heads of their profession. This man strikes even deeper, but I think, Watson, that we shall be able to strike deeper still. But we shall have horrors enough before the night is over; for goodness’ sake let us have a quiet pipe and turn our minds for a few hours to something more cheerful.”"
+ },
+ {
+  "id": "vigil-220-0",
+  "speaker": "Sherlock Holmes",
+  "cue": null,
+  "asked": true,
+  "text": "“That is our signal,”"
+ },
+ {
+  "id": "vigil-220-2",
+  "speaker": "Sherlock Holmes",
+  "cue": null,
+  "asked": true,
+  "text": "“it comes from the middle window.”"
+ },
+ {
+  "id": "vigil-223-0",
+  "speaker": "Dr. Watson",
+  "cue": "whispered, startled",
+  "asked": true,
+  "text": "“My God!”"
+ },
+ {
+  "id": "vigil-223-2",
+  "speaker": "Dr. Watson",
+  "cue": "whispered, alarmed",
+  "asked": true,
+  "text": "“did you see it?”"
+ },
+ {
+  "id": "vigil-225-0",
+  "speaker": "Sherlock Holmes",
+  "cue": "murmured, soft",
+  "asked": true,
+  "text": "“It is a nice household,”"
+ },
+ {
+  "id": "vigil-225-2",
+  "speaker": "Sherlock Holmes",
+  "cue": "murmured, soft",
+  "asked": true,
+  "text": "“That is the baboon.”"
+ },
+ {
+  "id": "vigil-227-0",
+  "speaker": "Sherlock Holmes",
+  "cue": "whispered, gentle",
+  "asked": true,
+  "text": "“The least sound would be fatal to our plans.”"
+ },
+ {
+  "id": "vigil-229-0",
+  "speaker": "Sherlock Holmes",
+  "cue": "whispered, gentle",
+  "asked": true,
+  "text": "“We must sit without light. He would see it through the ventilator.”"
+ },
+ {
+  "id": "vigil-231-0",
+  "speaker": "Sherlock Holmes",
+  "cue": "whispered, gentle",
+  "asked": true,
+  "text": "“Do not go asleep; your very life may depend upon it. Have your pistol ready in case we should need it. I will sit on the side of the bed, and you in that chair.”"
+ },
+ {
+  "id": "vigil-237-0",
+  "speaker": "Sherlock Holmes",
+  "cue": "yelling, urgent",
+  "asked": true,
+  "text": "“You see it, Watson?”"
+ },
+ {
+  "id": "vigil-237-2",
+  "speaker": "Sherlock Holmes",
+  "cue": "yelling, urgent",
+  "asked": true,
+  "text": "“You see it?”"
+ },
+ {
+  "id": "hat-2-0",
+  "speaker": "Dr. Watson",
+  "cue": null,
+  "asked": true,
+  "text": "“You are engaged,”"
+ },
+ {
+  "id": "hat-2-2",
+  "speaker": "Dr. Watson",
+  "cue": "soft, hesitant",
+  "asked": true,
+  "text": "“perhaps I interrupt you.”"
+ },
+ {
+  "id": "hat-3-0",
+  "speaker": "Sherlock Holmes",
+  "cue": "dry, amused",
+  "asked": true,
+  "text": "“Not at all. I am glad to have a friend with whom I can discuss my results. The matter is a perfectly trivial one”"
+ },
+ {
+  "id": "hat-3-2",
+  "speaker": "Sherlock Holmes",
+  "cue": null,
+  "asked": true,
+  "text": "“but there are points in connection with it which are not entirely devoid of interest and even of instruction.”"
+ },
+ {
+  "id": "hat-4-1",
+  "speaker": "Dr. Watson",
+  "cue": null,
+  "asked": true,
+  "text": "“I suppose,”"
+ },
+ {
+  "id": "hat-4-3",
+  "speaker": "Dr. Watson",
+  "cue": null,
+  "asked": true,
+  "text": "“that, homely as it looks, this thing has some deadly story linked on to it—that it is the clue which will guide you in the solution of some mystery and the punishment of some crime.”"
+ },
+ {
+  "id": "hat-5-0",
+  "speaker": "Sherlock Holmes",
+  "cue": "laughing, amused",
+  "asked": true,
+  "text": "“No, no. No crime,”"
+ },
+ {
+  "id": "hat-5-2",
+  "speaker": "Sherlock Holmes",
+  "cue": "amused, plain",
+  "asked": true,
+  "text": "“Only one of those whimsical little incidents which will happen when you have four million human beings all jostling each other within the space of a few square miles. Amid the action and reaction of so dense a swarm of humanity, every possible combination of events may be expected to take place, and many a little problem will be presented which may be striking and bizarre without being criminal. We have already had experience of such.”"
+ },
+ {
+  "id": "hat-6-0",
+  "speaker": "Dr. Watson",
+  "cue": null,
+  "asked": true,
+  "text": "“So much so,”"
+ },
+ {
+  "id": "hat-6-2",
+  "speaker": "Dr. Watson",
+  "cue": null,
+  "asked": true,
+  "text": "“that of the last six cases which I have added to my notes, three have been entirely free of any legal crime.”"
+ },
+ {
+  "id": "hat-7-0",
+  "speaker": "Sherlock Holmes",
+  "cue": null,
+  "asked": true,
+  "text": "“Precisely. You allude to my attempt to recover the Irene Adler papers, to the singular case of Miss Mary Sutherland, and to the adventure of the man with the twisted lip. Well, I have no doubt that this small matter will fall into the same innocent category. You know Peterson, the commissionaire?”"
+ },
+ {
+  "id": "hat-8-0",
+  "speaker": "Dr. Watson",
+  "cue": null,
+  "asked": true,
+  "text": "“Yes.”"
+ },
+ {
+  "id": "hat-9-0",
+  "speaker": "Sherlock Holmes",
+  "cue": null,
+  "asked": true,
+  "text": "“It is to him that this trophy belongs.”"
+ },
+ {
+  "id": "hat-10-0",
+  "speaker": "Dr. Watson",
+  "cue": null,
+  "asked": true,
+  "text": "“It is his hat.”"
+ },
+ {
+  "id": "hat-11-0",
+  "speaker": "Sherlock Holmes",
+  "cue": null,
+  "asked": true,
+  "text": "“No, no, he found it. Its owner is unknown. I beg that you will look upon it not as a battered billycock but as an intellectual problem. And, first, as to how it came here. It arrived upon Christmas morning, in company with a good fat goose, which is, I have no doubt, roasting at this moment in front of Peterson’s fire. The facts are these: about four o’clock on Christmas morning, Peterson, who, as you know, is a very honest fellow, was returning from some small jollification and was making his way homeward down Tottenham Court Road. In front of him he saw, in the gaslight, a tallish man, walking with a slight stagger, and carrying a white goose slung over his shoulder. As he reached the corner of Goodge Street, a row broke out between this stranger and a little knot of roughs. One of the latter knocked off the man’s hat, on which he raised his stick to defend himself and, swinging it over his head, smashed the shop window behind him. Peterson had rushed forward to protect the stranger from his assailants; but the man, shocked at having broken the window, and seeing an official-looking person in uniform rushing towards him, dropped his goose, took to his heels, and vanished amid the labyrinth of small streets which lie at the back of Tottenham Court Road. The roughs had also fled at the appearance of Peterson, so that he was left in possession of the field of battle, and also of the spoils of victory in the shape of this battered hat and a most unimpeachable Christmas goose.”"
+ },
+ {
+  "id": "hat-12-0",
+  "speaker": "Dr. Watson",
+  "cue": null,
+  "asked": true,
+  "text": "“Which surely he restored to their owner?”"
+ },
+ {
+  "id": "hat-13-0",
+  "speaker": "Sherlock Holmes",
+  "cue": "dry, amused",
+  "asked": true,
+  "text": "“My dear fellow, there lies the problem. It is true that ‘For Mrs. Henry Baker’ was printed upon a small card which was tied to the bird’s left leg, and it is also true that the initials ‘H. B.’ are legible upon the lining of this hat, but as there are some thousands of Bakers, and some hundreds of Henry Bakers in this city of ours, it is not easy to restore lost property to any one of them.”"
+ },
+ {
+  "id": "hat-14-0",
+  "speaker": "Dr. Watson",
+  "cue": null,
+  "asked": true,
+  "text": "“What, then, did Peterson do?”"
+ },
+ {
+  "id": "hat-15-0",
+  "speaker": "Sherlock Holmes",
+  "cue": null,
+  "asked": true,
+  "text": "“He brought round both hat and goose to me on Christmas morning, knowing that even the smallest problems are of interest to me. The goose we retained until this morning, when there were signs that, in spite of the slight frost, it would be well that it should be eaten without unnecessary delay. Its finder has carried it off, therefore, to fulfil the ultimate destiny of a goose, while I continue to retain the hat of the unknown gentleman who lost his Christmas dinner.”"
+ },
+ {
+  "id": "hat-16-0",
+  "speaker": "Dr. Watson",
+  "cue": null,
+  "asked": true,
+  "text": "“Did he not advertise?”"
+ },
+ {
+  "id": "hat-17-0",
+  "speaker": "Sherlock Holmes",
+  "cue": "dry, plain",
+  "asked": true,
+  "text": "“No.”"
+ },
+ {
+  "id": "hat-18-0",
+  "speaker": "Dr. Watson",
+  "cue": "inquisitive, plain",
+  "asked": true,
+  "text": "“Then, what clue could you have as to his identity?”"
+ },
+ {
+  "id": "hat-19-0",
+  "speaker": "Sherlock Holmes",
+  "cue": "dry, plain",
+  "asked": true,
+  "text": "“Only as much as we can deduce.”"
+ },
+ {
+  "id": "hat-20-0",
+  "speaker": "Dr. Watson",
+  "cue": "inquisitive, plain",
+  "asked": true,
+  "text": "“From his hat?”"
+ },
+ {
+  "id": "hat-21-0",
+  "speaker": "Sherlock Holmes",
+  "cue": "dry, amused",
+  "asked": true,
+  "text": "“Precisely.”"
+ },
+ {
+  "id": "hat-22-0",
+  "speaker": "Dr. Watson",
+  "cue": "incredulous, plain",
+  "asked": true,
+  "text": "“But you are joking. What can you gather from this old battered felt?”"
+ },
+ {
+  "id": "hat-23-0",
+  "speaker": "Sherlock Holmes",
+  "cue": "dry, amused",
+  "asked": true,
+  "text": "“Here is my lens. You know my methods. What can you gather yourself as to the individuality of the man who has worn this article?”"
+ },
+ {
+  "id": "hat-25-0",
+  "speaker": "Dr. Watson",
+  "cue": null,
+  "asked": true,
+  "text": "“I can see nothing,”"
+ },
+ {
+  "id": "hat-26-0",
+  "speaker": "Sherlock Holmes",
+  "cue": "dry, authoritative",
+  "asked": true,
+  "text": "“On the contrary, Watson, you can see everything. You fail, however, to reason from what you see. You are too timid in drawing your inferences.”"
+ },
+ {
+  "id": "hat-27-0",
+  "speaker": "Dr. Watson",
+  "cue": null,
+  "asked": true,
+  "text": "“Then, pray tell me what it is that you can infer from this hat?”"
+ },
+ {
+  "id": "hat-28-1",
+  "speaker": "Sherlock Holmes",
+  "cue": null,
+  "asked": true,
+  "text": "“It is perhaps less suggestive than it might have been,”"
+ },
+ {
+  "id": "hat-28-3",
+  "speaker": "Sherlock Holmes",
+  "cue": null,
+  "asked": true,
+  "text": "“and yet there are a few inferences which are very distinct, and a few others which represent at least a strong balance of probability. That the man was highly intellectual is of course obvious upon the face of it, and also that he was fairly well-to-do within the last three years, although he has now fallen upon evil days. He had foresight, but has less now than formerly, pointing to a moral retrogression, which, when taken with the decline of his fortunes, seems to indicate some evil influence, probably drink, at work upon him. This may account also for the obvious fact that his wife has ceased to love him.”"
+ }
+]

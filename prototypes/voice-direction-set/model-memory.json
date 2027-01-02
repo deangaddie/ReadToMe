@@ -1,0 +1,22 @@
+[
+ {
+  "model": "gemma-12b",
+  "book": "heather",
+  "answer": "I do not know the book \"Heather's Mistress\" by Amy Le Feuvre."
+ },
+ {
+  "model": "gemma-12b",
+  "book": "pride",
+  "answer": "Elizabeth Bennet is the witty and intelligent protagonist, while her sister Jane is known for her beauty and kindness. Lady Catherine de Bourgh is a wealthy, haughty noblewoman, and Wickham is a charming but deceitful soldier. Lydia Bennet, the youngest sister, runs away with Wickham and is eventually saved from scandal by a secret marriage."
+ },
+ {
+  "model": "qwen4-35b",
+  "book": "heather",
+  "answer": "I don't know the specific details of Amy Le Feuvre's novel \"Heather's Mistress\" well enough to accurately describe these characters and plot points. I'd rather not risk providing incorrect information about the book. If you're interested, I'd recommend checking a detailed synopsis or the text itself."
+ },
+ {
+  "model": "qwen4-35b",
+  "book": "pride",
+  "answer": "Elizabeth Bennet is the second of the Bennet sisters and the novel's protagonist, known for her wit and independence; she ultimately marries Mr. Darcy after both overcome their pride and prejudice. Jane Bennet is Elizabeth's eldest sister, gentle and sweet-natured, who marries the amiable Mr. Bingley. Lady Catherine de Bourgh is an arrogant and domineering aristocratic lady, the aunt of Lady Anne Darcy and patroness of Rosings, who confronts Elizabeth to demand she abandon any thoughts of marrying Darcy. George Wickham is a charming but dishonest officer who attempts to deceive Elizabeth early on, later elopes with Lydia Bennet, and is revealed to be vindictive and financially opportunistic. Lydia Bennet, the youngest Bennet sister, secretly elopes with Wickham, threatening her family's reputation, but they eventually marry—likely at Darcy's intervention—though the match is hardly a happy one."
+ }
+]
