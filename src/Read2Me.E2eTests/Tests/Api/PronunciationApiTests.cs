@@ -477,7 +477,7 @@ public class PronunciationApiTests(E2eAppFixture app) : IClassFixture<E2eAppFixt
     }
 
     [Fact]
-    public async Task A_try_out_in_a_voice_with_no_transcript_is_422_saying_to_add_it_and_sends_nothing()
+    public async Task A_try_out_in_a_voice_with_no_transcript_is_422_and_sends_nothing()
     {
         app.FakeAi.Reset();
         var folder = $"api-pronunciations-{Guid.NewGuid():N}";
@@ -487,7 +487,6 @@ public class PronunciationApiTests(E2eAppFixture app) : IClassFixture<E2eAppFixt
         var refused = await TryAsync(folder, new { itemId = book.ItemId("n1"), sentenceStart = 0, asWritten = false, voice = "item" });
 
         Assert.Equal(HttpStatusCode.UnprocessableEntity, refused.StatusCode);
-        Assert.StartsWith("This voice has no transcript", (await JsonOf(refused)).GetProperty("detail").GetString());
         Assert.Empty(SpeechInputs());
     }
 

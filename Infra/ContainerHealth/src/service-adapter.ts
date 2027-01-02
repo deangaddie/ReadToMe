@@ -479,7 +479,7 @@ export const AUDIOCPP_REFERENCE_LIMIT_BYTES = 5 * 1_024 * 1_024;
 const SEED_MAX = 2_147_483_647;
 
 export type AudioCppModelId = "breeze";
-/** What the operator runs: the model takes both, and the task fixes the request shape. */
+/** What the operator runs, which fixes the request shape. Not audio.cpp's own task, `tts` for both. */
 export type AudioCppTask = "clone" | "design";
 export interface AudioCppModel { readonly id: AudioCppModelId; readonly family: string; readonly task: string; readonly role: string }
 

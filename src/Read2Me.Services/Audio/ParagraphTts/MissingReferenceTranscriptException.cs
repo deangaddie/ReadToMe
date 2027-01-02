@@ -1,7 +1,7 @@
 namespace Read2Me.Services.Audio.ParagraphTts
 {
     /// <summary>
-    /// The voice has no transcript of its reference audio, and the model can't clone without one.
+    /// The voice has no transcript of its reference audio, and Breeze can't clone without one.
     /// Thrown before anything is sent: the user has to add it, and the service is fine, so it is
     /// never reported to the watchdog. The message is shown to the user as it is.
     /// </summary>

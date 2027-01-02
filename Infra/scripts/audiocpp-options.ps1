@@ -39,6 +39,7 @@ function Write-Problem([string]$Message) {
   $script:failed = $true
 }
 
+if (-not $served) { Write-Problem 'server.json names no models' }
 foreach ($id in $served.id) {
   $model = $listed | Where-Object id -EQ $id
   if (-not $sent.ContainsKey($id)) { Write-Problem "${id}: app-options.json doesn't list it"; continue }

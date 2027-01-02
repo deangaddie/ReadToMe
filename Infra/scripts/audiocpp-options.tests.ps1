@@ -64,6 +64,8 @@ try {
   Test-Case 'names a model the server does not list' '{ "breeze": ["seed"] }' '{ "data": [{ "id": "breeze-q8", "params": [{ "name": "seed" }] }] }' 1 "breeze: the server doesn't list it"
   Test-Case 'names a model the server declares nothing for' '{ "breeze": ["seed"] }' '{ "data": [{ "id": "breeze" }] }' 1 'breeze: the server declares no options'
   Test-Case 'names a model missing from app-options.json' '{}' $declared 1 "breeze: app-options.json doesn't list it"
+  Set-Content (Join-Path $work 'server.json') '{ "models": [] }'
+  Test-Case 'fails when server.json names no models' '{}' $declared 1 'server.json names no models'
   Test-Case 'exits 2 when the server does not answer' '{ "breeze": ["seed"] }' '' 2 'failed'
 } finally {
   Remove-Item -Recurse -Force $work
