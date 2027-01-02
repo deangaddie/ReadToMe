@@ -9,6 +9,8 @@ namespace Read2Me.Services.Audio
     /// </summary>
     public sealed record SharedTtsSettings
     {
+        public const int DefaultMaxChunkChars = 500;
+
         /// <summary>The audio.cpp server; null when the config has none.</summary>
         public string? BaseUrl { get; init; }
 
@@ -16,7 +18,7 @@ namespace Read2Me.Services.Audio
         public string? ModelId { get; init; }
 
         /// <summary>Max characters per TTS chunk (soft cap). Paragraph TTS only.</summary>
-        public int MaxChunkChars { get; init; } = 500;
+        public int MaxChunkChars { get; init; } = DefaultMaxChunkChars;
 
         // Web defaults match keys case-insensitively: stored settings have used both "baseUrl" and "BaseUrl".
         private static readonly JsonSerializerOptions Options = new(JsonSerializerDefaults.Web);

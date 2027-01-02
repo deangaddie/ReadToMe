@@ -8,7 +8,7 @@ namespace Read2Me.Services
 {
     /// <summary>
     /// Extracts the backend base URL from a service config. Non-LLM configs keep their URL inside
-    /// <c>SettingsJson</c>; this is the single place that mapping lives.
+    /// <c>SettingsJson</c>. TTS and voice design configs are read through <see cref="SharedTtsSettings"/>.
     /// Returns null when the config has no URL-bearing settings or the JSON is malformed.
     /// </summary>
     public static class ServiceConfigBaseUrls

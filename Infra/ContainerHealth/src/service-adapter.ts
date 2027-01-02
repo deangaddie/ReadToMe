@@ -538,7 +538,7 @@ const audioCppFields = Object.freeze([
     example: "whispering"
   }),
   Object.freeze({
-    key: "reference_audio", wireKey: "voice_ref", label: "Reference audio", control: "file", group: "common", required: false, initialValue: null,
+    key: "reference_audio", wireKey: "voice_ref", label: "Reference audio", control: "file", group: "common", required: true, initialValue: null,
     models: Object.freeze(["breeze-q8"]), accept: AUDIO_ACCEPT,
     help: "Voice-cloning clip, sent inline as base64, up to 5 MiB."
   }),

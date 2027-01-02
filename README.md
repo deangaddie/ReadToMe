@@ -84,7 +84,7 @@ GPU-backed AI services live in `Infra/`. Run from that directory:
 
 ```bash
 docker compose up -d llama              # LLM (character extraction / script classification)
-docker compose up -d audiocpp          # TTS + voice design — every TTS model (audio.cpp)
+docker compose up -d audiocpp          # TTS + voice design — Breeze (audio.cpp)
 docker compose up -d whisper           # CPU Whisper.CPP transcription (accuracy scoring)
 docker compose up -d minilm-l6         # Semantic similarity (MiniLM-L6)
 docker compose up -d mpnet-base-v2     # Semantic similarity (MPNet-Base-v2)

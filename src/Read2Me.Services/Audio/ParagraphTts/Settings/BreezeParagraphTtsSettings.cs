@@ -36,7 +36,7 @@ namespace Read2Me.Services.Audio.ParagraphTts.Settings
 
         /// <summary>Max characters per TTS chunk (soft cap). App-level chunking, not an audio.cpp param.</summary>
         [JsonPropertyName("maxChunkChars")]
-        public int MaxChunkChars { get; init; } = 500;
+        public int MaxChunkChars { get; init; } = SharedTtsSettings.DefaultMaxChunkChars;
 
         public static BreezeParagraphTtsSettings Recommended => new();
     }

@@ -25,7 +25,7 @@ Infra/
 │   └── config/
 │       └── models.ini          # Model preset definitions
 ├── audiocpp/
-│   └── server.json             # audio.cpp model entries (every TTS model)
+│   └── server.json             # audio.cpp model entries (Breeze)
 ├── minilm-l6/, mpnet-base-v2/  # Similarity servers (app.py + locked requirements)
 ├── scan-accepted.yaml          # Accepted scan findings (see Security sweep)
 ├── proxy/
@@ -474,7 +474,7 @@ huggingface-cli download audio-cpp/audio.cpp-gguf --include "Breeze-TTS-2-GGUF/*
 
 ### VRAM
 
-Breeze peaks near 6 GB of GPU memory on paragraph-sized requests, so the 8 GB card has no room for llama beside it. Keep requests paragraph-sized.
+With Breeze generating paragraph-sized requests, GPU memory in use peaked at 5.9 GB on the RTX 3070 (the whole card), so the 8 GB card has no room for llama beside it. Keep requests paragraph-sized.
 
 ### Licences
 
