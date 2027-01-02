@@ -1,13 +1,13 @@
 // PROTOTYPE, throwaway (#736). bun page.mjs <name> "<title>" <round> — writes out/<name>.html, a blind page, and out/<name>-key.json.
 // One card per voice, shuffled within its character. Part 1 holds the first design seed (and today's voice), part 2 the rest, so stopping after part 1 still compares every arm.
-import { readFileSync, writeFileSync } from 'fs'; import { CAST } from './voices.mjs';
+import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'fs'; import { CAST } from './voices.mjs';
 const OUT = import.meta.dir + '/out/', [name, title, round] = process.argv.slice(2), all = JSON.parse(readFileSync(OUT + 'clips/clips.json', 'utf8')).filter(c => c.round === round);
 let s = 736; const rnd = () => (s = (s * 1103515245 + 12345) % 2147483648) / 2147483648, shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const key = {}, parts = [], seeds = [...new Set(all.map(c => c.seed))], P = ['calmplain', 'calmcue', 'upset1', 'upset2']; let n = 0;
 for (const seed of seeds) parts.push(Object.entries(CAST).map(([who, c]) => { const mine = all.filter(x => x.who === who && x.seed === seed), one = p => mine.find(x => x.part === p);
   return { who, about: c.who, lines: ['calmplain', 'upset1', 'upset2'].map(p => ({ text: one(p).text, sound: one(p).sound })),
     voices: shuffle([...new Set(mine.map(x => x.arm))]).map(arm => { const k = 'v' + n++, m = mine.filter(x => x.arm === arm); key[k] = { who, arm, desc: m[0].desc, sample: m[0].sample, g: m[0].g, seed };
-      const calm = shuffle(['calmplain', 'calmcue']); key[k].order = [...calm, 'upset1', 'upset2']; return { k, files: key[k].order.map(p => 'clips/' + m.find(x => x.part === p).file) }; }) }; }));
+      const calm = shuffle(['calmplain', 'calmcue']); key[k].order = [...calm, 'upset1', 'upset2']; mkdirSync(OUT + name, { recursive: true }); return { k, files: key[k].order.map((p, i) => { const f = `${name}/${k}-${i}.wav`; copyFileSync(OUT + 'clips/' + m.find(x => x.part === p).file, OUT + f); return f; }) }; }) }; }));
 writeFileSync(OUT + name + '-key.json', JSON.stringify(key, null, 1));
 writeFileSync(OUT + name + '.html', `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${title}</title>
 <style>:root{color-scheme:light dark}body{font:16px/1.5 system-ui;max-width:960px;margin:0 auto;padding:16px 16px 110px}h2{border-top:3px solid #8888;padding-top:16px;margin:28px 0 0}h3{margin:20px 0 0}ol{padding-left:1.4em}.sound{font-weight:600}.card{border:1px solid #8886;border-radius:8px;padding:10px 14px;margin:14px 0}.row{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center;padding:5px 0}.row b{width:4.5em}audio{height:34px;width:230px}fieldset{border:0;padding:0;margin:0}legend{float:left;margin-right:10px;font-size:.9em;opacity:.8}label{margin-right:8px;white-space:nowrap}footer{position:fixed;bottom:0;left:0;right:0;padding:12px 16px;background:Canvas;border-top:1px solid #8886}button{font:inherit;padding:6px 14px}textarea{width:100%;height:80px}</style>
