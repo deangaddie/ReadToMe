@@ -130,7 +130,7 @@ ADR 0005 forbids a model to add, split or reword an item, and 1% of lines is no 
 
 ## Method
 
-1. **Stretches.** `delivery-changes.mjs` ports the rules of `ParagraphSplitter`, `SentenceSplitter` and `ChapterHtml`. I ran the app's real classes over the same files: every multi-sentence count matches, in all seven books. The app finds 12 or 13 more one-sentence stretches per book, 83 in all. They are in Gutenberg's header and licence, which I leave out.
+1. **Stretches.** `delivery-changes.mjs` ports the rules of `ParagraphSplitter`, `SentenceSplitter` and `ChapterHtml`. I ran the app's real classes over the same files: every multi-sentence count matches, in all seven books. The app finds 11 or 12 more one-sentence stretches per book, 81 in all. They are in Gutenberg's header and licence, which I leave out.
 2. **Sample.** Seed 744. At least 8 from each book and length band where the book has that many, the rest in proportion.
 3. **Reading.** Each with the two paragraphs before, its own paragraph and the start of the next. Long neighbours were shortened. I wrote the definitions first and read every one without sorting by keyword.
 4. **Second look.** 40 again, in another order.
