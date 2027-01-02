@@ -1,6 +1,6 @@
 // PROTOTYPE, throwaway (#736). bun page2.mjs — writes out/seeds.html (blind) and out/seeds-key.json. Each set is one character and seed at design guidance 2, 3 and 4, shuffled.
 import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'fs'; import { CAST } from './voices.mjs';
-const OUT = import.meta.dir + '/out/', all = JSON.parse(readFileSync(OUT + 'clips/clips.json', 'utf8')).filter(c => c.round === 'seeds'); mkdirSync(OUT + 'seeds', { recursive: true });
+const OUT = import.meta.dir + '/out/', all = JSON.parse(readFileSync(OUT + 'clips/clips.json', 'utf8')).filter(c => c.desc === 'rich' && c.sample === 'calm' && ['calmcue', 'upset1'].includes(c.part)); mkdirSync(OUT + 'seeds', { recursive: true });
 let s = 7362; const rnd = () => (s = (s * 1103515245 + 12345) % 2147483648) / 2147483648, shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const key = {}; let n = 0; const G = Object.entries(CAST).map(([who, c]) => { const mine = all.filter(x => x.who === who), one = p => mine.find(x => x.part === p);
   return { who, about: c.who, lines: ['calmcue', 'upset1'].map(p => ({ text: one(p).text, sound: one(p).sound })), sets: shuffle([...new Set(mine.map(x => x.seed))]).map(seed => { const k = 's' + n++; key[k] = { who, seed, g: shuffle([2, 3, 4]) };

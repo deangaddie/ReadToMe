@@ -1,0 +1,146 @@
+{
+ "s0": {
+  "who": "Elizabeth Bennet",
+  "seed": 2733,
+  "g": [
+   4,
+   2,
+   3
+  ]
+ },
+ "s1": {
+  "who": "Elizabeth Bennet",
+  "seed": 1733,
+  "g": [
+   3,
+   2,
+   4
+  ]
+ },
+ "s2": {
+  "who": "Elizabeth Bennet",
+  "seed": 3733,
+  "g": [
+   2,
+   3,
+   4
+  ]
+ },
+ "s3": {
+  "who": "Elizabeth Bennet",
+  "seed": 733,
+  "g": [
+   2,
+   3,
+   4
+  ]
+ },
+ "s4": {
+  "who": "Mr. Darcy",
+  "seed": 3733,
+  "g": [
+   4,
+   3,
+   2
+  ]
+ },
+ "s5": {
+  "who": "Mr. Darcy",
+  "seed": 2733,
+  "g": [
+   4,
+   2,
+   3
+  ]
+ },
+ "s6": {
+  "who": "Mr. Darcy",
+  "seed": 1733,
+  "g": [
+   2,
+   3,
+   4
+  ]
+ },
+ "s7": {
+  "who": "Mr. Darcy",
+  "seed": 733,
+  "g": [
+   3,
+   2,
+   4
+  ]
+ },
+ "s8": {
+  "who": "Abigail",
+  "seed": 733,
+  "g": [
+   3,
+   2,
+   4
+  ]
+ },
+ "s9": {
+  "who": "Abigail",
+  "seed": 3733,
+  "g": [
+   2,
+   4,
+   3
+  ]
+ },
+ "s10": {
+  "who": "Abigail",
+  "seed": 1733,
+  "g": [
+   4,
+   3,
+   2
+  ]
+ },
+ "s11": {
+  "who": "Abigail",
+  "seed": 2733,
+  "g": [
+   3,
+   4,
+   2
+  ]
+ },
+ "s12": {
+  "who": "Bluebell",
+  "seed": 1733,
+  "g": [
+   3,
+   2,
+   4
+  ]
+ },
+ "s13": {
+  "who": "Bluebell",
+  "seed": 2733,
+  "g": [
+   3,
+   2,
+   4
+  ]
+ },
+ "s14": {
+  "who": "Bluebell",
+  "seed": 733,
+  "g": [
+   3,
+   4,
+   2
+  ]
+ },
+ "s15": {
+  "who": "Bluebell",
+  "seed": 3733,
+  "g": [
+   4,
+   2,
+   3
+  ]
+ }
+}
